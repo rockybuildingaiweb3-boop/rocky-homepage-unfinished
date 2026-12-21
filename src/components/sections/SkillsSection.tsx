@@ -1,7 +1,39 @@
-import React, { memo, useState, useCallback, useMemo, useEffect } from 'react';
+import React, { memo, useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { SKILLS_DATA } from '../../data/skills';
 import { SkillsAtmosphere } from '../skills/SkillsAtmosphere';
-import { LivingOrbitStage } from '../skills/LivingOrbitStage';
+
+type OrbitStage = typeof import('../skills/LivingOrbitStage').LivingOrbitStage;
+
+// Keep the section, its heading and the starfield mask mounted. The orbit's icon
+// library is large, so only request the stage as the visitor approaches it.
+function useOrbitStage(requested: boolean) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [stage, setStage] = useState<OrbitStage | null>(null);
+  const [nearby, setNearby] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const load = nearby || requested;
+
+  useEffect(() => {
+    if (load || !sectionRef.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setNearby(true);
+    }, { rootMargin: '480px 0px' });
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, [load]);
+
+  useEffect(() => {
+    if (!load || failed || stage) return;
+    let active = true;
+    import('../skills/LivingOrbitStage').then(
+      (module) => { if (active) setStage(() => module.LivingOrbitStage); },
+      () => { if (active) setFailed(true); },
+    );
+    return () => { active = false; };
+  }, [load, failed, stage]);
+
+  return { sectionRef, stage, failed };
+}
 
 /**
  * SkillsSection — LIVING ORBIT / A LIVING FIELD OF TECHNOLOGIES
@@ -11,7 +43,8 @@ import { LivingOrbitStage } from '../skills/LivingOrbitStage';
  * Preserves all 88 validated technologies and 8 canonical categories without
  * visual clutter, category spheres, or bottom dashboard panels.
  */
-export const SkillsSection: React.FC = memo(() => {
+export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requested = false }) => {
+  const { sectionRef, stage: LivingOrbitStage, failed } = useOrbitStage(requested);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [focusedSkillId, setFocusedSkillId] = useState<string | null>(null);
   const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
@@ -80,6 +113,7 @@ export const SkillsSection: React.FC = memo(() => {
 
   return (
     <section
+      ref={sectionRef}
       id="skills"
       className="relative flex flex-col items-center justify-center w-full mt-6 sm:mt-10 pt-20 sm:pt-24 pb-14 sm:pb-20 text-white z-10 bg-transparent overflow-hidden"
       aria-label="Living Orbit of Technologies"
@@ -106,16 +140,40 @@ export const SkillsSection: React.FC = memo(() => {
 
       {/* ─── 3. LIVING ORBIT FIELD OF TECHNOLOGIES ─── */}
       <div className="w-full relative z-10">
-        <LivingOrbitStage
-          selectedCategoryId={selectedCategoryId}
-          focusedSkillId={focusedSkillId}
-          hoveredSkillId={hoveredSkillId}
-          onSelectCategory={handleSelectCategory}
-          onSelectSkill={handleSelectSkill}
-          onClearSkillFocus={handleClearSkillFocus}
-          onHoverSkill={handleHoverSkill}
-          onLeaveSkill={handleLeaveSkill}
-        />
+        {LivingOrbitStage ? (
+          <LivingOrbitStage
+            selectedCategoryId={selectedCategoryId}
+            focusedSkillId={focusedSkillId}
+            hoveredSkillId={hoveredSkillId}
+            onSelectCategory={handleSelectCategory}
+            onSelectSkill={handleSelectSkill}
+            onClearSkillFocus={handleClearSkillFocus}
+            onHoverSkill={handleHoverSkill}
+            onLeaveSkill={handleLeaveSkill}
+          />
+        ) : (
+          // Reserve the stage plus the category bar, which wraps at narrower widths.
+          <div className="flex flex-col items-center justify-center gap-4 px-5 text-center h-[492px]
+            md:h-[calc(clamp(680px,72vh,780px)+91px)] min-[86.25rem]:h-[calc(clamp(680px,72vh,780px)+79px)]
+            min-[89.375rem]:h-[calc(clamp(680px,72vh,780px)+53px)]">
+            {failed ? (
+              <>
+                <p role="status">The interactive orbit could not load.</p>
+                {/* A failed dynamic import can stay cached until a full reload. */}
+                <button type="button" className="cursor-pointer underline underline-offset-4" onClick={() => window.location.reload()}>
+                  Reload page
+                </button>
+                <p className="max-w-4xl max-h-72 overflow-auto text-sm leading-relaxed text-white/80">
+                  {SKILLS_DATA.map(skill => skill.name).join(' · ')}
+                </p>
+              </>
+            ) : (
+              <span role="status" className="font-mono text-sm text-white/75">
+                Loading the orbit…
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
