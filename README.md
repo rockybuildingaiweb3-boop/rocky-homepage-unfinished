@@ -2,6 +2,17 @@
 
 A personal portfolio and creative development showcase for Rocky Babcock. The project combines editorial typography, botanical imagery, atmospheric particle systems, interactive project presentation, and a technology-focused skills experience.
 
+## Project guides
+
+| If you want to… | Start here |
+| --- | --- |
+| Trace the opening, navigation, rendering and fallbacks | [项目维护指南 · Runtime and architecture](docs/MAINTENANCE.md) |
+| Update projects, availability, contact links, images or Skills | [内容维护与发布 · Content and release](docs/MAINTENANCE.md#content) |
+| Review the current experience and prioritize design work | [设计优化路线图 · Design roadmap](docs/DESIGN_ROADMAP.md) |
+| Contribute or refactor | [Agent and contributor guide](AGENT.md) |
+
+The two Chinese guides distinguish current behavior from proposed changes. The site is a static, client-rendered application. Its content comes from the repository. Local development requires no CMS, API key or environment file.
+
 ## Overview
 
 The site is organized as a single-page portfolio with four primary areas:
@@ -31,6 +42,7 @@ Global presentation systems include the custom cursor, ambient starfield, film-g
 ### Requirements
 
 - [Bun](https://bun.sh/) **1.4.4** (the version declared by `package.json`).
+- Node.js on your PATH for tooling and the Node test runner. Node 24 was used for the baseline. The locked React plugin supports Node `^20.19.0 || >=22.12.0`.
 - A modern browser with WebGL support for the full visual experience. The application also contains a 2D starfield fallback.
 
 ### Install
@@ -39,13 +51,18 @@ Global presentation systems include the custom cursor, ambient starfield, film-g
 bun install --frozen-lockfile
 ```
 
+Use the tracked `bun.lock`. Leave the existing `package-lock.json` untouched when working on documentation, content or design.
+
 ### Run locally
 
 ```bash
 bun run dev
 ```
 
-Vite serves the application on `http://localhost:3000`.
+Vite serves the application on `http://localhost:3000` by default. Use the URL printed by Vite if that port is occupied.
+
+- Open `/` for the complete rose and signature sequence. Its counter follows an animation timeline. The normal exit is scheduled at 8.1 seconds and reduced motion uses a 1.2-second path.
+- Open `/?autostart=1` to jump straight to Home for layout checks. Preloading still runs. Always check the normal entry separately after changes to loading, motion or fonts.
 
 ### Build and preview
 
@@ -54,7 +71,7 @@ bun run build
 bun run preview
 ```
 
-The production build runs the Skills data validation script before invoking Vite.
+The production build runs Skills validation before Vite and writes `dist/`. Run `bun run test` and `bun run lint` separately for the complete checks. Deploy `dist/` at the site root so `/assets/` and `/videos/` resolve. [vercel.json](vercel.json) contains the catch-all rewrite. See the [release checklist](docs/MAINTENANCE.md#release) for browser checks.
 
 ## Project Commands
 
@@ -84,7 +101,9 @@ The validation scripts check the Skills and icon registries in addition to the u
 ```text
 .
 ├── public/
-│   └── assets/                 # Images, audio, icons, and other static assets
+│   ├── assets/                 # Images, audio and icons
+│   └── videos/                 # Skills planet loop
+├── docs/                       # Maintenance guide and proposed design work
 ├── scripts/                    # Build-time validation and asset utilities
 ├── src/
 │   ├── components/
@@ -118,7 +137,7 @@ The validation scripts check the Skills and icon registries in addition to the u
 - `src/App.tsx` coordinates device capabilities, asset preloading, and the application shell.
 - `src/components/layout/GlobalShell.tsx` hosts persistent visual systems and the opening loader.
 - `src/pages/HomePage.tsx` composes the Navbar, Home, Studio, Skills, and Footer areas.
-- `src/data/` contains editable project, Skills, and site metadata.
+- `src/data/` contains project and Skills datasets plus availability metadata. Hero copy, social destinations and email also live in components. See the [editing map](docs/MAINTENANCE.md#content).
 - `src/features/` contains reusable feature logic that should remain independent of presentation where practical.
 
 ## Assets

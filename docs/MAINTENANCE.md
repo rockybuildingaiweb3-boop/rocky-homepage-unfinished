@@ -1,0 +1,101 @@
+# Rocky Babcock 个人主页维护指南
+
+[README](../README.md) · [设计优化路线图](DESIGN_ROADMAP.md) · [协作约定](../AGENT.md)
+
+这份指南记录 [1d128d3](https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished/tree/1d128d3834aece185de92c47ea106bd7ded5c20e) 的实际行为。日常更新可直接跳到[内容维护](#content)或[发布检查](#release)。路线图中的改动还没有进入页面。
+
+## 从启动到进入首页
+
+[main.tsx](../src/main.tsx) 在 React StrictMode 中挂载 [App.tsx](../src/App.tsx)。App 读取设备状态、启动预加载，把 `heroAwake` 传入 [HomePage](../src/pages/HomePage.tsx)。[GlobalShell](../src/components/layout/GlobalShell.tsx) 维护开场是否结束、主页是否可见这两个状态。页面先挂载，开场期间外层为 `display: none`，因此隐藏区块的副作用可能已经运行。
+
+| 阶段 | 当前行为 | 调试入口 |
+| --- | --- | --- |
+| 首次请求 | HTML 预加载玫瑰与花园 WebP，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
+| 资源就绪 | 读取本地站点数据，并行加载玫瑰、花园、RB 标志、签名。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
+| 开场 | 按时间推进玫瑰、签名、聚光与停顿。约 6.95 秒显示 100%，7.35 秒唤醒首页，8.1 秒结束并解除滚动锁。另有 8.5 秒超时检查 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
+| 首页显现 | 首页启动文字和按钮的分段入场。开场结束后才挂载自定义光标，移动端不显示光标 | [HomeSection](../src/components/sections/HomeSection.tsx)、[CursorDot](../src/features/cursor/CursorDot.tsx) |
+
+**排查开场时要分开看两套进度。** 预加载钩子返回 `progress` 和 `loadingDone`。Loader 的可见百分比由自身的 `displayProgress` 计算，当前退出逻辑不等待 `loadingDone`。上述时间从开场组件启动算起，无法代表从请求页面到访客能操作的总时长。
+
+- 正常入口 `/` 走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 1.2 秒后结束。
+- `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载、首页自身的入场和下方区块仍会运行。
+- [Navbar](../src/components/layout/Navbar.tsx) 挂载时通过 [useBackgroundMusic](../src/features/audio/useBackgroundMusic.ts) 初始化[音乐](../src/features/audio/audioManager.ts)。默认尝试播放，浏览器拒绝后等待首次指针或键盘输入。静音状态保存在当前会话的 `rb_music_muted`。测试首次访问时使用新会话，分别检查静音状态与实际播放状态。
+
+## 页面与交互
+
+### 导航和滚动
+
+首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 采集区块位置，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
+
+首页的花园、光环、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。从日景转入夜景的进度以 0.85 倍视口高度为基准。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
+
+### Studio 作品画廊
+
+[StudioSection](../src/components/studio/StudioSection.tsx) 负责轨道、进入视口、拖拽与详情状态。[studioLoopLogic.ts](../src/components/studio/studioLoopLogic.ts) 计算横向意图、触摸方向、按键动作和动画循环是否继续。
+
+- 纵向滚轮交给页面。触控板横向滑动、Shift 加滚轮、拖拽改变轨道位置。触摸使用方向锁，避免同时拖动画廊和页面。
+- 键盘焦点在画廊内时，左右键移动轨道，Home 和 End 跳到两端。Tab 至卡片的 **View** 按钮再按 Enter 打开详情。详情内左右键切项目，Esc 关闭。减少动态效果时轨道定位有已知问题，见[设计路线图](DESIGN_ROADMAP.md#studio)。
+- [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
+- [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。若发现封面空白，检查图片选源、纹理加载、DOM 透明度和布局同步，再看[着色器](../src/components/studio/shaders.ts)。
+
+### Skills 与全局星场
+
+[SkillsSection](../src/components/sections/SkillsSection.tsx) 管理分类、悬停和聚焦。Esc 先清除技能焦点，再退出分类。行星背景来自 [SkillsAtmosphere](../src/components/skills/SkillsAtmosphere.tsx) 内的静音循环视频，星点由独立的全局组件绘制。
+
+| 条件 | 实现与约束 |
+| --- | --- |
+| ≥ 768 px | [LivingOrbitStage](../src/components/skills/LivingOrbitStage.tsx) 使用[轨道引擎](../src/features/skills/livingOrbitEngine.ts)的三条轨迹。All 模式有 8 个固定主次图标和 26 个移动位置，分类模式每组 11 个。可暂停轨道 |
+| < 768 px | [MobileLivingOrbit](../src/components/skills/MobileLivingOrbit.tsx) 单独排列 8 个固定图标和 6 个轮换图标。默认每 4.8 秒换一组，选中分类、聚焦或减少动态效果时停止轮换 |
+| 全局背景 | [ParticleBackground](../src/components/ui/ParticleBackground.tsx) 负责计算、WebGL、Canvas 2D 回退及页面可见性。普通模式 5,500 颗星，Skills 混合值达到 0.86 时切到外围 800 颗星。此判断独立于 Studio 的 GPU 分级 |
+
+在开发者工具中检查 `.particle-background` 的 `data-renderer`、`data-particle-mode`、`data-active-stars`、`data-motion-paused`。先停在首页，再把 Skills 移至视口中央，等过渡完成。导航高亮和星场切换依据不同，切换时刻可以有差异。
+
+[协作约定](../AGENT.md)中的星场计算拆分仍属计划。当前验证脚本与轨道测试直接从 `ParticleBackground.tsx` 引入部分计算，尚无独立的 `starfieldEngine.ts`。拆分时保留原导出并对比种子分布、遮罩、轨迹和两档绘制数量。
+
+<a id="content"></a>
+
+## 内容维护
+
+| 要改什么 | 编辑位置 | 容易漏掉的地方 |
+| --- | --- | --- |
+| 标题、简介与分享信息 | [index.html](../index.html)、[metadata.json](../metadata.json) | HTML 含浏览器标题、描述、Open Graph、Twitter 卡片。同步检查开场的[身份文字](../src/components/ceremony/CeremonyIdentity.tsx)和首页职业表述 |
+| 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。`TBD` 选择一般联系文案，其他值选择固定的 2026 文案。首页 `available for 2026` 单独写在组件内，改日期不会自动同步 |
+| 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 邮箱出现在移动菜单和页脚。实际社交链接由 `FOOTER_DATA` 渲染，品牌映射也存有 URL。仓库入口与个人资料入口用途不同 |
+| 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。`details.summary` 优先于 `category`。当前详情显示描述、角色和链接，`year` 与 `metadata` 没有直接渲染 |
+| 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |
+| 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，玫瑰保留 WebP/PNG。`bun run optimize:flower` 会从 PNG 重新生成并覆盖玫瑰 WebP。首页使用签名图片，开场和页脚各有 SVG 路径与时序 |
+
+### 添加或替换一个作品
+
+1. 在 [Studio 图片目录](../public/assets/imgs/studio) 准备同一构图的 WebP 和 JPG。现有 WebP 宽 960 px，JPG 可保留更高分辨率。检查竖版封面与展开横裁两种构图。
+2. 在 `STUDIO_PROJECTS` 使用唯一且稳定的 `id`，填写中短标题、分类、摘要、描述、角色、图片 URL 和宽高。图片路径从 `/assets/imgs/studio/` 开始。前两项图片主动加载，排序也会改变加载顺序。
+3. 每个链接写明实际目标。暂无公开地址时可省略 `links`，组件会显示 `In Production`，仅在符合真实状态时使用。浏览器逐一核对链接、项目名称与目标页面。
+4. 用小屏和桌面分别打开首尾项目，检查长标题、关闭按钮、链接是否在裁切区域内。自动测试不核验项目内容或外链归属。
+
+### 更新技能或图标
+
+当前数据契约是 8 类 × 11 项。改动名称、ID 或数量前，核对[标准名称与验证规则](../src/features/skills/validateSkills.ts)、轨道位置、移动端位置、关联 ID、两个验证脚本和[轨道测试](../src/features/skills/livingOrbitEngine.test.ts)。仅调整描述时，优先改对应条目的 `insight`。
+
+图标根据注册表中的来源解析。当前分布为 tech-stack-icons 48、SVGL 5、Simple Icons 14、本地 SVG 21。[TechLogo](../src/components/skills/TechLogo.tsx) 还会调节视觉大小、暗部亮度并为 Kafka 选择深色版本。变更后运行 `bun run validate:skills`、`bun run validate:icons`，再在深色背景上检查实际效果。
+
+<a id="release"></a>
+
+## 发布检查
+
+用 Bun 1.4.4 和 Node.js，版本说明见 [README](../README.md)。在仓库根目录依次运行以下命令。
+
+```bash
+bun --version
+bun install --frozen-lockfile
+bun run test
+bun run lint
+bun run build
+bun run preview
+```
+
+`test` 包含两项数据验证和两组 Node 测试。`lint` 执行 TypeScript 类型检查。`build` 先运行 Skills 验证，接着生成 Vite 静态文件。成功构建仍需单独执行图标验证与测试，完整的 `test` 已包含这些步骤。
+
+- 本地开发默认端口 3000，预览使用终端打印的地址。发布目录为 `dist/`，静态资源使用站点根路径。[vercel.json](../vercel.json) 将请求重写到 `/index.html`。若部署到子目录，先处理绝对资源路径。
+- 在预览和部署后分别检查首页、`/assets/imgs/home-back.webp`、`/videos/skills-bg.webm` 和音频。确认响应内容类型正确，避免把回退 HTML 的 200 响应当作资源加载成功。
+- 桌面 1440 × 900、平板 768 × 1024、手机 390 × 844 和短屏 320 × 568 至少各走一遍首页、作品详情、技能聚焦、联系与返回顶部。记录正常和减少动态效果、WebGL 和 2D、字体正常和回退时的差异。
+- 发布前核对控制台、资源失败、链接目的地、页面标题与分享图。记录已知问题和预期变化，按[路线图验收表](DESIGN_ROADMAP.md#review)对照。
