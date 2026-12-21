@@ -87,7 +87,7 @@
 
 [SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 480 px 内或点击 Skills 导航时动态导入 LivingOrbitStage。加载期间按屏宽预留轨道高度。请求失败时保留技术名称列表并允许重新加载页面，避免浏览器沿用失败的模块缓存。生产预览时分别测试正常开场、跳过、直接跳转和拦截轨道脚本四条路径。
 
-图标根据注册表中的来源解析。当前分布为 tech-stack-icons 48、SVGL 5、Simple Icons 14、本地 SVG 21。[TechLogo](../src/components/skills/TechLogo.tsx) 还会调节视觉大小、暗部亮度并为 Kafka 选择深色版本。[Vite](../vite.config.ts) 在 JSON 转换之前按注册表选取包内的深色 SVG，缺少深色图时构建报错。图像以独立的 SVG 数据 URL 呈现，避免相同图案在星图与索引中重复使用时共享渐变 ID。变更后运行 `bun run validate:skills`、`bun run validate:icons` 和生产构建，检查轨道 gzip 大小、88 项的实际解码和深色背景对比。
+图标根据注册表中的来源解析。`tech-stack-icons` 固定为 3.7.4，`package.json`、`bun.lock` 和 `package-lock.json` 三处一致。旧版 3.7.1 没有导出 `icons.json`，升级或切换安装环境时需核对该路径。当前分布为 tech-stack-icons 48、SVGL 5、Simple Icons 14、本地 SVG 21。[TechLogo](../src/components/skills/TechLogo.tsx) 还会调节视觉大小、暗部亮度并为 Kafka 选择深色版本。[Vite](../vite.config.ts) 在 JSON 转换之前按注册表选取包内的深色 SVG，缺少深色图时构建报错。图像以独立的 SVG 数据 URL 呈现，避免相同图案在星图与索引中重复使用时共享渐变 ID。变更后运行 `bun run validate:skills`、`bun run validate:icons` 和生产构建，检查轨道 gzip 大小、88 项的实际解码和深色背景对比。
 
 <a id="release"></a>
 
