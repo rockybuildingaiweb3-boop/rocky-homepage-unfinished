@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { CelestialDial } from '../ceremony/CelestialDial';
+import '../ceremony/ceremony.css';
 import { LoaderPhase } from '../ceremony/types';
 import { CeremonyFlower } from '../ceremony/CeremonyFlower';
 import { CeremonySignature } from '../ceremony/CeremonySignature';
@@ -9,7 +11,7 @@ interface LoaderProps {
   progress?: number;
   loadingDone?: boolean;
   onAwakenHero?: () => void;
-  onFinish?: () => void;
+  onFinish?: (skipped?: boolean) => void;
 }
 
 const PHASE_ORDER: Record<LoaderPhase, number> = {
@@ -57,7 +59,6 @@ const COSMIC_DUST_MOTES = [
  * SIGNATURE FINISHES → ENERGY CONVERGES → INNER ILLUMINATION IN ROSE → SPACE BREATHES → SILENCE → ARRIVAL.
  */
 export const Loader: React.FC<LoaderProps> = ({
-  loadingDone = false,
   onAwakenHero,
   onFinish,
 }) => {
@@ -69,10 +70,9 @@ export const Loader: React.FC<LoaderProps> = ({
   const [displayProgress, setDisplayProgress] = useState<number>(0);
   const [isExiting, setIsExiting] = useState<boolean>(false);
 
-  // Stable references for external callbacks and network flags
+  // Stable references for external callbacks
   const onAwakenHeroRef = useRef(onAwakenHero);
   const onFinishRef = useRef(onFinish);
-  const loadingDoneRef = useRef(loadingDone);
 
   // Monotonic tracking references
   const currentPhaseIndexRef = useRef<number>(0);
@@ -84,17 +84,33 @@ export const Loader: React.FC<LoaderProps> = ({
   useEffect(() => {
     onAwakenHeroRef.current = onAwakenHero;
     onFinishRef.current = onFinish;
-    loadingDoneRef.current = loadingDone;
-  }, [onAwakenHero, onFinish, loadingDone]);
+  }, [onAwakenHero, onFinish]);
 
-  // Lock body scroll during ceremony
+  const awaken = React.useCallback(() => {
+    if (heroAwakenedRef.current) return;
+    heroAwakenedRef.current = true;
+    onAwakenHeroRef.current?.();
+  }, []);
+
+  const finish = React.useCallback((skipped = false) => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    awaken();
+    onFinishRef.current?.(skipped);
+  }, [awaken]);
+
   useEffect(() => {
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') finish(true);
+    };
+    window.addEventListener('keydown', handleKey);
     return () => {
       document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKey);
     };
-  }, []);
+  }, [finish]);
 
   // Safe helper to advance phase strictly forward
   const advancePhase = (nextPhase: LoaderPhase) => {
@@ -109,23 +125,18 @@ export const Loader: React.FC<LoaderProps> = ({
   // MASTER CEREMONY TIMELINE & PROGRESS ENGINE
   // ─────────────────────────────────────────────────────────────────────────────
   useEffect(() => {
-    // Respect user's motion preferences
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion) {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches) {
       advancePhase('ARRIVAL');
+      setStrokeProgress(1);
       setDisplayProgress(100);
-      const timer = setTimeout(() => {
-        if (!heroAwakenedRef.current) {
-          heroAwakenedRef.current = true;
-          if (onAwakenHeroRef.current) onAwakenHeroRef.current();
-        }
-        if (onFinishRef.current) onFinishRef.current();
-      }, 1200);
-      return () => clearTimeout(timer);
+      const timer = window.setTimeout(() => finish(), 1200);
+      return () => window.clearTimeout(timer);
     }
+    const handleMotionChange = () => {
+      if (motion.matches) finish();
+    };
+    motion.addEventListener('change', handleMotionChange);
 
     // Timeline Configuration (ms)
     const T_VOID_END = 850;        // 0 to 850ms   (0% - 12%)
@@ -139,7 +150,6 @@ export const Loader: React.FC<LoaderProps> = ({
     const T_EXIT_END = 8100;       // 7350 to 8100ms (spatial aperture transition into Hero)
 
     let animationFrameId: number;
-    let fallbackIntervalId: NodeJS.Timeout;
 
     const startTimestamp = performance.now();
     persistedStartTimeRef.current = startTimestamp;
@@ -251,27 +261,10 @@ export const Loader: React.FC<LoaderProps> = ({
         maxDisplayProgressRef.current = 100;
         setDisplayProgress(100);
 
-        // Trigger Hero awakening at start of spatial expansion
-        if (!heroAwakenedRef.current) {
-          heroAwakenedRef.current = true;
-          if (onAwakenHeroRef.current) onAwakenHeroRef.current();
-        }
-      }
-      // ── Act VIII: COMPLETE (> 8100ms) ──────────────────────────────────
-      else {
+        awaken();
+      } else {
         advancePhase('COMPLETE');
-        maxDisplayProgressRef.current = 100;
-        setDisplayProgress(100);
-
-        if (!heroAwakenedRef.current) {
-          heroAwakenedRef.current = true;
-          if (onAwakenHeroRef.current) onAwakenHeroRef.current();
-        }
-
-        if (!finishedRef.current) {
-          finishedRef.current = true;
-          if (onFinishRef.current) onFinishRef.current();
-        }
+        finish();
         return;
       }
 
@@ -279,33 +272,13 @@ export const Loader: React.FC<LoaderProps> = ({
     };
 
     animationFrameId = requestAnimationFrame(updateCeremony);
-
-    // Watchdog fallback heartbeat (30Hz) in case RAF is tab-throttled
-    fallbackIntervalId = setInterval(() => {
-      if (finishedRef.current) {
-        clearInterval(fallbackIntervalId);
-        return;
-      }
-      const now = performance.now();
-      const elapsed = Math.max(0, now - (persistedStartTimeRef.current || startTimestamp));
-
-      // Force unblock if elapsed time exceeds 8.5s
-      if (elapsed >= 8500 && !finishedRef.current) {
-        finishedRef.current = true;
-        if (!heroAwakenedRef.current) {
-          heroAwakenedRef.current = true;
-          if (onAwakenHeroRef.current) onAwakenHeroRef.current();
-        }
-        if (onFinishRef.current) onFinishRef.current();
-        clearInterval(fallbackIntervalId);
-      }
-    }, 150);
-
+    const watchdog = window.setTimeout(() => finish(), 8500);
     return () => {
       cancelAnimationFrame(animationFrameId);
-      clearInterval(fallbackIntervalId);
+      window.clearTimeout(watchdog);
+      motion.removeEventListener('change', handleMotionChange);
     };
-  }, []);
+  }, [awaken, finish]);
 
   // Spatial response variables during climax (Space reacts in unison with the rose)
   const climaxT = Math.max(0, Math.min(1, climaxProgress));
@@ -325,9 +298,10 @@ export const Loader: React.FC<LoaderProps> = ({
       id="cinematic-loader"
       className="fixed inset-0 w-screen h-screen flex flex-col justify-center items-center z-[99999] bg-[#02000c] select-none overflow-hidden will-change-transform"
       style={{
-        transition: 'opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1)',
+        transition: 'opacity 0.72s cubic-bezier(0.65, 0, 0.4, 1)',
         opacity: isExiting ? 0 : 1,
       }}
+      data-phase={phase}
       role="region"
       aria-label="Opening ceremony"
     >
@@ -381,34 +355,34 @@ export const Loader: React.FC<LoaderProps> = ({
         aria-hidden="true"
       />
 
-      {/* ─────────────────────────────────────────────────────────────
-          4. UNIFIED CELESTIAL ALTAR (Visual Hierarchy)
-             SPACE → ROSE (Atmospheric Anchor) → SIGNATURE (Foreground) → IDENTITY → TELEMETRY
-         ───────────────────────────────────────────────────────────── */}
-      <div
-        className="relative z-10 w-full max-w-[780px] md:max-w-[860px] lg:max-w-[920px] px-4 sm:px-6 flex flex-col items-center justify-center will-change-transform"
-        style={{
-          transform: isExiting
-            ? 'scale(1.12) translate3d(0, -10px, 0)'
-            : `scale(${spaceExpansion})`,
-          transition: isExiting
-            ? 'transform 0.85s cubic-bezier(0.16, 1, 0.3, 1)'
-            : 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
-      >
-        {/* ── Foreground Calligraphic Signature Crossing Naturally Across Lower Rose ── */}
-        <div className="relative z-10 w-full flex flex-col items-center">
-          {/* Midground Botanical Rose: Visual center in upper-middle, lower portion crossed by signature */}
-          <div className="absolute top-1/2 -translate-y-[60%] pointer-events-none z-0 flex items-center justify-center">
-            <CeremonyFlower
-              phase={phase}
-              phaseProgress={phaseProgress}
-              climaxProgress={climaxProgress}
-              convergenceProgress={convergenceProgress}
-              isExiting={isExiting}
-            />
-          </div>
+      <button type="button" className="opening-skip" onClick={() => finish(true)}>
+        Skip intro
+        <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true">
+          <path d="M0 6h32m-6-5 6 5-6 5" stroke="currentColor" fill="none" />
+        </svg>
+      </button>
 
+      <div className="opening-dial" aria-hidden="true">
+        <CelestialDial />
+      </div>
+      <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-[46%] z-[3] pointer-events-none">
+        <CeremonyFlower
+          phase={phase}
+          phaseProgress={phaseProgress}
+          climaxProgress={climaxProgress}
+          convergenceProgress={convergenceProgress}
+          isExiting={isExiting}
+        />
+      </div>
+
+      <div className="opening-stage absolute z-10">
+        <div
+          className="relative flex flex-col items-center"
+          style={{
+            transform: isExiting ? 'translateY(-12px) scale(1.12)' : `scale(${spaceExpansion})`,
+            transition: 'transform .75s cubic-bezier(.16,1,.3,1)',
+          }}
+        >
           <CeremonySignature
             progress={strokeProgress}
             phase={phase}
@@ -416,17 +390,14 @@ export const Loader: React.FC<LoaderProps> = ({
             convergenceProgress={convergenceProgress}
           />
         </div>
-
-        {/* ── Typographic Identity: rocky babcock ── */}
-        <div className="relative z-10 mt-1 sm:mt-2">
-          <CeremonyIdentity phase={phase} climaxProgress={climaxProgress} />
-        </div>
-
-        {/* ── Precision System Telemetry ── */}
-        <div className="relative z-10">
-          <CeremonyProgress displayProgress={displayProgress} phase={phase} />
-        </div>
       </div>
+      <div className="opening-identity absolute z-10">
+        <CeremonyIdentity phase={phase} climaxProgress={climaxProgress} />
+      </div>
+      <div className="opening-progress">
+        <CeremonyProgress displayProgress={displayProgress} phase={phase} />
+      </div>
+      {isExiting && <div className="opening-flash" aria-hidden="true" />}
     </div>
   );
 };

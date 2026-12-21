@@ -61,7 +61,8 @@ bun run dev
 
 Vite serves the application on `http://localhost:3000` by default. Use the URL printed by Vite if that port is occupied.
 
-- Open `/` for the complete rose and signature sequence. Its counter follows an animation timeline. The normal exit is scheduled at 8.1 seconds and reduced motion uses a 1.2-second path.
+- Open `/` in a fresh tab for the rose, engraved dial and handwritten signature. Its counter follows an animation timeline. The normal exit is scheduled at 8.1 seconds and reduced motion uses a 1.2-second path.
+- **Skip intro** and Esc skip the ceremony for this tab. **Replay intro** on Home clears that preference. Completing the animation normally leaves it enabled.
 - Open `/?autostart=1` to jump straight to Home for layout checks. Preloading still runs. Always check the normal entry separately after changes to loading, motion or fonts.
 
 ### Build and preview
@@ -137,6 +138,8 @@ The validation scripts check the Skills and icon registries in addition to the u
 - `src/App.tsx` coordinates device capabilities, asset preloading, and the application shell.
 - `src/components/layout/GlobalShell.tsx` hosts persistent visual systems and the opening loader.
 - `src/pages/HomePage.tsx` composes the Navbar, Home, Studio, Skills, and Footer areas.
+- [Opening styles](src/components/ceremony/ceremony.css) and [Home styles](src/components/sections/garden.css) share [the dial](src/components/ceremony/CelestialDial.tsx) and [signature paths](src/components/ceremony/signatureGeometry.ts).
+- Skills keeps its section and atmosphere mounted. Opening and Home can render before the orbit and its icon library load. In a production preview, check that `LivingOrbitStage` is requested when navigating to Skills or approaching the section.
 - `src/data/` contains project and Skills datasets plus availability metadata. Hero copy, social destinations and email also live in components. See the [editing map](docs/MAINTENANCE.md#content).
 - `src/features/` contains reusable feature logic that should remain independent of presentation where practical.
 

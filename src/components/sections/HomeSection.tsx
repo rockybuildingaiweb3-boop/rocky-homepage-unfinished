@@ -1,4 +1,7 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import './garden.css';
+import { SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
+import { CelestialDial } from '../ceremony/CelestialDial';
 import { NebulaBackground } from './NebulaBackground';
 import {
   computeHeroMouseParallax,
@@ -13,6 +16,7 @@ import {
 interface HomeSectionProps {
   onNavigate?: (targetId: string) => void;
   isAwake?: boolean;
+  onReplay?: () => void;
 }
 
 interface BotanicalMote {
@@ -42,6 +46,7 @@ const BOTANICAL_MOTES: readonly BotanicalMote[] = [
 export const HomeSection: React.FC<HomeSectionProps> = memo(({
   onNavigate,
   isAwake = true,
+  onReplay,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
@@ -51,170 +56,16 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   const bottomGradientRef = useRef<HTMLDivElement>(null);
   const titlePlaneRef = useRef<HTMLDivElement>(null);
   const signaturePlaneRef = useRef<HTMLDivElement>(null);
-  const word1Ref = useRef<HTMLSpanElement>(null);
-  const word2Ref = useRef<HTMLSpanElement>(null);
-  const signatureRef = useRef<HTMLImageElement>(null);
-  const occRef = useRef<HTMLParagraphElement>(null);
-  const mottoRef = useRef<HTMLDivElement>(null);
-  const scrollCtaRef = useRef<HTMLDivElement>(null);
   const studioCtaRef = useRef<HTMLButtonElement>(null);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resetTransitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { hasCoarsePointer, prefersReducedMotion } = useDeviceCapabilities();
 
-  const [imageLoaded, setImageLoaded] = useState<boolean>(true);
-  const [nebulaReady, setNebulaReady] = useState<boolean>(false);
-  const [titleAwakened, setTitleAwakened] = useState<boolean>(false);
   const [isCtaHovered, setIsCtaHovered] = useState<boolean>(false);
   const [isCtaPressed, setIsCtaPressed] = useState<boolean>(false);
   const [isTransitioningToStudio, setIsTransitioningToStudio] = useState<boolean>(false);
   const [isHeroInView, setIsHeroInView] = useState<boolean>(true);
-
-  useEffect(() => {
-    const reduced = prefersReducedMotion || getReducedMotionPreference();
-
-    if (reduced) {
-      if (word1Ref.current) {
-        word1Ref.current.style.transform = 'none';
-        word1Ref.current.style.opacity = '1';
-      }
-      if (word2Ref.current) {
-        word2Ref.current.style.transform = 'none';
-        word2Ref.current.style.opacity = '1';
-      }
-      if (signatureRef.current) {
-        signatureRef.current.style.opacity = '1';
-        signatureRef.current.style.transform = 'rotate(-3deg)';
-      }
-      if (occRef.current) {
-        occRef.current.style.opacity = '1';
-        occRef.current.style.transform = 'none';
-      }
-      if (mottoRef.current) {
-        mottoRef.current.style.opacity = '1';
-        mottoRef.current.style.transform = 'none';
-      }
-      if (scrollCtaRef.current) {
-        scrollCtaRef.current.style.opacity = '1';
-        scrollCtaRef.current.style.transform = 'none';
-      }
-      setNebulaReady(true);
-      setTitleAwakened(true);
-      return;
-    }
-
-    const words = [word1Ref.current, word2Ref.current];
-    words.forEach((el) => {
-      if (!el) return;
-      el.style.transform = 'translate3d(0, 128%, 0) rotate(5deg)';
-      el.style.opacity = '0';
-      el.style.transition =
-        'transform 1.25s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.85s ease';
-    });
-
-    if (signatureRef.current) {
-      signatureRef.current.style.opacity = '0';
-      signatureRef.current.style.transform = 'translate3d(0, 16px, 0) scale(0.96) rotate(-3deg)';
-      signatureRef.current.style.transition =
-        'opacity 1.2s ease 0.42s, transform 1.2s cubic-bezier(0.165, 0.84, 0.44, 1) 0.42s';
-    }
-
-    if (occRef.current) {
-      occRef.current.style.opacity = '0';
-      occRef.current.style.transform = 'translate3d(0, 18px, 0)';
-      occRef.current.style.transition =
-        'opacity 0.9s ease 0.62s, transform 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.62s';
-    }
-
-    if (mottoRef.current) {
-      mottoRef.current.style.opacity = '0';
-      mottoRef.current.style.transform = 'translate3d(0, 16px, 0)';
-      mottoRef.current.style.transition =
-        'opacity 0.9s ease 0.72s, transform 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.72s';
-    }
-
-    if (scrollCtaRef.current) {
-      scrollCtaRef.current.style.opacity = '0';
-      scrollCtaRef.current.style.transform = 'translate3d(0, 18px, 0)';
-      scrollCtaRef.current.style.transition =
-        'opacity 0.9s ease 0.82s, transform 0.9s cubic-bezier(0.165, 0.84, 0.44, 1) 0.82s';
-    }
-
-    if (!isAwake) {
-      return;
-    }
-
-    const timeouts: ReturnType<typeof setTimeout>[] = [];
-    const schedule = (fn: () => void, delay: number) => {
-      timeouts.push(setTimeout(fn, delay));
-    };
-
-    const startAwakening = () => {
-      setNebulaReady(true);
-      setTitleAwakened(true);
-
-      if (word1Ref.current) {
-        schedule(() => {
-          if (word1Ref.current) {
-            word1Ref.current.style.transform = 'translate3d(0, 0%, 0) rotate(0deg)';
-            word1Ref.current.style.opacity = '1';
-          }
-        }, 120);
-      }
-
-      if (word2Ref.current) {
-        schedule(() => {
-          if (word2Ref.current) {
-            word2Ref.current.style.transform = 'translate3d(0, 0%, 0) rotate(0deg)';
-            word2Ref.current.style.opacity = '1';
-          }
-        }, 260);
-      }
-
-      if (signatureRef.current) {
-        schedule(() => {
-          if (signatureRef.current) {
-            signatureRef.current.style.opacity = '1';
-            signatureRef.current.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(-3deg)';
-          }
-        }, 390);
-      }
-
-      if (occRef.current) {
-        schedule(() => {
-          if (occRef.current) {
-            occRef.current.style.opacity = '1';
-            occRef.current.style.transform = 'translate3d(0, 0, 0)';
-          }
-        }, 560);
-      }
-
-      if (mottoRef.current) {
-        schedule(() => {
-          if (mottoRef.current) {
-            mottoRef.current.style.opacity = '1';
-            mottoRef.current.style.transform = 'translate3d(0, 0, 0)';
-          }
-        }, 680);
-      }
-
-      if (scrollCtaRef.current) {
-        schedule(() => {
-          if (scrollCtaRef.current) {
-            scrollCtaRef.current.style.opacity = '1';
-            scrollCtaRef.current.style.transform = 'translate3d(0, 0, 0)';
-          }
-        }, 780);
-      }
-    };
-
-    schedule(startAwakening, imageLoaded ? 70 : 280);
-
-    return () => {
-      timeouts.forEach((id) => clearTimeout(id));
-    };
-  }, [imageLoaded, isAwake, prefersReducedMotion]);
 
   // Independent, zero-React-render Hero scroll parallax & visibility pausing
   useEffect(() => {
@@ -242,6 +93,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       const m = computeHeroParallaxMetrics(currentScroll, viewportH);
 
       sectionEl.style.backgroundColor = m.sectionBackgroundColor;
+      sectionEl.style.setProperty('--garden-light', String(1 - m.dayToNightProgress));
       sectionEl.style.setProperty('--nebula-parallax-y', `${m.nebulaOffsetY}px`);
 
       if (bgLayerRef.current) {
@@ -338,6 +190,11 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     let currentInnerX = 0;
     let currentInnerY = 0;
     let pointerActive = false;
+    // Sample geometry once per pointer/viewport change, never during inertial settling.
+    let rectDirty = true;
+    let buttonRect: DOMRect | undefined;
+    let pullX = 0;
+    let pullY = 0;
 
     const resetMagneticStyles = () => {
       const btn = studioCtaRef.current;
@@ -352,6 +209,12 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
     const tick = () => {
       rafId = null;
+      if (document.hidden) return;
+      const btn = studioCtaRef.current;
+      if (btn && pointerActive && rectDirty) {
+        buttonRect = btn.getBoundingClientRect();
+        rectDirty = false;
+      }
       const vw = window.innerWidth || 1440;
       const vh = window.innerHeight || 900;
 
@@ -403,10 +266,9 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         motesLayerRef.current.style.transform = `translate3d(${currentFgX.toFixed(2)}px, ${currentFgY.toFixed(2)}px, 0)`;
       }
 
-      const btn = studioCtaRef.current;
       if (btn) {
-        if (pointerActive) {
-          const rect = btn.getBoundingClientRect();
+        if (pointerActive && buttonRect) {
+          const rect = buttonRect;
           const mag = computeMagneticCtaOffset({
             pointerX: targetX,
             pointerY: targetY,
@@ -416,6 +278,8 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
             rectHeight: rect.height,
             prefersReducedMotion,
           });
+          pullX = mag.translateX;
+          pullY = mag.translateY;
           const ctaLerp = mag.isNear ? 0.24 : 0.14;
           currentCtaX += (mag.translateX - currentCtaX) * ctaLerp;
           currentCtaY += (mag.translateY - currentCtaY) * ctaLerp;
@@ -424,6 +288,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
           btn.style.setProperty('--cta-spot-x', `${mag.spotXPercent}%`);
           btn.style.setProperty('--cta-spot-y', `${mag.spotYPercent}%`);
         } else {
+          pullX = pullY = 0;
           currentCtaX *= 0.85;
           currentCtaY *= 0.85;
           currentInnerX *= 0.85;
@@ -438,10 +303,12 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       const stillSettling =
         Math.abs(planeTargets.nebulaX - currentNebulaX) > 0.08 ||
         Math.abs(planeTargets.nebulaY - currentNebulaY) > 0.08 ||
-        Math.abs(currentCtaX) > 0.08 ||
-        Math.abs(currentCtaY) > 0.08;
+        Math.abs(planeTargets.foregroundX - currentFgX) > 0.08 ||
+        Math.abs(planeTargets.foregroundY - currentFgY) > 0.08 ||
+        Math.abs(pullX - currentCtaX) > 0.08 ||
+        Math.abs(pullY - currentCtaY) > 0.08;
 
-      if (pointerActive || stillSettling) {
+      if (stillSettling) {
         rafId = requestAnimationFrame(tick);
       }
     };
@@ -454,6 +321,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
+      rectDirty = true;
       pointerActive = true;
       targetX = e.clientX;
       targetY = e.clientY;
@@ -465,10 +333,21 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       scheduleTick();
     };
 
+    window.addEventListener('scroll', handlePointerLeave, { passive: true });
+    window.addEventListener('resize', handlePointerLeave);
+    document.addEventListener('visibilitychange', handlePointerLeave);
     sectionEl.addEventListener('pointermove', handlePointerMove, { passive: true });
     sectionEl.addEventListener('pointerleave', handlePointerLeave, { passive: true });
 
     return () => {
+      window.removeEventListener('scroll', handlePointerLeave);
+      window.removeEventListener('resize', handlePointerLeave);
+      document.removeEventListener('visibilitychange', handlePointerLeave);
+      for (const plane of [bgPictureRef, titlePlaneRef, signaturePlaneRef, motesLayerRef]) {
+        plane.current?.style.removeProperty('transform');
+      }
+      sectionEl.style.removeProperty('--nebula-mx');
+      sectionEl.style.removeProperty('--nebula-my');
       sectionEl.removeEventListener('pointermove', handlePointerMove);
       sectionEl.removeEventListener('pointerleave', handlePointerLeave);
       resetMagneticStyles();
@@ -535,9 +414,11 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   return (
     <section
       id="home"
+      tabIndex={-1}
+      data-awake={isAwake}
       ref={sectionRef}
       data-transitioning={isTransitioningToStudio ? 'studio' : 'idle'}
-      className={`relative w-full h-screen min-h-[600px] overflow-hidden box-border select-none flex items-center justify-center transition-colors duration-500 ${
+      className={`garden relative w-full overflow-hidden box-border select-none flex items-center justify-center transition-colors duration-500 ${
         !isHeroInView ? 'hero-offscreen-paused' : ''
       }`}
       style={{
@@ -573,10 +454,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
               loading="eager"
               decoding="async"
               draggable={false}
-              onLoad={() => setImageLoaded(true)}
-              className={`w-full h-full object-cover object-center select-none transition-opacity duration-700 ${
-                imageLoaded ? 'opacity-100' : 'opacity-0'
-              }`}
+              className="garden-art"
             />
           </picture>
         </div>
@@ -604,8 +482,23 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         />
       </div>
 
-      {/* Celestial Sky Halo (Upper Sky Crown Layer) */}
-      <NebulaBackground nebulaReady={nebulaReady} />
+      <div className="garden-paper" aria-hidden="true" />
+      <div className="garden-starlight" aria-hidden="true">
+        <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+          <g fill="none" stroke="currentColor" strokeWidth=".85">
+            <path d="M-25 42Q720 480 1465 42" />
+            <path d="M-25 28Q720 501 1465 28" strokeDasharray="1 6" />
+            <path d="M-25 95Q720 478 1465 95" opacity=".45" />
+          </g>
+        </svg>
+        {[.055, .135, .245, .36, .5, .64, .755, .865, .945].map((t, i) => (
+          <i key={t} style={{
+            left: `${(1490 * t - 25) / 14.4}%`,
+            top: `${(42 + 876 * t * (1 - t)) / 3.2}%`,
+            animationDelay: `${-i * 1.7}s`,
+          }} />
+        ))}
+      </div>
 
       {/* Mid-Near Layer: Restraint Botanical Pollen / Dew Motes near blooms (9 organic motes) */}
       <div
@@ -631,124 +524,31 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         ))}
       </div>
 
-      {/* Foreground Hero Exhibition Stage */}
-      <div
-        ref={foregroundRef}
-        className={`relative z-10 w-full h-full flex flex-col items-center justify-center px-4 sm:px-8 pointer-events-none box-border pt-14 sm:pt-16 pb-6 sm:pb-10 will-change-transform bg-transparent transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          isTransitioningToStudio ? '-translate-y-4 opacity-85 scale-[1.018]' : ''
-        }`}
-        style={{
-          transform: isTransitioningToStudio
-            ? 'translate3d(0, -18px, 0) scale(1.018)'
-            : 'translate3d(0, 0px, 0) scale(1)',
-          opacity: isTransitioningToStudio ? 0.72 : 1,
-          filter: isTransitioningToStudio ? 'blur(1.5px)' : 'blur(0px)',
-          willChange: 'transform, opacity, filter',
-        }}
-      >
-        {/* Invisible-edge atmospheric dusk mist behind center typography & secondary action */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 w-[min(96vw,780px)] h-[min(78vh,560px)]"
-          style={{
-            background:
-              'radial-gradient(ellipse 58% 50% at 50% 50%, rgba(14, 10, 32, 0.34) 0%, rgba(18, 13, 38, 0.16) 52%, transparent 80%)',
-          }}
-        />
-
-        <div className="relative flex flex-col items-center pointer-events-auto bg-transparent max-w-4xl mx-auto">
-          {/* Handwritten Author Signature anchored over the 'r' ascender crest */}
-          <div
-            ref={signaturePlaneRef}
-            className="relative w-full flex justify-center sm:justify-start sm:pl-[8%] md:pl-[10%] -mb-4 sm:-mb-6 md:-mb-7 pointer-events-none z-20 will-change-transform"
-          >
-            <img
-              ref={signatureRef}
-              src="/assets/imgs/signature.svg"
-              alt="Rocky Babcock handwritten signature"
-              width={1150}
-              height={360}
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              className="signature-illuminated w-[42vw] sm:w-[30vw] md:w-[24vw] lg:w-[20vw] max-w-[310px] min-w-[160px] h-auto object-contain select-none will-change-transform -rotate-[3deg]"
-            />
+      <div ref={foregroundRef} className="garden-foreground">
+        <div className="garden-composition">
+          <div className="garden-seal">
+            <NebulaBackground nebulaReady={isAwake} />
+            <div className="garden-dial"><CelestialDial /></div>
+            <div ref={signaturePlaneRef} className="garden-signature">
+              <svg viewBox="0 0 1150 360" fill="none" stroke="currentColor" strokeWidth="5"
+                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {SIGNATURE_STROKE_DEFS.map(({ id, pathD }) => <path key={id} d={pathD} />)}
+              </svg>
+            </div>
           </div>
-
-          {/* Monogram Display Typography with Light Crest & Micro-Parallax */}
-          <div
-            ref={titlePlaneRef}
-            className="relative px-2 py-1 bg-transparent will-change-transform"
-          >
-            <h1
-              className={`hero-title-illuminated flex flex-col items-center m-0 p-0 font-normal select-none bg-transparent ${
-                titleAwakened ? 'is-awakened' : ''
-              }`}
-              style={{
-                fontFamily: 'var(--title-font)',
-              }}
-            >
-              <div className="overflow-hidden inline-flex pb-1 sm:pr-[0.14em]">
-                <span
-                  ref={word1Ref}
-                  className="inline-block text-white lowercase will-change-transform"
-                  style={{
-                    fontSize: 'clamp(3.35rem, min(10.2vw, 13.8vh), 8.6rem)',
-                    lineHeight: 0.88,
-                    letterSpacing: '-0.03em',
-                    fontFamily: 'var(--title-font)',
-                  }}
-                >
-                  rocky
-                </span>
-              </div>
-
-              <div className="overflow-hidden inline-flex pb-1 sm:pl-[0.1em]">
-                <span
-                  ref={word2Ref}
-                  className="inline-block text-white lowercase will-change-transform"
-                  style={{
-                    fontSize: 'clamp(3.35rem, min(10.2vw, 13.8vh), 8.6rem)',
-                    lineHeight: 0.88,
-                    letterSpacing: '-0.036em',
-                    fontFamily: 'var(--title-font)',
-                  }}
-                >
-                  babcock
-                </span>
-              </div>
+          <div ref={titlePlaneRef}>
+            <h1 className="garden-name" aria-label="Rocky Babcock">
+              <span>rocky</span>{' '}<span>babcock</span>
             </h1>
           </div>
-
-          {/* Subtitle / Discipline Kicker */}
-          <div className="overflow-hidden mt-3.5 sm:mt-4.5 md:mt-5">
-            <p
-              ref={occRef}
-              className="m-0 font-mono text-[11px] sm:text-xs md:text-[13px] text-white tracking-[0.26em] font-light uppercase text-center will-change-transform"
-              style={{
-                filter:
-                  'drop-shadow(0 1px 6px rgba(10, 6, 24, 0.9)) drop-shadow(0 0 12px rgba(168, 85, 247, 0.35))',
-              }}
-            >
-              creative technologist &amp; frontend developer
-            </p>
+          <p className="garden-profession">
+            <span>Creative technologist</span> <em>&amp;</em> <span>Frontend developer</span>
+          </p>
+          <div className="garden-motto">
+            <p lang="zh-Hans">写有呼吸的代码，造看得见光的界面。</p>
+            <p>Code with breath <span aria-hidden="true">✦</span> Interfaces that see light</p>
           </div>
-
-          {/* Bilingual Garden Motto */}
-          <div ref={mottoRef} className="overflow-hidden mt-2.5 sm:mt-3.5 max-w-xl text-center will-change-transform px-4">
-            <p className="m-0 motto-illuminated text-xs sm:text-sm md:text-[15px] font-normal tracking-[0.18em] text-white/95 leading-relaxed">
-              写有呼吸的代码，造看得见光的界面。
-            </p>
-            <p className="mt-1.5 text-[10px] sm:text-[11px] font-mono tracking-[0.22em] text-white/85 uppercase font-light drop-shadow-[0_1px_6px_rgba(10,6,24,0.92)]">
-              code with breath &bull; interfaces that see light
-            </p>
-          </div>
-
-          {/* Primary Magnetic CTA + Quiet Secondary Availability Action */}
-          <div
-            ref={scrollCtaRef}
-            className="mt-5 sm:mt-6 flex flex-col sm:flex-row items-center gap-3.5 sm:gap-7 will-change-transform py-1.5 px-3"
-          >
+          <div className="garden-action">
             <button
               ref={studioCtaRef}
               type="button"
@@ -769,7 +569,8 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
                   ? 'translate3d(var(--cta-tx, 0px), var(--cta-ty, 0px), 0) scale(1.025)'
                   : 'translate3d(var(--cta-tx, 0px), var(--cta-ty, 0px), 0) scale(1)',
               }}
-              className="group relative overflow-hidden inline-flex items-center gap-3 px-7 py-3 rounded-full font-mono text-xs sm:text-[13px] tracking-[0.22em] uppercase text-white bg-[#0d0a1a]/65 hover:bg-[#151029]/78 border border-white/35 hover:border-purple-200/80 shadow-[0_8px_28px_rgba(6,4,18,0.5)] hover:shadow-[0_12px_34px_rgba(192,132,252,0.34)] active:shadow-[inset_0_2px_10px_rgba(0,0,0,0.65),0_4px_14px_rgba(192,132,252,0.22)] backdrop-blur-md cursor-pointer transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 clickable"
+              className="garden-enter group clickable"
+              onPointerCancel={() => setIsCtaPressed(false)}
               aria-label="Enter the Studio"
             >
               {/* Flowing conic border shimmer rim */}
@@ -811,45 +612,38 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
                     'translate3d(var(--cta-ix, 0px), var(--cta-iy, 0px), 0)',
                 }}
               >
-                <span className="text-purple-200 font-light text-sm">&bull;</span>
-                <span>enter the studio</span>
-                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1 font-light text-sm text-white/80">
-                  &rarr;
-                </span>
+                <svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true">
+                  <path fill="#ffe4ac" d="M8 0Q9 9 16 10Q9 11 8 20Q7 11 0 10Q7 9 8 0Z" />
+                </svg>
+                <span>Enter the studio</span>
+                <svg width="30" height="14" viewBox="0 0 30 14" aria-hidden="true">
+                  <path d="M1 7h27m-6-6 6 6-6 6" stroke="currentColor" fill="none" />
+                </svg>
               </span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate?.('contact')}
-              className="group relative inline-flex items-center gap-2 py-2 px-1 font-mono text-[11px] sm:text-xs tracking-[0.2em] text-white/95 hover:text-white bg-transparent border-none cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 rounded clickable drop-shadow-[0_1px_8px_rgba(10,6,24,0.9)]"
-              aria-label="Available for collaboration"
-            >
-              <span className="lowercase">available for 2026</span>
-              <span
-                aria-hidden="true"
-                className="text-purple-200/90 group-hover:translate-x-0.5 transition-transform duration-200"
-              >
-                &#8599;
-              </span>
-              <span
-                aria-hidden="true"
-                className="absolute bottom-1 left-1 right-1 h-[1px] bg-white/45 group-hover:bg-white/90 transition-colors duration-200"
-              />
-            </button>
           </div>
-
-          <div className="mt-2.5 sm:mt-3.5 opacity-65 hover:opacity-100 transition-opacity">
-            <button
-              type="button"
-              onClick={handleScrollCueClick}
-              className="group flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] uppercase text-white/85 hover:text-white bg-transparent border-none cursor-pointer p-1.5 drop-shadow-[0_1px_6px_rgba(10,6,24,0.88)] clickable focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60 rounded"
-              aria-label="Scroll down to explore Studio"
-            >
-              <span className="inline-block transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
-              <span>scroll to explore</span>
+        </div>
+        <div className="garden-controls">
+          {onReplay && (
+            <button type="button" id="replay-intro" onClick={onReplay} aria-label="Replay intro">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" />
+              </svg>
+              <span>Replay intro</span>
             </button>
-          </div>
+          )}
+          <button type="button" className="garden-scroll" onClick={handleScrollCueClick} aria-label="Scroll down to explore Studio">
+            <span>Scroll to explore</span>
+            <svg viewBox="0 0 18 24" width="18" height="24" aria-hidden="true">
+              <path d="M9 1v21m-7-7 7 7 7-7" stroke="currentColor" fill="none" />
+            </svg>
+          </button>
+          <button type="button" className="garden-contact" onClick={() => onNavigate?.('contact')} aria-label="Contact Rocky for collaboration">
+            <span>Get in touch</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true">
+              <path d="M2 14 14 2M3 2h11v11" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -859,7 +653,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         className="absolute bottom-0 left-0 right-0 h-36 sm:h-48 pointer-events-none z-[4] transition-opacity duration-300"
         style={{
           background:
-            'linear-gradient(to bottom, transparent 0%, rgba(3, 0, 20, 0.4) 50%, rgba(3, 0, 20, 0.95) 100%)',
+            'linear-gradient(to bottom, transparent, #030014)',
           opacity: 0.4,
         }}
         aria-hidden="true"

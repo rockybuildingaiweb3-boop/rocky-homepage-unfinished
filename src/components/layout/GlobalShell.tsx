@@ -1,91 +1,86 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader } from './Loader';
 import { ParticleBackground } from '../ui';
 import { CursorDot } from '../../features/cursor';
+
+type Opening = 'playing' | 'revealing' | 'done';
+const SKIP_KEY = 'rb_skip_intro';
 
 interface GlobalShellProps {
   progress: number;
   loadingDone: boolean;
   isMobile: boolean;
   onAwakenHero?: () => void;
-  children: React.ReactNode;
+  children: React.ReactNode | ((awake: boolean, replay: () => void) => React.ReactNode);
 }
 
-/**
- * GlobalShell
- * 
- * Central coordinator for application-wide persistent systems:
- * - Interactive custom cursor (wakes up cleanly once Hero is active)
- * - Atmospheric 35mm cinematic film grain texture layer
- * - Atmospheric 3D starfield & cosmic depth layer (ParticleBackground)
- * - Ceremonial opening loader (isolated cinematic opening ceremony)
- */
+function initialOpening(): Opening {
+  if (typeof window === 'undefined') return 'playing';
+  if (new URLSearchParams(window.location.search).get('autostart') === '1') return 'done';
+  try {
+    return sessionStorage.getItem(SKIP_KEY) === '1' ? 'done' : 'playing';
+  } catch {
+    return 'playing';
+  }
+}
+
+function rememberSkip(skip: boolean) {
+  try {
+    if (skip) sessionStorage.setItem(SKIP_KEY, '1');
+    else sessionStorage.removeItem(SKIP_KEY);
+  } catch {
+    // The controls still work when storage is unavailable.
+  }
+}
+
 export const GlobalShell: React.FC<GlobalShellProps> = ({
-  progress,
-  loadingDone,
-  isMobile,
-  onAwakenHero,
-  children,
+  progress, loadingDone, isMobile, onAwakenHero, children,
 }) => {
-  const [ceremonyDone, setCeremonyDone] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return new URLSearchParams(window.location.search).get('autostart') === '1';
-    }
-    return false;
-  });
-  const [heroAwakened, setHeroAwakened] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return new URLSearchParams(window.location.search).get('autostart') === '1';
-    }
-    return false;
-  });
+  const [opening, setOpening] = useState<Opening>(initialOpening);
+  const awake = opening !== 'playing';
+  const done = opening === 'done';
+  const restoreFocus = useRef<HTMLElement | null>(null);
 
-  React.useEffect(() => {
-    if (heroAwakened && onAwakenHero) {
-      onAwakenHero();
+  useEffect(() => {
+    if (awake) onAwakenHero?.();
+  }, [awake, onAwakenHero]);
+
+  useEffect(() => {
+    if (done && restoreFocus.current) {
+      restoreFocus.current.focus({ preventScroll: true });
+      restoreFocus.current = null;
     }
-  }, [heroAwakened, onAwakenHero]);
+  }, [done]);
 
-  const handleAwakenHero = () => {
-    setHeroAwakened(true);
-    if (onAwakenHero) onAwakenHero();
-  };
+  const replay = useCallback(() => {
+    rememberSkip(false);
+    restoreFocus.current = document.getElementById('replay-intro');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setOpening('playing');
+  }, []);
 
-  const handleFinish = () => {
-    setCeremonyDone(true);
-  };
+  const finish = useCallback((skipped = false) => {
+    if (skipped) rememberSkip(true);
+    restoreFocus.current ??= document.getElementById('home');
+    setOpening('done');
+  }, []);
 
   return (
     <>
-      {/* Interactive custom cursor - strictly hidden during ceremony, wakes up when Hero activates */}
-      {ceremonyDone && <CursorDot isMobile={isMobile} />}
-
-      {/* Ceremonial Opening Sequence - sealed visual world with total viewport ownership */}
-      {!ceremonyDone && (
+      {done && <CursorDot isMobile={isMobile} />}
+      {!done && (
         <Loader
           progress={progress}
           loadingDone={loadingDone}
-          onAwakenHero={handleAwakenHero}
-          onFinish={handleFinish}
+          onAwakenHero={() => setOpening('revealing')}
+          onFinish={finish}
         />
       )}
-
-      {/* Atmospheric 35mm Cinematic Film Grain Texture Layer */}
       <div className="cinematic-grain" aria-hidden="true" />
-
-      {/* Atmospheric 3D Starfield & Spatial Depth Layer - persists across routes */}
       <ParticleBackground />
-
-      {/* Page Content / Route Canvas - strictly suppressed while loader is active, revealed smoothly upon exit */}
-      <div
-        className={`w-full transition-opacity duration-1000 ease-out ${
-          heroAwakened ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'
-        }`}
-        style={{
-          display: heroAwakened ? 'block' : 'none',
-        }}
-      >
-        {children}
+      {/* Reveal the art under the closing iris, but keep controls out of the tab order. */}
+      <div className="w-full" inert={!done} style={{ display: awake ? 'block' : 'none' }}>
+        {typeof children === 'function' ? children(awake, replay) : children}
       </div>
     </>
   );

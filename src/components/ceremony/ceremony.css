@@ -1,0 +1,100 @@
+.celestial-dial {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.dial-scale { animation: dial-turn 120s linear infinite reverse; }
+.dial-orbit { animation: dial-turn 45s linear infinite; filter: drop-shadow(0 0 4px currentColor); }
+@keyframes dial-turn { to { transform: rotate(360deg); } }
+
+#cinematic-loader {
+  --dial-size: min(86vw, 65svh, 670px);
+  height: 100dvh;
+  background: #06040e;
+  color: #f4d7a5;
+  isolation: isolate;
+}
+.opening-dial {
+  position: absolute;
+  width: var(--dial-size);
+  aspect-ratio: 1;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: .6;
+  z-index: 2;
+  animation: opening-draw 3.35s cubic-bezier(.22,.61,.32,1) both;
+}
+@keyframes opening-draw {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.65) rotate(-24deg); }
+  30% { opacity: .32; }
+}
+.opening-skip {
+  position: absolute;
+  z-index: 20;
+  top: max(1rem, env(safe-area-inset-top));
+  right: clamp(1rem,4vw,4.5rem);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  font: 500 11px/1.5 var(--font-mono);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #fff1dc;
+  cursor: pointer;
+}
+.opening-skip svg { transition: transform .35s ease; }
+.opening-skip:hover svg { transform: translateX(5px); }
+.opening-skip:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+.opening-progress {
+  position: absolute;
+  bottom: max(5.5svh,env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+}
+.opening-rose {
+  width: min(154vw, 106svh, 1000px);
+  filter: brightness(.96) saturate(1.08);
+}
+.opening-stage { top: calc(38% + var(--dial-size) * .225); left: 50%; transform: translate(-50%,-50%); width: min(87vw,74svh,680px); }
+.opening-identity { top: max(61%, calc(38% + var(--dial-size) * .515)); width: min(92vw, 580px); }
+.opening-flash {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 160vmax;
+  aspect-ratio: 1;
+  z-index: 14;
+  pointer-events: none;
+  background: radial-gradient(circle, #fffbed 0%, #ffebbf91 30%, #ffd3db33 50%, transparent 69%);
+  animation: opening-flash .74s ease-out both;
+}
+@keyframes opening-flash {
+  from { opacity: 0; transform: translate(-50%,-50%) scale(.04); }
+  44% { opacity: .8; }
+  to { opacity: 0; transform: translate(-50%,-50%) scale(1); }
+}
+@media (max-height: 690px) {
+  .opening-identity h1 { font-size: 26px; line-height: 1.05; }
+  .opening-identity p { margin-top: 4px; }
+}
+@media (max-width: 400px) {
+  .opening-identity p { font-size: 10px; letter-spacing: .15em; }
+}
+@media (max-height: 520px) {
+  #cinematic-loader { --dial-size: 57svh; }
+  .opening-identity h1 { font-size: 21px; }
+  .opening-identity p { font-size: 9px; margin-top: 0; }
+  .opening-progress { bottom: 4svh; }
+  .opening-skip { top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celestial-dial *, #cinematic-loader, #cinematic-loader * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

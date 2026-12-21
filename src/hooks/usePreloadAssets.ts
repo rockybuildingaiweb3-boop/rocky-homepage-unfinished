@@ -44,7 +44,6 @@ export function usePreloadAssets(): PreloadAssetsResult {
           '/assets/imgs/loader-flower.webp',
           '/assets/imgs/home-back.webp',
           '/assets/imgs/logo-rb-cyber.svg',
-          '/assets/imgs/signature.svg',
         ];
 
         let loadedCount = 0;

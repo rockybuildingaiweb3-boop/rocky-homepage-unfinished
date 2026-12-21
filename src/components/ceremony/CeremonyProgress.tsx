@@ -55,12 +55,12 @@ export const CeremonyProgress: React.FC<CeremonyProgressProps> = ({
       aria-valuemax={100}
     >
       {/* ── 1. CINEMATIC INSTRUMENTATION STATUS & TABULAR PERCENTAGE ── */}
-      <div className="flex items-center justify-between w-64 sm:w-72 md:w-80 lg:w-[340px] mb-1.5 px-0.5">
+      <div className="flex items-center justify-between w-[min(78vw,340px)] mb-1.5 px-0.5">
         <span
           className="text-[10px] sm:text-[11px] font-mono tracking-[0.24em] uppercase whitespace-nowrap transition-colors duration-500 select-none font-medium"
           style={{
-            color: isComplete ? 'rgba(255, 255, 255, 0.95)' : 'rgba(216, 180, 254, 0.70)',
-            textShadow: isComplete ? '0 0 12px rgba(168, 85, 247, 0.65)' : 'none',
+            color: isComplete ? 'rgba(255, 255, 255, 0.95)' : '#e3cfae',
+            textShadow: isComplete ? '0 0 12px rgba(243, 174, 111, 0.65)' : 'none',
           }}
         >
           {statusText}
@@ -78,24 +78,24 @@ export const CeremonyProgress: React.FC<CeremonyProgressProps> = ({
       </div>
 
       {/* ── 2. REFINED MINIMALIST ARCHITECTURAL PROGRESS BAR ── */}
-      <div className="relative w-64 sm:w-72 md:w-80 lg:w-[340px] h-[2.5px] rounded-full bg-white/[0.10] overflow-visible border border-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]">
+      <div className="relative w-[min(78vw,340px)] h-[2.5px] rounded-full bg-white/[0.10] overflow-visible border border-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]">
         {/* Track Fill */}
         <div
           className="h-full rounded-full transition-[width] duration-150 ease-out relative will-change-transform"
           style={{
             width: `${clamped}%`,
             background: isComplete
-              ? 'linear-gradient(90deg, #a855f7 0%, #c084fc 60%, #ffffff 100%)'
-              : 'linear-gradient(90deg, #7e22ce 0%, #a855f7 50%, #e9d5ff 100%)',
+              ? 'linear-gradient(90deg, #ad7145 0%, #eccaa4 60%, #ffffff 100%)'
+              : 'linear-gradient(90deg, #884554 0%, #d6a471 55%, #fff2ce 100%)',
             boxShadow: isComplete
-              ? '0 0 14px rgba(192, 132, 252, 0.85), 0 0 4px #ffffff'
-              : '0 0 10px rgba(168, 85, 247, 0.55)',
+              ? '0 0 14px rgba(250, 201, 139, 0.85), 0 0 4px #ffffff'
+              : '0 0 10px rgba(243, 174, 111, 0.55)',
           }}
         >
           {/* Subtle Leading-Edge Starlight Spark */}
           {clamped > 0 && clamped < 100 && (
             <div
-              className="absolute -right-1 -top-[2px] w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_#ffffff,0_0_8px_#c084fc] will-change-transform pointer-events-none"
+              className="absolute -right-1 -top-[2px] w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_#ffffff,0_0_8px_#f8ce99] will-change-transform pointer-events-none"
               aria-hidden="true"
             />
           )}

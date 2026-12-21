@@ -13,9 +13,9 @@ interface CeremonyFlowerProps {
  * CeremonyFlower
  *
  * Rebuilt according to strict artistic direction:
- * - Native-scale presentation: Precious physical jewel suspended in vast space (~220-250px container)
+ * - Scale the photo with the engraved dial, keeping the petals at the center.
  * - Preserves authentic photographic character: natural red/burgundy velvet tones, sharpness, texture
- * - No artificial CSS filter blowout (brightness/contrast/saturation remain true)
+ * - Keep the petal highlights and the velvet shadows visible.
  * - Act II & III: THE LIGHT REVEALS THE ROSE (moving illumination event, directional rim highlight, petal reveal)
  * - Act IV: Rose rests serenely as botanical anchor while light flows down to signature
  * - Act V: Signature energy converges into rose -> inner illumination blossoms in core -> rose breathes (+3.5%)
@@ -72,7 +72,7 @@ export const CeremonyFlower: React.FC<CeremonyFlowerProps> = ({
       lightX = 50;
       lightY = 48;
 
-      opacity = 0.30 + easedT * 0.36; // 0.30 -> 0.66
+      opacity = 0.30 + easedT * 0.63; // 0.30 -> 0.93
       scale = 0.995 + easedT * 0.005;
       rotation = -0.6 + easedT * 0.6;
       revealRadius = 50 + easedT * 50; // 50% -> 100%
@@ -82,7 +82,7 @@ export const CeremonyFlower: React.FC<CeremonyFlowerProps> = ({
 
     case 'SIGNING': {
       // Act IV: Signature is drawing. Rose rests serenely as large atmospheric midground anchor behind signature
-      opacity = 0.66;
+      opacity = 0.93;
       scale = 1.0;
       rotation = 0;
       revealRadius = 100;
@@ -93,7 +93,7 @@ export const CeremonyFlower: React.FC<CeremonyFlowerProps> = ({
     case 'CONVERGENCE': {
       // Act V Part 1: Convergence
       const t = Math.max(0, Math.min(1, convergenceProgress));
-      opacity = 0.66;
+      opacity = 0.93;
       scale = 1.0;
       rotation = 0;
       revealRadius = 100;
@@ -106,7 +106,7 @@ export const CeremonyFlower: React.FC<CeremonyFlowerProps> = ({
       const t = Math.max(0, Math.min(1, climaxProgress));
       const breathCurve = Math.sin(t * Math.PI);
 
-      opacity = 0.66 + breathCurve * 0.06;
+      opacity = 0.93 + breathCurve * 0.06;
       scale = 1.0 + breathCurve * 0.028;
       rotation = 0;
       revealRadius = 100;
@@ -116,7 +116,7 @@ export const CeremonyFlower: React.FC<CeremonyFlowerProps> = ({
 
     case 'SILENCE': {
       // Act V Part 3: Stillness
-      opacity = 0.66;
+      opacity = 0.93;
       scale = 1.005;
       rotation = 0;
       revealRadius = 100;
@@ -126,7 +126,7 @@ export const CeremonyFlower: React.FC<CeremonyFlowerProps> = ({
 
     case 'ARRIVAL': {
       // Act VI: Harmonic lockup
-      opacity = 0.66;
+      opacity = 0.93;
       scale = 1.0;
       rotation = 0;
       revealRadius = 100;
@@ -176,7 +176,7 @@ export const CeremonyFlower: React.FC<CeremonyFlowerProps> = ({
         className="absolute w-[560px] sm:w-[680px] md:w-[800px] lg:w-[880px] aspect-square rounded-full pointer-events-none will-change-transform transition-all duration-700 ease-out"
         style={{
           background:
-            'radial-gradient(circle at 50% 42%, rgba(136, 19, 55, 0.06) 0%, rgba(159, 18, 57, 0.015) 38%, transparent 62%)',
+            'radial-gradient(circle at 50% 42%, rgba(136, 19, 55, 0.28) 0%, rgba(159, 18, 57, 0.015) 38%, transparent 62%)',
           filter: 'blur(60px)',
           opacity: ambientHaloOpacity,
           transform: `scale(${scale * 1.02})`,
@@ -186,11 +186,10 @@ export const CeremonyFlower: React.FC<CeremonyFlowerProps> = ({
       {/* ── 2. LARGE PHOTOGRAPHIC BOTANICAL ROSE (Atmospheric visual anchor behind signature) ── */}
       {/* Authentic native scale, crisp detail, stem recedes into darkness */}
       <div
-        className="relative w-[640px] sm:w-[760px] md:w-[880px] lg:w-[960px] aspect-[1537/1023] flex items-center justify-center will-change-transform"
+        className="relative opening-rose aspect-[1537/1023] flex items-center justify-center will-change-transform"
         style={{
           opacity,
           transform: `scale(${scale}) rotate(${rotation}deg)`,
-          filter: 'brightness(0.50) contrast(1.14) saturate(1.10)',
           transition:
             phase === 'EMERGENCE' || phase === 'CLIMAX' || phase === 'AWAKENING'
               ? 'none'

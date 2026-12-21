@@ -2,23 +2,24 @@
 
 [README](../README.md) · [设计优化路线图](DESIGN_ROADMAP.md) · [协作约定](../AGENT.md)
 
-这份指南记录 [1d128d3](https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished/tree/1d128d3834aece185de92c47ea106bd7ded5c20e) 的实际行为。日常更新可直接跳到[内容维护](#content)或[发布检查](#release)。路线图中的改动还没有进入页面。
+日常更新可直接跳到[内容维护](#content)或[发布检查](#release)。设计决策与后续计划见[设计优化路线图](DESIGN_ROADMAP.md)。
 
 ## 从启动到进入首页
 
-[main.tsx](../src/main.tsx) 在 React StrictMode 中挂载 [App.tsx](../src/App.tsx)。App 读取设备状态、启动预加载，把 `heroAwake` 传入 [HomePage](../src/pages/HomePage.tsx)。[GlobalShell](../src/components/layout/GlobalShell.tsx) 维护开场是否结束、主页是否可见这两个状态。页面先挂载，开场期间外层为 `display: none`，因此隐藏区块的副作用可能已经运行。
+[main.tsx](../src/main.tsx) 在 React StrictMode 中挂载 [App.tsx](../src/App.tsx)。App 读取设备状态并启动预加载。[GlobalShell](../src/components/layout/GlobalShell.tsx) 把首页可见状态与重播函数传入 [HomePage](../src/pages/HomePage.tsx)。`playing` 时主内容已挂载但被隐藏，`revealing` 时首页在开场下方显现，两阶段均用 `inert` 阻止焦点穿透。`done` 时卸载开场、解除滚动锁，首次进入聚焦 Home，重播后聚焦重播按钮。
 
 | 阶段 | 当前行为 | 调试入口 |
 | --- | --- | --- |
 | 首次请求 | HTML 预加载玫瑰与花园 WebP，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
-| 资源就绪 | 读取本地站点数据，并行加载玫瑰、花园、RB 标志、签名。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
+| 资源就绪 | 读取本地站点数据，并行加载玫瑰、花园与 RB 标志。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
 | 开场 | 按时间推进玫瑰、签名、聚光与停顿。约 6.95 秒显示 100%，7.35 秒唤醒首页，8.1 秒结束并解除滚动锁。另有 8.5 秒超时检查 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
 | 首页显现 | 首页启动文字和按钮的分段入场。开场结束后才挂载自定义光标，移动端不显示光标 | [HomeSection](../src/components/sections/HomeSection.tsx)、[CursorDot](../src/features/cursor/CursorDot.tsx) |
 
 **排查开场时要分开看两套进度。** 预加载钩子返回 `progress` 和 `loadingDone`。Loader 的可见百分比由自身的 `displayProgress` 计算，当前退出逻辑不等待 `loadingDone`。上述时间从开场组件启动算起，无法代表从请求页面到访客能操作的总时长。
 
-- 正常入口 `/` 走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 1.2 秒后结束。
-- `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载、首页自身的入场和下方区块仍会运行。
+- 新会话从 `/` 进入会走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 1.2 秒后结束。
+- 点 **Skip intro** 或按 Esc 时，在 `sessionStorage` 写入 `rb_skip_intro=1`。同标签页刷新直接进入首页。**Replay intro** 清除偏好并从头播放。自然结束和超时退出均不写入偏好。存储不可用时仍可跳过与重播。
+- `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载与首页入场仍会运行。
 - [Navbar](../src/components/layout/Navbar.tsx) 挂载时通过 [useBackgroundMusic](../src/features/audio/useBackgroundMusic.ts) 初始化[音乐](../src/features/audio/audioManager.ts)。默认尝试播放，浏览器拒绝后等待首次指针或键盘输入。静音状态保存在当前会话的 `rb_music_muted`。测试首次访问时使用新会话，分别检查静音状态与实际播放状态。
 
 ## 页面与交互
@@ -26,6 +27,8 @@
 ### 导航和滚动
 
 首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 采集区块位置，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
+
+进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚箭头、桌面和手机菜单四个入口。
 
 首页的花园、光环、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。从日景转入夜景的进度以 0.85 倍视口高度为基准。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
 
@@ -59,11 +62,11 @@
 | 要改什么 | 编辑位置 | 容易漏掉的地方 |
 | --- | --- | --- |
 | 标题、简介与分享信息 | [index.html](../index.html)、[metadata.json](../metadata.json) | HTML 含浏览器标题、描述、Open Graph、Twitter 卡片。同步检查开场的[身份文字](../src/components/ceremony/CeremonyIdentity.tsx)和首页职业表述 |
-| 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。`TBD` 选择一般联系文案，其他值选择固定的 2026 文案。首页 `available for 2026` 单独写在组件内，改日期不会自动同步 |
+| 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。`TBD` 选择一般联系文案，其他值选择固定的 2026 文案。首页统一使用 “Get in touch” 跳到页脚，不显示年份 |
 | 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 邮箱出现在移动菜单和页脚。实际社交链接由 `FOOTER_DATA` 渲染，品牌映射也存有 URL。仓库入口与个人资料入口用途不同 |
 | 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。`details.summary` 优先于 `category`。当前详情显示描述、角色和链接，`year` 与 `metadata` 没有直接渲染 |
 | 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |
-| 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，玫瑰保留 WebP/PNG。`bun run optimize:flower` 会从 PNG 重新生成并覆盖玫瑰 WebP。首页使用签名图片，开场和页脚各有 SVG 路径与时序 |
+| 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，玫瑰保留 WebP/PNG。`bun run optimize:flower` 会从 PNG 重新生成并覆盖玫瑰 WebP。开场与首页共用 [SVG 笔迹](../src/components/ceremony/signatureGeometry.ts) 和 [金色星盘](../src/components/ceremony/CelestialDial.tsx)，页脚有独立笔迹和时序 |
 
 ### 添加或替换一个作品
 
@@ -75,6 +78,8 @@
 ### 更新技能或图标
 
 当前数据契约是 8 类 × 11 项。改动名称、ID 或数量前，核对[标准名称与验证规则](../src/features/skills/validateSkills.ts)、轨道位置、移动端位置、关联 ID、两个验证脚本和[轨道测试](../src/features/skills/livingOrbitEngine.test.ts)。仅调整描述时，优先改对应条目的 `insight`。
+
+[SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 480 px 内或点击 Skills 导航时动态导入 LivingOrbitStage。加载期间按屏宽预留轨道高度。请求失败时保留技术名称列表并允许重新加载页面，避免浏览器沿用失败的模块缓存。生产预览时分别测试正常开场、跳过、直接跳转和拦截轨道脚本四条路径。
 
 图标根据注册表中的来源解析。当前分布为 tech-stack-icons 48、SVGL 5、Simple Icons 14、本地 SVG 21。[TechLogo](../src/components/skills/TechLogo.tsx) 还会调节视觉大小、暗部亮度并为 Kafka 选择深色版本。变更后运行 `bun run validate:skills`、`bun run validate:icons`，再在深色背景上检查实际效果。
 

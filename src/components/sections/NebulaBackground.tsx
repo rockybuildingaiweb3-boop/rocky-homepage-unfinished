@@ -23,14 +23,7 @@ export const NebulaBackground: React.FC<NebulaBackgroundProps> = memo(({
     nebulaParallaxY !== undefined ? `${nebulaParallaxY}px` : 'var(--nebula-parallax-y, 0px)';
   return (
     <div
-      className="absolute inset-0 pointer-events-none select-none z-[3] overflow-hidden will-change-transform"
-      style={{
-        /* Soft downward dissolve ensuring zero bleed onto the tulip blooms */
-        maskImage:
-          'linear-gradient(to bottom, black 0%, black 28%, rgba(0, 0, 0, 0.38) 44%, transparent 56%)',
-        WebkitMaskImage:
-          'linear-gradient(to bottom, black 0%, black 28%, rgba(0, 0, 0, 0.38) 44%, transparent 56%)',
-      }}
+      className="absolute inset-0 pointer-events-none select-none z-[3] will-change-transform"
       aria-hidden="true"
     >
       {/* ─────────────────────────────────────────────────────────────
@@ -40,9 +33,9 @@ export const NebulaBackground: React.FC<NebulaBackgroundProps> = memo(({
       <div
         className="absolute left-1/2 flex flex-col items-center justify-center pointer-events-none mix-blend-screen will-change-transform"
         style={{
-          top: '15.5%',
+          top: '50%',
           transform: `translate3d(calc(-50% + var(--nebula-mx, 0px)), calc(-50% + ${parallaxOffsetY} + var(--nebula-my, 0px)), 0) scale(${nebulaReady ? 1 : 0.94})`,
-          opacity: nebulaReady ? 0.72 : 0.08,
+          opacity: nebulaReady ? 0.54 : 0.08,
           transition: 'opacity 1.5s ease-out',
           width: 'clamp(260px, 38vw, 520px)',
           height: 'clamp(140px, 19vw, 250px)',
