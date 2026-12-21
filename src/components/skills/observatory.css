@@ -225,23 +225,75 @@
 }
 .orbit-desktop [data-orbit-skill]:focus-visible { outline-offset: 7px; }
 
-/* The top rule connects the selected mark with the entry, without a hard panel edge. */
+/* The metal rim sits behind the brand mark. Only the eight anchors and the
+   selected skill get a bezel, leaving the moving marks optically lighter. */
+.orbit-symbol { position: relative; isolation: isolate; }
+[data-bezel=true] .orbit-symbol > span { scale: .82; }
+[data-bezel=true]:is([data-orbit-skill=threedotjs], [data-orbit-skill=typescript]) .orbit-symbol > span { scale: .74; }
+[data-bezel=true] .orbit-symbol::before,
+[data-bezel=true] .orbit-symbol::after {
+  position: absolute;
+  content: '';
+  inset: -12%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+[data-bezel=true] .orbit-symbol::before {
+  border: 1px solid #edcd98;
+  background:
+    radial-gradient(ellipse 70% 40% at 30% 0, #ffe6c24a, transparent),
+    radial-gradient(circle at 62% 80%, #463858e0, #0c081be8 72%);
+  box-shadow: inset 0 0 0 3px #1d102ccc, inset 0 0 0 4px #f4d09473, 0 5px 18px #05010c7d;
+}
+[data-bezel=true] .orbit-symbol::after {
+  inset: -17%;
+  background: conic-gradient(transparent 6%, #ffe2a9 16%, transparent 26% 56%, #ffe2a9 66%, transparent 76%);
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 1.6px), black calc(100% - 1.4px));
+  transition: rotate 1.2s var(--ease);
+}
+[data-bezel=true]:is(:hover,:focus-visible) .orbit-symbol::after { rotate: 160deg; }
+[data-bezel=true] .orbit-mark-name { top: calc(112% + 9px); }
+[data-anchor-tier=secondary] .orbit-symbol::before { border-color: #e9c999bd; }
+.orbit-meridian { position: absolute; inset: 0; width: 100%; height: 100%; color: #ffdaa5; opacity: .5; pointer-events: none; }
+#skills[data-paused=false] .orbit-connection { animation: trace-connection .65s var(--ease); }
+@keyframes trace-connection { from { stroke-dasharray: 0 1800; } to { stroke-dasharray: 1800 1800; } }
+
+/* The leader terminates at the corner star of the focused entry. */
 .orbit-insight {
   position: relative;
   isolation: isolate;
-  padding: 12px 0;
-  border-top: 1px solid #f1cd92a6;
+  padding: 12px clamp(16px,1.6vw,28px) 16px;
+  border: 1px solid #edcd986b;
+  border-top-color: #ebc084;
   scroll-margin-top: 96px;
+  background: radial-gradient(ellipse at 0 0, #33203cde, transparent 75%), #0a0719f0;
+  box-shadow: 0 20px 65px #04011180, inset 0 0 0 4px #0e091d, inset 0 0 0 5px #edcd981f;
 }
 .orbit-insight::before {
-  content: '';
+  --corner: linear-gradient(#f1d09a, #f1d09a);
   position: absolute;
-  inset: -15% -25%;
-  mask-image: linear-gradient(transparent 11%, black 23%);
-  z-index: -1;
-  background: radial-gradient(ellipse closest-side, #090518fa 20%, #0b0519e0 58%, transparent);
+  content: '';
+  inset: -1px;
+  background:
+    var(--corner) top left, var(--corner) top right,
+    var(--corner) bottom left, var(--corner) bottom right,
+    var(--corner) top left, var(--corner) top right,
+    var(--corner) bottom left, var(--corner) bottom right;
+  background-size: 17px 1px,17px 1px,17px 1px,17px 1px,1px 17px,1px 17px,1px 17px,1px 17px;
+  background-repeat: no-repeat;
   pointer-events: none;
 }
+.orbit-return {
+  display: block;
+  min-height: 44px;
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: .1em;
+  color: var(--brass);
+  text-align: left;
+  text-transform: uppercase;
+}
+.orbit-return:hover { color: var(--ivory); text-decoration: underline; text-underline-offset: 5px; }
 .orbit-insight::after { left: 0; top: 0; color: #ffe2ac; }
 .orbit-insight[data-side=left]::after { left: 100%; }
 .orbit-insight header { gap: 12px; font-size: 11px; letter-spacing: .13em; }
@@ -401,7 +453,9 @@
   @keyframes orbit-float { 50% { transform: translateY(-4px); } }
   .orbit-label { font: 11px/1.2 var(--font-mono); text-align: center; margin-top: 6px; color: #f3eef8; }
   .orbit-mobile-sheet { padding: 20px 4vw; z-index: 2; }
-  .orbit-insight::before { inset: -15% -40%; }
+  .orbit-mobile [data-bezel=true] .orbit-label { margin-top: 12px; }
+  .orbit-mobile [data-bezel=true] .orbit-symbol::before { inset: -10%; }
+  .orbit-mobile [data-bezel=true] .orbit-symbol::after { inset: -15%; }
   .orbit-insight header { font-size: 10px; }
   .orbit-insight h3 { font-size: clamp(36px, 10vw, 46px); margin-top: 10px; }
   .orbit-links button { min-height: 44px; }
@@ -415,6 +469,10 @@
   .atlas-entries button { font-size: 14px; gap: 9px; }
 }
 @media (max-width: 360px) {
+  .orbit-insight { padding: 8px 14px 12px; }
+  .orbit-insight p { margin-block: 10px; line-height: 1.4; }
+  .orbit-links > div { gap: 0 10px; }
+  .orbit-insight .orbit-links button { font-size: 14px; gap: 5px; }
   .orbit-heading p { gap: 6px; letter-spacing: .055em; }
   .orbit-heading p span { width: 18px; }
   .orbit-heading h2 { font-size: 38px; }

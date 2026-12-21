@@ -1,5 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { STUDIO_PROJECTS } from '../../data/studioProjects';
+import { projectStack } from './projectStack';
+import { orbitGraduations } from './orbitGraduations';
 import { searchSkills } from './skillIndex';
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 import {
@@ -34,6 +37,47 @@ import {
   computeOrbitalDossierPlacement,
   DOSSIER_DESKTOP_WIDTH,
 } from '../../components/skills/SkillFocusCard';
+
+describe('Studio and Living Orbit', () => {
+  it('preserves the original stack labels and links only full matches and explicit aliases', () => {
+    assert.deepEqual(projectStack(' React 19, Tailwind, Vector DB, Unknown, , viem '), [
+      { label: 'React 19', skillId: 'react' },
+      { label: 'Tailwind', skillId: 'tailwindcss' },
+      { label: 'Vector DB', skillId: undefined },
+      { label: 'Unknown', skillId: undefined },
+      { label: 'viem', skillId: 'viem' },
+    ]);
+    assert.deepEqual(projectStack(''), []);
+  });
+
+  it('resolves every linked technology to a catalogue entry', () => {
+    const links = STUDIO_PROJECTS.flatMap(p => projectStack(p.metadata?.stack ?? ''))
+      .flatMap(entry => entry.skillId ? [entry.skillId] : []);
+    assert.ok(links.length > 0);
+    for (const id of links) assert.ok(SKILLS_DATA.some(skill => skill.id === id), id);
+  });
+
+  it('keeps ticks aligned with each orbit at different display aspect ratios', () => {
+    for (const spline of SPATIAL_SPLINES) {
+      assert.equal(orbitGraduations(spline, 0, 420, 20), '');
+      for (const [width, height] of [[1324, 526], [706, 650]]) {
+        const ticks = orbitGraduations(spline, width, height, 20).split('M').slice(1);
+        assert.equal(ticks.length, 19);
+        ticks.forEach((tick, index) => {
+          const [x, y, dx, dy] = tick.split(/[l ]/).map(Number);
+          const sample = evaluateOrbitAtArcLength(spline, (index + 1) / 20);
+          assert.ok(Math.abs(x - sample.x * 10) <= .051 && Math.abs(y - sample.y * 6.2) <= .051);
+          const px = dx * width / 1000;
+          const py = dy * height / 620;
+          const length = (index + 1) % 10 === 0 ? 10 : (index + 1) % 5 === 0 ? 6.5 : 3.5;
+          assert.ok(Math.abs(Math.hypot(px, py) - length) < .012);
+          const tangent = [sample.ny * width, -sample.nx * height];
+          assert.ok(Math.abs(px * tangent[0] + py * tangent[1]) / Math.hypot(...tangent) < .012);
+        });
+      }
+    }
+  });
+});
 
 describe('Living Orbit 2.2 — Full-Screen Star Sea & Advanced Kinetic Sculpture', () => {
   it('preserves all 88 canonical skills with zero duplicates', () => {

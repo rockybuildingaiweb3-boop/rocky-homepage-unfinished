@@ -8,6 +8,7 @@ import { StudioRenderer } from './StudioRenderer';
 import { StudioArrows } from './StudioArrows';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import './studio.css';
+import './engraving.css';
 import { StudioItem } from './StudioItem';
 import { StudioDetails } from './StudioDetails';
 import {
@@ -22,13 +23,16 @@ import {
   type TouchAxisLock,
 } from './studioLoopLogic';
 import type { StudioProject } from '../../types';
+import type { ProjectVisit } from '../../features/skills/projectStack';
 
 interface StudioSectionProps {
+  onExplore?: (visit: ProjectVisit) => void;
   projects?: StudioProject[];
 }
 
 export const StudioSection: React.FC<StudioSectionProps> = memo(({
   projects = STUDIO_PROJECTS,
+  onExplore,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -37,6 +41,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const imageRefs = useRef<(HTMLImageElement | null)[]>([]);
 
   const [currentActive, setCurrentActive] = useState<number>(-1);
+  const [restoreSkill, setRestoreSkill] = useState<string>();
+  const [language, setLanguage] = useState<'en' | 'zh-CN'>('en');
   const originRef = useRef(0);
   const currentActiveRef = useRef<number>(-1);
   currentActiveRef.current = currentActive;
@@ -147,6 +153,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   const openProject = useCallback((index: number) => {
     if (isDraggingRef.current || !projects[index]) return;
+    setRestoreSkill(undefined);
     if (currentActiveRef.current < 0) {
       originRef.current = index;
       revealItem(index);
@@ -160,6 +167,23 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     revealItem(originRef.current);
     setCurrentActive(-1);
   }, [revealItem]);
+
+  const exploreSkill = (skillId: string) => {
+    if (!onExplore) return;
+    handleCloseDetails();
+    onExplore({
+      title: projects[currentActive].title,
+      skillId,
+      reopen: () => {
+        const section = sectionRef.current;
+        if (!section) return;
+        const inset = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+        window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - inset, behavior: 'instant' });
+        openProject(currentActive);
+        setRestoreSkill(skillId);
+      },
+    });
+  };
 
   // Mouse and touch interaction handlers
   const handleDragStart = useCallback((clientX: number) => {
@@ -643,6 +667,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       </div>
       {projects[currentActive] && (
         <StudioDetails project={projects[currentActive]} index={currentActive} count={projects.length}
+          language={language} onLanguage={setLanguage}
+          onExplore={onExplore ? exploreSkill : undefined} restoreSkill={restoreSkill}
           onClose={handleCloseDetails} onSelect={openProject} />
       )}
     </section>

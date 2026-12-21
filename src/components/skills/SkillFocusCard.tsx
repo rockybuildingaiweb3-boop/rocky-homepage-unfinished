@@ -5,6 +5,7 @@ import { getRelatedSkillIds } from '../../features/skills/livingOrbitEngine';
 import { TechLogo } from './TechLogo';
 
 interface SkillFocusCardProps {
+  backToProject?: React.ReactNode;
   skill: SkillItem;
   onSelectSkill: (skillId: string) => void;
   onClose: () => void;
@@ -102,7 +103,7 @@ export function computeOrbitalDossierPlacement({
     (safeW >= 1120
       ? DOSSIER_DESKTOP_WIDTH
       : Math.max(300, Math.min(410, Math.floor(safeW * .39), safeW - edgeMarginX * 2)));
-  const panelHeight = Math.max(210, Math.min(410, customHeight ?? DOSSIER_ESTIMATED_HEIGHT));
+  const panelHeight = Math.max(210, Math.min(safeH - topMargin - bottomMargin, customHeight ?? DOSSIER_ESTIMATED_HEIGHT));
 
   const minX = edgeMarginX;
   const maxX = Math.max(minX, Math.round(safeW - panelWidth - edgeMarginX));
@@ -270,10 +271,11 @@ export function computeOrbitalDossierPlacement({
   return bestResult;
 }
 
-/** Borderless type plate shared by the constellation and the phone layout. */
+/** Technology entry shared by the constellation and the phone layout. */
 export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
-  ({ skill, onSelectSkill, onClose, widthPx, anchorSide, isMobileLayout }) => {
+  ({ skill, backToProject, onSelectSkill, onClose, widthPx, anchorSide, isMobileLayout }) => {
     const prefersReducedMotion = useReducedMotion();
+    const fromStudio = Boolean(backToProject);
     const close = useRef<HTMLButtonElement>(null);
     const category = SKILL_CATEGORIES.find(c => c.id === skill.categoryId);
     const tier = TIER_EDITORIAL_META[skill.tier];
@@ -289,16 +291,27 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
       const frame = requestAnimationFrame(() => {
         const panel = button.closest<HTMLElement>('.orbit-insight');
         if (!panel) return;
-        // The measured card can change sides during its entrance. The stage is stable.
+        // A project link starts a scroll to the entire chapter. Keep the same
+        // destination if everything fits, even while this panel changes sides.
+        const section = panel.closest<HTMLElement>('#skills');
+        const behavior = prefersReducedMotion ? 'instant' : 'smooth';
+        const map = panel.closest<HTMLElement>('.orbit-desktop, .orbit-mobile');
+        if (fromStudio && section && map) {
+          const mapBottom = map.getBoundingClientRect().bottom - section.getBoundingClientRect().top;
+          if (mapBottom <= window.innerHeight) {
+            section.scrollIntoView({ block: 'start', behavior });
+            return;
+          }
+        }
         const stage = panel.closest<HTMLElement>('.orbit-desktop');
         const area = stage && stage.clientHeight <= window.innerHeight - 96 ? stage : panel;
         const bounds = area.getBoundingClientRect();
         if (bounds.top < 80 || bounds.bottom > window.innerHeight) {
-          area.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion ? 'instant' : 'smooth' });
+          area.scrollIntoView({ block: fromStudio ? 'start' : 'nearest', behavior });
         }
       });
       return () => cancelAnimationFrame(frame);
-    }, [skill.id, prefersReducedMotion]);
+    }, [skill.id, prefersReducedMotion, fromStudio]);
 
     return (
       <motion.div key={skill.id} role="dialog" aria-modal="false"
@@ -309,15 +322,19 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
         transition={{ duration: .35, ease: [0.16, 1, 0.3, 1] }}
         style={{ width: widthPx, '--brand': skill.brandColor } as React.CSSProperties}>
         <header>
-          <span>{skill.categoryNumber} &nbsp;/&nbsp; {category?.title}</span>
+          {backToProject ?? <span>{skill.categoryNumber} &nbsp;/&nbsp; {category?.title}</span>}
           <button ref={close} type="button" className="orbit-round" onClick={onClose}
             aria-label="Close technology insight" title="Close (Esc)">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M3 17 17 3" /></svg>
           </button>
         </header>
-        <h3 id="orbit-name">
-          {isMobileLayout && <TechLogo id={skill.id} name={skill.name} size={38} />}
-          {skill.name}
+        <h3>
+          {isMobileLayout && (
+            <span aria-hidden="true" className="inline-flex shrink-0">
+              <TechLogo id={skill.id} name={skill.name} size={38} />
+            </span>
+          )}
+          <span id="orbit-name">{skill.name}</span>
         </h3>
         <div className={`orbit-tier ${tier.toneClass}`}>{tier.label}</div>
         <p id="orbit-description">{skill.insight}</p>

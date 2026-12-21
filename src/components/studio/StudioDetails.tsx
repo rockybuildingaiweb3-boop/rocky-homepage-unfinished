@@ -1,8 +1,17 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { projectStack } from '../../features/skills/projectStack';
 import type { StudioProject } from '../../types';
+import { ProjectEngraving } from './ProjectEngraving';
 import { StudioArrows } from './StudioArrows';
 
-interface StudioDetailsProps {
+interface LanguageProps {
+  language: 'en' | 'zh-CN';
+  onLanguage: (language: 'en' | 'zh-CN') => void;
+}
+
+interface StudioDetailsProps extends LanguageProps {
+  onExplore?: (skillId: string) => void;
+  restoreSkill?: string;
   project: StudioProject;
   index: number;
   count: number;
@@ -18,19 +27,19 @@ function ExternalMark() {
   );
 }
 
-function Journal({ readings }: { readings: NonNullable<StudioProject['readings']> }) {
-  const [language, setLanguage] = useState<'en' | 'zh-CN'>('en');
+function Journal({ readings, language, onLanguage }: LanguageProps & { readings: NonNullable<StudioProject['readings']> }) {
   return (
     <div className="journal-sheet" lang={language}>
       <div className="journal-masthead">
         <span lang="en">Rocky Blog</span>
         <div role="group" aria-label="Reading language">
           {(['en', 'zh-CN'] as const).map(locale => (
-            <button key={locale} lang={locale} type="button" onClick={() => setLanguage(locale)}
+            <button key={locale} lang={locale} type="button" onClick={() => onLanguage(locale)}
               aria-pressed={language === locale}>{locale === 'en' ? 'EN' : '中文'}</button>
           ))}
         </div>
       </div>
+      <ProjectEngraving id="rocky-blog" />
       <p>{language === 'en' ? 'Selected writing on GitHub' : '文章选读 · GitHub'}</p>
       {readings[language].map(({ title, href }) => (
         <a key={href} href={href} target="_blank" rel="noopener noreferrer">
@@ -41,7 +50,7 @@ function Journal({ readings }: { readings: NonNullable<StudioProject['readings']
   );
 }
 
-export function StudioDetails({ project, index, count, onClose, onSelect }: StudioDetailsProps) {
+export function StudioDetails({ project, index, count, onClose, onSelect, onExplore, restoreSkill, ...language }: StudioDetailsProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -61,10 +70,14 @@ export function StudioDetails({ project, index, count, onClose, onSelect }: Stud
 
   useLayoutEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
-    if (document.activeElement === document.body || document.activeElement === dialogRef.current) {
+    const origin = restoreSkill && contentRef.current?.querySelector<HTMLButtonElement>(`[data-tech="${restoreSkill}"]`);
+    if (origin) {
+      origin.focus({ preventScroll: true });
+      origin.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    } else if (document.activeElement === document.body || document.activeElement === dialogRef.current) {
       closeRef.current?.focus({ preventScroll: true });
     }
-  }, [project.id]);
+  }, [project.id, restoreSkill]);
 
   return (
     <dialog ref={dialogRef} className="project-dialog" aria-labelledby="project-heading"
@@ -101,7 +114,7 @@ export function StudioDetails({ project, index, count, onClose, onSelect }: Stud
                 {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
                 <img src={project.image} alt={`${project.title} cover`} draggable={false} />
               </picture>
-              {project.readings && <Journal readings={project.readings} />}
+              {project.readings ? <Journal readings={project.readings} {...language} /> : <ProjectEngraving id={project.id} />}
             </div>
             <div className="project-copy">
               <p className="studio-kicker">{project.year} {project.year && <span />} {project.category}</p>
@@ -109,7 +122,24 @@ export function StudioDetails({ project, index, count, onClose, onSelect }: Stud
               <p className="project-description">{project.details.description}</p>
               <dl>
                 <div><dt>Role</dt><dd>{project.roles.join(' · ')}</dd></div>
-                {project.metadata?.stack && <div><dt>Stack</dt><dd>{project.metadata.stack}</dd></div>}
+                {project.metadata?.stack && (
+                  <div>
+                    <dt>Stack</dt>
+                    <dd className="project-stack">
+                      {projectStack(project.metadata.stack).map(({ label, skillId }) => (
+                        skillId && onExplore ? (
+                          <button type="button" key={label} data-tech={skillId}
+                            aria-label={`Explore ${label} in Skills`} onClick={() => onExplore(skillId)}>
+                            {label}
+                            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true">
+                              <path d="M2 2l8 8M2 10h8V2" stroke="currentColor" strokeWidth="1.2" />
+                            </svg>
+                          </button>
+                        ) : <span key={label}>{label}</span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
               </dl>
               <div className="project-links">
                 {project.links?.map(({ link, text }) => (

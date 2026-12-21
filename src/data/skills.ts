@@ -75,7 +75,7 @@ export const SKILLS_DATA: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#3178C6",
-    insight: "Structural type soundness transforms refactoring from an anxiety-driven gamble into a deterministic mathematical operation.",
+    insight: "A project can have a cover without a reading list. TypeScript makes that difference explicit, so the gallery knows when it can offer essays.",
     tier: "core",
   },
   {
@@ -93,7 +93,7 @@ export const SKILLS_DATA: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#61DAFB",
-    insight: "I treat React less as a component library and more as a deterministic state machine for controlling how interfaces evolve over time.",
+    insight: "Pick a technology here. Its title, description and connections all change together because React renders them from a single selection.",
     tier: "core",
   },
   {
@@ -120,7 +120,7 @@ export const SKILLS_DATA: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#06B6D4",
-    insight: "Utility-first constraints prevent CSS specificity wars, allowing design tokens to scale predictably across massive codebases.",
+    insight: "A button needs a comfortable touch target and a visible focus ring. Tailwind makes those details easy to repeat across an interface.",
     tier: "professional",
   },
   {
@@ -174,7 +174,7 @@ export const SKILLS_DATA: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#049EF4",
-    insight: "Three.js bridges high-level scene graph ergonomics with WebGL, turning raw buffer geometries and matrices into intuitive spatial environments.",
+    insight: "A sound can become a field of light. In Three.js, a single change in volume can move thousands of points through a scene.",
     tier: "core",
   },
   {
@@ -273,7 +273,7 @@ export const SKILLS_DATA: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#5FA04E",
-    insight: "Non-blocking asynchronous I/O and libuv thread pooling allow high-concurrency event-driven network services to maintain minimal memory footprints.",
+    insight: "While one request waits for a file, Node.js can respond to another. That matters when several listeners join a live session at once.",
     tier: "core",
   },
   {
@@ -345,7 +345,7 @@ export const SKILLS_DATA: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#E10098",
-    insight: "Hierarchical field selection allows client views to fetch precisely the shape of data they need in a single network round-trip.",
+    insight: "An overview might need only the names of the agents. Open one node and a GraphQL query can ask for its recent activity and connections.",
     tier: "professional",
   },
   {
@@ -471,7 +471,7 @@ export const SKILLS_DATA: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#AA6746",
-    insight: "EVM bytecode execution demands paranoid security discipline, gas optimization, and reentrancy protection in immutable state environments.",
+    insight: "A trading screen can show a quote. A Solidity contract defines which conditions must hold for the trade to go through.",
     tier: "core",
   },
   {
@@ -480,7 +480,7 @@ export const SKILLS_DATA: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#1E293B",
-    insight: "Lightweight, tree-shakeable abstractions around Ethereum JSON-RPC provide pure TypeScript predictability for Web3 interactions.",
+    insight: "A balance starts as a value on a network. With viem, a TypeScript interface can read that value and format it in the units a visitor expects.",
     tier: "professional",
   },
   {
@@ -489,7 +489,7 @@ export const SKILLS_DATA: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#1A1B1F",
-    insight: "React hooks for Ethereum abstract complex wallet connection states, multicalls, and ENS resolution with clean reactive ergonomics.",
+    insight: "Connecting a wallet, switching networks and waiting for confirmation are different moments. wagmi gives React a way to respond to each one.",
     tier: "professional",
   },
   {

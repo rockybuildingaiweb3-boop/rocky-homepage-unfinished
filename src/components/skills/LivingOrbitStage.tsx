@@ -12,6 +12,7 @@ import {
   buildTrajectorySvgPath,
   getRelatedSkillIds,
 } from '../../features/skills/livingOrbitEngine';
+import { orbitGraduations } from '../../features/skills/orbitGraduations';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { TechLogo } from './TechLogo';
 import {
@@ -24,6 +25,7 @@ import { MobileLivingOrbit } from './MobileLivingOrbit';
 export { SkillIndex } from './SkillIndex';
 
 export interface LivingOrbitStageProps {
+  backToProject?: React.ReactNode;
   selectedCategoryId: string | null;
   focusedSkillId: string | null;
   hoveredSkillId: string | null;
@@ -128,6 +130,7 @@ const ORBIT_TRACER_SPECS: readonly {
  *   (continuous base path + animated luminous energy segment + 6 arc-length light tracers).
  */
 export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
+  backToProject,
   selectedCategoryId,
   focusedSkillId,
   hoveredSkillId,
@@ -367,11 +370,12 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
   // Pre-build SVG trajectory paths for Orbit A, Orbit B, and Orbit C
   const trajectoryPaths = useMemo(
     () =>
-      SPATIAL_SPLINES.map((orbit) => ({
+      isMobile ? [] : SPATIAL_SPLINES.map((orbit, index) => ({
         id: orbit.id,
         d: buildTrajectorySvgPath(orbit, 10, 6.2),
+        ticks: orbitGraduations(orbit, stageSize.width, stageSize.height, index === 0 ? 180 : 110),
       })),
-    []
+    [isMobile, stageSize]
   );
 
   const particleIndexById = useMemo(() => {
@@ -898,7 +902,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
               1
             )} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
             pathEl.setAttribute('d', d);
-            pathEl.style.opacity = focusId ? '0.86' : '0.52';
+            pathEl.style.opacity = focusId ? '0.96' : '0.78';
             if (glowEl) {
               glowEl.setAttribute('d', d);
               glowEl.style.opacity = focusId ? '0.11' : '0.06';
@@ -971,6 +975,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
   if (isMobile) {
     return (
       <MobileLivingOrbit
+        backToProject={backToProject}
         selectedCategoryId={selectedCategoryId}
         focusedSkillId={focusedSkillId}
         isMotionPaused={isMotionPaused}
@@ -1023,15 +1028,15 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
             {/* Orbit B: Kinetic Sweep gradient */}
             <linearGradient id="orbitKineticSweepGrad" x1="0%" y1="100%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="rgba(168, 85, 247, 0)" />
-              <stop offset="22%" stopColor="rgba(210, 188, 247, 0.3)" />
-              <stop offset="68%" stopColor="rgba(212, 178, 242, 0.36)" />
+              <stop offset="22%" stopColor="rgba(255, 217, 163, 0.48)" />
+              <stop offset="68%" stopColor="rgba(243, 209, 164, 0.46)" />
               <stop offset="100%" stopColor="rgba(139, 92, 246, 0)" />
             </linearGradient>
             {/* Orbit C: Deep Horizon gradient */}
             <linearGradient id="orbitDeepHorizonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="rgba(139, 92, 246, 0)" />
-              <stop offset="30%" stopColor="rgba(147, 51, 234, 0.09)" />
-              <stop offset="72%" stopColor="rgba(168, 85, 247, 0.11)" />
+              <stop offset="30%" stopColor="rgba(237, 203, 163, 0.4)" />
+              <stop offset="72%" stopColor="rgba(224, 204, 254, 0.42)" />
               <stop offset="100%" stopColor="rgba(139, 92, 246, 0)" />
             </linearGradient>
             {/* Luminous Pulse Segment Gradients */}
@@ -1058,6 +1063,10 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
               className="transition-opacity duration-700"
               style={{ opacity: focusedSkillId ? 0.14 : 0.85 }}
             >
+              {trajectoryPaths.map((tp, idx) => (
+                <path key={tp.id} d={tp.ticks} className="orbit-graduations" vectorEffect="non-scaling-stroke"
+                  fill="none" stroke="#ffdfab" strokeWidth=".9" opacity={idx === 0 ? .66 : .39} />
+              ))}
               {/* Part 1: Subtle Continuous Base Paths */}
               {trajectoryPaths.map((tp, idx) => (
                 <path
@@ -1072,7 +1081,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                       : 'url(#orbitDeepHorizonGrad)'
                   }
                   strokeWidth={idx === 0 ? '1.25' : idx === 1 ? '0.95' : '0.75'}
-                  strokeDasharray={idx === 2 ? '3 9' : idx === 1 ? '6 8' : undefined}
+                  vectorEffect="non-scaling-stroke"
                 />
               ))}
 
@@ -1181,7 +1190,9 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                     }}
                     fill="none"
                     stroke={`url(#${gradId})`}
-                    strokeWidth="1.05"
+                    className="orbit-connection"
+                    vectorEffect="non-scaling-stroke"
+                    strokeWidth="1.25"
                     strokeLinecap="round"
                     style={{ opacity: 0, transition: 'opacity 200ms ease-out' }}
                   />
@@ -1241,6 +1252,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
               data-orbit-skill={skill.id}
               data-satellite={Boolean(focusedSkillId && isRelated)}
               data-anchor-tier={anchorTier ?? undefined}
+              data-bezel={isFocused || (!selectedCategoryId && !focusedSkillId && isFeaturedAnchor)}
               onClick={(e) => {
                 e.stopPropagation();
                 if (isFocused) {
@@ -1265,7 +1277,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
             >
               {/* Authentic Floating Brand Mark with Restrained Orbital Selection Halo */}
               <div
-                className="relative flex items-center justify-center transition-transform duration-300 ease-out"
+                className="orbit-symbol relative flex items-center justify-center transition-transform duration-300 ease-out"
                 style={{
                   width: desktopSize,
                   height: desktopSize,
@@ -1282,25 +1294,6 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                     : `drop-shadow(0 4px 12px rgba(0,0,0,0.68)) drop-shadow(0 0 8px ${skill.brandColor}28)`,
                 }}
               >
-                {isFocused && (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -inset-4 rounded-full"
-                      style={{
-                        background: `radial-gradient(circle, ${skill.brandColor}26 0%, ${skill.brandColor}0a 52%, transparent 74%)`,
-                      }}
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -inset-2 rounded-full border"
-                      style={{
-                        borderColor: `${skill.brandColor}55`,
-                        boxShadow: `0 0 16px ${skill.brandColor}24`,
-                      }}
-                    />
-                  </>
-                )}
                 <TechLogo id={skill.id} name={skill.name} size={desktopSize} />
               </div>
 
@@ -1313,7 +1306,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
           );
         })}
 
-        {/* ─── 3. ORBITAL EDITORIAL 3.0 (BORDERLESS FLOATING ANNOTATION) ─── */}
+        {/* The technology entry follows the selected constellation. */}
         <AnimatePresence>
           {focusedSkill && dossierPlacement && (
             <motion.div
@@ -1354,6 +1347,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
               style={{ width: dossierPlacement.width }}
             >
               <SkillFocusCard
+                backToProject={backToProject}
                 skill={focusedSkill}
                 widthPx={dossierPlacement.width}
                 anchorSide={dossierPlacement.anchorSide}

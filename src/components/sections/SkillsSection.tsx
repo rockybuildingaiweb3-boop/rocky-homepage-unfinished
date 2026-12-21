@@ -1,5 +1,6 @@
 import React, { memo, useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
+import type { ProjectVisit } from '../../features/skills/projectStack';
 import { SkillsAtmosphere } from '../skills/SkillsAtmosphere';
 import { OrbitNavigation } from '../skills/OrbitNavigation';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
@@ -38,7 +39,13 @@ function useOrbitStage(requested: boolean) {
   return { sectionRef, stage, failed };
 }
 
-export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requested = false }) => {
+interface SkillsProps {
+  requested?: boolean;
+  visit?: ProjectVisit | null;
+  onEndVisit?: () => void;
+}
+
+export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, visit, onEndVisit }) => {
   const { sectionRef, stage, failed } = useOrbitStage(requested);
   const { prefersReducedMotion } = useDeviceCapabilities();
   const [active, setActive] = useState(false);
@@ -53,7 +60,29 @@ export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requeste
 
   const category = SKILL_CATEGORIES.find(item => item.id === selectedCategoryId);
 
+  useEffect(() => {
+    if (!visit) return;
+    const skill = SKILLS_DATA.find(item => item.id === visit.skillId);
+    if (!skill) return;
+    returnTarget.current = indexButton.current;
+    setHoveredSkillId(null);
+    setSelectedCategoryId(skill.categoryId);
+    setFocusedSkillId(skill.id);
+  }, [visit]);
+
+  const backToProject = visit && (
+    <button type="button" autoFocus={failed} className="orbit-return" onClick={() => {
+      returnTarget.current = null;
+      setSelectedCategoryId(null);
+      setHoveredSkillId(null);
+      setFocusedSkillId(null);
+      onEndVisit?.();
+      visit.reopen();
+    }}>← Back to {visit.title}</button>
+  );
+
   const handleClearSkillFocus = useCallback(() => {
+    onEndVisit?.();
     setFocusedSkillId(null);
     setHoveredSkillId(null);
     const target = returnTarget.current;
@@ -66,7 +95,7 @@ export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requeste
       button?.focus({ preventScroll: true });
       if (button?.matches(':focus-visible')) button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     });
-  }, [sectionRef]);
+  }, [sectionRef, onEndVisit]);
 
   useEffect(() => {
     if (!active || indexOpen) return;
@@ -81,10 +110,11 @@ export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requeste
 
   const handleSelectCategory = useCallback((categoryId: string | null) => {
     returnTarget.current = null;
+    onEndVisit?.();
     setSelectedCategoryId(categoryId);
     setFocusedSkillId(null);
     setHoveredSkillId(null);
-  }, []);
+  }, [onEndVisit]);
 
   const handleSelectSkill = useCallback((skillId: string) => {
     const skill = SKILLS_DATA.find((s) => s.id === skillId);
@@ -187,6 +217,7 @@ export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requeste
       <div className="orbit-exhibit">
         {stage ? (
           <stage.LivingOrbitStage
+            backToProject={backToProject}
             isMotionPaused={still || !active}
             selectedCategoryId={selectedCategoryId}
             focusedSkillId={focusedSkillId}
@@ -200,6 +231,7 @@ export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requeste
           <div className="orbit-placeholder flex flex-col items-center justify-center gap-4 px-5 text-center">
             {failed ? (
               <>
+                {backToProject}
                 <p role="status">The interactive orbit could not load.</p>
                 {/* A failed dynamic import can stay cached until a full reload. */}
                 <button type="button" className="cursor-pointer underline underline-offset-4" onClick={() => window.location.reload()}>

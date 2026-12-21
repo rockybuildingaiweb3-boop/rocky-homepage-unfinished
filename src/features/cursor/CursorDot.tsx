@@ -164,7 +164,7 @@ export const CursorDot: React.FC<CursorDotProps> = ({ isMobile = false, disabled
       corePos.current.y += easeInOutQuad(tCore) * (targetPos.current.y - corePos.current.y);
 
       // 2. Trailing chromatic halo follower (organic celestial lag)
-      const tAura = 0.18;
+      const tAura = modeRef.current === 'default' || modeRef.current === 'pointer' ? .18 : .48;
       auraPos.current.x += easeInOutQuad(tAura) * (targetPos.current.x - auraPos.current.x);
       auraPos.current.y += easeInOutQuad(tAura) * (targetPos.current.y - auraPos.current.y);
 
@@ -336,7 +336,7 @@ export const CursorDot: React.FC<CursorDotProps> = ({ isMobile = false, disabled
           style={{
             width: isDisabled ? 0 : isPointer || isView ? '20px' : isDragging ? '22px' : '15px',
             height: isDisabled ? 0 : isPointer || isView ? '20px' : isDragging ? '22px' : '15px',
-            opacity: isDisabled ? 0 : isPointer || isView ? 0.65 : isDragging ? 0.75 : 0.45,
+            opacity: isDisabled || hasLabel ? 0 : isPointer ? 0.65 : 0.45,
             background: 'radial-gradient(circle, rgba(168,85,247,0.95) 0%, rgba(139,92,246,0.5) 50%, transparent 80%)',
             filter: 'blur(2.5px)',
           }}
@@ -350,7 +350,7 @@ export const CursorDot: React.FC<CursorDotProps> = ({ isMobile = false, disabled
           style={{
             width: isDisabled ? 0 : isPointer || isView ? '26px' : isDragging ? '28px' : '19px',
             height: isDisabled ? 0 : isPointer || isView ? '26px' : isDragging ? '28px' : '19px',
-            opacity: isDisabled ? 0 : isPointer || isView ? 0.8 : isDragging ? 0.9 : 0.6,
+            opacity: isDisabled || hasLabel ? 0 : isPointer ? 0.8 : 0.6,
             background: 'radial-gradient(circle, rgba(216,180,254,0.98) 0%, rgba(168,85,247,0.7) 45%, rgba(99,102,241,0.3) 75%, transparent 100%)',
             filter: 'blur(1.8px)',
           }}
@@ -358,77 +358,54 @@ export const CursorDot: React.FC<CursorDotProps> = ({ isMobile = false, disabled
       </div>
 
       {/* Aura 光晕 (Chromatic Celestial Halo with Studio Contextual States) */}
-      <div data-cursor-layer="aura" ref={auraRef} className="fixed top-0 left-0 pointer-events-none z-[9998] will-change-transform">
+      <div data-cursor-layer="aura" data-label={hasLabel} ref={auraRef} className="fixed top-0 left-0 pointer-events-none z-[9998] will-change-transform">
         <div
           className="rounded-full -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-out flex items-center justify-center"
           style={{
             width: isDisabled
               ? 0
               : isView
-              ? '96px'
+              ? '74px'
               : isDragging
               ? '56px'
               : isDrag
-              ? '84px'
+              ? '74px'
               : isPointer
               ? '88px'
               : '58px',
             height: isDisabled
               ? 0
               : isView
-              ? '96px'
+              ? '74px'
               : isDragging
               ? '56px'
               : isDrag
-              ? '84px'
+              ? '74px'
               : isPointer
               ? '88px'
               : '58px',
             opacity: isDisabled ? 0 : 1,
-            background: isDragging
-              ? 'radial-gradient(circle, rgba(168,85,247,0.65) 0%, rgba(139,92,246,0.45) 45%, rgba(99,102,241,0.2) 100%)'
-              : isView
-              ? 'radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(216,180,254,0.5) 35%, rgba(168,85,247,0.3) 70%, transparent 100%)'
-              : isDrag
-              ? 'radial-gradient(circle, rgba(147,51,234,0.35) 0%, rgba(99,102,241,0.22) 50%, transparent 100%)'
+            background: hasLabel
+              ? 'linear-gradient(140deg, #5b3e4299, #171022cc)'
               : isPointer
               ? 'radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(216,180,254,0.55) 30%, rgba(168,85,247,0.35) 60%, transparent 100%)'
               : 'radial-gradient(circle, rgba(192,132,252,0.45) 0%, rgba(139,92,246,0.3) 40%, rgba(56,189,248,0.15) 70%, transparent 100%)',
-            boxShadow: isDragging
-              ? '0 0 45px 16px rgba(168,85,247,0.95), 0 0 80px 24px rgba(216,180,254,0.7)'
-              : isView
-              ? '0 0 42px 14px rgba(216,180,254,0.85), 0 0 70px 20px rgba(168,85,247,0.5)'
-              : isDrag
-              ? '0 0 28px 8px rgba(168,85,247,0.6), 0 0 50px 14px rgba(99,102,241,0.35)'
+            boxShadow: hasLabel
+              ? 'inset 0 0 0 4px #1b12283d, inset 0 0 0 5px #ffe6b780, 0 3px 22px #13062145'
               : isPointer
               ? '0 0 36px 10px rgba(192,132,252,0.85), 0 0 65px 18px rgba(147,51,234,0.45)'
               : '0 0 24px 6px rgba(168,85,247,0.55), 0 0 45px 12px rgba(99,102,241,0.3)',
-            border: isDragging
-              ? '2px solid rgba(255,255,255,0.95)'
-              : isView
-              ? '1.5px solid rgba(245,235,255,0.85)'
-              : isDrag
-              ? '1px solid rgba(216,180,254,0.6)'
+            border: hasLabel
+              ? '1px solid #ffdfa4'
               : isPointer
               ? '1.5px solid rgba(230,210,255,0.7)'
               : '1px solid rgba(255,255,255,0.3)',
             backdropFilter: isView || isDrag || isDragging ? 'blur(3px)' : 'none',
           }}
         >
-          {/* Contextual Typography inside aura */}
-          {isView && (
-            <span className="font-mono text-[10px] tracking-[0.24em] text-white uppercase select-none pointer-events-none drop-shadow-[0_0_8px_rgba(255,255,255,0.95)] font-semibold">
-              VIEW
-            </span>
-          )}
-          {isDrag && (
-            <span className="font-mono text-[9px] tracking-[0.2em] text-white/95 uppercase select-none pointer-events-none drop-shadow-[0_0_6px_rgba(216,180,254,0.9)] font-medium">
-              ↔ DRAG
-            </span>
-          )}
-          {isDragging && (
-            <span className="font-mono text-[9px] tracking-[0.2em] text-white uppercase select-none pointer-events-none drop-shadow-[0_0_8px_rgba(255,255,255,1)] font-bold">
-              GRIP
+          {hasLabel && (
+            <span aria-hidden="true" className="font-mono text-[10px] tracking-[.12em] text-[#fff1ce] whitespace-nowrap">
+              {isView ? 'VIEW ↗' : isDrag ? '↔ DRAG' : '↔'}
             </span>
           )}
         </div>

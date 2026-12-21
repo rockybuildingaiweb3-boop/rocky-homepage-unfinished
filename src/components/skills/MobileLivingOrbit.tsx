@@ -10,6 +10,7 @@ import { TechLogo } from './TechLogo';
 import { SkillFocusCard } from './SkillFocusCard';
 
 interface MobileLivingOrbitProps {
+  backToProject?: React.ReactNode;
   selectedCategoryId: string | null;
   focusedSkillId: string | null;
   isMotionPaused: boolean;
@@ -34,7 +35,7 @@ const MOBILE_ALL_SLOTS: readonly {
   // 4 Primary Featured Anchors (Level 1 — Dominant Focal Anchors, 48–52px)
   { x: 80, y: 23, size: 52, isFeatured: true, anchorTier: 'primary' }, // OpenAI
   { x: 20, y: 24, size: 50, isFeatured: true, anchorTier: 'primary' }, // TypeScript
-  { x: 50, y: 8.5, size: 48, isFeatured: true, anchorTier: 'primary' }, // React
+  { x: 50, y: 11.5, size: 48, isFeatured: true, anchorTier: 'primary' }, // React
   { x: 16, y: 63, size: 48, isFeatured: true, anchorTier: 'primary' }, // Three.js
   // 4 Secondary Featured Anchors (Level 2 — Supporting Focal Anchors, 38–40px)
   { x: 84, y: 55, size: 40, isFeatured: true, anchorTier: 'secondary' }, // LangGraph
@@ -74,6 +75,7 @@ const MOBILE_CATEGORY_SLOTS: readonly { x: number; y: number; size: number }[] =
  * MobileLivingOrbit — Dedicated Mobile Orbital Sculpture (< 768px)
  */
 export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
+  backToProject,
   selectedCategoryId,
   focusedSkillId,
   isMotionPaused,
@@ -151,6 +153,18 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
         onFocus={e => setKeyboardActive(e.target.matches(':focus-visible'))}
         onBlur={() => setKeyboardActive(false)}
       >
+        {!selectedCategoryId && (
+          <svg className="orbit-meridian" aria-hidden="true" viewBox="-180 -240 360 480" preserveAspectRatio="none" fill="none" stroke="currentColor">
+            <g transform="rotate(-31)">
+              <ellipse rx="115" ry="218" />
+              <ellipse rx="120" ry="223" pathLength="180" strokeDasharray=".16 .84" strokeWidth="3" opacity=".65" />
+              <ellipse rx="118" ry="221" pathLength="36" strokeDasharray=".05 .95" strokeWidth="9" />
+            </g>
+            <ellipse rx="169" ry="80" transform="rotate(-20)" />
+            <ellipse rx="163" ry="76" transform="rotate(-20)" strokeDasharray="1 6" />
+            <path d="M-151-150Q-116 3 161 136" strokeDasharray="4 5" />
+          </svg>
+        )}
         {positionedMobileNodes.map(({ skill, x, y, size, showLabel, anchorTier }, idx) => {
           const isPrimary = anchorTier === 'primary';
           const zPx = isPrimary ? 28 : showLabel ? 14 : -36;
@@ -158,12 +172,13 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
             <button key={skill.id} type="button" aria-label={`Inspect ${skill.name}`}
               onClick={e => { e.stopPropagation(); onSelectSkill(skill.id); }}
               data-orbit-skill={skill.id} data-featured={showLabel}
+              data-bezel={Boolean(anchorTier)} data-anchor-tier={anchorTier ?? undefined}
               style={{
                 left: `${x}%`, top: `${y}%`,
                 transform: `translate3d(-50%, -50%, ${zPx}px)`,
                 zIndex: isPrimary ? 30 : showLabel ? 22 : 14,
               }}>
-              <span className="orbit-floating" style={{
+              <span className="orbit-floating orbit-symbol" style={{
                 animationDelay: `${-idx * .55}s`,
                 filter: `drop-shadow(0 5px 10px #030014) drop-shadow(0 0 12px ${skill.brandColor}44)`,
               }}>
@@ -188,6 +203,7 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
             className="orbit-mobile-sheet"
           >
             <SkillFocusCard
+              backToProject={backToProject}
               skill={focusedSkill}
               isMobileLayout
               onSelectSkill={onSelectSkill}

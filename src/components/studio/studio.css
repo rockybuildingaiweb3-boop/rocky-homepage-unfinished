@@ -365,7 +365,9 @@
   min-height: 48px;
   background: #f5ddba;
   color: #201326;
-  border-radius: 99px;
+  border: 1px solid #f5ddba;
+  box-shadow: inset 0 0 0 3px #f5ddba, inset 0 0 0 4px #70443575;
+  clip-path: polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
   padding: 0 24px;
   text-decoration: none;
   text-transform: uppercase;
@@ -508,4 +510,26 @@
 @keyframes studio-unveil { from { opacity: 0; clip-path: inset(0 49%); } to { opacity: 1; clip-path: inset(0); } }
 @media (prefers-reduced-motion: reduce) {
   #studio *, #studio *::before, #studio *::after { animation: none !important; transition: none !important; }
+}
+
+/* A stationary pointer may enter the carousel while the garden scrolls away. */
+#root:has(#studio:hover) [data-cursor-layer=aura][data-label=false] > div,
+#root:has(#studio:hover) [data-cursor-layer]:not([data-cursor-layer=aura]) > div {
+  scale: .4;
+  filter: sepia(.8);
+}
+#root:has(#studio:hover) [data-cursor-layer=aura][data-label=false] { opacity: .48; }
+.project-stack { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: -7px; }
+.project-stack > * { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; }
+.project-stack button {
+  color: #f9d8a4;
+  text-decoration: underline;
+  text-decoration-color: #edcd9859;
+  text-underline-offset: 5px;
+}
+.project-stack button svg { transition: translate .35s var(--ease); }
+.project-stack button:is(:hover,:focus-visible) { color: var(--ivory); text-decoration-color: currentColor; }
+.project-stack button:is(:hover,:focus-visible) svg { translate: 2px 2px; }
+@media (pointer: coarse) {
+  .project-stack > * { min-height: 44px; }
 }

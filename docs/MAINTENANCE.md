@@ -44,13 +44,23 @@
 
 - [画廊样式](../src/components/studio/studio.css) 在宽度大于 1050 px 时完整展示三项，671–1050 px 展示两项，≤ 670 px 展示一项并露出相邻封面的边缘。星盘金针、下方刻度和范围计数器跟随当前画面。拖动、横向触控板和 Shift 加滚轮在停止后吸附到最近的一组。竖向滚轮交给页面。
 - 聚焦画廊后按左右键切组，Home 与 End 跳到首尾，Enter 打开本组首件作品。Tab 逐件聚焦时，屏幕外的作品会移入视口。聚焦某件作品后，左右键逐件切换，Enter 或空格打开。减少动态效果时直接写入最终位置，停止逐帧过渡。
-- [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。进入后先聚焦关闭按钮。左右键、前后按钮和横滑切换作品，中部可独立纵向滚动。关闭或按 Esc 回到原封面。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
+- [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。从封面进入后先聚焦关闭按钮，从技能展签返回时聚焦原技术名。左右键、前后按钮和横滑切换作品，中部可独立纵向滚动。关闭或按 Esc 回到原封面。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
 - [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。着色器按纹理原始比例居中裁切，与普通图片的 `object-fit: cover` 对齐。若发现封面空白，检查图片选源、纹理加载、DOM 透明度和布局同步，再看[着色器](../src/components/studio/shaders.ts)。
+
+[作品图案](../src/components/studio/ProjectEngraving.tsx) 按作品 ID 选择线稿，放在图片及 WebGL 纹理上方。[图案样式](../src/components/studio/engraving.css)分别控制封面、详情页与纸面水印。没有对应线稿的作品仍显示原图。Rocky Blog 印签按英文目录长度计数，修改 `readings` 时核对两种语言的条目是否对应。
+
+### 从作品查阅技术
+
+1. [技术匹配](../src/features/skills/projectStack.ts)按英文逗号拆分 `metadata.stack`，忽略大小写和两端空格，完整匹配技能名称。另有两个明确的别名，`React 19` 对应 `React`，`Tailwind` 对应 `Tailwind CSS`。未匹配的条目保留原文。新增别名时同步检查[映射与刻度测试](../src/features/skills/livingOrbitEngine.test.ts)。
+2. 从 Rocky Blog 切换到中文，点按带下划线的 React。作品窗口先释放滚动锁，[HomePage](../src/pages/HomePage.tsx) 再请求星图。沿关联项切到 React Three Fiber，点击展签左上方的返回按钮。确认回到中文目录、焦点落在 React，Esc 回到 Rocky Blog 封面。
+3. 用新会话拦截 `LivingOrbitStage` 脚本，重复上一步。加载失败时仍应能从文字列表返回作品。正常进入后，关闭展签或另选分类会结束这次跳转。
 
 ### Skills 与全局星场
 
 [SkillsSection](../src/components/sections/SkillsSection.tsx) 管理分类、悬停和聚焦。[分类栏](../src/components/skills/OrbitNavigation.tsx)支持左右键、Home 和 End，切换后自动将当前分类移入可视区域。Esc 优先关闭索引，回到星图后依次关闭详情、退出分类。
+
+[桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
 [技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配名称、ID 和分类。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
 
@@ -97,7 +107,7 @@
 
 当前数据契约是 8 类 × 11 项。改动名称、ID 或数量前，核对[标准名称与验证规则](../src/features/skills/validateSkills.ts)、轨道位置、移动端位置、关联 ID、两个验证脚本和[轨道测试](../src/features/skills/livingOrbitEngine.test.ts)。仅调整描述时，优先改对应条目的 `insight`。
 
-[SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 480 px 内或点击 Skills 导航时动态导入 LivingOrbitStage。加载期间按屏宽预留轨道高度。请求失败时保留技术名称列表并允许重新加载页面，避免浏览器沿用失败的模块缓存。生产预览时分别测试正常开场、跳过、直接跳转和拦截轨道脚本四条路径。
+[SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 480 px 内、点击 Skills 导航或选择作品里的技术链接时动态导入 LivingOrbitStage。加载期间按屏宽预留轨道高度。请求失败时保留技术名称列表并允许重新加载页面，避免浏览器沿用失败的模块缓存。生产预览时分别测试正常开场、跳过、直接跳转和拦截轨道脚本四条路径。
 
 图标根据注册表中的来源解析。`tech-stack-icons` 固定为 3.7.4，`package.json`、`bun.lock` 和 `package-lock.json` 三处一致。旧版 3.7.1 没有导出 `icons.json`，升级或切换安装环境时需核对该路径。当前分布为 tech-stack-icons 48、SVGL 5、Simple Icons 14、本地 SVG 21。[TechLogo](../src/components/skills/TechLogo.tsx) 还会调节视觉大小、暗部亮度并为 Kafka 选择深色版本。[Vite](../vite.config.ts) 在 JSON 转换之前按注册表选取包内的深色 SVG，缺少深色图时构建报错。图像以独立的 SVG 数据 URL 呈现，避免相同图案在星图与索引中重复使用时共享渐变 ID。变更后运行 `bun run validate:skills`、`bun run validate:icons` 和生产构建，检查轨道 gzip 大小、88 项的实际解码和深色背景对比。
 

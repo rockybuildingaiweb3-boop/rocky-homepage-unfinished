@@ -3,6 +3,7 @@ import { Navbar, Footer } from '../components/layout';
 import { HomeSection, StudioSection, SkillsSection } from '../components/sections';
 import { useScrollSpy } from '../features/scroll';
 import { getReducedMotionPreference } from '../hooks/useDeviceCapabilities';
+import type { ProjectVisit } from '../features/skills/projectStack';
 import type { SiteData } from '../types';
 
 interface HomePageProps {
@@ -12,6 +13,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true, onReplay }) => {
+  const [visit, setVisit] = useState<ProjectVisit | null>(null);
   const [skillsRequested, setSkillsRequested] = useState(false);
   const { activeSection } = useScrollSpy({
     sectionIds: ['home', 'studio', 'skills', 'contact'],
@@ -38,12 +40,20 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
     element.scrollIntoView({ behavior });
   }, []);
 
+  const exploreProjectSkill = useCallback((entry: ProjectVisit) => {
+    setVisit(entry);
+    setSkillsRequested(true);
+    // Wait for the native project dialog to release its scroll lock.
+    requestAnimationFrame(() => handleNavigate('skills'));
+  }, [handleNavigate]);
+  const endVisit = useCallback(() => setVisit(null), []);
+
   return (
     <main className="relative z-10 w-full overflow-x-hidden">
       <Navbar onNavigate={handleNavigate} activeSection={activeSection} visible={isHeroAwake} />
       <HomeSection onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
-      <StudioSection />
-      <SkillsSection requested={skillsRequested} />
+      <StudioSection onExplore={exploreProjectSkill} />
+      <SkillsSection requested={skillsRequested} visit={visit} onEndVisit={endVisit} />
       <Footer siteData={siteData} />
     </main>
   );

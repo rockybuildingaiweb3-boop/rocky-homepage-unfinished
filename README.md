@@ -18,8 +18,8 @@ The two Chinese guides distinguish current behavior from proposed changes. The s
 The site is organized as a single-page portfolio with four primary areas:
 
 - **Home** — an engraved gold dial settles behind the signature as the night sky gives way to a watercolor tulip garden.
-- **Studio** — a framed gallery with keyboard, drag and swipe navigation. Each work opens in a scrollable project view. Rocky Blog includes an English and Chinese reading index.
-- **Skills** — explore 88 technologies in a living orbit or search the index by name or discipline. Select a mark to read its entry and follow connections to other technologies.
+- **Studio** — a framed gallery with keyboard, drag and swipe navigation. Five engraved covers open into project views. Select an underlined technology in a project’s stack to inspect it in Skills. Rocky Blog includes an English and Chinese reading index.
+- **Skills** — explore 88 technologies in a living orbit or search the index by name or discipline. Select a mark to read its entry and follow connections. When you arrive from Studio, use the return link at the top of the entry to reopen the project at the original technology.
 - **Contact** — an email link with a copy action, a four-stroke signature seal, social links and a return to the garden.
 
 Global presentation systems include the custom cursor, ambient starfield, film-grain texture, navigation state, and optional background audio.

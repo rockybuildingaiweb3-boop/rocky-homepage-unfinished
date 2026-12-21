@@ -1,4 +1,5 @@
 import { forwardRef, memo } from 'react';
+import { ProjectEngraving } from './ProjectEngraving';
 import type { StudioProject } from '../../types';
 
 interface StudioItemProps {
@@ -36,12 +37,16 @@ export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
             draggable={false}
           />
         </picture>
-        <span className="work-frame" aria-hidden="true" />
+        <span className="work-frame" aria-hidden="true"><span /></span>
+        <ProjectEngraving id={project.id} />
         <span className="work-edition">
           <span>№ {String(index + 1).padStart(2, '0')}</span>
           {project.year && <span>{project.year}</span>}
         </span>
         <span className="work-caption">
+          {project.readings && (
+            <span className="work-ribbon">{String(project.readings.en.length).padStart(2, '0')} essays</span>
+          )}
           <span className="work-title">{project.title}</span>
           <span className="work-label">{project.details.summary || project.category}</span>
         </span>
