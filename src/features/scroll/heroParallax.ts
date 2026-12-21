@@ -7,6 +7,7 @@ export interface HeroParallaxMetrics {
   nebulaOffsetY: number;
   textParallaxY: number;
   dayToNightProgress: number;
+  inscriptionOpacity: number;
   heroOpacity: number;
   heroScale: number;
   heroBlurPx: number;
@@ -41,6 +42,9 @@ export function computeHeroParallaxMetrics(
     ? Math.min(1, Math.max(0, rawProgress))
     : 0;
 
+  // Short scrolls should leave the copy legible. Clear the plaque before the gold arc peaks.
+  const heroOpacity = Math.max(0, Math.min(1, (0.54 - dayToNightProgress) / 0.36));
+
   return {
     safeScrollY,
     bgParallaxY,
@@ -48,12 +52,16 @@ export function computeHeroParallaxMetrics(
     nebulaOffsetY: nebulaParallaxY - dayToNightProgress * 60,
     textParallaxY,
     dayToNightProgress,
-    heroOpacity: Math.max(0, 1 - dayToNightProgress * 1.35),
+    // The inscription occupies the space vacated by the scroll cue, then clears the gallery.
+    inscriptionOpacity: Math.max(0, Math.min(
+      1, (dayToNightProgress - 0.38) / 0.18, (0.92 - dayToNightProgress) / 0.22
+    )),
+    heroOpacity,
     heroScale: Math.max(0.94, 1 - dayToNightProgress * 0.08),
-    heroBlurPx: dayToNightProgress * 5,
+    heroBlurPx: (1 - heroOpacity) * 2.5,
     bgSaturate: Math.max(0.08, 1 - dayToNightProgress * 0.92),
     bgBrightness: Math.max(0.18, 1 - dayToNightProgress * 0.76),
-    bottomGradientOpacity: Math.max(0.4, dayToNightProgress),
+    bottomGradientOpacity: Math.min(1, 0.4 + dayToNightProgress * 1.2),
     sectionBackgroundColor: dayToNightProgress > 0.45 ? '#06040f' : '#ebe8e1',
   };
 }

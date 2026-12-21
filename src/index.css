@@ -124,7 +124,6 @@ button { font: inherit; }
   .botanical-sunlight-shift,
   .botanical-mote-drift,
   .botanical-petal-shadow,
-  .hero-cta-border-sweep,
   .footer-pen-arrival,
   .rb-logo-sweep-beam,
   .rb-logo-converge,
@@ -184,16 +183,6 @@ button { font: inherit; }
 
 .diamond-core-pulse {
   animation: diamond-core-glow 4.5s ease-in-out infinite;
-}
-
-/* ── CTA Magnetic Flowing Border Sheen ─────────────────────────────────── */
-@keyframes cta-border-flow {
-  0% { transform: translate(-50%, -50%) rotate(0deg); }
-  100% { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-.hero-cta-border-sweep {
-  animation: cta-border-flow 6.5s linear infinite;
 }
 
 /* ── Botanical Garden Sunlight, Canopy Shadow & Pollen Motes ───────────── */
@@ -256,7 +245,6 @@ button { font: inherit; }
 .hero-offscreen-paused .diamond-core-pulse,
 .hero-offscreen-paused .botanical-sunlight-shift,
 .hero-offscreen-paused .botanical-petal-shadow,
-.hero-offscreen-paused .botanical-mote-drift,
-.hero-offscreen-paused .hero-cta-border-sweep {
+.hero-offscreen-paused .botanical-mote-drift {
   animation-play-state: paused !important;
 }

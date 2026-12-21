@@ -28,9 +28,11 @@
 
 首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 采集区块位置，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
-进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚箭头、桌面和手机菜单四个入口。
+进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单四个入口。
 
-首页的花园、光环、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。从日景转入夜景的进度以 0.85 倍视口高度为基准。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
+[GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、侧边展签、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起边注。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 只在首页传入 `crest`，其余章节沿用原有刻度。调整签名大小时要同时检查窄屏角花与开场笔迹。
+
+首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 18% 保持文字清晰，54% 时隐藏前景，56% 至 70% 让幕间题签完整显现，92% 时退场。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
 
 ### Studio 作品画廊
 

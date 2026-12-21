@@ -67,6 +67,24 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
     assert.equal(pastHero.bottomGradientOpacity, 1);
   });
 
+  it('shows the garden inscription only between Home and Studio', () => {
+    for (const height of [568, 844, 900]) {
+      const at = (phase: number) => computeHeroParallaxMetrics(phase * height * 0.85, height);
+      assert.equal(at(0).inscriptionOpacity, 0);
+      assert.equal(at(0.15).heroOpacity, 1);
+      assert.equal(at(0.15).heroBlurPx, 0);
+      assert.equal(at(0.35).inscriptionOpacity, 0);
+      assert.ok(at(0.45).inscriptionOpacity > 0 && at(0.45).inscriptionOpacity < 1);
+      assert.equal(at(0.6).inscriptionOpacity, 1);
+      assert.equal(at(0.6).heroOpacity, 0);
+      assert.equal(at(0.6).bottomGradientOpacity, 1);
+      assert.ok(at(0.8).inscriptionOpacity > 0 && at(0.8).inscriptionOpacity < 1);
+      assert.equal(at(0.95).inscriptionOpacity, 0);
+      assert.equal(at(1.2).inscriptionOpacity, 0);
+    }
+    assert.equal(computeHeroParallaxMetrics(NaN, 0).inscriptionOpacity, 0);
+  });
+
   it('resolves active navigation section from IntersectionObserver snapshots & scroll boundaries', () => {
     const sectionIds = ['home', 'studio', 'skills', 'contact'] as const;
     const baseSnapshots = [

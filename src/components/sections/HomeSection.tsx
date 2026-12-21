@@ -2,7 +2,7 @@ import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import './garden.css';
 import { SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
 import { CelestialDial } from '../ceremony/CelestialDial';
-import { NebulaBackground } from './NebulaBackground';
+import { GardenPlate, TulipEngraving } from './GardenPlate';
 import {
   computeHeroMouseParallax,
   computeHeroParallaxMetrics,
@@ -55,6 +55,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   const foregroundRef = useRef<HTMLDivElement>(null);
   const bottomGradientRef = useRef<HTMLDivElement>(null);
   const titlePlaneRef = useRef<HTMLDivElement>(null);
+  const dialRef = useRef<HTMLDivElement>(null);
   const signaturePlaneRef = useRef<HTMLDivElement>(null);
   const studioCtaRef = useRef<HTMLButtonElement>(null);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -94,7 +95,8 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
       sectionEl.style.backgroundColor = m.sectionBackgroundColor;
       sectionEl.style.setProperty('--garden-light', String(1 - m.dayToNightProgress));
-      sectionEl.style.setProperty('--nebula-parallax-y', `${m.nebulaOffsetY}px`);
+      sectionEl.style.setProperty('--inscription', String(m.inscriptionOpacity));
+      sectionEl.style.setProperty('--sky-y', `${m.nebulaOffsetY}px`);
 
       if (bgLayerRef.current) {
         bgLayerRef.current.style.transform = `translate3d(0, ${m.bgParallaxY}px, 0)`;
@@ -104,7 +106,8 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       if (foregroundRef.current) {
         foregroundRef.current.style.transform = `translate3d(0, ${m.textParallaxY}px, 0) scale(${m.heroScale})`;
         foregroundRef.current.style.opacity = String(m.heroOpacity);
-        foregroundRef.current.style.filter = `blur(${m.heroBlurPx}px)`;
+        foregroundRef.current.style.filter = m.heroBlurPx ? `blur(${m.heroBlurPx}px)` : 'none';
+        foregroundRef.current.style.visibility = m.heroOpacity === 0 ? 'hidden' : 'visible';
       }
 
       if (bottomGradientRef.current) {
@@ -126,7 +129,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       ([entry]) => {
         const wasIntersecting = isIntersecting;
         isIntersecting = entry.isIntersecting;
-        setIsHeroInView(entry.isIntersecting);
+        setIsHeroInView(isIntersecting && !document.hidden);
         if (isIntersecting || wasIntersecting) {
           applyHeroParallax(true);
         }
@@ -136,6 +139,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     observer.observe(sectionEl);
 
     const handleVisibilityChange = () => {
+      setIsHeroInView(isIntersecting && !document.hidden);
       if (document.visibilityState === 'visible' && isIntersecting) {
         applyHeroParallax(true);
       } else if (document.visibilityState === 'hidden' && rafId !== null) {
@@ -193,6 +197,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     // Sample geometry once per pointer/viewport change, never during inertial settling.
     let rectDirty = true;
     let buttonRect: DOMRect | undefined;
+    const dial = dialRef.current;
     let pullX = 0;
     let pullY = 0;
 
@@ -213,6 +218,13 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       const btn = studioCtaRef.current;
       if (btn && pointerActive && rectDirty) {
         buttonRect = btn.getBoundingClientRect();
+        if (dial) {
+          const rect = dial.getBoundingClientRect();
+          const dx = targetX - rect.left - rect.width / 2;
+          const dy = targetY - rect.top - rect.height / 2;
+          dial.style.setProperty('--gleam-angle', `${Math.atan2(dy, dx)}rad`);
+          dial.style.setProperty('--gleam', String(Math.max(0, 1 - Math.hypot(dx, dy) / (rect.width * 1.65))));
+        }
         rectDirty = false;
       }
       const vw = window.innerWidth || 1440;
@@ -330,6 +342,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
     const handlePointerLeave = () => {
       pointerActive = false;
+      dial?.style.removeProperty('--gleam');
       scheduleTick();
     };
 
@@ -350,6 +363,8 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       sectionEl.style.removeProperty('--nebula-my');
       sectionEl.removeEventListener('pointermove', handlePointerMove);
       sectionEl.removeEventListener('pointerleave', handlePointerLeave);
+      dial?.style.removeProperty('--gleam');
+      dial?.style.removeProperty('--gleam-angle');
       resetMagneticStyles();
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
@@ -483,6 +498,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       </div>
 
       <div className="garden-paper" aria-hidden="true" />
+      <GardenPlate />
       <div className="garden-starlight" aria-hidden="true">
         <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
           <g fill="none" stroke="currentColor" strokeWidth=".85">
@@ -500,12 +516,24 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         ))}
       </div>
 
-      {/* Mid-Near Layer: Restraint Botanical Pollen / Dew Motes near blooms (9 organic motes) */}
+      {/* Sunlit pollen and diffuse dew at two focal distances. */}
       <div
         ref={motesLayerRef}
         className="absolute inset-0 pointer-events-none select-none z-[5] overflow-hidden will-change-transform"
         aria-hidden="true"
       >
+        {BOTANICAL_MOTES.map((mote) => (
+          <i
+            key={`pollen-${mote.id}`}
+            className="garden-pollen botanical-mote-drift"
+            style={{
+              right: mote.left,
+              top: `calc(${mote.top} - 8%)`,
+              ['--mote-duration' as string]: mote.duration,
+              ['--mote-delay' as string]: mote.delay,
+            }}
+          />
+        ))}
         {BOTANICAL_MOTES.map((mote) => (
           <span
             key={mote.id}
@@ -527,10 +555,11 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       <div ref={foregroundRef} className="garden-foreground">
         <div className="garden-composition">
           <div className="garden-seal">
-            <NebulaBackground nebulaReady={isAwake} />
-            <div className="garden-dial"><CelestialDial /></div>
+            <TulipEngraving />
+            <div ref={dialRef} className="garden-dial"><CelestialDial crest /></div>
+            <TulipEngraving />
             <div ref={signaturePlaneRef} className="garden-signature">
-              <svg viewBox="0 0 1150 360" fill="none" stroke="currentColor" strokeWidth="5"
+              <svg viewBox="0 0 1150 360" fill="none" stroke="currentColor" strokeWidth="5.6"
                 strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {SIGNATURE_STROKE_DEFS.map(({ id, pathD }) => <path key={id} d={pathD} />)}
               </svg>
@@ -545,8 +574,9 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
             <span>Creative technologist</span> <em>&amp;</em> <span>Frontend developer</span>
           </p>
           <div className="garden-motto">
-            <p lang="zh-Hans">写有呼吸的代码，造看得见光的界面。</p>
-            <p>Code with breath <span aria-hidden="true">✦</span> Interfaces that see light</p>
+            <p lang="zh-Hans"><span>写有呼吸的代码，造看得见光的界面。</span></p>
+            <i className="garden-ruby" aria-hidden="true" />
+            <p>Code with breath <span aria-hidden="true">·</span> Interfaces that see light</p>
           </div>
           <div className="garden-action">
             <button
@@ -566,55 +596,15 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
                 transform: isCtaPressed
                   ? 'translate3d(var(--cta-tx, 0px), var(--cta-ty, 0px), 0) scale(0.965)'
                   : isCtaHovered
-                  ? 'translate3d(var(--cta-tx, 0px), var(--cta-ty, 0px), 0) scale(1.025)'
+                  ? 'translate3d(var(--cta-tx, 0px), var(--cta-ty, 0px), 0) scale(1.012)'
                   : 'translate3d(var(--cta-tx, 0px), var(--cta-ty, 0px), 0) scale(1)',
               }}
-              className="garden-enter group clickable"
+              className="garden-enter clickable"
               onPointerCancel={() => setIsCtaPressed(false)}
               aria-label="Enter the Studio"
             >
-              {/* Flowing conic border shimmer rim */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-full p-[1px] opacity-65 group-hover:opacity-100 transition-opacity duration-300"
-                style={{
-                  WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                  WebkitMaskComposite: 'xor',
-                  maskComposite: 'exclude',
-                }}
-              >
-                <span
-                  className="hero-cta-border-sweep absolute left-1/2 top-1/2 w-[260px] h-[260px]"
-                  style={{
-                    background:
-                      'conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.85) 38deg, rgba(216,180,254,0.65) 75deg, transparent 130deg, transparent 360deg)',
-                  }}
-                />
-              </span>
-
-              {/* Cursor-tracked radial hover luminance */}
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 rounded-full transition-opacity duration-300 ${
-                  isCtaHovered ? 'opacity-100' : 'opacity-0'
-                }`}
-                style={{
-                  background:
-                    'radial-gradient(110px circle at var(--cta-spot-x, 50%) var(--cta-spot-y, 50%), rgba(243, 232, 255, 0.28), transparent 70%)',
-                }}
-              />
-
-              {/* Inner label cluster with subtle counter-pull */}
-              <span
-                className="relative z-10 inline-flex items-center gap-3 pointer-events-none will-change-transform"
-                style={{
-                  transform:
-                    'translate3d(var(--cta-ix, 0px), var(--cta-iy, 0px), 0)',
-                }}
-              >
-                <svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true">
-                  <path fill="#ffe4ac" d="M8 0Q9 9 16 10Q9 11 8 20Q7 11 0 10Q7 9 8 0Z" />
-                </svg>
+              <span className="garden-inlay" aria-hidden="true" />
+              <span className="garden-label">
                 <span>Enter the studio</span>
                 <svg width="30" height="14" viewBox="0 0 30 14" aria-hidden="true">
                   <path d="M1 7h27m-6-6 6 6-6 6" stroke="currentColor" fill="none" />
@@ -634,8 +624,10 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
           )}
           <button type="button" className="garden-scroll" onClick={handleScrollCueClick} aria-label="Scroll down to explore Studio">
             <span>Scroll to explore</span>
-            <svg viewBox="0 0 18 24" width="18" height="24" aria-hidden="true">
-              <path d="M9 1v21m-7-7 7 7 7-7" stroke="currentColor" fill="none" />
+            <svg viewBox="0 0 18 52" width="18" height="52" aria-hidden="true">
+              <path d="M9 0V28L16 38L9 48L2 38L9 28" stroke="currentColor" fill="none" />
+              <path d="M9 29Q9 37 14 38Q9 39 9 47Q9 39 4 38Q9 37 9 29Z" fill="currentColor" />
+              <circle cx="9" cy="51" r="1" fill="currentColor" />
             </svg>
           </button>
           <button type="button" className="garden-contact" onClick={() => onNavigate?.('contact')} aria-label="Contact Rocky for collaboration">
@@ -647,17 +639,16 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         </div>
       </div>
 
-      {/* Bottom Seamless Veil into Deep Cosmos */}
-      <div
-        ref={bottomGradientRef}
-        className="absolute bottom-0 left-0 right-0 h-36 sm:h-48 pointer-events-none z-[4] transition-opacity duration-300"
-        style={{
-          background:
-            'linear-gradient(to bottom, transparent, #030014)',
-          opacity: 0.4,
-        }}
-        aria-hidden="true"
-      />
+      <div ref={bottomGradientRef} className="garden-veil" aria-hidden="true" />
+      <svg className="garden-interlude" viewBox="0 0 400 52" fill="none" aria-hidden="true">
+        <defs><path id="garden-arc" d="M4 17 Q200 62 396 17" /></defs>
+        <path d="M8 25 Q200 70 392 25" stroke="currentColor" opacity=".5" strokeWidth=".7" />
+        <text fill="currentColor" textAnchor="middle">
+          <textPath href="#garden-arc" startOffset="26%">I · THE GARDEN</textPath>
+          <textPath href="#garden-arc" startOffset="78%">II · SELECTED WORKS</textPath>
+        </text>
+        <path d="M200 14Q201 31 211 32Q201 33 200 48Q199 33 189 32Q199 31 200 14Z" fill="currentColor" />
+      </svg>
     </section>
   );
 });
