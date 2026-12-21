@@ -330,7 +330,7 @@ export const CursorDot: React.FC<CursorDotProps> = ({ isMobile = false, disabled
   return (
     <>
       {/* Trail 2 - 最远拖尾 (Ethereal Violet Stardust Comet Tail) */}
-      <div ref={trail2Ref} className="fixed top-0 left-0 pointer-events-none z-[9997] will-change-transform">
+      <div data-cursor-layer="trail2" ref={trail2Ref} className="fixed top-0 left-0 pointer-events-none z-[9997] will-change-transform">
         <div
           className="rounded-full -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-out"
           style={{
@@ -344,7 +344,7 @@ export const CursorDot: React.FC<CursorDotProps> = ({ isMobile = false, disabled
       </div>
 
       {/* Trail 1 - 近拖尾 (Luminous Purple Core Stardust Particle) */}
-      <div ref={trail1Ref} className="fixed top-0 left-0 pointer-events-none z-[9998] will-change-transform">
+      <div data-cursor-layer="trail1" ref={trail1Ref} className="fixed top-0 left-0 pointer-events-none z-[9998] will-change-transform">
         <div
           className="rounded-full -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-out"
           style={{
@@ -358,7 +358,7 @@ export const CursorDot: React.FC<CursorDotProps> = ({ isMobile = false, disabled
       </div>
 
       {/* Aura 光晕 (Chromatic Celestial Halo with Studio Contextual States) */}
-      <div ref={auraRef} className="fixed top-0 left-0 pointer-events-none z-[9998] will-change-transform">
+      <div data-cursor-layer="aura" ref={auraRef} className="fixed top-0 left-0 pointer-events-none z-[9998] will-change-transform">
         <div
           className="rounded-full -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-out flex items-center justify-center"
           style={{
@@ -435,7 +435,7 @@ export const CursorDot: React.FC<CursorDotProps> = ({ isMobile = false, disabled
       </div>
 
       {/* Core 核心 (Luminous Diamond Point) */}
-      <div ref={coreRef} className="fixed top-0 left-0 pointer-events-none z-[9999] will-change-transform">
+      <div data-cursor-layer="core" ref={coreRef} className="fixed top-0 left-0 pointer-events-none z-[9999] will-change-transform">
         <div
           className="rounded-full transition-all duration-200 ease-out -translate-x-1/2 -translate-y-1/2"
           style={{

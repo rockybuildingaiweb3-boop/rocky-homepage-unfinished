@@ -1,6 +1,6 @@
 import React, { memo, useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
+import { SKILLS_DATA } from '../../data/skills';
 import {
   LIVING_ORBIT_PARTICLES,
   SPATIAL_SPLINES,
@@ -21,28 +21,18 @@ import {
   DossierPlacementResult,
 } from './SkillFocusCard';
 import { MobileLivingOrbit } from './MobileLivingOrbit';
+export { SkillIndex } from './SkillIndex';
 
 export interface LivingOrbitStageProps {
   selectedCategoryId: string | null;
   focusedSkillId: string | null;
   hoveredSkillId: string | null;
-  onSelectCategory: (categoryId: string | null) => void;
+  isMotionPaused: boolean;
   onSelectSkill: (skillId: string) => void;
   onClearSkillFocus: () => void;
   onHoverSkill: (skillId: string) => void;
   onLeaveSkill: () => void;
 }
-
-const EDITORIAL_CATEGORY_LABELS: Record<string, string> = {
-  frontend: 'Frontend',
-  graphics: 'Spatial & 3D',
-  backend: 'Backend',
-  data: 'Data & Infra',
-  web3: 'Web3',
-  models: 'AI Models',
-  agents: 'AI Agents',
-  rag: 'RAG & Vector',
-};
 
 interface ParticleAnimState {
   x: number;
@@ -73,7 +63,7 @@ const ORBIT_TRACER_SPECS: readonly {
     speedSign: 1,
     speedRate: 0.032,
     radius: 2.3,
-    coreColor: '#F3E8FF',
+    coreColor: '#ffebc3',
     glowColor: 'rgba(216, 180, 254, 0.75)',
   },
   {
@@ -82,7 +72,7 @@ const ORBIT_TRACER_SPECS: readonly {
     speedSign: 1,
     speedRate: 0.032,
     radius: 1.8,
-    coreColor: '#E9D5FF',
+    coreColor: '#ffdf9c',
     glowColor: 'rgba(192, 132, 252, 0.65)',
   },
   // Orbit B — Kinetic Sweep (2 counter-flowing tracers)
@@ -128,8 +118,8 @@ const ORBIT_TRACER_SPECS: readonly {
 /**
  * LivingOrbitStage — LIVING ORBIT 2.2 (Expansive 2.5D Orbital Kinetic Sculpture)
  *
- * - Wide architectural stage (`width: min(94vw, 1800px)`, `height: clamp(680px, 72vh, 780px)`)
- *   with CSS 3D `perspective: 1100px` and `transform-style: preserve-3d`.
+ * - Wide architectural stage (`width: min(92vw, 1800px)`, responsive height)
+ *   with CSS 3D `perspective: 1120px` and `transform-style: preserve-3d`.
  * - Two-Level Featured Anchor Hierarchy:
  *   • 4 Primary Featured Anchors (80–88px: OpenAI, TypeScript, React, Three.js)
  *   • 4 Secondary Featured Anchors (58–66px: LangGraph, PostgreSQL, FastAPI, Solidity)
@@ -141,7 +131,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
   selectedCategoryId,
   focusedSkillId,
   hoveredSkillId,
-  onSelectCategory,
+  isMotionPaused,
   onSelectSkill,
   onClearSkillFocus,
   onHoverSkill,
@@ -167,7 +157,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
   const orbitPulseRefs = useRef<(SVGPathElement | null)[]>([]);
   const orbitTracerGroupRefs = useRef<(SVGGElement | null)[]>([]);
 
-  const [isMotionPaused, setIsMotionPaused] = useState(false);
+  const requestFrame = useRef<(() => void) | null>(null);
   const [measuredPanelHeight, setMeasuredPanelHeight] = useState<number>(DOSSIER_ESTIMATED_HEIGHT);
 
   // Pre-compute related sets outside the 60fps loop to avoid per-frame allocations
@@ -200,6 +190,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
       focusedRelSet: focusedRelSetMemo,
       hoveredRelSet: hoveredRelSetMemo,
     };
+    requestFrame.current?.();
   }, [
     selectedCategoryId,
     focusedSkillId,
@@ -279,7 +270,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
       }
     });
 
-    const netMap = computeFocusedNetworkPositions(focusedSkillId, currentSnapshot);
+    const netMap = computeFocusedNetworkPositions(focusedSkillId, currentSnapshot, stageSize.width);
     const selectedPos = netMap.get(focusedSkillId) ?? { x: 50, y: 50 };
     const relPositions: { x: number; y: number }[] = [];
     const relIds = getRelatedSkillIds(focusedSkillId).slice(0, 5);
@@ -350,6 +341,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
       dossierSvgRectRef.current = null;
       editorialPctRectRef.current = null;
     }
+    requestFrame.current?.();
   }, [focusedNetworkMap, dossierPlacement, stageSize]);
 
   // Active skill (focused takes priority over hovered)
@@ -362,14 +354,6 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
   const focusedSkill = useMemo(
     () => (focusedSkillId ? SKILLS_DATA.find((s) => s.id === focusedSkillId) || null : null),
     [focusedSkillId]
-  );
-
-  const selectedCategory = useMemo(
-    () =>
-      selectedCategoryId
-        ? SKILL_CATEGORIES.find((c) => c.id === selectedCategoryId) || null
-        : null,
-    [selectedCategoryId]
   );
 
   // Highlight 3–5 explicitly mapped related technologies
@@ -397,7 +381,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
   }, []);
 
   const handleStageMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!stageRef.current) return;
+    if (!stageRef.current || stateRef.current.isMotionPaused) return;
     const rect = stageRef.current.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
       stageBoundsRef.current = { width: rect.width, height: rect.height };
@@ -452,10 +436,6 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
         : null;
     resizeObserver?.observe(stageEl);
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     let rafId: number | null = null;
     let isInViewport = true;
     let isDocumentVisible = typeof document !== 'undefined' ? !document.hidden : true;
@@ -486,13 +466,14 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
       } = stateRef.current;
 
       // Smooth global parallax interpolation
-      const ptrLerp = 1 - Math.exp(-4.5 * dt);
+      if (paused) handleStageMouseLeave();
+      const ptrLerp = paused ? 1 : 1 - Math.exp(-4.5 * dt);
       pointerCurrentRef.current.x +=
         (pointerTargetRef.current.x - pointerCurrentRef.current.x) * ptrLerp;
       pointerCurrentRef.current.y +=
         (pointerTargetRef.current.y - pointerCurrentRef.current.y) * ptrLerp;
 
-      if (!prefersReducedMotion && !paused) {
+      if (!paused) {
         breathTimeSec += dt;
         // Focus Dilation:
         // When a skill is focused, slow the orbital universe down gently (0.22x)
@@ -508,15 +489,16 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
       }
 
       const focusDt = Math.min(0.14, rawDt);
-      const posLerp = focusId
+      const posLerp = paused ? 1 : focusId
         ? 1 - Math.exp(-13.5 * focusDt)
         : 1 - Math.exp(-7.2 * dt);
-      const opacityLerp = focusId
+      const opacityLerp = paused ? 1 : focusId
         ? 1 - Math.exp(-15.0 * focusDt)
         : 1 - Math.exp(-10.5 * dt);
       const cursor = cursorStagePosRef.current;
       const { width: stageW, height: stageH } = stageBoundsRef.current;
       const isCompactDesktop = stageW < 1160;
+      const fit = Math.min(1, Math.max(.72, stageW / 1240), stageH / 645);
 
       // Update 3-part SVG Trajectory Luminous Segments & Arc-Length Light Tracers
       if (!catId) {
@@ -567,12 +549,12 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
 
         // Multi-harmonic organic floating per logo
         const gentleBobY =
-          prefersReducedMotion || paused
+          paused
             ? 0
             : Math.sin(breathTimeSec * p.floatFreq + p.oscillationPhase) * 0.62 +
               Math.cos(breathTimeSec * (p.floatFreq * 0.57) + p.secondaryPhase) * 0.24;
         const gentleBobX =
-          prefersReducedMotion || paused
+          paused
             ? 0
             : Math.cos(breathTimeSec * (p.floatFreq * 0.82) + p.oscillationPhase) * 0.38 +
               Math.sin(breathTimeSec * (p.floatFreq * 0.51) + p.secondaryPhase) * 0.18;
@@ -600,17 +582,18 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
               p.categoryFormationPos.y +
               gentleBobY +
               pointerCurrentRef.current.y * p.categoryFormationPos.depth * 0.82;
+            if (stageW < 1000 && p.categoryFormationPos.x > 85) targetY -= 5;
             targetDepth = p.categoryFormationPos.depth;
             targetZPx = p.categoryFormationPos.zPx;
             targetScale = p.categoryFormationPos.scale;
-            targetOpacity = focusId ? 0.21 : 1.0;
+            targetOpacity = focusId ? 0.1 : 1.0;
           } else if (p.isFeaturedAnchor) {
             targetX = p.recessedPos.x + gentleBobX * 0.25;
             targetY = p.recessedPos.y + gentleBobY * 0.25;
             targetDepth = 0.52;
             targetZPx = depthToZPx(targetDepth);
             targetScale = 0.64;
-            targetOpacity = focusId ? 0.13 : 0.06;
+            targetOpacity = 0.045;
           } else {
             targetX = p.recessedPos.x;
             targetY = p.recessedPos.y;
@@ -691,11 +674,11 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
           } else {
             if (!catId) {
               if (p.isFeaturedAnchor) {
-                targetOpacity = p.anchorTier === 'primary' ? 0.22 : 0.17;
+                targetOpacity = p.anchorTier === 'primary' ? 0.13 : 0.09;
               } else {
                 targetOpacity =
                   targetOpacity > 0.05
-                    ? Math.max(0.09, Math.min(0.15, targetOpacity * 0.16))
+                    ? Math.max(0.04, Math.min(0.09, targetOpacity * 0.12))
                     : 0;
               }
             }
@@ -717,12 +700,20 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
             targetScale *= 1.12;
             targetZPx += 36;
             targetOpacity = 1.0;
-          } else if (hoveredRelSet?.has(p.skill.id)) {
+          } else if (hoveredRelSet?.has(p.skill.id) && targetOpacity > 0.05) {
             targetScale *= 1.05;
             targetZPx += 18;
             targetOpacity = Math.max(targetOpacity, 0.93);
           } else if (targetOpacity > 0.05) {
             targetOpacity *= 0.64;
+          }
+        }
+
+        // Leave breathing room around the instrument and protect the top track from the rail.
+        if (!focusId) {
+          targetScale *= fit * (catId ? .94 : p.isFeaturedAnchor ? .85 : .78);
+          if (!catId && !p.isFeaturedAnchor && hoverId !== p.skill.id && !hoveredRelSet?.has(p.skill.id)) {
+            targetOpacity *= .78;
           }
         }
 
@@ -804,7 +795,15 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
             2
           )}px, ${st.zPx.toFixed(1)}px) translate(-50%, -50%) scale(${st.scale.toFixed(3)})`;
           el.style.opacity = st.opacity.toFixed(3);
-          el.style.pointerEvents = st.opacity > 0.24 ? 'auto' : 'none';
+          // Compensate the caption for the mark's scale without resizing text on every frame.
+          const label = el.lastElementChild;
+          if (label instanceof HTMLSpanElement) {
+            const counterScale = 1 / Math.max(st.scale, .6);
+            label.style.transform = `scale(${counterScale.toFixed(2)})`;
+          }
+          const interactive = st.opacity > 0.24;
+          el.style.pointerEvents = interactive ? 'auto' : 'none';
+          if (el.tabIndex !== (interactive ? 0 : -1)) el.tabIndex = interactive ? 0 : -1;
           el.style.visibility = st.opacity > 0.02 ? 'visible' : 'hidden';
 
           // Dynamic depth-coherent zIndex ordering
@@ -899,7 +898,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
               1
             )} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
             pathEl.setAttribute('d', d);
-            pathEl.style.opacity = focusId ? '0.48' : '0.26';
+            pathEl.style.opacity = focusId ? '0.86' : '0.52';
             if (glowEl) {
               glowEl.setAttribute('d', d);
               glowEl.style.opacity = focusId ? '0.11' : '0.06';
@@ -917,7 +916,8 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
         }
       }
 
-      rafId = requestAnimationFrame(tick);
+      // During a pause only discrete changes (pointer focus, selection, resize) need a frame.
+      rafId = paused ? null : requestAnimationFrame(tick);
     };
 
     const startLoopIfEligible = () => {
@@ -927,6 +927,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
       }
     };
 
+    requestFrame.current = startLoopIfEligible;
     const viewportObserver =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
@@ -960,101 +961,34 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      requestFrame.current = null;
       resizeObserver?.disconnect();
       viewportObserver?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [isMobile, particleIndexById]);
+  }, [isMobile, particleIndexById, handleStageMouseLeave]);
 
   if (isMobile) {
     return (
       <MobileLivingOrbit
         selectedCategoryId={selectedCategoryId}
         focusedSkillId={focusedSkillId}
-        onSelectCategory={onSelectCategory}
+        isMotionPaused={isMotionPaused}
         onSelectSkill={onSelectSkill}
         onClearSkillFocus={onClearSkillFocus}
       />
     );
   }
 
+  // The gold leader ends at the near corner of the typeset rule.
+  const anchor = focusedSkillId ? focusedNetworkMap.get(focusedSkillId) : null;
+  const endX = dossierPlacement
+    ? (dossierPlacement.left + (dossierPlacement.anchorSide === 'left' ? dossierPlacement.width : 0)) * 1000 / stageSize.width
+    : 0;
+  const endY = dossierPlacement ? dossierPlacement.top * 620 / stageSize.height : 0;
+
   return (
-    <div className="w-[min(94vw,1800px)] max-w-[1800px] mx-auto px-2 sm:px-4 lg:px-6 flex flex-col items-center">
-      {/* ─── 1. SUBTLE EDITORIAL TYPOGRAPHIC CATEGORY NAVIGATION ─── */}
-      <nav
-        className="relative z-30 flex flex-wrap items-center justify-center gap-x-3.5 xl:gap-x-5 gap-y-1.5 py-1.5 mb-2 border-b border-white/[0.06] px-3"
-        role="tablist"
-        aria-label="Technology disciplines"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={selectedCategoryId === null}
-          onClick={() => onSelectCategory(null)}
-          className={`relative py-1 font-mono text-[10.5px] tracking-[0.2em] uppercase transition-colors duration-200 cursor-pointer ${
-            selectedCategoryId === null
-              ? 'text-white after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-[7px] after:h-[1.5px] after:bg-purple-400 after:shadow-[0_0_10px_rgba(168,85,247,0.8)]'
-              : 'text-white/40 hover:text-white/80'
-          }`}
-        >
-          All
-        </button>
-
-        {SKILL_CATEGORIES.map((cat) => {
-          const isSelected = selectedCategoryId === cat.id;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => onSelectCategory(isSelected ? null : cat.id)}
-              className={`relative py-1 font-mono text-[10.5px] tracking-[0.16em] uppercase transition-colors duration-200 cursor-pointer ${
-                isSelected
-                  ? 'text-white after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-[7px] after:h-[1.5px] after:bg-purple-400 after:shadow-[0_0_10px_rgba(168,85,247,0.8)]'
-                  : 'text-white/40 hover:text-white/80'
-              }`}
-            >
-              <span className="text-purple-300/45 mr-1 text-[9.5px]">{cat.number}</span>
-              <span>{EDITORIAL_CATEGORY_LABELS[cat.id] || cat.title}</span>
-            </button>
-          );
-        })}
-
-        {/* Discreet icon-only motion toggle */}
-        <button
-          type="button"
-          onClick={() => setIsMotionPaused((prev) => !prev)}
-          aria-label={isMotionPaused ? 'Resume orbital motion' : 'Pause orbital motion'}
-          title={isMotionPaused ? 'Resume motion' : 'Pause motion'}
-          className="ml-1 w-5 h-5 flex items-center justify-center rounded-full text-[9px] text-white/30 hover:text-white/75 transition-colors cursor-pointer"
-        >
-          {isMotionPaused ? '▶' : '❚❚'}
-        </button>
-      </nav>
-
-      {/* Subtle Category Subtitle & Return to All Action when Filtering */}
-      {selectedCategory && (
-        <div className="relative z-30 flex items-center gap-3 mb-1 text-xs text-white/60">
-          <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-purple-200/80">
-            {selectedCategory.number} · {selectedCategory.title}
-          </span>
-          <span aria-hidden="true" className="text-white/25">
-            ·
-          </span>
-          <span className="hidden sm:inline text-[11px] text-white/50">
-            {selectedCategory.subtitle}
-          </span>
-          <button
-            type="button"
-            onClick={() => onSelectCategory(null)}
-            className="ml-1 font-mono text-[10px] tracking-[0.14em] uppercase text-purple-300/80 hover:text-white transition-colors cursor-pointer underline underline-offset-4 decoration-purple-400/40"
-          >
-            ← Return to All
-          </button>
-        </div>
-      )}
-
+    <div className="orbit-desktop">
       {/* ─── 2. EXPANSIVE 2.5D ORBITAL KINETIC SCULPTURE STAGE ─── */}
       <div
         ref={stageRef}
@@ -1065,7 +999,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
         }}
         className="relative w-full select-none overflow-visible"
         style={{
-          height: 'clamp(680px, 72vh, 780px)',
+          height: 'var(--canvas-height)',
           perspective: `${STAGE_PERSPECTIVE_PX}px`,
           transformStyle: 'preserve-3d',
         }}
@@ -1081,16 +1015,16 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
             {/* Orbit A: Inner Celestial Flow gradient */}
             <linearGradient id="orbitInnerCelestialGrad" x1="12%" y1="78%" x2="88%" y2="18%">
               <stop offset="0%" stopColor="rgba(192, 132, 252, 0)" />
-              <stop offset="18%" stopColor="rgba(216, 180, 254, 0.16)" />
-              <stop offset="52%" stopColor="rgba(233, 213, 255, 0.22)" />
-              <stop offset="84%" stopColor="rgba(192, 132, 252, 0.15)" />
+              <stop offset="18%" stopColor="rgba(244, 203, 158, 0.43)" />
+              <stop offset="52%" stopColor="rgba(247, 220, 169, 0.46)" />
+              <stop offset="84%" stopColor="rgba(230, 198, 156, 0.36)" />
               <stop offset="100%" stopColor="rgba(168, 85, 247, 0)" />
             </linearGradient>
             {/* Orbit B: Kinetic Sweep gradient */}
             <linearGradient id="orbitKineticSweepGrad" x1="0%" y1="100%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="rgba(168, 85, 247, 0)" />
-              <stop offset="22%" stopColor="rgba(168, 85, 247, 0.13)" />
-              <stop offset="68%" stopColor="rgba(192, 132, 252, 0.17)" />
+              <stop offset="22%" stopColor="rgba(210, 188, 247, 0.3)" />
+              <stop offset="68%" stopColor="rgba(212, 178, 242, 0.36)" />
               <stop offset="100%" stopColor="rgba(139, 92, 246, 0)" />
             </linearGradient>
             {/* Orbit C: Deep Horizon gradient */}
@@ -1194,6 +1128,14 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
             </g>
           )}
 
+          {anchor && (
+            <g key={focusedSkillId} className="orbit-leader">
+              <path d={`M${anchor.x * 10} ${anchor.y * 6.2} Q${(anchor.x * 10 + endX) / 2} ${endY} ${endX} ${endY}`}
+                pathLength={1} fill="none" stroke="currentColor" />
+              <path d={`M${endX} ${endY - 6} l3 6 -3 6 -3 -6Z`} fill="currentColor" />
+            </g>
+          )}
+
           {/* Selective Relationship Filaments (Continuous brand-tinted curved Bézier hairlines) */}
           {activeSkill &&
             activeRelatedIds.map((relId, idx) => {
@@ -1215,7 +1157,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                       y2="100"
                     >
                       <stop offset="0%" stopColor={activeSkill.brandColor} stopOpacity={0.82} />
-                      <stop offset="52%" stopColor="#E9D5FF" stopOpacity={0.56} />
+                      <stop offset="52%" stopColor="#ffe2af" stopOpacity={0.86} />
                       <stop offset="100%" stopColor={dstColor} stopOpacity={0.78} />
                     </linearGradient>
                   </defs>
@@ -1270,7 +1212,6 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
           // - In default ALL view, only the 8 Featured Technology Anchors (4 Primary + 4 Secondary) display quiet captions
           // - Moving orbit technologies reveal labels only on hover, focus, related highlight, or category filter
           const showLabel =
-            isFocused ||
             isHovered ||
             isRelated ||
             isSelectedCatMember ||
@@ -1297,6 +1238,8 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
               type="button"
               aria-label={`${skill.name} (${tier} tier)`}
               aria-pressed={isFocused}
+              data-orbit-skill={skill.id}
+              data-satellite={Boolean(focusedSkillId && isRelated)}
               data-anchor-tier={anchorTier ?? undefined}
               onClick={(e) => {
                 e.stopPropagation();
@@ -1306,9 +1249,9 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                   onSelectSkill(skill.id);
                 }
               }}
-              onMouseEnter={() => onHoverSkill(skill.id)}
+              onMouseEnter={() => { if (!focusedSkillId) onHoverSkill(skill.id); }}
               onMouseLeave={onLeaveSkill}
-              onFocus={() => onHoverSkill(skill.id)}
+              onFocus={e => { if (e.currentTarget.matches(':focus-visible')) onHoverSkill(skill.id); }}
               onBlur={onLeaveSkill}
               className="group absolute left-0 top-0 flex flex-col items-center justify-center cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/70 rounded-xl"
               style={{
@@ -1361,23 +1304,8 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                 <TechLogo id={skill.id} name={skill.name} size={desktopSize} />
               </div>
 
-              {/* Refined Typographic Label (Omitted while focused so Dossier owns the title) */}
-              {!isFocused && (
-                <span
-                  className={`mt-1.5 font-mono whitespace-nowrap pointer-events-none transition-opacity duration-200 ${
-                    isHovered
-                      ? 'text-[10.5px] font-medium tracking-[0.14em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.98)] opacity-100'
-                      : isRelated
-                      ? 'text-[10px] font-medium tracking-[0.13em] text-purple-100/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.98)] opacity-100'
-                      : isSelectedCatMember
-                      ? 'text-[10px] tracking-[0.12em] text-white/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] opacity-95'
-                      : showLabel && isPrimaryAnchor
-                      ? 'text-[10px] font-medium tracking-[0.15em] uppercase text-white/85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] opacity-95 group-hover:text-white'
-                      : showLabel
-                      ? 'text-[9.5px] tracking-[0.13em] uppercase text-white/68 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] opacity-90 group-hover:text-white'
-                      : 'text-[9.5px] tracking-[0.12em] text-white/0 opacity-0'
-                  }`}
-                >
+              {showLabel && !isFocused && (
+                <span className="orbit-mark-name" data-anchor={!selectedCategoryId && isFeaturedAnchor && !isRelated}>
                   {skill.name}
                 </span>
               )}
@@ -1419,7 +1347,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                     }
               }
               transition={{
-                duration: prefersReducedMotion ? 0.12 : 0.24,
+                duration: prefersReducedMotion ? 0 : 0.36,
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="absolute left-0 top-0 z-[72] pointer-events-auto"

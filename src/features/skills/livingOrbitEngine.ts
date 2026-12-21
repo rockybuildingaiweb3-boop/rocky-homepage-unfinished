@@ -997,7 +997,8 @@ export const ORBITAL_RIBBONS = SPATIAL_SPLINES;
  */
 export function computeFocusedNetworkPositions(
   focusedSkillId: string,
-  currentPositions: Map<string, { x: number; y: number; isVisible: boolean }>
+  currentPositions: Map<string, { x: number; y: number; isVisible: boolean }>,
+  stageWidth = Infinity,
 ): Map<string, { x: number; y: number }> {
   const result = new Map<string, { x: number; y: number }>();
   const focusedCurrent = currentPositions.get(focusedSkillId);
@@ -1019,6 +1020,12 @@ export function computeFocusedNetworkPositions(
     const angle = Math.abs(pDx) < 0.5 && Math.abs(pDy) < 0.5 ? Math.PI * 0.72 : Math.atan2(pDy, pDx);
     anchorX = Math.max(16, Math.min(84, 50 + Math.cos(angle) * 20.5));
     anchorY = Math.max(16, Math.min(80, 43.5 + Math.sin(angle) * 22.0));
+  }
+
+  // A narrow stage needs one flank for the caption. Move a central mark
+  // before arranging its satellites so the whole constellation follows it.
+  if (stageWidth < 1000) {
+    anchorX = anchorX < 50 ? Math.min(35, anchorX) : Math.max(65, anchorX);
   }
 
   const placedPoints: { x: number; y: number }[] = [{ x: anchorX, y: anchorY }];

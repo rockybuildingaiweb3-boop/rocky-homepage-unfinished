@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { searchSkills } from './skillIndex';
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 import {
   LIVING_ORBIT_PARTICLES,
@@ -550,3 +551,42 @@ describe('Living Orbit 2.2 — Full-Screen Star Sea & Advanced Kinetic Sculpture
 });
 
 
+
+describe('Skill index', () => {
+  it('lists every canonical skill once, in its own discipline, including hidden orbit entries', () => {
+    const groups = searchSkills('  ');
+    assert.equal(groups.length, SKILL_CATEGORIES.length);
+    assert.deepEqual(groups.flatMap(group => group.skills).map(s => s.id).sort(),
+      SKILLS_DATA.map(s => s.id).sort());
+    for (const { category, skills } of groups) {
+      assert.ok(skills.every(s => s.categoryId === category.id));
+      assert.deepEqual(searchSkills(category.label).find(g => g.category.id === category.id)?.skills, skills);
+    }
+  });
+
+  it('matches IDs and ignores case, spaces and punctuation without turning unmatched queries into All', () => {
+    const names = (q: string) => searchSkills(q).flatMap(g => g.skills).map(s => s.name);
+    assert.deepEqual(names(' nEXt js '), ['Next.js']);
+    assert.deepEqual(names('erc4337'), ['ERC-4337']);
+    assert.deepEqual(names('r3f'), ['React Three Fiber']);
+    assert.deepEqual(names('..'), []);
+    assert.deepEqual(names('unknown'), []);
+    for (const skill of SKILLS_DATA) assert.ok(names(skill.name).includes(skill.name));
+  });
+});
+
+describe('Tablet focus layout', () => {
+  it('keeps lower central marks clear of the annotation at the desktop breakpoint', () => {
+    for (const { skill, categoryFormationPos: spot } of LIVING_ORBIT_PARTICLES) {
+      const positions = new Map([[skill.id, { ...spot, isVisible: true }]]);
+      const network = computeFocusedNetworkPositions(skill.id, positions, 707);
+      const selectedPos = network.get(skill.id)!;
+      network.delete(skill.id);
+      const panel = computeOrbitalDossierPlacement({
+        stageWidth: 707, stageHeight: 650, selectedPos,
+        relatedPositions: [...network.values()], panelHeight: 350,
+      });
+      assert.equal(panel.selectedOverlap, 0, skill.name);
+    }
+  });
+});

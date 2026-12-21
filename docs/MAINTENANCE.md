@@ -44,12 +44,16 @@
 
 ### Skills 与全局星场
 
-[SkillsSection](../src/components/sections/SkillsSection.tsx) 管理分类、悬停和聚焦。Esc 先清除技能焦点，再退出分类。行星背景来自 [SkillsAtmosphere](../src/components/skills/SkillsAtmosphere.tsx) 内的静音循环视频，星点由独立的全局组件绘制。
+[SkillsSection](../src/components/sections/SkillsSection.tsx) 管理分类、悬停和聚焦。[分类栏](../src/components/skills/OrbitNavigation.tsx)支持左右键、Home 和 End，切换后自动将当前分类移入可视区域。Esc 优先关闭索引，回到星图后依次关闭详情、退出分类。
+
+[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配名称、ID 和分类。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
+
+[行星背景](../src/components/skills/SkillsAtmosphere.tsx)在页面隐藏、离开视口、打开索引或手动暂停时停止播放。减少动态效果或视频失败时展示 [WebP 静帧](../public/videos/skills-still.webp)，来自原片约 2.25 秒。替换视频后同步更新静帧。[样式](../src/components/skills/observatory.css)的 `--canvas-height` 同时控制加载占位、星盘和实际轨道。
 
 | 条件 | 实现与约束 |
 | --- | --- |
 | ≥ 768 px | [LivingOrbitStage](../src/components/skills/LivingOrbitStage.tsx) 使用[轨道引擎](../src/features/skills/livingOrbitEngine.ts)的三条轨迹。All 模式有 8 个固定主次图标和 26 个移动位置，分类模式每组 11 个。可暂停轨道 |
-| < 768 px | [MobileLivingOrbit](../src/components/skills/MobileLivingOrbit.tsx) 单独排列 8 个固定图标和 6 个轮换图标。默认每 4.8 秒换一组，选中分类、聚焦或减少动态效果时停止轮换 |
+| < 768 px | [MobileLivingOrbit](../src/components/skills/MobileLivingOrbit.tsx) 单独排列 8 个固定图标和 6 个轮换图标。默认每 4.8 秒换一组，选中分类、键盘聚焦、查看详情、暂停、离屏或减少动态效果时停止轮换 |
 | 全局背景 | [ParticleBackground](../src/components/ui/ParticleBackground.tsx) 负责计算、WebGL、Canvas 2D 回退及页面可见性。普通模式 5,500 颗星，Skills 混合值达到 0.86 时切到外围 800 颗星。此判断独立于 Studio 的 GPU 分级 |
 
 在开发者工具中检查 `.particle-background` 的 `data-renderer`、`data-particle-mode`、`data-active-stars`、`data-motion-paused`。先停在首页，再把 Skills 移至视口中央，等过渡完成。导航高亮和星场切换依据不同，切换时刻可以有差异。
@@ -83,7 +87,7 @@
 
 [SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 480 px 内或点击 Skills 导航时动态导入 LivingOrbitStage。加载期间按屏宽预留轨道高度。请求失败时保留技术名称列表并允许重新加载页面，避免浏览器沿用失败的模块缓存。生产预览时分别测试正常开场、跳过、直接跳转和拦截轨道脚本四条路径。
 
-图标根据注册表中的来源解析。当前分布为 tech-stack-icons 48、SVGL 5、Simple Icons 14、本地 SVG 21。[TechLogo](../src/components/skills/TechLogo.tsx) 还会调节视觉大小、暗部亮度并为 Kafka 选择深色版本。变更后运行 `bun run validate:skills`、`bun run validate:icons`，再在深色背景上检查实际效果。
+图标根据注册表中的来源解析。当前分布为 tech-stack-icons 48、SVGL 5、Simple Icons 14、本地 SVG 21。[TechLogo](../src/components/skills/TechLogo.tsx) 还会调节视觉大小、暗部亮度并为 Kafka 选择深色版本。[Vite](../vite.config.ts) 在 JSON 转换之前按注册表选取包内的深色 SVG，缺少深色图时构建报错。图像以独立的 SVG 数据 URL 呈现，避免相同图案在星图与索引中重复使用时共享渐变 ID。变更后运行 `bun run validate:skills`、`bun run validate:icons` 和生产构建，检查轨道 gzip 大小、88 项的实际解码和深色背景对比。
 
 <a id="release"></a>
 

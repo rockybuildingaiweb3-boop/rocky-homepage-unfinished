@@ -19,7 +19,7 @@ The site is organized as a single-page portfolio with four primary areas:
 
 - **Home** — a cinematic opening sequence, botanical hero artwork, personal identity, and section navigation.
 - **Studio** — a framed gallery with keyboard, drag and swipe navigation. Each work opens in a scrollable project view. Rocky Blog includes an English and Chinese reading index.
-- **Skills** — a categorized living-orbit visualization of the technologies and tools used across the work.
+- **Skills** — explore 88 technologies in a living orbit or search the index by name or discipline. Select a mark to read its entry and follow connections to other technologies.
 - **Contact** — social links, contact information, availability metadata, and a return-to-top interaction.
 
 Global presentation systems include the custom cursor, ambient starfield, film-grain texture, navigation state, and optional background audio.
@@ -139,7 +139,7 @@ The validation scripts check the Skills and icon registries in addition to the u
 - `src/components/layout/GlobalShell.tsx` hosts persistent visual systems and the opening loader.
 - `src/pages/HomePage.tsx` composes the Navbar, Home, Studio, Skills, and Footer areas.
 - [Opening styles](src/components/ceremony/ceremony.css) and [Home styles](src/components/sections/garden.css) share [the dial](src/components/ceremony/CelestialDial.tsx) and [signature paths](src/components/ceremony/signatureGeometry.ts).
-- Skills keeps its section and atmosphere mounted. Opening and Home can render before the orbit and its icon library load. In a production preview, check that `LivingOrbitStage` is requested when navigating to Skills or approaching the section.
+- Skills keeps its section and atmosphere mounted. Opening and Home can render before the orbit and [searchable index](src/components/skills/SkillIndex.tsx) load. In a production preview, check that `LivingOrbitStage` is requested when navigating to Skills or approaching the section.
 - [Studio](src/components/studio/StudioSection.tsx) uses measured groups of three, two or one work. Test Home, End, Tab, Enter, arrow keys, Esc and the reduced-motion path. Keep [project links and readings](src/data/studioProjects.ts) aligned with their actual destinations.
 - `src/data/` contains project and Skills datasets plus availability metadata. Hero copy, social destinations and email also live in components. See the [editing map](docs/MAINTENANCE.md#content).
 - `src/features/` contains reusable feature logic that should remain independent of presentation where practical.
@@ -147,6 +147,8 @@ The validation scripts check the Skills and icon registries in addition to the u
 ## Assets
 
 Static assets are served from `public/` and referenced by URL paths such as `/assets/imgs/...` and `/videos/...`. Before replacing or removing an asset, inspect both direct references and dynamic lookup paths. Keep image fallbacks and theme-specific icon variants when they are still used by the UI.
+
+The Skills build reads the public SVG catalog from [Tech Stack Icons](https://www.npmjs.com/package/tech-stack-icons) by Eugenio Ciccale (MIT). [Vite](vite.config.ts) keeps the dark variant of each registered package icon. Register new keys in [iconResolver.ts](src/components/skills/iconResolver.ts). The planet still comes from the existing `skills-bg.webm` film and is used when motion is reduced or playback fails.
 
 ## Development Notes
 

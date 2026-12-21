@@ -1,6 +1,16 @@
 import React, { memo } from 'react';
-import StackIcon from 'tech-stack-icons';
+import catalog from 'tech-stack-icons/icons.json' with { type: 'json' };
 import { resolveSkillIcon } from './iconResolver';
+
+const markUrls = new Map<string, string>();
+function stackMarkUrl(key: string): string {
+  const cached = markUrls.get(key);
+  if (cached) return cached;
+  const svg = catalog[key as keyof typeof catalog].svg.dark;
+  const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  markUrls.set(key, url);
+  return url;
+}
 
 export interface TechLogoProps {
   id: string;
@@ -97,6 +107,7 @@ export const OPTICAL_MASS_MULTIPLIER: Record<string, number> = {
  * native SVG paths use dark slate, charcoal, or low-luminance strokes on `#030014`.
  */
 const DARK_SUBSTRATE_FILTER_OVERRIDES: Record<string, string> = {
+  greensock: 'brightness(2.1) saturate(1.2) drop-shadow(0 0 1px #fdf6ba)',
   solidity: 'brightness(2.38) contrast(1.16)',
   langchain: 'brightness(2.22) contrast(1.15)',
   langgraph: 'brightness(2.28) contrast(1.16)',
@@ -106,7 +117,7 @@ const DARK_SUBSTRATE_FILTER_OVERRIDES: Record<string, string> = {
   express: 'brightness(1.48) contrast(1.1)',
   flask: 'brightness(1.42) contrast(1.1)',
   threedotjs: 'brightness(1.38) contrast(1.12)',
-  draco: 'brightness(2.35) contrast(1.15)',
+  draco: 'brightness(2.35) contrast(1.15) drop-shadow(0 0 1px #fff9ee)',
   nginx: 'brightness(1.38) saturate(1.2)',
   pinecone: 'brightness(1.18)',
   kafka: 'brightness(1.38)',
@@ -183,7 +194,8 @@ export const TechLogo: React.FC<TechLogoProps> = memo(({
     transformOrigin: 'center center',
   };
 
-  // Priority 1: Tech Stack Icons
+  // Each image has its own SVG namespace, even when the same mark appears
+  // simultaneously in the map, the index and a related-technology link.
   if (resolved.kind === 'tech-stack-icon') {
     return (
       <span
@@ -194,10 +206,12 @@ export const TechLogo: React.FC<TechLogoProps> = memo(({
         data-visual-mode={resolved.visualMode}
         data-skill-type={resolved.type}
       >
-        <StackIcon
-          name={resolved.key}
-          variant="dark"
-          className="w-full h-full object-contain flex items-center justify-center pointer-events-none"
+        <img
+          src={stackMarkUrl(resolved.key)}
+          alt={displayName}
+          className="w-full h-full object-contain pointer-events-none"
+          decoding="async"
+          draggable={false}
         />
       </span>
     );

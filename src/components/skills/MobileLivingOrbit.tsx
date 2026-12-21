@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { SKILLS_DATA, SKILL_CATEGORIES, SkillItem } from '../../data/skills';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { SKILLS_DATA, SkillItem } from '../../data/skills';
 import {
   FEATURED_ANCHOR_SPECS,
   FeaturedAnchorTier,
@@ -12,21 +12,10 @@ import { SkillFocusCard } from './SkillFocusCard';
 interface MobileLivingOrbitProps {
   selectedCategoryId: string | null;
   focusedSkillId: string | null;
-  onSelectCategory: (categoryId: string | null) => void;
+  isMotionPaused: boolean;
   onSelectSkill: (skillId: string) => void;
   onClearSkillFocus: () => void;
 }
-
-const SHORT_CATEGORY_NAMES: Record<string, string> = {
-  frontend: 'Frontend',
-  graphics: 'Spatial & 3D',
-  backend: 'Backend',
-  data: 'Data & Infra',
-  web3: 'Web3',
-  models: 'AI Models',
-  agents: 'AI Agents',
-  rag: 'RAG & Vector',
-};
 
 /**
  * Asymmetric 14-point mobile spatial coordinates in `All` mode (Living Orbit 2.2):
@@ -66,15 +55,15 @@ const MOBILE_ALL_SLOTS: readonly {
  */
 const MOBILE_CATEGORY_SLOTS: readonly { x: number; y: number; size: number }[] = [
   // Core (1..3)
-  { x: 25, y: 24, size: 48 },
-  { x: 75, y: 22, size: 48 },
-  { x: 50, y: 12, size: 46 },
+  { x: 18, y: 25, size: 48 },
+  { x: 82, y: 23, size: 48 },
+  { x: 50, y: 10, size: 46 },
   // Professional (4..8)
   { x: 17, y: 48, size: 38 },
   { x: 83, y: 46, size: 38 },
-  { x: 28, y: 69, size: 38 },
-  { x: 72, y: 68, size: 38 },
-  { x: 50, y: 76, size: 38 },
+  { x: 18, y: 67, size: 38 },
+  { x: 82, y: 66, size: 38 },
+  { x: 50, y: 72, size: 38 },
   // Ecosystem (9..11)
   { x: 18, y: 88, size: 32 },
   { x: 50, y: 91, size: 32 },
@@ -87,39 +76,26 @@ const MOBILE_CATEGORY_SLOTS: readonly { x: number; y: number; size: number }[] =
 export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
   selectedCategoryId,
   focusedSkillId,
-  onSelectCategory,
+  isMotionPaused,
   onSelectSkill,
   onClearSkillFocus,
 }) => {
   const [waveIndex, setWaveIndex] = useState(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const [keyboardActive, setKeyboardActive] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mq.matches);
-    const listener = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener('change', listener);
-    return () => mq.removeEventListener('change', listener);
-  }, []);
-
-  useEffect(() => {
-    if (selectedCategoryId || focusedSkillId || prefersReducedMotion) return;
+    if (selectedCategoryId || focusedSkillId || isMotionPaused || keyboardActive) return;
     const timer = window.setInterval(() => {
       setWaveIndex((prev) => (prev + 1) % 14);
     }, 4800);
     return () => window.clearInterval(timer);
-  }, [selectedCategoryId, focusedSkillId, prefersReducedMotion]);
+  }, [selectedCategoryId, focusedSkillId, isMotionPaused, keyboardActive]);
 
   const focusedSkill = useMemo(
     () => (focusedSkillId ? SKILLS_DATA.find((s) => s.id === focusedSkillId) || null : null),
     [focusedSkillId]
   );
-
-  const relatedSet = useMemo(() => {
-    if (!focusedSkillId) return new Set<string>();
-    return new Set(getRelatedSkillIds(focusedSkillId).slice(0, 5));
-  }, [focusedSkillId]);
 
   const positionedMobileNodes = useMemo(() => {
     if (selectedCategoryId) {
@@ -168,144 +144,36 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
   }, [selectedCategoryId, waveIndex]);
 
   return (
-    <div
-      className="w-full px-3 flex flex-col items-center gap-2"
-      onClick={() => {
-        if (focusedSkillId) onClearSkillFocus();
-      }}
-    >
-      {/* ─── 1. EDITORIAL TYPOGRAPHIC CATEGORY NAVIGATION ─── */}
-      <nav
-        className="w-full overflow-x-auto no-scrollbar border-b border-white/[0.07] pb-2"
-        onClick={(e) => e.stopPropagation()}
-        aria-label="Technology disciplines"
-      >
-        <div className="flex items-center gap-4 min-w-max px-2">
-          <button
-            type="button"
-            onClick={() => onSelectCategory(null)}
-            className={`relative py-1 font-mono text-[10px] tracking-[0.18em] uppercase transition-colors ${
-              selectedCategoryId === null
-                ? 'text-white after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-[9px] after:h-[1.5px] after:bg-purple-400'
-                : 'text-white/45'
-            }`}
-          >
-            All
-          </button>
-
-          {SKILL_CATEGORIES.map((cat) => {
-            const isSelected = selectedCategoryId === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => onSelectCategory(isSelected ? null : cat.id)}
-                className={`relative py-1 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors ${
-                  isSelected
-                    ? 'text-white after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-[9px] after:h-[1.5px] after:bg-purple-400'
-                    : 'text-white/45'
-                }`}
-              >
-                <span className="text-purple-300/50 mr-1 text-[9px]">{cat.number}</span>
-                {SHORT_CATEGORY_NAMES[cat.id] || cat.title}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* ─── 2. ASYMMETRIC MOBILE 2.5D SPATIAL SCULPTURE OVER THE PLANET ─── */}
+    <div className="orbit-mobile" onClick={() => { if (focusedSkillId) onClearSkillFocus(); }}>
       <div
-        className="relative w-full max-w-[420px] h-[435px] my-1 select-none"
-        style={{ perspective: '900px', transformStyle: 'preserve-3d' }}
+        className="orbit-mobile-map"
+        inert={Boolean(focusedSkill)}
+        onFocus={e => setKeyboardActive(e.target.matches(':focus-visible'))}
+        onBlur={() => setKeyboardActive(false)}
       >
         {positionedMobileNodes.map(({ skill, x, y, size, showLabel, anchorTier }, idx) => {
-          const isFocused = focusedSkillId === skill.id;
-          const isRelated = relatedSet.has(skill.id);
-          const isDimmed = Boolean(focusedSkillId && !isFocused && !isRelated);
           const isPrimary = anchorTier === 'primary';
-          const zPx = isFocused ? 42 : isPrimary ? 28 : showLabel ? 14 : -36;
-
+          const zPx = isPrimary ? 28 : showLabel ? 14 : -36;
           return (
-            <button
-              key={skill.id}
-              type="button"
-              aria-label={`Inspect ${skill.name}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (isFocused) {
-                  onClearSkillFocus();
-                } else {
-                  onSelectSkill(skill.id);
-                }
-              }}
-              className={`absolute flex flex-col items-center justify-center p-1 transition-all duration-300 cursor-pointer ${
-                isDimmed
-                  ? 'opacity-25 scale-90'
-                  : isFocused
-                  ? 'opacity-100 scale-115'
-                  : showLabel || isRelated
-                  ? 'opacity-100'
-                  : 'opacity-80'
-              }`}
+            <button key={skill.id} type="button" aria-label={`Inspect ${skill.name}`}
+              onClick={e => { e.stopPropagation(); onSelectSkill(skill.id); }}
+              data-orbit-skill={skill.id} data-featured={showLabel}
               style={{
-                left: `${x}%`,
-                top: `${y}%`,
+                left: `${x}%`, top: `${y}%`,
                 transform: `translate3d(-50%, -50%, ${zPx}px)`,
-                zIndex: isFocused ? 40 : isPrimary ? 30 : showLabel ? 22 : 14,
-              }}
-            >
-              <div
-                className={`relative flex items-center justify-center ${
-                  prefersReducedMotion ? '' : 'animate-cosmic-float'
-                }`}
-                style={{
-                  animationDelay: `${(idx * 0.55) % 4}s`,
-                  filter: isFocused
-                    ? `drop-shadow(0 0 16px ${skill.brandColor}99) drop-shadow(0 2px 6px rgba(0,0,0,0.8))`
-                    : isPrimary
-                    ? `drop-shadow(0 6px 14px rgba(0,0,0,0.8)) drop-shadow(0 0 14px ${skill.brandColor}55)`
-                    : `drop-shadow(0 4px 12px rgba(0,0,0,0.75)) drop-shadow(0 0 10px ${skill.brandColor}40)`,
-                }}
-              >
-                {isFocused && (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -inset-3 rounded-full"
-                      style={{
-                        background: `radial-gradient(circle, ${skill.brandColor}24 0%, ${skill.brandColor}08 55%, transparent 75%)`,
-                      }}
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -inset-1.5 rounded-full border"
-                      style={{ borderColor: `${skill.brandColor}55` }}
-                    />
-                  </>
-                )}
+                zIndex: isPrimary ? 30 : showLabel ? 22 : 14,
+              }}>
+              <span className="orbit-floating" style={{
+                animationDelay: `${-idx * .55}s`,
+                filter: `drop-shadow(0 5px 10px #030014) drop-shadow(0 0 12px ${skill.brandColor}44)`,
+              }}>
                 <TechLogo id={skill.id} name={skill.name} size={size} />
-              </div>
-
-              {!isFocused && (showLabel || isRelated) && (
-                <span
-                  className={`mt-1 font-mono text-[9.5px] tracking-[0.1em] whitespace-nowrap ${
-                    isRelated
-                      ? 'text-purple-100/95 font-medium drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]'
-                      : isPrimary
-                      ? 'text-white/90 font-medium drop-shadow-[0_2px_5px_rgba(0,0,0,0.95)]'
-                      : 'text-white/75 drop-shadow-[0_2px_5px_rgba(0,0,0,0.95)]'
-                  }`}
-                >
-                  {skill.name}
-                </span>
-              )}
+              </span>
+              {showLabel && <span className="orbit-label">{skill.name}</span>}
             </button>
           );
         })}
       </div>
-
-      {/* ─── 3. FOCUSED SKILL EDITORIAL BOTTOM SHEET (ORBITAL EDITORIAL 3.0) ─── */}
       <AnimatePresence>
         {focusedSkill && (
           <motion.div
@@ -314,10 +182,10 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
             animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
             transition={{
-              duration: prefersReducedMotion ? 0.12 : 0.28,
+              duration: prefersReducedMotion ? 0 : 0.28,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="-mx-3 w-[calc(100%+1.5rem)] z-40"
+            className="orbit-mobile-sheet"
           >
             <SkillFocusCard
               skill={focusedSkill}

@@ -1,8 +1,11 @@
 import React, { memo, useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { SKILLS_DATA } from '../../data/skills';
+import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 import { SkillsAtmosphere } from '../skills/SkillsAtmosphere';
+import { OrbitNavigation } from '../skills/OrbitNavigation';
+import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
+import '../skills/observatory.css';
 
-type OrbitStage = typeof import('../skills/LivingOrbitStage').LivingOrbitStage;
+type OrbitStage = typeof import('../skills/LivingOrbitStage');
 
 // Keep the section, its heading and the starfield mask mounted. The orbit's icon
 // library is large, so only request the stage as the visitor approaches it.
@@ -26,7 +29,7 @@ function useOrbitStage(requested: boolean) {
     if (!load || failed || stage) return;
     let active = true;
     import('../skills/LivingOrbitStage').then(
-      (module) => { if (active) setStage(() => module.LivingOrbitStage); },
+      (module) => { if (active) setStage(module); },
       () => { if (active) setFailed(true); },
     );
     return () => { active = false; };
@@ -35,36 +38,49 @@ function useOrbitStage(requested: boolean) {
   return { sectionRef, stage, failed };
 }
 
-/**
- * SkillsSection — LIVING ORBIT / A LIVING FIELD OF TECHNOLOGIES
- *
- * Authentic technology brand marks float and flow along 4 counter-rotating curved
- * orbital streams in front of the cosmic purple planet (/videos/skills-bg.webm).
- * Preserves all 88 validated technologies and 8 canonical categories without
- * visual clutter, category spheres, or bottom dashboard panels.
- */
 export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requested = false }) => {
-  const { sectionRef, stage: LivingOrbitStage, failed } = useOrbitStage(requested);
+  const { sectionRef, stage, failed } = useOrbitStage(requested);
+  const { prefersReducedMotion } = useDeviceCapabilities();
+  const [active, setActive] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [indexOpen, setIndexOpen] = useState(false);
+  const still = paused || prefersReducedMotion || indexOpen;
+  const indexButton = useRef<HTMLButtonElement>(null);
+  const returnTarget = useRef<HTMLElement | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [focusedSkillId, setFocusedSkillId] = useState<string | null>(null);
   const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
 
-  // Keyboard Escape handler: clears focused skill first, then resets category filter
+  const category = SKILL_CATEGORIES.find(item => item.id === selectedCategoryId);
+
+  const handleClearSkillFocus = useCallback(() => {
+    setFocusedSkillId(null);
+    setHoveredSkillId(null);
+    const target = returnTarget.current;
+    returnTarget.current = null;
+    if (!target) return;
+    requestAnimationFrame(() => {
+      const fallback = sectionRef.current?.querySelector<HTMLButtonElement>('.orbit-rail [aria-pressed=true]');
+      const valid = target.isConnected && target.tabIndex >= 0 && getComputedStyle(target).visibility === 'visible';
+      const button = valid ? target : fallback;
+      button?.focus({ preventScroll: true });
+      if (button?.matches(':focus-visible')) button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
+  }, [sectionRef]);
+
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (focusedSkillId) {
-          setFocusedSkillId(null);
-        } else if (selectedCategoryId) {
-          setSelectedCategoryId(null);
-        }
-      }
+    if (!active || indexOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector(':modal')) return;
+      if (focusedSkillId) handleClearSkillFocus();
+      else if (selectedCategoryId) setSelectedCategoryId(null);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [focusedSkillId, selectedCategoryId]);
+  }, [active, indexOpen, focusedSkillId, selectedCategoryId, handleClearSkillFocus]);
 
   const handleSelectCategory = useCallback((categoryId: string | null) => {
+    returnTarget.current = null;
     setSelectedCategoryId(categoryId);
     setFocusedSkillId(null);
     setHoveredSkillId(null);
@@ -74,16 +90,16 @@ export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requeste
     const skill = SKILLS_DATA.find((s) => s.id === skillId);
     if (!skill) return;
 
+    if (!returnTarget.current && document.activeElement instanceof HTMLButtonElement) {
+      returnTarget.current = document.activeElement;
+    }
+    setHoveredSkillId(null);
     // If user is currently filtering by a specific category and clicks a cross-category
     // related technology, transition smoothly to that technology's category
     setSelectedCategoryId((prevCat) =>
       prevCat && prevCat !== skill.categoryId ? skill.categoryId : prevCat
     );
     setFocusedSkillId(skillId);
-  }, []);
-
-  const handleClearSkillFocus = useCallback(() => {
-    setFocusedSkillId(null);
   }, []);
 
   const handleHoverSkill = useCallback((id: string) => {
@@ -115,47 +131,73 @@ export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requeste
     <section
       ref={sectionRef}
       id="skills"
-      className="relative flex flex-col items-center justify-center w-full mt-6 sm:mt-10 pt-20 sm:pt-24 pb-14 sm:pb-20 text-white z-10 bg-transparent overflow-hidden"
+      className="relative flex flex-col items-center justify-center w-full mt-6 sm:mt-10 z-10 overflow-clip"
       aria-label="Living Orbit of Technologies"
+      data-paused={still || !active}
+      data-focused={Boolean(focusedSkillId)}
     >
       {/* ─── 1. CELESTIAL PLANET ATMOSPHERE (PRESERVED VISUAL ANCHOR) ─── */}
       <SkillsAtmosphere
+        onActive={setActive}
+        paused={still}
         activeBrandColor={activeBrandColor}
         isHovered={Boolean(effectiveSkillId)}
         interactionLevel={interactionLevel}
       />
 
-      {/* ─── 2. MINIMAL EDITORIAL HEADER ─── */}
-      <div className="w-[min(94vw,1800px)] max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col items-center text-center relative z-10 mb-2">
-        <span className="font-mono text-[10px] tracking-[0.32em] uppercase text-white/40 mb-1 select-none">
-          02 · Technical Architecture
-        </span>
-        <h2
-          className="text-3xl sm:text-4xl md:text-5xl font-normal lowercase tracking-wide text-white/95 select-none"
-          style={{ fontFamily: 'var(--title-font)' }}
-        >
-          instruments
-        </h2>
-      </div>
+      <header className="orbit-heading">
+        <div>
+          <p>Skills <span aria-hidden="true" /> {SKILLS_DATA.length} technologies</p>
+          <h2>living <em>orbit</em></h2>
+        </div>
+        <div className="orbit-actions">
+          <button type="button" ref={indexButton} className="orbit-browse"
+            aria-haspopup="dialog" aria-label="Search technology index"
+            disabled={!stage} onClick={() => setIndexOpen(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+            </svg>
+            <span>Index</span>
+          </button>
+          {!prefersReducedMotion && (
+            <button type="button" className="orbit-round" onClick={() => setPaused(prev => !prev)}
+              aria-label={paused ? 'Resume orbital motion' : 'Pause orbital motion'}
+              title={paused ? 'Resume motion' : 'Pause motion'}>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d={paused ? 'M6 3 16 10 6 17Z' : 'M7 4V16 M13 4V16'} />
+              </svg>
+            </button>
+          )}
+        </div>
+      </header>
 
-      {/* ─── 3. LIVING ORBIT FIELD OF TECHNOLOGIES ─── */}
-      <div className="w-full relative z-10">
-        {LivingOrbitStage ? (
-          <LivingOrbitStage
+      {stage && indexOpen && (
+        <stage.SkillIndex onClose={() => setIndexOpen(false)}
+          onSelect={id => {
+            const skill = SKILLS_DATA.find(s => s.id === id);
+            if (!skill) return;
+            returnTarget.current = indexButton.current;
+            setIndexOpen(false);
+            setSelectedCategoryId(skill.categoryId);
+            handleSelectSkill(id);
+          }} />
+      )}
+      <OrbitNavigation selected={selectedCategoryId} onSelect={handleSelectCategory} reduced={prefersReducedMotion} />
+
+      <div className="orbit-exhibit">
+        {stage ? (
+          <stage.LivingOrbitStage
+            isMotionPaused={still || !active}
             selectedCategoryId={selectedCategoryId}
             focusedSkillId={focusedSkillId}
             hoveredSkillId={hoveredSkillId}
-            onSelectCategory={handleSelectCategory}
             onSelectSkill={handleSelectSkill}
             onClearSkillFocus={handleClearSkillFocus}
             onHoverSkill={handleHoverSkill}
             onLeaveSkill={handleLeaveSkill}
           />
         ) : (
-          // Reserve the stage plus the category bar, which wraps at narrower widths.
-          <div className="flex flex-col items-center justify-center gap-4 px-5 text-center h-[492px]
-            md:h-[calc(clamp(680px,72vh,780px)+91px)] min-[86.25rem]:h-[calc(clamp(680px,72vh,780px)+79px)]
-            min-[89.375rem]:h-[calc(clamp(680px,72vh,780px)+53px)]">
+          <div className="orbit-placeholder flex flex-col items-center justify-center gap-4 px-5 text-center">
             {failed ? (
               <>
                 <p role="status">The interactive orbit could not load.</p>
@@ -164,7 +206,8 @@ export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requeste
                   Reload page
                 </button>
                 <p className="max-w-4xl max-h-72 overflow-auto text-sm leading-relaxed text-white/80">
-                  {SKILLS_DATA.map(skill => skill.name).join(' · ')}
+                  {SKILLS_DATA.filter(skill => !category || category.id === skill.categoryId)
+                    .map(skill => skill.name).join(' · ')}
                 </p>
               </>
             ) : (
@@ -174,6 +217,19 @@ export const SkillsSection: React.FC<{ requested?: boolean }> = memo(({ requeste
             )}
           </div>
         )}
+        <div className="orbit-caption">
+          {category ? (
+            <>
+              <span>{category.title}</span>
+              <span>{category.subtitle}</span>
+              <button type="button" onClick={() => handleSelectCategory(null)}>← Return to all</button>
+            </>
+          ) : (
+            <span>
+              {failed ? 'Browse by discipline' : focusedSkillId ? 'Connected technologies' : 'Select a technology to explore its connections'}
+            </span>
+          )}
+        </div>
       </div>
     </section>
   );
