@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { getOpeningFrame } from '../opening/timeline';
 import assert from 'node:assert/strict';
 import {
   computeHeroMouseParallax,
@@ -41,6 +42,34 @@ import {
   computeStudioWebGLEligibility,
   isMobileViewportWidth,
 } from '../../features/device/deviceCapabilities';
+
+describe('Opening and garden handoff', () => {
+  it('lands the complete signature even when a frame skips the end of a phase', () => {
+    assert.equal(getOpeningFrame(-5).phase, 'VOID');
+    assert.equal(getOpeningFrame(3310).strokeProgress, 0.5);
+    assert.equal(getOpeningFrame(4490).convergenceProgress, 0);
+    assert.equal(getOpeningFrame(4710).convergenceProgress, 0.5);
+    const arrival = getOpeningFrame(5920);
+    assert.equal(arrival.phase, 'ARRIVAL');
+    assert.equal(arrival.strokeProgress, 1);
+    assert.equal(arrival.climaxProgress, 1);
+    assert.equal(arrival.displayProgress, 100);
+    assert.equal(getOpeningFrame(6220).phase, 'EXITING');
+    assert.equal(getOpeningFrame(7399).phase, 'EXITING');
+    assert.equal(getOpeningFrame(7400).phase, 'COMPLETE');
+  });
+
+  it('keeps the dial counter monotonic and reserves 100% for the arrival', () => {
+    let last = 0;
+    for (let ms = 0; ms < 8500; ms += 13) {
+      const frame = getOpeningFrame(ms);
+      assert.ok(frame.displayProgress >= last && frame.displayProgress <= 100);
+      assert.equal(frame.displayProgress === 100, ms >= 5920);
+      assert.ok(frame.phaseProgress >= 0 && frame.phaseProgress <= 1);
+      last = frame.displayProgress;
+    }
+  });
+});
 
 describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-Demand Loop', () => {
   it('computes Hero day-to-night parallax metrics smoothly across scroll progression', () => {

@@ -1,9 +1,11 @@
 import { memo } from 'react';
+import { MoonlitSky } from '../ceremony/MoonlitSky';
 
 // The hairlines are drawn at the size of the sheet. Only the graduated ring rotates.
 export const GardenPlate = memo(function GardenPlate() {
   return (
     <div className="garden-plate" aria-hidden="true">
+      <MoonlitSky light="dawn" />
       <div className="garden-sky">
         <svg viewBox="-510 -510 1020 1020" fill="none" stroke="currentColor">
           <circle r="494" />

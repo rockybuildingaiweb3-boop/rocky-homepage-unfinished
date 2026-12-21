@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { MoonlitSky } from '../ceremony/MoonlitSky';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import '../ceremony/ceremony.css';
-import { LoaderPhase } from '../ceremony/types';
+import { ARRIVAL_MS, HANDOFF_MS, getOpeningFrame } from '../../features/opening/timeline';
 import { CeremonyFlower } from '../ceremony/CeremonyFlower';
 import { CeremonySignature } from '../ceremony/CeremonySignature';
 import { CeremonyProgress } from '../ceremony/CeremonyProgress';
@@ -13,19 +14,6 @@ interface LoaderProps {
   onAwakenHero?: () => void;
   onFinish?: (skipped?: boolean) => void;
 }
-
-const PHASE_ORDER: Record<LoaderPhase, number> = {
-  VOID: 0,
-  AWAKENING: 1,
-  EMERGENCE: 2,
-  SIGNING: 3,
-  CONVERGENCE: 4,
-  CLIMAX: 5,
-  SILENCE: 6,
-  ARRIVAL: 7,
-  EXITING: 8,
-  COMPLETE: 9,
-};
 
 // Subtle, low-count cosmic dust motes for authentic spatial depth
 const COSMIC_DUST_MOTES = [
@@ -43,41 +31,40 @@ const COSMIC_DUST_MOTES = [
   { id: 'm12', left: '92%', top: '54%', size: 1.7, opacity: 0.24, dirX: 1, dirY: 0 },
 ];
 
-/**
- * Loader — Cinematic Opening Ceremony
- *
- * Authored according to strict creative direction:
- * VOID → AWAKENING → ROSE EMERGENCE → SIGNATURE → CONVERGENCE → CLIMAX → SILENCE → ARRIVAL
- *
- * 1. SPACE (vast, deep obsidian void)
- * 2. ROSE (precious botanical visual anchor at authentic native scale)
- * 3. SIGNATURE (handwritten performance, causally ignited by light flowing from the rose)
- * 4. IDENTITY TEXT (subordinate, reveals cleanly during climax)
- * 5. SYSTEM TELEMETRY (precision instrumentation at the bottom)
- *
- * Monotonic progress guaranteed. Climax creates true spatial causality:
- * SIGNATURE FINISHES → ENERGY CONVERGES → INNER ILLUMINATION IN ROSE → SPACE BREATHES → SILENCE → ARRIVAL.
- */
 export const Loader: React.FC<LoaderProps> = ({
   onAwakenHero,
   onFinish,
 }) => {
-  const [phase, setPhase] = useState<LoaderPhase>('VOID');
-  const [phaseProgress, setPhaseProgress] = useState<number>(0);
-  const [strokeProgress, setStrokeProgress] = useState<number>(0);
-  const [convergenceProgress, setConvergenceProgress] = useState<number>(0);
-  const [climaxProgress, setClimaxProgress] = useState<number>(0);
-  const [displayProgress, setDisplayProgress] = useState<number>(0);
-  const [isExiting, setIsExiting] = useState<boolean>(false);
+  const [frame, setFrame] = useState(() => getOpeningFrame(0));
+  const { phase, phaseProgress, strokeProgress, convergenceProgress, climaxProgress, displayProgress } = frame;
+  const isExiting = phase === 'EXITING';
+
+  // Read the live crest once the garden is laid out, still inert under the opening.
+  // The dial moves in screen space, so the same handoff works on replay and rotation.
+  const dialRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!isExiting) return;
+    const dial = dialRef.current;
+    const crest = document.querySelector<HTMLElement>('#home .garden-dial');
+    if (!dial || !crest) return;
+    const place = () => {
+      const rect = crest.getBoundingClientRect();
+      if (!rect.width || !dial.offsetWidth) return;
+      const dx = rect.left + rect.width / 2 - dial.offsetLeft;
+      const dy = rect.top + rect.height / 2 - dial.offsetTop;
+      dial.style.setProperty('--landing-x', `${dx}px`);
+      dial.style.setProperty('--landing-y', `${dy}px`);
+      dial.style.setProperty('--landing-scale', String(rect.width / dial.offsetWidth));
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [isExiting]);
 
   // Stable references for external callbacks
   const onAwakenHeroRef = useRef(onAwakenHero);
   const onFinishRef = useRef(onFinish);
 
-  // Monotonic tracking references
-  const currentPhaseIndexRef = useRef<number>(0);
-  const maxDisplayProgressRef = useRef<number>(0);
-  const persistedStartTimeRef = useRef<number | null>(null);
   const heroAwakenedRef = useRef<boolean>(false);
   const finishedRef = useRef<boolean>(false);
 
@@ -112,24 +99,10 @@ export const Loader: React.FC<LoaderProps> = ({
     };
   }, [finish]);
 
-  // Safe helper to advance phase strictly forward
-  const advancePhase = (nextPhase: LoaderPhase) => {
-    const nextIdx = PHASE_ORDER[nextPhase];
-    if (nextIdx > currentPhaseIndexRef.current) {
-      currentPhaseIndexRef.current = nextIdx;
-      setPhase(nextPhase);
-    }
-  };
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // MASTER CEREMONY TIMELINE & PROGRESS ENGINE
-  // ─────────────────────────────────────────────────────────────────────────────
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.matches) {
-      advancePhase('ARRIVAL');
-      setStrokeProgress(1);
-      setDisplayProgress(100);
+      setFrame(getOpeningFrame(ARRIVAL_MS));
       const timer = window.setTimeout(() => finish(), 1200);
       return () => window.clearTimeout(timer);
     }
@@ -138,136 +111,21 @@ export const Loader: React.FC<LoaderProps> = ({
     };
     motion.addEventListener('change', handleMotionChange);
 
-    // Timeline Configuration (ms)
-    const T_VOID_END = 850;        // 0 to 850ms   (0% - 12%)
-    const T_AWAKEN_END = 2050;     // 850 to 2050ms (12% - 28%)
-    const T_EMERGE_END = 3350;     // 2050 to 3350ms (28% - 48%)
-    const T_SIGN_END = 5150;       // 3350 to 5150ms (48% - 76%)
-    const T_CONVERGE_END = 5850;   // 5150 to 5850ms (76% - 82%: 300ms stillness hold + 400ms causal return)
-    const T_CLIMAX_END = 6600;     // 5850 to 6600ms (82% - 96%: inner illumination + spatial breath)
-    const T_SILENCE_END = 6950;    // 6600 to 6950ms (96% - 99%: stillness hold)
-    const T_ARRIVAL_END = 7350;    // 6950 to 7350ms (100% locked)
-    const T_EXIT_END = 8100;       // 7350 to 8100ms (spatial aperture transition into Hero)
-
+    const start = performance.now();
     let animationFrameId: number;
-
-    const startTimestamp = performance.now();
-    persistedStartTimeRef.current = startTimestamp;
-
     const updateCeremony = (now: number) => {
       if (finishedRef.current) return;
-
-      const elapsed = Math.max(0, now - (persistedStartTimeRef.current || startTimestamp));
-
-      // ── Act I: THE VOID (0 - 850ms) ───────────────────────────────────
-      if (elapsed < T_VOID_END) {
-        advancePhase('VOID');
-        const p = elapsed / T_VOID_END;
-        setPhaseProgress(p);
-        const targetPct = Math.round(1 + p * 11); // 1% -> 12%
-        const monotonicPct = Math.max(maxDisplayProgressRef.current, targetPct);
-        maxDisplayProgressRef.current = monotonicPct;
-        setDisplayProgress(monotonicPct);
-      }
-      // ── Act II: AWAKENING (850 - 2050ms) ──────────────────────────────
-      else if (elapsed < T_AWAKEN_END) {
-        advancePhase('AWAKENING');
-        const p = (elapsed - T_VOID_END) / (T_AWAKEN_END - T_VOID_END);
-        setPhaseProgress(p);
-        const targetPct = Math.round(12 + p * 16); // 12% -> 28%
-        const monotonicPct = Math.max(maxDisplayProgressRef.current, targetPct);
-        maxDisplayProgressRef.current = monotonicPct;
-        setDisplayProgress(monotonicPct);
-      }
-      // ── Act III: ROSE EMERGENCE (2050 - 3350ms) ───────────────────────
-      else if (elapsed < T_EMERGE_END) {
-        advancePhase('EMERGENCE');
-        const p = (elapsed - T_AWAKEN_END) / (T_EMERGE_END - T_AWAKEN_END);
-        setPhaseProgress(p);
-        const targetPct = Math.round(28 + p * 20); // 28% -> 48%
-        const monotonicPct = Math.max(maxDisplayProgressRef.current, targetPct);
-        maxDisplayProgressRef.current = monotonicPct;
-        setDisplayProgress(monotonicPct);
-      }
-      // ── Act IV: SIGNATURE PERFORMANCE (3350 - 5150ms) ─────────────────
-      else if (elapsed < T_SIGN_END) {
-        advancePhase('SIGNING');
-        const p = (elapsed - T_EMERGE_END) / (T_SIGN_END - T_EMERGE_END);
-        setPhaseProgress(p);
-        setStrokeProgress(p);
-        const targetPct = Math.round(48 + p * 28); // 48% -> 76%
-        const monotonicPct = Math.max(maxDisplayProgressRef.current, targetPct);
-        maxDisplayProgressRef.current = monotonicPct;
-        setDisplayProgress(monotonicPct);
-      }
-      // ── Act V Part 1: CONVERGENCE & PRE-CLIMAX STILLNESS (5150 - 5850ms) ──
-      else if (elapsed < T_CONVERGE_END) {
-        advancePhase('CONVERGENCE');
-        const dt = elapsed - T_SIGN_END;
-        const STILLNESS_HOLD = 300; // 300ms tension stillness after signature completion
-        let convergeP = 0;
-        if (dt > STILLNESS_HOLD) {
-          convergeP = (dt - STILLNESS_HOLD) / (T_CONVERGE_END - T_SIGN_END - STILLNESS_HOLD);
-        }
-        setPhaseProgress(convergeP);
-        setStrokeProgress(1.0);
-        setConvergenceProgress(convergeP);
-        const targetPct = Math.round(76 + convergeP * 6); // 76% -> 82%
-        const monotonicPct = Math.max(maxDisplayProgressRef.current, targetPct);
-        maxDisplayProgressRef.current = monotonicPct;
-        setDisplayProgress(monotonicPct);
-      }
-      // ── Act V Part 2: CLIMAX (5850 - 6600ms) ──────────────────────────
-      else if (elapsed < T_CLIMAX_END) {
-        advancePhase('CLIMAX');
-        const p = (elapsed - T_CONVERGE_END) / (T_CLIMAX_END - T_CONVERGE_END);
-        setPhaseProgress(p);
-        setStrokeProgress(1.0);
-        setConvergenceProgress(1.0);
-        setClimaxProgress(p);
-        const targetPct = Math.round(82 + p * 14); // 82% -> 96%
-        const monotonicPct = Math.max(maxDisplayProgressRef.current, targetPct);
-        maxDisplayProgressRef.current = monotonicPct;
-        setDisplayProgress(monotonicPct);
-      }
-      // ── Act V Part 3: SILENCE (6600 - 6950ms) ─────────────────────────
-      else if (elapsed < T_SILENCE_END) {
-        advancePhase('SILENCE');
-        const p = (elapsed - T_CLIMAX_END) / (T_SILENCE_END - T_CLIMAX_END);
-        setPhaseProgress(p);
-        setStrokeProgress(1.0);
-        setConvergenceProgress(1.0);
-        setClimaxProgress(1.0);
-        const targetPct = Math.round(96 + p * 3); // 96% -> 99%
-        const monotonicPct = Math.max(maxDisplayProgressRef.current, targetPct);
-        maxDisplayProgressRef.current = monotonicPct;
-        setDisplayProgress(monotonicPct);
-      }
-      // ── Act VI: ARRIVAL (6950 - 7350ms) ───────────────────────────────
-      else if (elapsed < T_ARRIVAL_END) {
-        advancePhase('ARRIVAL');
-        setStrokeProgress(1.0);
-        setClimaxProgress(1.0);
-        setConvergenceProgress(1.0);
-
-        // Progress reaches 100% cleanly and locks
-        maxDisplayProgressRef.current = 100;
-        setDisplayProgress(100);
-      }
-      // ── Act VII: HERO TRANSITION (7350 - 8100ms) ──────────────────────
-      else if (elapsed < T_EXIT_END) {
-        advancePhase('EXITING');
-        setIsExiting(true);
-        maxDisplayProgressRef.current = 100;
-        setDisplayProgress(100);
-
-        awaken();
-      } else {
-        advancePhase('COMPLETE');
+      const next = getOpeningFrame(now - start);
+      if (next.phase === 'COMPLETE') {
         finish();
         return;
       }
-
+      setFrame(next);
+      if (next.phase === 'EXITING') {
+        awaken();
+        // The dial finishes on animationend, even if rendering started a frame late.
+        return;
+      }
       animationFrameId = requestAnimationFrame(updateCeremony);
     };
 
@@ -296,11 +154,8 @@ export const Loader: React.FC<LoaderProps> = ({
   return (
     <div
       id="cinematic-loader"
-      className="fixed inset-0 w-screen h-screen flex flex-col justify-center items-center z-[99999] bg-[#02000c] select-none overflow-hidden will-change-transform"
-      style={{
-        transition: 'opacity 0.72s cubic-bezier(0.65, 0, 0.4, 1)',
-        opacity: isExiting ? 0 : 1,
-      }}
+      className="fixed inset-0 w-screen h-screen flex flex-col justify-center items-center z-[99999] select-none overflow-hidden"
+      style={{ '--handoff': `${HANDOFF_MS}ms` } as React.CSSProperties}
       data-phase={phase}
       role="region"
       aria-label="Opening ceremony"
@@ -309,15 +164,16 @@ export const Loader: React.FC<LoaderProps> = ({
           1. DEEP OBSIDIAN COSMIC SPACE LAYER (Act I & Background)
          ───────────────────────────────────────────────────────────── */}
       <div
-        className="absolute inset-0 pointer-events-none select-none z-0 will-change-transform transition-transform duration-1000 ease-out"
+        className="opening-space absolute inset-0 pointer-events-none select-none z-0 will-change-transform transition-transform duration-1000 ease-out"
         style={{
           background:
-            'radial-gradient(ellipse 75% 75% at 50% 50%, rgba(18, 6, 38, 0.70) 0%, rgba(7, 2, 18, 0.94) 55%, #02000c 100%)',
+            'radial-gradient(ellipse at 50% 44%, #1a0e2a 0%, #080519 46%, #02000c 93%)',
           transform: `scale(${spaceExpansion})`,
         }}
         aria-hidden="true"
       />
 
+      <MoonlitSky light="night" />
       {/* ─────────────────────────────────────────────────────────────
           2. DELICATE COSMIC DUST MOTES (Spatial depth only, no spam)
          ───────────────────────────────────────────────────────────── */}
@@ -362,8 +218,15 @@ export const Loader: React.FC<LoaderProps> = ({
         </svg>
       </button>
 
-      <div className="opening-dial" aria-hidden="true">
-        <CelestialDial />
+      <div
+        ref={dialRef}
+        className="opening-dial"
+        aria-hidden="true"
+        onAnimationEnd={(event) => {
+          if (isExiting && event.target === event.currentTarget && event.animationName === 'land-crest') finish();
+        }}
+      >
+        <CelestialDial crest />
       </div>
       <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-[46%] z-[3] pointer-events-none">
         <CeremonyFlower
@@ -379,7 +242,7 @@ export const Loader: React.FC<LoaderProps> = ({
         <div
           className="relative flex flex-col items-center"
           style={{
-            transform: isExiting ? 'translateY(-12px) scale(1.12)' : `scale(${spaceExpansion})`,
+            transform: isExiting ? 'translateY(-28px) scale(.82)' : `scale(${spaceExpansion})`,
             transition: 'transform .75s cubic-bezier(.16,1,.3,1)',
           }}
         >

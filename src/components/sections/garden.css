@@ -338,7 +338,7 @@ nav[aria-label="Primary navigation"] button.font-mono {
 /* Each part settles once. The words lift under a moving wash of light. */
 @media (prefers-reduced-motion: no-preference) {
   #home[data-awake=true] .garden-art { animation: garden-arrival 3.2s cubic-bezier(.18,.7,.2,1) both; }
-  #home[data-awake=true] .garden-seal { animation: garden-reveal 1.6s .15s both; }
+  #home[data-awake=true] .garden-seal { animation: seal-ink 1.35s .12s both; }
   #home[data-awake=true] .garden-signature svg { animation: signature-ink 1.5s .45s both; }
   #home[data-awake=true] .garden-name span { animation: name-arrival .95s .24s var(--silk) both; }
   #home[data-awake=true] .garden-motto p:first-child::before,
@@ -351,6 +351,7 @@ nav[aria-label="Primary navigation"] button.font-mono {
   #home[data-awake=true] .garden-starlight { animation: garden-reveal 1.8s .95s both; }
   #home[data-awake=true] .garden-controls { animation: garden-reveal 1.2s 1.1s both; }
 }
+@keyframes seal-ink { from { opacity: 0; } }
 @keyframes signature-ink {
   from { color: #b87729; }
   46% { color: #824552; }

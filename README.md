@@ -17,10 +17,10 @@ The two Chinese guides distinguish current behavior from proposed changes. The s
 
 The site is organized as a single-page portfolio with four primary areas:
 
-- **Home** — a cinematic opening sequence, botanical hero artwork, personal identity, and section navigation.
+- **Home** — an engraved gold dial settles behind the signature as the night sky gives way to a watercolor tulip garden.
 - **Studio** — a framed gallery with keyboard, drag and swipe navigation. Each work opens in a scrollable project view. Rocky Blog includes an English and Chinese reading index.
 - **Skills** — explore 88 technologies in a living orbit or search the index by name or discipline. Select a mark to read its entry and follow connections to other technologies.
-- **Contact** — social links, contact information, availability metadata, and a return-to-top interaction.
+- **Contact** — an email link with a copy action, a four-stroke signature seal, social links and a return to the garden.
 
 Global presentation systems include the custom cursor, ambient starfield, film-grain texture, navigation state, and optional background audio.
 
@@ -61,7 +61,7 @@ bun run dev
 
 Vite serves the application on `http://localhost:3000` by default. Use the URL printed by Vite if that port is occupied.
 
-- Open `/` in a fresh tab for the rose, engraved dial and handwritten signature. Its counter follows an animation timeline. The normal exit is scheduled at 8.1 seconds and reduced motion uses a 1.2-second path.
+- Open `/` in a fresh tab for the rose, engraved dial and handwritten signature. Its counter follows an animation timeline. The full sequence takes about 7.4 seconds. With reduced motion enabled, a still frame appears for 1.2 seconds.
 - **Skip intro** and Esc skip the ceremony for this tab. **Replay intro** on Home clears that preference. Completing the animation normally leaves it enabled.
 - Open `/?autostart=1` to jump straight to Home for layout checks. Preloading still runs. Always check the normal entry separately after changes to loading, motion or fonts.
 

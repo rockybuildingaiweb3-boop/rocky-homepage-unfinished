@@ -161,6 +161,15 @@
   background: radial-gradient(ellipse closest-side at 48% 48%, #55209da1, #34145c66 48%, transparent);
   transform: translate(calc(var(--dx) * .15), calc(var(--dy) * .15));
 }
+.orbit-nebula::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--milky-way) center 32% / cover no-repeat;
+  mask-image: linear-gradient(transparent 5%, black 32%, #0008 70%, transparent 88%);
+  mix-blend-mode: screen;
+  opacity: .38;
+}
 .orbit-resonance {
   width: min(105vw, 1060px);
   height: 114%;

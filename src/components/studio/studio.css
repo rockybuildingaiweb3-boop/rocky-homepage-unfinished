@@ -21,6 +21,18 @@
     radial-gradient(ellipse 50% 60% at 28% 42%, #53274065, transparent),
     linear-gradient(transparent, #100b20d9 18%, #090719a3 68%, #0c071dce 89%, transparent);
 }
+#studio::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background: var(--milky-way) right 24% / cover no-repeat;
+  mask-image: radial-gradient(ellipse 55% 43% at 73% 24%, #000 18%, transparent 82%),
+    linear-gradient(transparent, #000 19%);
+  mask-composite: intersect;
+  opacity: .23;
+}
 #studio button, #studio a { cursor: pointer; }
 #studio :is(button, a, [tabindex]):focus-visible { outline: 2px solid #ffe6ad; outline-offset: 3px; }
 .studio-orrery {

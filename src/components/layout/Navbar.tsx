@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CONTACT_EMAIL } from '../../data/site/siteData';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
 import { useBackgroundMusic } from '../../features/audio';
 import {
@@ -797,11 +798,11 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
 
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1.5 pt-2 border-t border-white/[0.06]">
             <a
-              href="mailto:rockybuilding.aiweb3@gmail.com"
+              href={`mailto:${CONTACT_EMAIL}`}
               tabIndex={mobileMenuActive ? 0 : -1}
               className="font-mono text-xs tracking-wide text-white/65 hover:text-white no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded py-1"
             >
-              rockybuilding.aiweb3@gmail.com &rarr;
+              {CONTACT_EMAIL} &rarr;
             </a>
             <span className="font-mono text-[10px] tracking-[0.2em] text-white/40 uppercase">
               creative technologist

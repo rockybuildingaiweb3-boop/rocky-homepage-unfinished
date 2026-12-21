@@ -6,39 +6,14 @@ interface CeremonyProgressProps {
   phase: LoaderPhase;
 }
 
-/**
- * CeremonyProgress
- *
- * Precision artistic instrumentation measuring the narrative ceremony:
- * - Subordinate to the art (doesn't fight signature or rose for attention)
- * - Monospaced uppercase tracking inspired by high-end digital art installations
- * - Never truncates, never wraps
- * - Deterministic milestone status matching the narrative acts exactly:
- *   VOID → AWAKENING → EMERGENCE → SIGNATURE → CONVERGENCE → CLIMAX → SILENCE → ARRIVAL
- */
+// Three titles follow the original milestones without changing progress semantics.
 export const CeremonyProgress: React.FC<CeremonyProgressProps> = ({
   displayProgress,
   phase,
 }) => {
   const clamped = Math.max(0, Math.min(100, Math.round(displayProgress)));
 
-  // Narrative milestones aligned with percentage thresholds
-  let statusText = '01 // THE VOID';
-  if (clamped >= 12 && clamped < 28) {
-    statusText = '02 // AWAKENING';
-  } else if (clamped >= 28 && clamped < 48) {
-    statusText = '03 // EMERGENCE';
-  } else if (clamped >= 48 && clamped < 76) {
-    statusText = '04 // SIGNATURE';
-  } else if (clamped >= 76 && clamped < 82) {
-    statusText = '05 // CONVERGENCE';
-  } else if (clamped >= 82 && clamped < 96) {
-    statusText = '06 // CLIMAX';
-  } else if (clamped >= 96 && clamped < 99) {
-    statusText = '07 // SILENCE';
-  } else if (clamped >= 99) {
-    statusText = '08 // ARRIVAL';
-  }
+  const statusText = clamped < 48 ? 'I · Starlight' : clamped < 82 ? 'II · Signature' : 'III · Daybreak';
 
   const isComplete = clamped >= 100 || phase === 'ARRIVAL' || phase === 'EXITING';
   const isHidden = phase === 'COMPLETE';

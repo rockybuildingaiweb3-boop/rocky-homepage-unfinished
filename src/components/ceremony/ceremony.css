@@ -12,7 +12,6 @@
 #cinematic-loader {
   --dial-size: min(86vw, 65svh, 670px);
   height: 100dvh;
-  background: #06040e;
   color: #f4d7a5;
   isolation: isolate;
 }
@@ -23,13 +22,33 @@
   top: 38%;
   left: 50%;
   transform: translate(-50%, -50%);
-  opacity: .6;
+  opacity: .8;
   z-index: 2;
-  animation: opening-draw 3.35s cubic-bezier(.22,.61,.32,1) both;
+  animation: opening-draw 2.41s cubic-bezier(.22,.61,.32,1) backwards;
 }
 @keyframes opening-draw {
   from { opacity: 0; transform: translate(-50%, -50%) scale(.65) rotate(-24deg); }
   30% { opacity: .32; }
+}
+/* The two scales begin orbiting together. Only one dial is visible at a time. */
+#cinematic-loader:not([data-phase=EXITING]) .opening-dial :is(.dial-scale, .dial-orbit) { animation: none; }
+#cinematic-loader[data-phase=EXITING] .opening-dial {
+  animation: land-crest var(--handoff) cubic-bezier(.65,0,.18,1) both;
+}
+#cinematic-loader[data-phase=EXITING] .dial-engraving { stroke-width: 1.65; }
+#cinematic-loader[data-phase=EXITING] > :not(.opening-dial, .opening-flash) {
+  animation: part-curtain .65s ease-out both;
+}
+#cinematic-loader[data-phase=EXITING] > :is(.opening-space, .sky-night) { animation-duration: .95s; }
+[data-opening=revealing] .garden-dial { visibility: hidden; }
+@keyframes part-curtain { to { opacity: 0; } }
+@keyframes land-crest {
+  from { transform: translate(-50%, -50%); }
+  84%, to {
+    transform: translate(-50%, -50%) translate(var(--landing-x, 0px), var(--landing-y, 0px)) scale(var(--landing-scale, .24));
+    color: #946630;
+    opacity: .86;
+  }
 }
 .opening-skip {
   position: absolute;
@@ -66,16 +85,16 @@
   position: absolute;
   left: 50%;
   top: 38%;
-  width: 160vmax;
+  width: 119vmax;
   aspect-ratio: 1;
   z-index: 14;
   pointer-events: none;
   background: radial-gradient(circle, #fffbed 0%, #ffebbf91 30%, #ffd3db33 50%, transparent 69%);
-  animation: opening-flash .74s ease-out both;
+  animation: opening-flash .78s ease-out both;
 }
 @keyframes opening-flash {
   from { opacity: 0; transform: translate(-50%,-50%) scale(.04); }
-  44% { opacity: .8; }
+  44% { opacity: .5; }
   to { opacity: 0; transform: translate(-50%,-50%) scale(1); }
 }
 @media (max-height: 690px) {

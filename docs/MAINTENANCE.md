@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 首次请求 | HTML 预加载玫瑰与花园 WebP，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
 | 资源就绪 | 读取本地站点数据，并行加载玫瑰、花园与 RB 标志。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
-| 开场 | 按时间推进玫瑰、签名、聚光与停顿。约 6.95 秒显示 100%，7.35 秒唤醒首页，8.1 秒结束并解除滚动锁。另有 8.5 秒超时检查 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
+| 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.92 秒显示 100%，6.22 秒唤醒首页。星盘落位后解除滚动锁，全程约 7.4 秒。8.5 秒超时退出 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
 | 首页显现 | 首页启动文字和按钮的分段入场。开场结束后才挂载自定义光标，移动端不显示光标 | [HomeSection](../src/components/sections/HomeSection.tsx)、[CursorDot](../src/features/cursor/CursorDot.tsx) |
 
 **排查开场时要分开看两套进度。** 预加载钩子返回 `progress` 和 `loadingDone`。Loader 的可见百分比由自身的 `displayProgress` 计算，当前退出逻辑不等待 `loadingDone`。上述时间从开场组件启动算起，无法代表从请求页面到访客能操作的总时长。
@@ -22,7 +22,11 @@
 - `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载与首页入场仍会运行。
 - [Navbar](../src/components/layout/Navbar.tsx) 挂载时通过 [useBackgroundMusic](../src/features/audio/useBackgroundMusic.ts) 初始化[音乐](../src/features/audio/audioManager.ts)。默认尝试播放，浏览器拒绝后等待首次指针或键盘输入。静音状态保存在当前会话的 `rb_music_muted`。测试首次访问时使用新会话，分别检查静音状态与实际播放状态。
 
+开场退出时，Loader 读取 `#home .garden-dial` 的实际位置和宽度，窗口尺寸改变时重算。交接期间首页保持 `inert`，目标星盘隐藏但保留布局。`land-crest` 动画结束时再切换到首页星盘，避免慢帧时提前消失。调整[动画名称](../src/components/ceremony/ceremony.css)时须同步更新 Loader 的 `onAnimationEnd` 条件。
+
 ## 页面与交互
+
+[水彩银河](../public/assets/imgs/milky-way.webp)通过 [`--milky-way`](../src/index.css) 在各章节复用，不加入开场的阻塞预载。[MoonlitSky](../src/components/ceremony/MoonlitSky.tsx) 分别处理开场、首页和页脚的月相与星座。[画廊](../src/components/studio/studio.css)和[技能星图](../src/components/skills/observatory.css)只叠加淡色背景，保留原有粒子渲染与交互。
 
 ### 导航和滚动
 
@@ -30,7 +34,7 @@
 
 进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单四个入口。
 
-[GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、侧边展签、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起边注。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 只在首页传入 `crest`，其余章节沿用原有刻度。调整签名大小时要同时检查窄屏角花与开场笔迹。
+[GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、侧边展签、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起边注。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和页脚印章共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
 
 首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 18% 保持文字清晰，54% 时隐藏前景，56% 至 70% 让幕间题签完整显现，92% 时退场。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
 
@@ -62,6 +66,12 @@
 
 [协作约定](../AGENT.md)中的星场计算拆分仍属计划。当前验证脚本与轨道测试直接从 `ParticleBackground.tsx` 引入部分计算，尚无独立的 `starfieldEngine.ts`。拆分时保留原导出并对比种子分布、遮罩、轨迹和两档绘制数量。
 
+### Contact 联系与签名
+
+移动菜单和[页脚邮箱](../src/components/layout/ContactAddress.tsx)共用 [`CONTACT_EMAIL`](../src/data/site/siteData.ts)。地址链接打开邮件应用，独立按钮写入剪贴板。浏览器拒绝写入或不支持时，页面选中邮箱并用 `role="status"` 提示手动复制。检查手机布局时禁用外部字体，确认 320 px 宽度仍能读完地址并点到下方的复制按钮。
+
+[页脚](../src/components/layout/Footer.tsx)进入视口时绘制四笔签名。开启减少动态效果时直接显示完整印章。检查[印章与邮箱的布局](../src/components/layout/contact.css)时，分别用键盘访问邮箱、复制按钮、社交链接和返顶按钮，确保焦点可见。
+
 <a id="content"></a>
 
 ## 内容维护
@@ -69,8 +79,8 @@
 | 要改什么 | 编辑位置 | 容易漏掉的地方 |
 | --- | --- | --- |
 | 标题、简介与分享信息 | [index.html](../index.html)、[metadata.json](../metadata.json) | HTML 含浏览器标题、描述、Open Graph、Twitter 卡片。同步检查开场的[身份文字](../src/components/ceremony/CeremonyIdentity.tsx)和首页职业表述 |
-| 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。`TBD` 选择一般联系文案，其他值选择固定的 2026 文案。首页统一使用 “Get in touch” 跳到页脚，不显示年份 |
-| 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 邮箱出现在移动菜单和页脚。实际社交链接由 `FOOTER_DATA` 渲染，品牌映射也存有 URL。仓库入口与个人资料入口用途不同 |
+| 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。缺省或 `TBD` 显示一般联系文案，其他非空值显示项目合作邀请。首页统一使用 “Get in touch” 跳到页脚，不显示年份 |
+| 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 在 [siteData.ts](../src/data/site/siteData.ts) 修改 `CONTACT_EMAIL`。实际社交链接由 `FOOTER_DATA` 渲染，品牌映射也存有 URL。仓库入口与个人资料入口用途不同 |
 | 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。封面显示年份和摘要，详情读取 `category`、`year`、`roles`、`metadata.stack`、`links` 以及可选的双语 `readings` |
 | 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |
 | 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，玫瑰保留 WebP/PNG。`bun run optimize:flower` 会从 PNG 重新生成并覆盖玫瑰 WebP。开场与首页共用 [SVG 笔迹](../src/components/ceremony/signatureGeometry.ts) 和 [金色星盘](../src/components/ceremony/CelestialDial.tsx)，页脚有独立笔迹和时序 |
