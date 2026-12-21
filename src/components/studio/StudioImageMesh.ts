@@ -71,7 +71,7 @@ export class StudioImageMesh {
       uImgSize: { value: new THREE.Vector2(0, 0) },
       uTime: { value: 0.0 },
       uOffset: { value: new THREE.Vector2(0.0, 0.0) },
-      uAlpha: { value: 0.85 },
+      uAlpha: { value: 0.92 },
     };
 
     this.createMesh(initialTrackX, viewportWidth);
@@ -85,13 +85,14 @@ export class StudioImageMesh {
     if (this.isDisposed) return;
 
     const rect = this.dimensionsNode.getBoundingClientRect();
-    const imgRect = this.element.getBoundingClientRect();
 
     this.cachedWidth = rect.width;
     this.cachedHeight = rect.height;
     this.cachedBaseLeft = rect.left - currentTrackX;
-    this.cachedImgWidth = imgRect.width || rect.width || 300;
-    this.cachedImgHeight = imgRect.height || rect.height || 400;
+    // The DOM image box already has the cropped ratio. Use the source aspect
+    // ratio so the shader matches object-fit: cover on both portrait and landscape art.
+    this.cachedImgWidth = this.element.naturalWidth || this.element.width || 300;
+    this.cachedImgHeight = this.element.naturalHeight || this.element.height || 400;
 
     this.sizes.set(this.cachedWidth, this.cachedHeight);
     this.uniforms.uMeshSize.value.set(this.cachedWidth, this.cachedHeight);
@@ -151,6 +152,9 @@ export class StudioImageMesh {
         tex.magFilter = THREE.LinearFilter;
         this.hasLoaded = true;
         this.hasFailed = false;
+        this.cachedImgWidth = tex.image.width;
+        this.cachedImgHeight = tex.image.height;
+        this.uniforms.uImgSize.value.set(this.cachedImgWidth, this.cachedImgHeight);
         this.checkShader();
         if (this.material) {
           this.material.needsUpdate = true;
@@ -212,7 +216,7 @@ export class StudioImageMesh {
   }
 
   private get loadFragmentShader(): string {
-    if (this.sizes.y > 0 && this.sizes.x / this.sizes.y < 1) {
+    if (this.sizes.y > 0 && this.sizes.x / this.sizes.y < this.cachedImgWidth / this.cachedImgHeight) {
       return this.shaders.fragment.horizontal;
     } else {
       return this.shaders.fragment.vertical;

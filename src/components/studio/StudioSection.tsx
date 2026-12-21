@@ -1,14 +1,20 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
 import {
-  getReducedMotionPreference,
+  useDeviceCapabilities,
   probeGpuCapabilities,
 } from '../../hooks/useDeviceCapabilities';
 import { StudioRenderer } from './StudioRenderer';
+import { StudioArrows } from './StudioArrows';
+import { CelestialDial } from '../ceremony/CelestialDial';
+import './studio.css';
 import { StudioItem } from './StudioItem';
 import { StudioDetails } from './StudioDetails';
 import {
-  computeNextStudioSnapTarget,
+  studioTrackStops,
+  advanceStudioTrack,
+  nearestStudioStop,
+  studioPageForItem,
   resolveStudioKeyboardAction,
   resolveStudioTouchAxis,
   resolveStudioWheelIntent,
@@ -31,6 +37,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const imageRefs = useRef<(HTMLImageElement | null)[]>([]);
 
   const [currentActive, setCurrentActive] = useState<number>(-1);
+  const originRef = useRef(0);
   const currentActiveRef = useRef<number>(-1);
   currentActiveRef.current = currentActive;
 
@@ -38,8 +45,11 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const isDraggingRef = useRef<boolean>(false);
 
   const [isRevealed, setIsRevealed] = useState<boolean>(false);
-  const [isReducedMotion, setIsReducedMotion] = useState<boolean>(false);
-  const isReducedMotionRef = useRef<boolean>(false);
+  const { prefersReducedMotion: isReducedMotion } = useDeviceCapabilities();
+  const [page, setPage] = useState(0);
+  const [pageCount, setPageCount] = useState(1);
+  const pageRef = useRef(0);
+  const stopsRef = useRef([0]);
 
   // Visibility & transition gating for on-demand RAF/WebGL rendering
   const isInViewportRef = useRef<boolean>(false);
@@ -47,10 +57,6 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     typeof document !== 'undefined' ? document.visibilityState !== 'hidden' : true
   );
   const transitionUntilRef = useRef<number>(0);
-  const cachedBoundsRef = useRef<{ clientWidth: number; endPoint: number }>({
-    clientWidth: 1200,
-    endPoint: 0,
-  });
 
   // Slider motion & animation state
   const sliderState = useRef({
@@ -60,13 +66,12 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     targetPosition: 0,
     currentPosition: 0,
     speed: 0,
-    offsetSpeed: 3800,
-    lerpSpeed: 0.1,
+    dragStartPage: 0,
     isInteracting: false,
     rafId: 0,
   });
 
-  // Coordinated kinetic intro state (reference workListIntro)
+  // The first interaction can interrupt the entrance glide.
   const introState = useRef({
     hasStarted: false,
     isIntroPlaying: false,
@@ -89,70 +94,80 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     lockedAxis: 'none',
   });
 
-  // Helper for linear interpolation
-  const lerp = (start: number, end: number, factor: number) =>
-    start * (1 - factor) + end * factor;
+  const updatePage = useCallback((next: number) => {
+    if (pageRef.current === next) return;
+    pageRef.current = next;
+    setPage(next);
+  }, []);
 
   const updateTrackBoundsCache = useCallback(() => {
-    const clientW =
-      containerRef.current?.clientWidth ||
-      document.body.clientWidth ||
-      window.innerWidth ||
-      1200;
-    const listEl = listRef.current;
-    let endPoint = 0;
-    if (listEl) {
-      endPoint = listEl.scrollWidth - clientW;
-      if (endPoint < 0) endPoint = listEl.scrollWidth;
-    }
-    cachedBoundsRef.current = { clientWidth: clientW, endPoint };
+    const list = listRef.current;
+    const width = containerRef.current?.clientWidth;
+    if (!list || !width) return;
+    const offsets = itemRefs.current.slice(0, projects.length).map(item => item?.offsetLeft ?? 0);
+    const stops = studioTrackStops(offsets, list.scrollWidth - width);
+    stopsRef.current = stops;
+    setPageCount(stops.length);
+    const focused = itemRefs.current.findIndex(item => item?.contains(document.activeElement));
+    const index = currentActiveRef.current >= 0 ? currentActiveRef.current : focused;
+    const next = index < 0
+      ? Math.min(pageRef.current, stops.length - 1)
+      : studioPageForItem(index, pageRef.current, projects.length, stops.length);
+    updatePage(next);
+    if (!sliderState.current.isInteracting) sliderState.current.targetPosition = -stops[next];
+  }, [projects.length, updatePage]);
+
+  const stopIntro = useCallback(() => {
+    const intro = introState.current;
+    intro.hasStarted = true;
+    intro.isIntroPlaying = false;
+    intro.isComplete = true;
+    setIsRevealed(true);
   }, []);
 
-  // Center active item smoothly
-  const scrollToActiveItem = useCallback(
-    (idx: number) => {
-      const itemEl = itemRefs.current[idx];
-      if (!itemEl) return;
-      updateTrackBoundsCache();
-      const clientW = cachedBoundsRef.current.clientWidth || 1200;
-      const target = -(itemEl.offsetLeft - clientW / 4 + clientW / 10);
-      sliderState.current.targetPosition = target;
-    },
-    [updateTrackBoundsCache]
-  );
+  const goToPage = useCallback((requested: number, instant = false) => {
+    const stops = stopsRef.current;
+    const next = Math.max(0, Math.min(stops.length - 1, requested));
+    stopIntro();
+    updatePage(next);
+    const state = sliderState.current;
+    state.targetPosition = -stops[next];
+    if (instant) {
+      state.currentPosition = state.targetPosition;
+      state.speed = 0;
+      if (listRef.current) listRef.current.style.transform = `translate3d(${state.targetPosition}px,0,0)`;
+    }
+    wakeLoopRef.current();
+  }, [stopIntro, updatePage]);
 
-  const toggleActiveItem = useCallback(
-    (index: number) => {
-      transitionUntilRef.current = performance.now() + 820;
-      setCurrentActive((prev) => {
-        if (prev === index) {
-          return -1;
-        } else {
-          scrollToActiveItem(index);
-          return index;
-        }
-      });
-      wakeLoopRef.current();
-    },
-    [scrollToActiveItem]
-  );
+  const revealItem = useCallback((index: number) => {
+    const next = studioPageForItem(index, pageRef.current, projects.length, stopsRef.current.length);
+    goToPage(next, true);
+  }, [goToPage, projects.length]);
+
+  const openProject = useCallback((index: number) => {
+    if (isDraggingRef.current || !projects[index]) return;
+    if (currentActiveRef.current < 0) {
+      originRef.current = index;
+      revealItem(index);
+      // Safari does not always focus a clicked button before showModal().
+      itemRefs.current[index]?.querySelector('button')?.focus({ preventScroll: true });
+    }
+    setCurrentActive(index);
+  }, [projects, revealItem]);
 
   const handleCloseDetails = useCallback(() => {
-    transitionUntilRef.current = performance.now() + 820;
+    revealItem(originRef.current);
     setCurrentActive(-1);
-    wakeLoopRef.current();
-  }, []);
+  }, [revealItem]);
 
   // Mouse and touch interaction handlers
   const handleDragStart = useCallback((clientX: number) => {
     if (currentActiveRef.current >= 0 || !listRef.current) return;
 
-    // User interaction immediately claims authority over any in-flight intro
-    if (introState.current.isIntroPlaying) {
-      introState.current.isIntroPlaying = false;
-      introState.current.isComplete = true;
-    }
-
+    stopIntro();
+    if (dragEndTimerRef.current !== null) clearTimeout(dragEndTimerRef.current);
+    sliderState.current.dragStartPage = pageRef.current;
     sliderState.current.isInteracting = true;
     sliderState.current.initialMouseX = clientX;
     sliderState.current.currentMouseX = clientX;
@@ -161,7 +176,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     setIsHolding(true);
     isDraggingRef.current = false;
     wakeLoopRef.current();
-  }, []);
+  }, [stopIntro]);
 
   const handleDragMove = useCallback((clientX: number) => {
     if (!sliderState.current.isInteracting || currentActiveRef.current >= 0) return;
@@ -172,19 +187,22 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       isDraggingRef.current = true;
     }
 
-    const clientWidth = cachedBoundsRef.current.clientWidth || 1200;
-    const target =
-      sliderState.current.initialPosition -
-      sliderState.current.offsetSpeed * (diff / clientWidth);
-    sliderState.current.targetPosition = Math.round(target * 100) / 100;
+    const end = stopsRef.current[stopsRef.current.length - 1];
+    const target = Math.max(-end, Math.min(0, sliderState.current.initialPosition - diff));
+    sliderState.current.targetPosition = target;
+    updatePage(nearestStudioStop(stopsRef.current, target));
     wakeLoopRef.current();
-  }, []);
+  }, [updatePage]);
 
   const handleDragEnd = useCallback(() => {
-    if (!sliderState.current.isInteracting && !isDraggingRef.current) return;
+    if (!sliderState.current.isInteracting) return;
     sliderState.current.isInteracting = false;
     setIsHolding(false);
-    wakeLoopRef.current();
+    const state = sliderState.current;
+    const distance = state.initialMouseX - state.currentMouseX;
+    const nearest = nearestStudioStop(stopsRef.current, state.targetPosition);
+    const flick = nearest === state.dragStartPage && Math.abs(distance) > 48;
+    if (isDraggingRef.current) goToPage(flick ? nearest + Math.sign(distance) : nearest);
     if (dragEndTimerRef.current !== null) {
       clearTimeout(dragEndTimerRef.current);
     }
@@ -192,17 +210,23 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       dragEndTimerRef.current = null;
       isDraggingRef.current = false;
     }, 50);
-  }, []);
+  }, [goToPage]);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     const touch = e.touches[0];
     if (!touch || currentActiveRef.current >= 0) return;
+    if (e.touches.length !== 1) {
+      handleDragEnd();
+      touchGestureRef.current.lockedAxis = 'y';
+      return;
+    }
+    isDraggingRef.current = false;
     touchGestureRef.current = {
       startX: touch.clientX,
       startY: touch.clientY,
       lockedAxis: 'none',
     };
-  }, []);
+  }, [handleDragEnd]);
 
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {
@@ -220,8 +244,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         gesture.lockedAxis = nextAxis;
         if (nextAxis === 'y') return;
 
-        // Horizontal gesture confirmed: start drag from current finger position seamlessly
-        handleDragStart(touch.clientX);
+        // Preserve the initial displacement when the gesture crosses the touch threshold.
+        handleDragStart(gesture.startX);
       }
 
       handleDragMove(touch.clientX);
@@ -229,70 +253,56 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     [handleDragMove, handleDragStart]
   );
 
-  const handleTouchEnd = useCallback(() => {
-    const wasHorizontal = touchGestureRef.current.lockedAxis === 'x';
-    touchGestureRef.current.lockedAxis = 'none';
-    if (wasHorizontal) {
+  const handleTouchEnd = useCallback((event: React.TouchEvent) => {
+    const gesture = touchGestureRef.current;
+    if (gesture.lockedAxis === 'x') {
+      if (event.cancelable) event.preventDefault();
       handleDragEnd();
+      return;
     }
-  }, [handleDragEnd]);
+    // Some touch browsers suppress the synthetic click just after a swipe.
+    // Accept a fresh, stationary single tap and cancel its duplicate mouse event.
+    const touch = event.changedTouches[0];
+    if (gesture.lockedAxis !== 'none' || event.type !== 'touchend' || event.touches.length || !touch) return;
+    if (Math.hypot(touch.clientX - gesture.startX, touch.clientY - gesture.startY) > 6) return;
+    const index = itemRefs.current.findIndex(item => item?.contains(event.target as Node));
+    if (index >= 0) {
+      if (event.cancelable) event.preventDefault();
+      openProject(index);
+    }
+  }, [handleDragEnd, openProject]);
 
-  // Accessible keyboard navigation (ArrowLeft / ArrowRight / Home / End / Escape)
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      const action = resolveStudioKeyboardAction({
-        key: e.key,
-        currentActive: currentActiveRef.current,
-        projectCount: projects.length,
-      });
-
-      if (action.type === 'none') return;
-
-      e.preventDefault();
-      updateTrackBoundsCache();
-
-      if (introState.current.isIntroPlaying) {
-        introState.current.isIntroPlaying = false;
-        introState.current.isComplete = true;
+  const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const action = resolveStudioKeyboardAction({
+      key: event.key,
+      currentActive: currentActiveRef.current,
+      projectCount: projects.length,
+    });
+    if (action.type === 'none') {
+      if (event.key === 'Enter' && event.target === containerRef.current) {
+        event.preventDefault();
+        openProject(pageRef.current);
       }
+      return;
+    }
+    event.preventDefault();
+    if (action.type === 'close-details') return handleCloseDetails();
+    if (action.type === 'select-project') return openProject(action.nextIndex);
 
-      if (action.type === 'close-details') {
-        handleCloseDetails();
-        return;
+    const focused = itemRefs.current.findIndex(item => item?.contains(event.target as Node));
+    if (focused >= 0) {
+      const index = action.type === 'jump-start' ? 0 : action.type === 'jump-end'
+        ? projects.length - 1 : focused + action.direction;
+      if (projects[index]) {
+        revealItem(index);
+        itemRefs.current[index]?.querySelector('button')?.focus({ preventScroll: true });
       }
-
-      if (action.type === 'select-project') {
-        transitionUntilRef.current = performance.now() + 820;
-        setCurrentActive(action.nextIndex);
-        scrollToActiveItem(action.nextIndex);
-        wakeLoopRef.current();
-        return;
-      }
-
-      const endPoint = cachedBoundsRef.current.endPoint;
-      const snapOffsets = itemRefs.current.map((el) => {
-        if (!el) return 0;
-        const clientW = cachedBoundsRef.current.clientWidth || 1200;
-        return Math.max(0, el.offsetLeft - clientW * 0.12);
-      });
-
-      if (action.type === 'step-track') {
-        sliderState.current.targetPosition = computeNextStudioSnapTarget(
-          snapOffsets,
-          sliderState.current.targetPosition,
-          action.direction,
-          endPoint
-        );
-      } else if (action.type === 'jump-start') {
-        sliderState.current.targetPosition = 0;
-      } else if (action.type === 'jump-end') {
-        sliderState.current.targetPosition = -Math.max(0, endPoint);
-      }
-
-      wakeLoopRef.current();
-    },
-    [handleCloseDetails, projects.length, scrollToActiveItem, updateTrackBoundsCache]
-  );
+      return;
+    }
+    goToPage(action.type === 'jump-start' ? 0 : action.type === 'jump-end'
+      ? stopsRef.current.length - 1 : pageRef.current + action.direction);
+  }, [goToPage, handleCloseDetails, openProject, projects, revealItem]);
 
   // Initialize WebGL, Intersection/Visibility Pause, ResizeObserver, and On-Demand Animation Loop
   useEffect(() => {
@@ -300,15 +310,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     if (!sectionEl || typeof window === 'undefined') return;
 
     let isCancelled = false;
+    let previousFrameMs = 0;
 
-    const prefersReduced = getReducedMotionPreference();
-    if (prefersReduced) {
-      isReducedMotionRef.current = true;
-      setIsReducedMotion(true);
-      setIsRevealed(true);
-      introState.current.hasStarted = true;
-      introState.current.isComplete = true;
-    }
+    if (isReducedMotion) stopIntro();
 
     const stopLoop = () => {
       if (sliderState.current.rafId !== 0) {
@@ -325,17 +329,19 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         isCancelled ||
         !isInViewportRef.current ||
         !isPageVisibleRef.current ||
-        isReducedMotionRef.current
+        isReducedMotion
       ) {
         return;
       }
 
       const listEl = listRef.current;
       const intro = introState.current;
+      const frameMs = nowMs - previousFrameMs;
+      previousFrameMs = nowMs;
 
       // Handle kinetic intro glide (outQuint with deceleration speed)
       if (intro.isIntroPlaying && !intro.isComplete) {
-        const elapsed = nowMs - intro.startTime;
+        const elapsed = Math.max(0, nowMs - intro.startTime);
         const progress = Math.min(1, elapsed / intro.duration);
         // outQuint: 1 - (1 - progress)^5
         const quintOut = 1 - Math.pow(1 - progress, 5);
@@ -353,16 +359,10 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
           state.speed = 0;
         }
       } else if (listEl) {
-        if (currentActiveRef.current < 0) {
-          const endPoint = cachedBoundsRef.current.endPoint;
-          if (state.targetPosition > 0) state.targetPosition = 0;
-          if (state.targetPosition <= -endPoint) state.targetPosition = -endPoint;
-        }
-
-        state.currentPosition = lerp(
+        state.currentPosition = advanceStudioTrack(
           state.currentPosition,
           state.targetPosition,
-          state.lerpSpeed
+          frameMs
         );
 
         state.speed = Math.round((state.currentPosition - state.targetPosition) * 100) / 100;
@@ -371,7 +371,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       const continueLoop = shouldStudioLoopContinue({
         isInViewport: isInViewportRef.current,
         isPageVisible: isPageVisibleRef.current,
-        isReducedMotion: isReducedMotionRef.current,
+        isReducedMotion,
         isIntroPlaying: intro.isIntroPlaying,
         isInteracting: state.isInteracting,
         currentPosition: state.currentPosition,
@@ -392,11 +392,6 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       }
 
       if (rendererRef.current) {
-        // Sync mesh DOM geometry only while CSS reveal/expand transitions are animating
-        if (nowMs < transitionUntilRef.current) {
-          updateTrackBoundsCache();
-          rendererRef.current.syncLayout(roundedX);
-        }
         rendererRef.current.render(state.speed, roundedX);
       }
 
@@ -406,15 +401,17 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     };
 
     const wakeLoop = () => {
-      if (
-        isCancelled ||
-        !isInViewportRef.current ||
-        !isPageVisibleRef.current ||
-        isReducedMotionRef.current
-      ) {
+      if (isCancelled || !isInViewportRef.current || !isPageVisibleRef.current) return;
+      // Reduced motion still needs a committed transform for every input and resize.
+      if (isReducedMotion) {
+        const state = sliderState.current;
+        state.currentPosition = state.targetPosition;
+        state.speed = 0;
+        if (listRef.current) listRef.current.style.transform = `translate3d(${state.targetPosition}px,0,0)`;
         return;
       }
       if (sliderState.current.rafId === 0) {
+        previousFrameMs = performance.now();
         sliderState.current.rafId = requestAnimationFrame(step);
       }
     };
@@ -426,8 +423,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     const intersectionObserver = new IntersectionObserver(
       ([entry]) => {
         isInViewportRef.current = entry.isIntersecting;
+        sectionEl.dataset.paused = String(!entry.isIntersecting || !isPageVisibleRef.current);
         if (entry.isIntersecting) {
-          if (!introState.current.hasStarted && !isReducedMotionRef.current) {
+          if (!introState.current.hasStarted && !isReducedMotion) {
             introState.current.hasStarted = true;
             introState.current.isIntroPlaying = true;
             introState.current.startTime = performance.now();
@@ -452,6 +450,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     // Tab visibility observer: pause animation/GPU work while tab is hidden
     const handleVisibilityChange = () => {
       isPageVisibleRef.current = document.visibilityState !== 'hidden';
+      sectionEl.dataset.paused = String(!isInViewportRef.current || !isPageVisibleRef.current);
       if (!isPageVisibleRef.current) {
         stopLoop();
       } else if (isInViewportRef.current) {
@@ -460,7 +459,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Track width ResizeObserver keeps endPoint cache fresh without per-frame DOM reads
+    // Cache snap positions on resize, independently of the animation loop.
     let listResizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined' && listRef.current) {
       listResizeObserver = new ResizeObserver(() => {
@@ -481,7 +480,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       if (hasInitializedWebGL) return;
       hasInitializedWebGL = true;
       try {
-        if (prefersReduced) return;
+        if (isReducedMotion) return;
 
         const gpu = await probeGpuCapabilities();
         if (isCancelled || !containerRef.current) return;
@@ -514,6 +513,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     // move Studio horizontally while calling preventDefault(), whereas normal vertical
     // wheel events pass straight through to native vertical page scrolling.
     const containerEl = containerRef.current;
+    let wheelTimer: number | undefined;
     const handleNativeWheel = (e: WheelEvent) => {
       if (currentActiveRef.current >= 0 || !listRef.current) return;
 
@@ -531,16 +531,16 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         e.preventDefault();
       }
 
-      if (introState.current.isIntroPlaying) {
-        introState.current.isIntroPlaying = false;
-        introState.current.isComplete = true;
-      }
-
-      updateTrackBoundsCache();
-      const endPoint = Math.max(0, cachedBoundsRef.current.endPoint);
+      stopIntro();
+      const stops = stopsRef.current;
       const nextTarget = sliderState.current.targetPosition - intent.delta * 1.5;
-      sliderState.current.targetPosition = Math.max(-endPoint, Math.min(0, nextTarget));
-      wakeLoopRef.current();
+      sliderState.current.targetPosition = Math.max(-stops[stops.length - 1], Math.min(0, nextTarget));
+      updatePage(nearestStudioStop(stops, sliderState.current.targetPosition));
+      wakeLoop();
+      window.clearTimeout(wheelTimer);
+      wheelTimer = window.setTimeout(() => {
+        if (!sliderState.current.isInteracting) goToPage(pageRef.current);
+      }, 160);
     };
 
     if (containerEl) {
@@ -549,6 +549,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
     return () => {
       isCancelled = true;
+      window.clearTimeout(wheelTimer);
       stopLoop();
       if (dragEndTimerRef.current !== null) {
         clearTimeout(dragEndTimerRef.current);
@@ -569,115 +570,83 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         rendererRef.current = null;
       }
     };
-  }, [updateTrackBoundsCache]);
+  }, [goToPage, isReducedMotion, stopIntro, updatePage, updateTrackBoundsCache]);
+
+  if (!projects.length) return null;
+  const last = Math.min(projects.length, page + projects.length - pageCount + 1);
+  const digits = (value: number) => String(value).padStart(2, '0');
 
   return (
-    <section
-      id="studio"
-      ref={sectionRef}
-      className="relative w-full min-h-[78vh] sm:min-h-[84vh] mt-6 sm:mt-10 mb-6 sm:mb-10 flex flex-col justify-center overflow-hidden select-none"
-      aria-label="Studio Showcase"
-    >
-      {/* Section Header: Minimalist Editorial Marker */}
-      <div
-        className="w-full px-6 sm:px-12 md:px-16 mb-4 sm:mb-8 flex flex-row items-center justify-between pointer-events-none transition-all duration-700"
-        style={{
-          opacity: isRevealed || isReducedMotion ? 1 : 0,
-          transform:
-            isRevealed || isReducedMotion
-              ? 'translate3d(0, 0, 0)'
-              : 'translate3d(0, -12px, 0)',
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <span className="font-mono text-xs sm:text-sm tracking-[0.25em] text-cyan-400 font-semibold uppercase">
-            // STUDIO
-          </span>
-          <span className="hidden sm:inline-block w-12 h-[1px] bg-white/20" />
-          <span className="text-xs tracking-widest text-white/50 uppercase font-light hidden sm:inline-block">
-            Featured Works &amp; Explorations
-          </span>
-        </div>
-
-        <div className="font-mono text-xs tracking-widest text-white/40">
-          [ {projects.length.toString().padStart(2, '0')} RELEASES ]
-        </div>
+    <section id="studio" ref={sectionRef} aria-label="Studio Showcase"
+      data-revealed={isRevealed || isReducedMotion} onKeyDown={handleKeyDown}>
+      <div className="studio-orrery" aria-hidden="true">
+        <CelestialDial />
+        <i className="studio-needle" style={{ transform: `rotate(${(page / Math.max(1, pageCount - 1) - .5) * 82}deg)` }} />
       </div>
-
-      {/* Main Interactive Container */}
+      <header className="studio-head">
+        <div>
+          <p className="studio-kicker">Studio <span /> {digits(projects.length)} projects</p>
+          <h2>selected <em>works</em></h2>
+        </div>
+        <StudioArrows subject="group" previous={() => goToPage(page - 1)} next={() => goToPage(page + 1)}
+          atStart={page === 0} atEnd={page === pageCount - 1} />
+      </header>
       <div
         ref={containerRef}
         role="region"
         aria-label="Studio carousel slider"
         aria-roledescription="carousel"
+        aria-describedby="studio-hint"
         tabIndex={0}
-        onKeyDown={handleKeyDown}
-        onMouseDown={(e) => handleDragStart(e.clientX)}
-        onMouseMove={(e) => handleDragMove(e.clientX)}
+        onMouseDown={(event) => { if (event.button === 0) handleDragStart(event.clientX); }}
+        onMouseMove={(event) => handleDragMove(event.clientX)}
         onMouseUp={handleDragEnd}
         onMouseLeave={handleDragEnd}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
-        className={`relative w-full h-[75vh] flex flex-col justify-center select-none touch-pan-y overflow-hidden focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/50 ${
-          currentActive >= 0 ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
-        }`}
+        className="studio-window"
+        data-cursor="drag"
+        data-dragging={isHolding}
       >
-        {/* Horizontal Slider Track */}
-        <ul
-          ref={listRef}
-          className={`flex flex-row items-center list-none m-0 p-0 pl-[6vw] sm:pl-[10vw] h-[75vh] w-max will-change-transform transition-[opacity,filter] duration-500 ${
-            isHolding ? 'scale-[0.985] duration-300' : 'scale-100'
-          }`}
-          style={{ transform: 'translate3d(0px, 0px, 0px)' }}
-        >
+        <ul ref={listRef} className="studio-track">
           {projects.map((item, index) => (
             <StudioItem
               key={item.id}
-              ref={(el) => {
-                itemRefs.current[index] = el;
-              }}
-              imageRef={(el) => {
-                imageRefs.current[index] = el;
-              }}
+              ref={(el) => { itemRefs.current[index] = el; }}
+              imageRef={(el) => { imageRefs.current[index] = el; }}
               project={item}
               index={index}
-              isActive={currentActive === index}
-              isAmbient={currentActive !== -1 && currentActive !== index}
-              isDragging={isHolding}
-              isDetailsOpen={currentActive !== -1}
-              isRevealed={isRevealed}
-              isReducedMotion={isReducedMotion}
-              onToggleActive={toggleActiveItem}
+              onFocusItem={revealItem}
+              onToggleActive={openProject}
             />
           ))}
         </ul>
-
-        {/* Expanded Project Details Overlay */}
-        {currentActive !== -1 && projects[currentActive] && (
-          <StudioDetails
-            project={projects[currentActive]}
-            index={currentActive}
-            onClose={handleCloseDetails}
-          />
-        )}
       </div>
-
-      {/* Subtle Drag Prompt Hint */}
-      <div
-        className={`w-full text-center mt-3 sm:mt-5 transition-opacity duration-500 pointer-events-none ${
-          currentActive >= 0 ? 'opacity-0' : 'opacity-40'
-        }`}
-      >
-        <span className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.25em] text-white/60">
-          &larr; Drag, Shift+Scroll, or Use Arrow Keys to Explore &rarr;
+      <div className="studio-foot">
+        <span role="status" aria-atomic="true" className="studio-counter">
+          {digits(page + 1)}{last !== page + 1 && ` – ${digits(last)}`} <span>/ {digits(projects.length)}</span>
         </span>
+        <div className="studio-scale" role="group" aria-label="Project groups">
+          {Array.from({ length: pageCount }, (_, index) => (
+            <button key={index} type="button" aria-label={`Show from ${projects[index]?.title}`}
+              aria-current={index === page ? 'true' : undefined} onClick={() => goToPage(index)}>
+              <span aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <p id="studio-hint">
+          <span>Drag or use arrow keys</span>
+          <span>Swipe to explore</span>
+        </p>
       </div>
+      {projects[currentActive] && (
+        <StudioDetails project={projects[currentActive]} index={currentActive} count={projects.length}
+          onClose={handleCloseDetails} onSelect={openProject} />
+      )}
     </section>
   );
 });
 
 StudioSection.displayName = 'StudioSection';
-
-export default StudioSection;

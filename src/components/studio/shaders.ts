@@ -111,13 +111,13 @@ export const vertexShader = `
 
 export function getFragmentShaders() {
 	const horizontal = `
-		float centeredX = ((uv.x) * (uMeshSize.x / uMeshSize.y)) - ((uImgSize.x / uImgSize.y) / 2.0) + 0.5;
-		vec2 pos = vec2(centeredX, uv.y);
+		float cropX = (uMeshSize.x / uMeshSize.y) / (uImgSize.x / uImgSize.y);
+		vec2 pos = vec2(0.5 + (uv.x - 0.5) * cropX, uv.y);
 	`;
 
 	const vertical = `
-		float centeredY = ((uv.y) * (uMeshSize.y / uMeshSize.x)) - ((uImgSize.y / uImgSize.x) / 2.0) + 0.5;
-		vec2 pos = vec2(uv.x, centeredY);
+		float cropY = (uMeshSize.y / uMeshSize.x) / (uImgSize.y / uImgSize.x);
+		vec2 pos = vec2(uv.x, 0.5 + (uv.y - 0.5) * cropY);
 	`;
 
 	function buildShader(fragmentSnippet: string) {

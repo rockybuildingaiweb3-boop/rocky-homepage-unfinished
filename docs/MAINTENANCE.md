@@ -36,10 +36,11 @@
 
 [StudioSection](../src/components/studio/StudioSection.tsx) 负责轨道、进入视口、拖拽与详情状态。[studioLoopLogic.ts](../src/components/studio/studioLoopLogic.ts) 计算横向意图、触摸方向、按键动作和动画循环是否继续。
 
-- 纵向滚轮交给页面。触控板横向滑动、Shift 加滚轮、拖拽改变轨道位置。触摸使用方向锁，避免同时拖动画廊和页面。
-- 键盘焦点在画廊内时，左右键移动轨道，Home 和 End 跳到两端。Tab 至卡片的 **View** 按钮再按 Enter 打开详情。详情内左右键切项目，Esc 关闭。减少动态效果时轨道定位有已知问题，见[设计路线图](DESIGN_ROADMAP.md#studio)。
+- [画廊样式](../src/components/studio/studio.css) 在宽度大于 1050 px 时完整展示三项，671–1050 px 展示两项，≤ 670 px 展示一项并露出相邻封面的边缘。星盘金针、下方刻度和范围计数器跟随当前画面。拖动、横向触控板和 Shift 加滚轮在停止后吸附到最近的一组。竖向滚轮交给页面。
+- 聚焦画廊后按左右键切组，Home 与 End 跳到首尾，Enter 打开本组首件作品。Tab 逐件聚焦时，屏幕外的作品会移入视口。聚焦某件作品后，左右键逐件切换，Enter 或空格打开。减少动态效果时直接写入最终位置，停止逐帧过渡。
+- [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。进入后先聚焦关闭按钮。左右键、前后按钮和横滑切换作品，中部可独立纵向滚动。关闭或按 Esc 回到原封面。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
-- [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。若发现封面空白，检查图片选源、纹理加载、DOM 透明度和布局同步，再看[着色器](../src/components/studio/shaders.ts)。
+- [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。着色器按纹理原始比例居中裁切，与普通图片的 `object-fit: cover` 对齐。若发现封面空白，检查图片选源、纹理加载、DOM 透明度和布局同步，再看[着色器](../src/components/studio/shaders.ts)。
 
 ### Skills 与全局星场
 
@@ -64,7 +65,7 @@
 | 标题、简介与分享信息 | [index.html](../index.html)、[metadata.json](../metadata.json) | HTML 含浏览器标题、描述、Open Graph、Twitter 卡片。同步检查开场的[身份文字](../src/components/ceremony/CeremonyIdentity.tsx)和首页职业表述 |
 | 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。`TBD` 选择一般联系文案，其他值选择固定的 2026 文案。首页统一使用 “Get in touch” 跳到页脚，不显示年份 |
 | 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 邮箱出现在移动菜单和页脚。实际社交链接由 `FOOTER_DATA` 渲染，品牌映射也存有 URL。仓库入口与个人资料入口用途不同 |
-| 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。`details.summary` 优先于 `category`。当前详情显示描述、角色和链接，`year` 与 `metadata` 没有直接渲染 |
+| 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。封面显示年份和摘要，详情读取 `category`、`year`、`roles`、`metadata.stack`、`links` 以及可选的双语 `readings` |
 | 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |
 | 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，玫瑰保留 WebP/PNG。`bun run optimize:flower` 会从 PNG 重新生成并覆盖玫瑰 WebP。开场与首页共用 [SVG 笔迹](../src/components/ceremony/signatureGeometry.ts) 和 [金色星盘](../src/components/ceremony/CelestialDial.tsx)，页脚有独立笔迹和时序 |
 
@@ -72,8 +73,9 @@
 
 1. 在 [Studio 图片目录](../public/assets/imgs/studio) 准备同一构图的 WebP 和 JPG。现有 WebP 宽 960 px，JPG 可保留更高分辨率。检查竖版封面与展开横裁两种构图。
 2. 在 `STUDIO_PROJECTS` 使用唯一且稳定的 `id`，填写中短标题、分类、摘要、描述、角色、图片 URL 和宽高。图片路径从 `/assets/imgs/studio/` 开始。前两项图片主动加载，排序也会改变加载顺序。
-3. 每个链接写明实际目标。暂无公开地址时可省略 `links`，组件会显示 `In Production`，仅在符合真实状态时使用。浏览器逐一核对链接、项目名称与目标页面。
-4. 用小屏和桌面分别打开首尾项目，检查长标题、关闭按钮、链接是否在裁切区域内。自动测试不核验项目内容或外链归属。
+3. 每个链接的文字应准确说明目标。暂无公开地址可省略 `links`，缺少专属链接的四个项目目前只标注 GitHub 个人页。补充演示或源码时分别检查目标页面。
+4. Rocky Blog 的 `readings` 使用 [博客仓库的已发布文章](https://github.com/rockybuildingaiweb3-boop/RockyBlogForHomepage/tree/main/content/blog/2026)，按 `en`、`zh-CN` 两组维护标题与 GitHub 文件地址。每次核对文章元数据中的 `draft: false`，有可访问的正式站点后再改为文章直达地址。
+5. 用小屏和桌面分别打开首尾项目，检查长标题、关闭按钮、链接是否在裁切区域内。自动测试不核验项目内容或外链归属。
 
 ### 更新技能或图标
 

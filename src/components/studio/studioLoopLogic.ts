@@ -223,3 +223,34 @@ export function computeNextStudioSnapTarget(
   return 0;
 }
 
+
+/** Measured left edges become distinct stops up to the final full view. */
+export function studioTrackStops(offsets: readonly number[], travel: number): number[] {
+  const end = Math.max(0, travel);
+  const stops = [0];
+  for (const left of offsets) {
+    const offset = Math.min(end, left - offsets[0]);
+    if (offset - stops[stops.length - 1] > 2) stops.push(offset);
+  }
+  return stops;
+}
+
+export function nearestStudioStop(stops: readonly number[], position: number): number {
+  let closest = 0;
+  for (let i = 1; i < stops.length; i++) {
+    if (Math.abs(stops[i] + position) < Math.abs(stops[closest] + position)) closest = i;
+  }
+  return closest;
+}
+
+/** Keep visible cards in place, revealing a hidden card with the smallest step. */
+export function studioPageForItem(index: number, page: number, count: number, pages: number): number {
+  const visible = Math.max(1, count - pages + 1);
+  return Math.max(0, Math.min(pages - 1, index, Math.max(page, index - visible + 1)));
+}
+
+/** Preserve the 60 Hz easing curve when a frame is delayed or the display is faster. */
+export function advanceStudioTrack(position: number, target: number, elapsedMs: number): number {
+  const remaining = Math.pow(0.9, Math.max(0, elapsedMs) * 60 / 1000);
+  return target + (position - target) * remaining;
+}

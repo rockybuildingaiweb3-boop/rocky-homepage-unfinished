@@ -1,162 +1,132 @@
-import React, { useEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { StudioProject } from '../../types';
+import { StudioArrows } from './StudioArrows';
 
 interface StudioDetailsProps {
   project: StudioProject;
   index: number;
+  count: number;
   onClose: () => void;
+  onSelect: (index: number) => void;
 }
 
-export const StudioDetails: React.FC<StudioDetailsProps> = ({
-  project,
-  index,
-  onClose,
-}) => {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // Trigger entry animations smoothly
-    const timer = setTimeout(() => setMounted(true), 50);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const formattedIndex = index < 9 ? `0${index + 1}` : `${index + 1}`;
-
+function ExternalMark() {
   return (
-    <div
-      className="absolute inset-0 z-20 w-full h-full flex flex-row justify-between box-border px-[6vw] sm:px-[10vw] md:px-[14vw] py-[6vh] pointer-events-none transition-opacity duration-700 select-none"
-      style={{ opacity: mounted ? 1 : 0 }}
-      aria-label={`${project.title} details`}
-    >
-      <div className="relative flex flex-col justify-between w-full h-full text-left pointer-events-auto">
-        {/* Top align: Index, Line, and Caption */}
-        <div className="w-full">
-          <div className="inline-flex flex-row items-center justify-start gap-4 sm:gap-8 w-full max-w-xl">
-            <div className="overflow-hidden">
-              <span
-                className="font-mono text-sm sm:text-base md:text-lg tracking-widest text-white/90 block transition-transform duration-700 ease-out"
-                style={{
-                  transform: mounted ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
-                }}
-              >
-                {formattedIndex}
-              </span>
-            </div>
+    <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M2 16 16 2M4 2h12v12" stroke="currentColor" strokeWidth="1.3" />
+    </svg>
+  );
+}
 
-            <div className="flex-grow h-[1px] bg-white/40 max-w-[120px] sm:max-w-[200px]" />
-
-            <div className="overflow-hidden">
-              <span
-                className="uppercase text-xs sm:text-sm md:text-base tracking-widest text-white/70 block transition-transform duration-700 ease-out delay-75"
-                style={{
-                  fontFamily: 'var(--body-font)',
-                  transform: mounted ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
-                }}
-              >
-                {project.details.summary || project.category}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Mid align: Massive Editorial Title and Close Button */}
-        <div className="relative flex flex-row items-start sm:items-center justify-between my-auto py-4">
-          <div className="overflow-hidden max-w-[80vw] sm:max-w-[70vw]">
-            <h1
-              className="text-[12vw] sm:text-[9vw] md:text-[7vw] font-normal leading-[1.0] text-white lowercase transition-transform duration-700 ease-out delay-100 break-words"
-              style={{
-                fontFamily: 'var(--title-font)',
-                transform: mounted ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
-              }}
-            >
-              {project.title}
-            </h1>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="group cursor-pointer p-2 -mr-2 sm:mr-0 text-white/80 hover:text-white transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-full"
-            aria-label="Close project view"
-          >
-            <span
-              className="text-4xl sm:text-5xl md:text-6xl font-extralight block leading-none transition-transform duration-300 group-hover:scale-110 group-hover:rotate-90"
-              style={{
-                transform: mounted ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
-              }}
-            >
-              &times;
-            </span>
-          </button>
-        </div>
-
-        {/* Bottom align: 3-column metadata layout (Description, Roles, Links) */}
-        <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-end gap-6 sm:gap-8 md:gap-12">
-          {/* Column 1: Paragraph */}
-          <div className="md:flex-1 max-w-lg overflow-hidden">
-            <p
-              className="text-xs sm:text-sm md:text-base text-white/80 font-light leading-relaxed transition-transform duration-700 ease-out delay-150"
-              style={{
-                fontFamily: 'var(--body-font)',
-                transform: mounted ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
-              }}
-            >
-              {project.details.description}
-            </p>
-          </div>
-
-          {/* Column 2: Roles */}
-          <div className="overflow-hidden">
-            <div
-              className="transition-transform duration-700 ease-out delay-200"
-              style={{
-                transform: mounted ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
-              }}
-            >
-              <p className="text-[11px] uppercase tracking-[0.25em] text-white/50 mb-2 font-mono">
-                Role
-              </p>
-              <ul className="list-none m-0 p-0 space-y-1">
-                {project.roles.map((role, rIdx) => (
-                  <li
-                    key={rIdx}
-                    className="text-xs sm:text-sm tracking-wider uppercase text-white/90 font-light"
-                    style={{ fontFamily: 'var(--body-font)' }}
-                  >
-                    + {role}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Column 3: Links */}
-          <div className="overflow-hidden flex flex-row md:flex-col items-start md:items-end gap-3 sm:gap-4">
-            {project.links && project.links.length > 0 ? (
-              project.links.map((link, lIdx) => (
-                <a
-                  key={lIdx}
-                  href={link.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group relative inline-flex items-center text-xs sm:text-sm uppercase tracking-[0.18em] text-white font-medium py-1 transition-transform duration-700 ease-out delay-300 hover:text-cyan-300"
-                  style={{
-                    fontFamily: 'var(--body-font)',
-                    transform: mounted ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
-                  }}
-                >
-                  <span>{link.text}</span>
-                  <span className="absolute bottom-0 left-0 w-full h-[1px] bg-white transition-transform duration-300 origin-left scale-x-100 group-hover:scale-x-0" />
-                  <span className="absolute bottom-0 left-0 w-full h-[1px] bg-cyan-400 transition-transform duration-300 origin-left scale-x-0 group-hover:scale-x-100" />
-                </a>
-              ))
-            ) : (
-              <span className="text-xs uppercase tracking-widest text-white/50">
-                In Production
-              </span>
-            )}
-          </div>
+function Journal({ readings }: { readings: NonNullable<StudioProject['readings']> }) {
+  const [language, setLanguage] = useState<'en' | 'zh-CN'>('en');
+  return (
+    <div className="journal-sheet" lang={language}>
+      <div className="journal-masthead">
+        <span lang="en">Rocky Blog</span>
+        <div role="group" aria-label="Reading language">
+          {(['en', 'zh-CN'] as const).map(locale => (
+            <button key={locale} lang={locale} type="button" onClick={() => setLanguage(locale)}
+              aria-pressed={language === locale}>{locale === 'en' ? 'EN' : '中文'}</button>
+          ))}
         </div>
       </div>
+      <p>{language === 'en' ? 'Selected writing on GitHub' : '文章选读 · GitHub'}</p>
+      {readings[language].map(({ title, href }) => (
+        <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+          {title} <ExternalMark />
+        </a>
+      ))}
     </div>
   );
-};
+}
+
+export function StudioDetails({ project, index, count, onClose, onSelect }: StudioDetailsProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!;
+    const original = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    dialog.showModal();
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      dialog.close();
+      document.documentElement.style.overflow = original;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+    if (document.activeElement === document.body || document.activeElement === dialogRef.current) {
+      closeRef.current?.focus({ preventScroll: true });
+    }
+  }, [project.id]);
+
+  return (
+    <dialog ref={dialogRef} className="project-dialog" aria-labelledby="project-heading"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="project-spread">
+        <header className="project-toolbar">
+          <span className="studio-kicker">Studio <span /> {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
+          <button ref={closeRef} type="button" className="project-close" aria-label="Close project view" onClick={onClose}>
+            <span>Close</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M2 2l16 16M2 18 18 2" stroke="currentColor" />
+            </svg>
+          </button>
+        </header>
+        <div className="project-scroll" ref={contentRef} tabIndex={0} aria-label="Project information" role="region"
+          onTouchStart={(event) => {
+            const finger = event.touches[0];
+            swipe.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null;
+          }}
+          onTouchCancel={() => { swipe.current = null; }}
+          onTouchEnd={(event) => {
+            const start = swipe.current;
+            swipe.current = null;
+            if (!start) return;
+            const dx = event.changedTouches[0].clientX - start.x;
+            const dy = event.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) > Math.max(60, Math.abs(dy) * 1.6)) onSelect(index - Math.sign(dx));
+          }}
+        >
+          <article key={project.id} className="project-page">
+            <div className="project-art">
+              <picture>
+                {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
+                <img src={project.image} alt={`${project.title} cover`} draggable={false} />
+              </picture>
+              {project.readings && <Journal readings={project.readings} />}
+            </div>
+            <div className="project-copy">
+              <p className="studio-kicker">{project.year} {project.year && <span />} {project.category}</p>
+              <h2 id="project-heading">{project.title}</h2>
+              <p className="project-description">{project.details.description}</p>
+              <dl>
+                <div><dt>Role</dt><dd>{project.roles.join(' · ')}</dd></div>
+                {project.metadata?.stack && <div><dt>Stack</dt><dd>{project.metadata.stack}</dd></div>}
+              </dl>
+              <div className="project-links">
+                {project.links?.map(({ link, text }) => (
+                  <a key={link} href={link} target="_blank" rel="noopener noreferrer">
+                    {text} <ExternalMark />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </article>
+        </div>
+        <footer className="project-footer">
+          <span role="status" aria-atomic="true">{project.details.summary || project.title}</span>
+          <StudioArrows subject="project" previous={() => onSelect(index - 1)} next={() => onSelect(index + 1)}
+            atStart={index === 0} atEnd={index === count - 1} />
+        </footer>
+      </div>
+    </dialog>
+  );
+}

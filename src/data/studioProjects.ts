@@ -1,5 +1,10 @@
 import type { StudioProject } from '../types';
 
+const profile = 'https://github.com/rockybuildingaiweb3-boop';
+const journal = `${profile}/RockyBlogForHomepage`;
+const articles = `${journal}/blob/main/content/blog/2026`;
+const profileLink = { type: 'github', text: 'GitHub profile', link: profile };
+
 export const STUDIO_PROJECTS: StudioProject[] = [
   {
     id: 'rocky-blog',
@@ -9,25 +14,36 @@ export const STUDIO_PROJECTS: StudioProject[] = [
     details: {
       summary: 'AI & Technology Journal',
       description:
-        'A personal technical journal documenting my exploration of artificial intelligence, Web3, software development, and emerging technologies. Built as a long-term knowledge system for sharing research, experiments, technical insights, and ideas about the future of digital creation.',
+        'I built Rocky Blog as a multilingual journal for my engineering notes. Each essay starts as an MDX file. Astro turns it into a static page and connects it to its translations, related essays and the archive.',
     },
     roles: ['Creator', 'Technical Writer', 'Full-Stack Developer'],
     image: '/assets/imgs/studio/project-1.jpg',
     imageWebp: '/assets/imgs/studio/project-1.webp',
     imageWidth: 960,
     imageHeight: 1440,
-    links: [
-      {
-        type: 'web',
-        text: 'Website',
-        link: 'https://rocky-blog-for-homepage.vercel.app/zh-CN',
-      },
-      {
-        type: 'github',
-        text: 'GitHub',
-        link: 'https://github.com/rockybuildingaiweb3-boop/RockyBlogForHomepage',
-      },
-    ],
+    links: [{ type: 'github', text: 'Source code', link: journal }],
+    readings: {
+      'en': [
+        {
+          title: 'Architecting a Decade-Long Technical System: Static Purity and Design Systems',
+          href: `${articles}/designing-personal-publication/en.mdx`,
+        },
+        {
+          title: 'The Renaissance of Static Architecture: Restraint over Complexity',
+          href: `${articles}/future-of-static-web/en.mdx`,
+        },
+      ],
+      'zh-CN': [
+        {
+          title: '构建十年可维护的技术系统：静态架构与设计系统的工程平衡',
+          href: `${articles}/designing-personal-publication/zh-CN.mdx`,
+        },
+        {
+          title: '静态架构的文艺复兴：为什么无服务器不等于无约束',
+          href: `${articles}/future-of-static-web/zh-CN.mdx`,
+        },
+      ],
+    },
     metadata: {
       client: 'Rocky Personal Project',
       stack: 'Astro, React, TypeScript, MDX, Tailwind CSS',
@@ -41,20 +57,14 @@ export const STUDIO_PROJECTS: StudioProject[] = [
     details: {
       summary: 'On-Chain Interface System',
       description:
-        'High-frequency institutional decentralized liquidity routing terminal. Designed with zero-latency state synchronization, custom cryptographic signing workflows, and cinematic data visualization.',
+        'A trading interface for following liquidity across decentralized markets. The routing controls connect live charts and transaction flows to smart contracts.',
     },
     roles: ['Protocol Designer', 'Frontend Architecture', 'Smart Contract Integrations'],
     image: '/assets/imgs/studio/project-2.jpg',
     imageWebp: '/assets/imgs/studio/project-2.webp',
     imageWidth: 960,
     imageHeight: 720,
-    links: [
-      {
-        type: 'web',
-        text: 'Visit Platform',
-        link: 'https://github.com/rockybuildingaiweb3-boop',
-      },
-    ],
+    links: [profileLink],
     metadata: {
       client: 'Aether Labs',
       stack: 'Viem, Wagmi, React, Tailwind, Solidity',
@@ -68,20 +78,14 @@ export const STUDIO_PROJECTS: StudioProject[] = [
     details: {
       summary: 'Spatial Sound & Optics',
       description:
-        'Interactive spatial audio-reactive synthesizer reacting in real-time to multi-channel microphone input and procedural particle mechanics rendered via GPU instancing.',
+        'A microphone becomes the instrument. A field of particles responds to sound, using shaders to translate changes in live audio into movement and light.',
     },
     roles: ['Audio Programmer', 'Shader Developer', 'Interaction Designer'],
     image: '/assets/imgs/studio/project-3.jpg',
     imageWebp: '/assets/imgs/studio/project-3.webp',
     imageWidth: 960,
     imageHeight: 730,
-    links: [
-      {
-        type: 'web',
-        text: 'Interactive Demo',
-        link: 'https://github.com/rockybuildingaiweb3-boop',
-      },
-    ],
+    links: [profileLink],
     metadata: {
       client: 'Sonic Arts Initiative',
       stack: 'Web Audio API, Three.js, React, Node.js',
@@ -95,20 +99,14 @@ export const STUDIO_PROJECTS: StudioProject[] = [
     details: {
       summary: 'Autonomous Agent Cluster',
       description:
-        'A resilient distributed multi-agent coordinator connecting heterogeneous model ensembles across decentralized edge nodes with real-time vector telemetry and graph analytics.',
+        'A control room for a network of AI agents. A live graph shows how the agents share work and traces their interactions across the system.',
     },
     roles: ['Systems Architect', 'Full-Stack Developer', 'UI/UX Designer'],
     image: '/assets/imgs/studio/project-4.jpg',
     imageWebp: '/assets/imgs/studio/project-4.webp',
     imageWidth: 960,
     imageHeight: 1317,
-    links: [
-      {
-        type: 'web',
-        text: 'View Architecture',
-        link: 'https://github.com/rockybuildingaiweb3-boop',
-      },
-    ],
+    links: [profileLink],
     metadata: {
       client: 'Autonomous Edge Network',
       stack: 'Python, TypeScript, Vector DB, GraphQL',
@@ -122,25 +120,14 @@ export const STUDIO_PROJECTS: StudioProject[] = [
     details: {
       summary: 'ZK-Proof Credential Suite',
       description:
-        'Cryptographic credential issuance and self-sovereign verification protocol engineered for privacy-preserving verifiable computations with millisecond proof verification.',
+        'A credential interface for demonstrating a claim while keeping personal details private. The work pairs a verification protocol with the interactions people use to present their credentials.',
     },
     roles: ['ZK Research Engineer', 'Front-End Designer', 'Product Architect'],
     image: '/assets/imgs/studio/project-5.jpg',
     imageWebp: '/assets/imgs/studio/project-5.webp',
     imageWidth: 960,
     imageHeight: 1440,
-    links: [
-      {
-        type: 'web',
-        text: 'Documentation',
-        link: 'https://github.com/rockybuildingaiweb3-boop',
-      },
-      {
-        type: 'github',
-        text: 'Source Code',
-        link: 'https://github.com/rockybuildingaiweb3-boop',
-      },
-    ],
+    links: [profileLink],
     metadata: {
       client: 'Veritas Foundation',
       stack: 'Circom, SnarkJS, React 19, TypeScript',

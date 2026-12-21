@@ -9,6 +9,10 @@ import {
 import {
   computeMeshCenterOffsetX,
   computeNextStudioSnapTarget,
+  nearestStudioStop,
+  studioPageForItem,
+  studioTrackStops,
+  advanceStudioTrack,
   resolveStudioKeyboardAction,
   resolveStudioTouchAxis,
   resolveStudioWheelIntent,
@@ -268,6 +272,39 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
     assert.equal(computeNextStudioSnapTarget(offsets, -380, 1, 1200), -760);
     assert.equal(computeNextStudioSnapTarget(offsets, -760, -1, 1200), -380);
     assert.equal(computeNextStudioSnapTarget(offsets, -380, -1, 1200), 0);
+  });
+
+  it('keeps carousel travel consistent at 30, 60 and 120 Hz', () => {
+    const travel = (fps: number) => {
+      let offset = 0;
+      for (let i = 0; i < fps / 2; i++) offset = advanceStudioTrack(offset, -600, 1000 / fps);
+      return offset;
+    };
+    assert.ok(Math.abs(travel(30) - travel(60)) < 1e-8);
+    assert.ok(Math.abs(travel(120) - travel(60)) < 1e-8);
+    assert.ok(Math.abs(travel(60) + 600) < 30);
+    assert.equal(advanceStudioTrack(0, -600, -1), 0);
+  });
+
+  it('collapses desktop stops without losing the final group to subpixel rounding', () => {
+    const stops = studioTrackStops([101, 526, 951, 1377, 1802], 851);
+    assert.deepEqual(stops, [0, 425, 850]);
+    assert.equal(nearestStudioStop(stops, -410), 1);
+    assert.equal(nearestStudioStop(stops, -840), 2);
+    assert.deepEqual(studioTrackStops([40, 280], -100), [0]);
+    assert.deepEqual(studioTrackStops([], 0), [0]);
+  });
+
+  it('keeps the focused work visible across one, two and three column layouts', () => {
+    assert.equal(studioPageForItem(2, 0, 5, 3), 0);
+    assert.equal(studioPageForItem(3, 0, 5, 3), 1);
+    assert.equal(studioPageForItem(0, 2, 5, 3), 0);
+    assert.equal(studioPageForItem(4, 0, 5, 4), 3);
+    assert.equal(studioPageForItem(4, 0, 5, 5), 4);
+    assert.equal(studioPageForItem(1, 0, 2, 1), 0);
+    const stops = studioTrackStops([22, 291, 560, 829, 1098], 1076);
+    assert.equal(stops.length, 5);
+    assert.equal(nearestStudioStop(stops, -1076), 4);
   });
 
   it('unifies mobile/tablet/desktop breakpoints with CSS md: (768px) and centralizes Studio WebGL gating', () => {

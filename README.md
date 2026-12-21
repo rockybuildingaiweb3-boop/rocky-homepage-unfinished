@@ -18,7 +18,7 @@ The two Chinese guides distinguish current behavior from proposed changes. The s
 The site is organized as a single-page portfolio with four primary areas:
 
 - **Home** — a cinematic opening sequence, botanical hero artwork, personal identity, and section navigation.
-- **Studio** — an interactive horizontal project gallery with project details and supporting visual presentation.
+- **Studio** — a framed gallery with keyboard, drag and swipe navigation. Each work opens in a scrollable project view. Rocky Blog includes an English and Chinese reading index.
 - **Skills** — a categorized living-orbit visualization of the technologies and tools used across the work.
 - **Contact** — social links, contact information, availability metadata, and a return-to-top interaction.
 
@@ -140,6 +140,7 @@ The validation scripts check the Skills and icon registries in addition to the u
 - `src/pages/HomePage.tsx` composes the Navbar, Home, Studio, Skills, and Footer areas.
 - [Opening styles](src/components/ceremony/ceremony.css) and [Home styles](src/components/sections/garden.css) share [the dial](src/components/ceremony/CelestialDial.tsx) and [signature paths](src/components/ceremony/signatureGeometry.ts).
 - Skills keeps its section and atmosphere mounted. Opening and Home can render before the orbit and its icon library load. In a production preview, check that `LivingOrbitStage` is requested when navigating to Skills or approaching the section.
+- [Studio](src/components/studio/StudioSection.tsx) uses measured groups of three, two or one work. Test Home, End, Tab, Enter, arrow keys, Esc and the reduced-motion path. Keep [project links and readings](src/data/studioProjects.ts) aligned with their actual destinations.
 - `src/data/` contains project and Skills datasets plus availability metadata. Hero copy, social destinations and email also live in components. See the [editing map](docs/MAINTENANCE.md#content).
 - `src/features/` contains reusable feature logic that should remain independent of presentation where practical.
 
