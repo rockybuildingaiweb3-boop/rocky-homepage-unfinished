@@ -26,7 +26,7 @@
 
 ## 页面与交互
 
-[水彩银河](../public/assets/imgs/milky-way.webp)通过 [`--milky-way`](../src/index.css) 在各章节复用，不加入开场的阻塞预载。[MoonlitSky](../src/components/ceremony/MoonlitSky.tsx) 分别处理开场、首页和页脚的月相与星座。[画廊](../src/components/studio/studio.css)和[技能星图](../src/components/skills/observatory.css)只叠加淡色背景，保留原有粒子渲染与交互。
+[水彩银河](../public/assets/imgs/milky-way.webp)通过 [`--milky-way`](../src/index.css) 在各章节复用，不加入开场的阻塞预载。[MoonlitSky](../src/components/ceremony/MoonlitSky.tsx) 处理首页和页脚的月相与星座。[PreludeSky](../src/components/ceremony/PreludeSky.tsx) 在开场单独绘制星点和金尘轨道。[画廊](../src/components/studio/studio.css)和[技能星图](../src/components/skills/observatory.css)只叠加淡色背景，保留原有粒子渲染与交互。
 
 ### 导航和滚动
 
@@ -114,7 +114,7 @@
 | 花园来信 | [中英文文案和作品 ID](../src/data/site/gardenLetter.ts)、[信笺样式](../src/components/sections/garden-letter.css) | 更换文章时核对两篇文章的标题和顺序、语言及来信中的介绍。修改后复测 320 × 568 的翻阅入口与切换语言前后的纸张高度 |
 | 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。封面显示年份和摘要，详情读取 `category`、`year`、`roles`、`metadata.stack`、`links` 以及可选的双语 `readings` |
 | 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |
-| 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，开场优先使用透明底 `prelude-rose.webp`（960 × 960），加载失败时使用原有 `loader-flower.png`。`bun run optimize:flower` 只会覆盖旧版 `loader-flower.webp`。开场与首页共用 [SVG 笔迹](../src/components/ceremony/signatureGeometry.ts) 和 [金色星盘](../src/components/ceremony/CelestialDial.tsx)，页脚有独立笔迹和时序 |
+| 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，开场使用 [Mohadeseh Az 的雨后玫瑰摄影](https://unsplash.com/photos/a-single-red-rose-covered-in-water-droplets-o919sDqltcs)，本地文件为 `b612-rose.webp`（1600 × 1800，[Unsplash License](https://unsplash.com/license)）。替换照片时同步校准 `.opening-rose` 的边缘遮罩和水滴反光位置，加载失败时使用原有 `loader-flower.png`。`bun run optimize:flower` 只会覆盖旧版 `loader-flower.webp`。开场与首页共用 [SVG 笔迹](../src/components/ceremony/signatureGeometry.ts) 和 [金色星盘](../src/components/ceremony/CelestialDial.tsx)，页脚有独立笔迹和时序 |
 
 ### 添加或替换一个作品
 

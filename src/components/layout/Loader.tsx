@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { PreludeSky } from '../ceremony/PreludeSky';
+import { GildedOrbit, PreludeSky } from '../ceremony/PreludeSky';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import '../ceremony/ceremony.css';
 import { ARRIVAL_MS, COMPLETE_MS, HANDOFF_MS, getOpeningFrame } from '../../features/opening/timeline';
@@ -158,6 +158,7 @@ export const Loader: React.FC<LoaderProps> = ({
         <CelestialDial crest />
       </div>
       <CeremonyFlower />
+      <GildedOrbit />
       <div className="opening-stage" ref={signatureRef}>
         <CeremonySignature progress={strokeProgress} convergenceProgress={convergenceProgress} />
       </div>

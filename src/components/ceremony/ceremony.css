@@ -9,20 +9,23 @@
 .dial-orbit { animation: dial-turn 45s linear infinite; filter: drop-shadow(0 0 4px currentColor); }
 @keyframes dial-turn { to { transform: rotate(360deg); } }
 
+/* The ink and the photograph have independent centres on a wide page. */
 #cinematic-loader {
-  --dial-size: min(94vw, 61svh, 660px);
-  --equator: 36svh;
-  --script: min(88vw, 56svh, 620px);
-  --baseline: calc(var(--equator) + var(--dial-size) * .53 + var(--script) * .12);
-  --margin: clamp(1.2rem, 4.6vw, 6rem);
-  --cap: max(env(safe-area-inset-top), 2.5svh);
+  --flower-x: 72%;
+  --equator: 46svh;
+  --dial-size: min(56vw, 89svh);
+  --ink-x: 26.5%;
+  --script: min(44vw, 73svh);
+  --baseline: 49svh;
+  --margin: clamp(1.3rem, 4.9vw, 7rem);
+  --cap: max(env(safe-area-inset-top), 4.4svh);
   --silk: cubic-bezier(.19,.74,.17,1);
   position: fixed;
   inset: 0;
   height: 100dvh;
   z-index: 99999;
   overflow: hidden;
-  color: #ffdfac;
+  color: #e4c293;
   isolation: isolate;
   user-select: none;
 }
@@ -30,157 +33,174 @@
 .opening-space {
   inset: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% var(--equator), #2b1a29, #0a0b1c 43%, #030511 90%);
+  background:
+    radial-gradient(ellipse 60% 78% at var(--flower-x) var(--equator), #2c0d15, transparent 76%),
+    linear-gradient(125deg, #06060d, #120e16 47%, #05050b);
 }
-.opening-space .sky-night {
-  opacity: .92;
-  animation: prelude-light 2.1s ease-out backwards;
-}
-.opening-space .sky-pigment {
-  mask-image: radial-gradient(ellipse closest-side at 50% var(--equator), transparent 18%, #0008 77%, #000),
-    linear-gradient(transparent, black 35%, #0007 78%, transparent);
-  mask-composite: intersect;
-}
-.opening-space .sky-moon { left: 83%; top: 53%; width: min(10vw, 15svh); opacity: .8; }
-.opening-space .sky-asterism { left: 17%; top: 30%; width: min(14vw, 24svh); opacity: .68; }
-.opening-pinpoints {
+.opening-nebula, .opening-pinpoints, .opening-horizon {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  animation: prelude-light 1.1s ease-out backwards;
 }
-.opening-lights { position: absolute; inset: 0; animation: prelude-drift 6s ease-out both; }
-.opening-lights i {
-  position: absolute;
-  aspect-ratio: 1;
-  animation: prelude-twinkle 3.2s ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 4px #ffc783);
+.opening-nebula {
+  background: var(--milky-way) center / cover;
+  opacity: .46;
+  filter: saturate(.64);
+  mask-image: linear-gradient(150deg, #000a, #0003 36%, #000 65%, #0006);
+  animation: nebula-light 5.5s ease-out backwards;
 }
-.opening-lights i::before, .opening-track div::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #fff1cf;
-  clip-path: polygon(50% 0, 59% 41%, 95% 50%, 59% 59%, 50% 100%, 41% 59%, 5% 50%, 41% 41%);
+@keyframes nebula-light { from { opacity: 0; transform: scale(1.08); } }
+.opening-pinpoints {
+  mask-image: radial-gradient(ellipse 26% 34% at var(--ink-x) var(--baseline), transparent 42%, black);
+  animation: stars-arrive 6.6s ease-out backwards;
 }
-@keyframes prelude-twinkle { from { opacity: .16; scale: .55; } to { opacity: 1; scale: 1.18; } }
-@keyframes prelude-drift { from { transform: scale(.86); } }
+@keyframes stars-arrive { from { opacity: 0; transform: scale(.9); } 25% { opacity: 1; } }
 @keyframes prelude-light { from { opacity: 0; } }
-.opening-orbits, .opening-dial, .opening-rose, .opening-stage {
-  position: absolute;
-  pointer-events: none;
-  top: var(--equator);
-  left: 50%;
-  width: var(--dial-size);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-}
-.opening-orbits {
-  width: calc(var(--dial-size) * 940 / 444);
-  height: var(--dial-size);
-  max-width: none;
-  mask-image: radial-gradient(circle closest-side, transparent 89%, black 94%);
-  animation: prelude-light 1.9s .42s backwards;
-}
-.opening-dial {
-  opacity: .9;
-  animation: opening-draw 1.95s var(--silk) backwards;
-}
-.opening-dial::before, .opening-dial::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-.opening-dial::before {
-  background: radial-gradient(circle, #3a1723 4%, #130d1e 48%, #0c0a19ef 59%, transparent 66%);
-}
-.opening-dial .celestial-dial { position: relative; }
-.opening-dial::after {
-  background: conic-gradient(transparent 18deg, #ffce7a55 44deg, #fff4cd 51deg, transparent 64deg);
-  mask-image: radial-gradient(closest-side, transparent 78%, #000 86%, #0003 92%, transparent 94%);
-  animation: rim-light 4s .24s ease-in-out both;
-  rotate: 245deg;
-}
-@keyframes rim-light { from { rotate: -135deg; } to { rotate: 245deg; } }
-@keyframes opening-draw {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(.77) rotate(-27deg); }
-}
-#cinematic-loader:not([data-phase=EXITING]) .opening-dial :is(.dial-scale,.dial-orbit) { animation: none; }
-#cinematic-loader:not([data-phase=EXITING]) .dial-engraving { stroke: url(#prelude-gold); }
-.opening-dial .dial-engraving ellipse { opacity: .18; }
-.opening-rose {
-  background: radial-gradient(closest-side, #c447393d, #d359370f 45%, transparent 75%);
-  animation: prelude-light 1.15s .24s backwards;
-}
-.opening-rose svg { width: 100%; height: 100%; }
-.opening-rose::after {
-  content: '';
-  position: absolute;
-  inset: 21% 26% 32%;
-  border-radius: 50% 50% 0 0;
-  background: linear-gradient(114deg, transparent 34%, #fff3d628 43%, transparent 45% 47%, #ffe7cc15 48%, transparent 53%);
-  background-size: 360% 100%;
-  animation: glass-reflection 1.9s .52s ease-in-out both;
-}
-@keyframes glass-reflection { from { background-position: 100%; } to { background-position: 0; } }
-.cloche-outline { stroke-dasharray: 1; animation: cloche-etch 1.45s .24s var(--silk) backwards; }
-@keyframes cloche-etch { from { stroke-dashoffset: 1; } }
-.opening-rose img {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  transform-origin: 50% 95%;
-  animation: rose-light 1.3s .46s var(--silk) backwards;
-}
-.rose-bloom {
-  width: 39%;
-  top: 28%;
-  mask-image: linear-gradient(black 86%, transparent 97%);
-}
-.rose-fallback {
-  top: 14%;
-  width: 94%;
-  mask-image: radial-gradient(ellipse 24% 33% at center, black 50%, transparent 94%);
-}
-@keyframes rose-light {
-  from { opacity: 0; filter: brightness(.22); transform: scale(.945); }
-  82% { filter: brightness(1.15); }
-}
-.opening-stage { top: var(--baseline); width: var(--script); aspect-ratio: 1150 / 360; color: #ffeac0; }
-.opening-stage svg { width: 100%; overflow: visible; stroke-width: 3.6; }
-.opening-stage svg > g { stroke: currentColor; }
-.opening-gilt { stroke: url(#prelude-ink); }
-.opening-identity {
-  top: calc(var(--baseline) + var(--script) * .17);
-  width: 100%;
-  text-align: center;
-  font: italic clamp(16px, 2.45svh, 28px)/1.3 var(--title-font);
-  letter-spacing: .036em;
-  color: #f1d5b3;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity .75s, transform .9s var(--silk);
-}
-#cinematic-loader:is([data-phase=CONVERGENCE],[data-phase=CLIMAX],[data-phase=SILENCE],[data-phase=ARRIVAL],[data-phase=EXITING]) .opening-identity {
-  opacity: 1;
-  transform: none;
-}
 .opening-horizon {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 68% 56% at 50% 106%, #ffa96877, #cf62682e 46%, transparent 90%);
+  background: radial-gradient(ellipse 74% 56% at 64% 111%, #ffb26054, #c4644626 55%, transparent 90%);
   opacity: 0;
-  transition: opacity .95s;
+  transition: opacity 1s;
 }
 #cinematic-loader:is([data-phase=CLIMAX],[data-phase=SILENCE],[data-phase=ARRIVAL],[data-phase=EXITING]) .opening-horizon {
   opacity: 1;
 }
+
+.opening-orbits, .opening-dial, .opening-rose, .opening-stage {
+  pointer-events: none;
+  top: var(--equator);
+  left: var(--flower-x);
+  width: var(--dial-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.opening-dial {
+  opacity: .86;
+  animation: opening-draw 2.45s var(--silk) backwards;
+}
+.opening-dial .celestial-dial {
+  --dial-shade: conic-gradient(#0004, #000 18%, #0002 31%, #000c 43%, #0003 59%, #000 82%, #0004);
+  mask-image: var(--dial-shade);
+}
+.opening-dial .dial-engraving { stroke-width: .5; }
+.opening-dial .dial-engraving ellipse { opacity: .1; }
+.opening-dial .dial-scale { opacity: .32; }
+.opening-dial .dial-orbit, .opening-dial .celestial-dial > g[transform] { opacity: .28; }
+@keyframes opening-draw {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.91) rotate(-16deg); }
+}
+#cinematic-loader:not([data-phase=EXITING]) .opening-dial :is(.dial-scale,.dial-orbit) { animation: none; }
+#cinematic-loader:not([data-phase=EXITING]) .dial-engraving { stroke: url(#prelude-gold); }
+.opening-orbits {
+  width: calc(var(--dial-size) * 1.64);
+  max-width: none;
+  aspect-ratio: 980 / 640;
+  opacity: .85;
+  /* Leave an unbroken pool of shadow beneath the signature and dedication. */
+  mask-image: radial-gradient(ellipse 26% 35%, transparent 56%, black),
+    radial-gradient(ellipse 27% 28% at 10% 56%, transparent 49%, black 94%);
+  mask-composite: intersect;
+  animation: orbit-arrival 5.35s ease-out backwards;
+}
+@keyframes orbit-arrival {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg); }
+  37% { opacity: .7; }
+}
+.opening-spark {
+  filter: drop-shadow(0 0 4px #ffbb66);
+  animation: spark-light 2.3s ease-in-out alternate infinite;
+}
+
+@keyframes spark-light { from { opacity: .32; } to { opacity: 1; } }
+/* Preserve natural focus at the heart. Feather only the shadow and foliage. */
+.opening-rose {
+  aspect-ratio: 8 / 9;
+  mask-image: radial-gradient(ellipse closest-side, black 47%, #000b 63%, #0003 83%, transparent),
+    linear-gradient(black 58%, #0009 79%, transparent 91%);
+  mask-composite: intersect;
+  animation: prelude-light 1.38s .14s backwards;
+}
+.opening-rose img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: rose-light 5.35s ease-out backwards;
+}
+.rose-bloom { filter: saturate(.8) contrast(1.14) brightness(1.02); }
+.rose-fallback { object-fit: contain; }
+@keyframes rose-light {
+  from { transform: scale(1.07); opacity: .12; }
+  34% { opacity: 1; }
+}
+/* The brightest reflection lies on the actual drop, not on the dial. */
+.opening-rose:has(.rose-bloom)::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 32.7%;
+  top: 57.1%;
+  width: 5%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, #fffce6, #ffe5b04d 19%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: dew-light 1.24s 3.58s;
+}
+@keyframes dew-light { 40% { opacity: .75; } }
+.opening-rose::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 22% 18% at 74% 25%, #1a0f1ad9, transparent),
+    radial-gradient(ellipse 19% 23% at 24% 26%, #190f1adb, transparent),
+    linear-gradient(165deg, #10070d 12%, transparent 38% 62%, #10070d8a 79%),
+    radial-gradient(ellipse at 49% 49%, transparent 24%, #130719ad 54%, #090710 77%);
+}
+.opening-stage {
+  top: var(--baseline);
+  left: var(--ink-x);
+  width: var(--script);
+  aspect-ratio: 1150 / 360;
+  color: #e8caa1;
+}
+.opening-stage svg { display: block; width: 100%; overflow: visible; stroke-width: 3.1; }
+.opening-stage svg > g { stroke: currentColor; }
+.opening-gilt { stroke: url(#prelude-ink); }
+.opening-dedication, .opening-identity {
+  left: var(--ink-x);
+  transform: translate(-50%,-50%);
+  text-align: center;
+  white-space: nowrap;
+  font-family: var(--title-font);
+}
+.opening-dedication {
+  top: calc(var(--baseline) - var(--script) * .218);
+  font-size: clamp(11px, 1.1vw, 20px);
+  letter-spacing: .42em;
+  text-indent: .42em;
+  animation: prelude-light 1s .3s backwards;
+}
+.opening-dedication svg { width: 10em; margin: 0 auto .55em; }
+.opening-identity {
+  top: calc(var(--baseline) + var(--script) * .19);
+  font-size: clamp(16px, min(1.68vw, 3.3svh), 34px);
+  font-style: italic;
+  letter-spacing: .035em;
+  color: #f3d8b7;
+  opacity: 0;
+  translate: 0 7px;
+  transition: opacity .8s, translate .9s var(--silk);
+}
+#cinematic-loader:is([data-phase=CONVERGENCE],[data-phase=CLIMAX],[data-phase=SILENCE],[data-phase=ARRIVAL],[data-phase=EXITING]) .opening-identity {
+  opacity: 1;
+  translate: 0;
+}
 .opening-mark {
   left: var(--margin);
   top: var(--cap);
-  width: clamp(42px, 4vw, 72px);
+  width: clamp(39px, 3.65vw, 63px);
   height: 46px;
   display: grid;
   align-items: center;
@@ -214,23 +234,32 @@
 .opening-skip:hover svg { transform: translateX(5px); }
 .opening-skip:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 .opening-progress {
-  bottom: max(5.5svh, calc(env(safe-area-inset-bottom) + 10px));
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: max(5.6svh, calc(env(safe-area-inset-bottom) + 10px));
+  left: var(--margin);
+  right: var(--margin);
   white-space: nowrap;
-  color: #f9dfbf;
+  color: #f0d6b4;
+  gap: clamp(16px, 2vw, 40px);
 }
-.opening-progress span:first-child { width: 18ch; animation: prelude-light .42s ease-out; }
+.opening-progress span:first-child { min-width: 18ch; animation: prelude-light .42s ease-out; }
 .opening-progress span:last-child { width: 5.5ch; text-align: right; }
-.opening-track { width: min(41vw, 242px); height: 1px; background: #f8d29640; }
+.opening-track { flex: 1; height: 1px; background: #f5d3a433; }
 .opening-track div {
   position: relative;
   height: 100%;
-  background: linear-gradient(90deg, #ba7d4f, #fff4cb);
-  filter: drop-shadow(0 0 5px #ffb85d);
+  transition: width .075s linear;
+  background: linear-gradient(90deg, #ba7d4f70, #fff4cb);
 }
-.opening-track div::after { inset: -6px -6px auto auto; width: 13px; height: 13px; }
-
+.opening-track div::after {
+  content: '';
+  position: absolute;
+  inset: -3px -3px auto auto;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: #fff5cc;
+  box-shadow: 0 0 9px #ffbf69;
+}
 /* The engraving and the ink travel to separately measured points on Home. */
 [data-opening=revealing] :is(.garden-dial,.garden-signature) { visibility: hidden; }
 #cinematic-loader[data-phase=EXITING] > :not(.opening-dial,.opening-stage) {
@@ -245,16 +274,15 @@
 #cinematic-loader[data-phase=EXITING] .opening-stage svg {
   animation: land-script var(--handoff) cubic-bezier(.63,.04,.19,1) both;
 }
-#cinematic-loader[data-phase=EXITING] .opening-gilt,
-#cinematic-loader[data-phase=EXITING] .opening-dial::before,
-#cinematic-loader[data-phase=EXITING] .opening-dial::after {
+#cinematic-loader[data-phase=EXITING] .opening-gilt {
   animation: part-curtain .65s both;
 }
-#cinematic-loader[data-phase=EXITING] .dial-engraving { stroke-width: 1.65; }
-#cinematic-loader[data-phase=EXITING] .dial-engraving ellipse { opacity: .65; }
+#cinematic-loader[data-phase=EXITING] .dial-engraving { stroke-width: 1.65; transition: stroke-width .8s; }
+#cinematic-loader[data-phase=EXITING] .dial-engraving ellipse { opacity: .65; transition: opacity .66s .2s; }
 @keyframes part-curtain { to { opacity: 0; } }
 @keyframes fade-to-paper {
-  34% { opacity: .82; }
+  40% { opacity: 1; }
+  53% { opacity: .89; }
   to { opacity: 0; }
 }
 @keyframes land-crest {
@@ -266,28 +294,30 @@
 }
 @keyframes land-script { 86%, to { transform: rotate(-5deg); stroke-width: 5.6; } }
 
-@media (max-aspect-ratio: 3/4) {
+#cinematic-loader[data-phase=EXITING] .opening-dial .celestial-dial { animation: clear-engraving var(--handoff) both; }
+@keyframes clear-engraving { 0%, 45% { mask-image: var(--dial-shade); } 85%, to { mask-image: none; } }
+#cinematic-loader[data-phase=EXITING] .opening-dial .celestial-dial g { opacity: 1; transition: opacity .65s .24s; }
+@media (max-aspect-ratio: 11/10) {
   #cinematic-loader {
-    --equator: min(39svh, calc(65svh - var(--dial-size) * .5));
-    --baseline: max(68svh, calc(var(--equator) + var(--dial-size) * .53 + var(--script) * .12));
+    --flower-x: 50%;
+    --ink-x: 50%;
+    --equator: 32svh;
+    --baseline: 71svh;
+    --script: min(90vw, 57svh);
+    --dial-size: min(114vw, 55svh);
   }
-  .opening-space .sky-moon { width: min(18vw, 10svh); left: 84%; top: 13.5%; }
-  .opening-space .sky-asterism { width: min(22vw, 15svh); left: 16%; top: 15%; }
-  .opening-progress { bottom: max(7svh, env(safe-area-inset-bottom)); }
-  .opening-track { width: min(32vw, 192px); }
+  .opening-dedication { top: 58svh; }
+  .opening-orbits { mask-image: radial-gradient(ellipse 26% 35%, transparent 56%, black); mask-composite: add; }
+  .opening-identity { font-size: clamp(15px, min(4.5vw, 2.5svh), 26px); }
+  .opening-progress { gap: 11px; }
+  .opening-mark { width: 38px; }
 }
-@media (max-width: 480px) {
-  .opening-identity { font-size: clamp(15px, 4.6vw, 20px); }
-  .opening-track { width: 28vw; }
-}
-@media (max-height: 560px) {
-  #cinematic-loader { --dial-size: 57svh; --cap: 2px; --script: 53svh; --equator: 34svh; }
-  .opening-identity { font-size: 14px; }
-  .opening-mark { width: 36px; }
+@media (max-height: 520px) {
+  #cinematic-loader { --cap: 3px; }
+  .opening-mark { width: 32px; }
+  .opening-skip, .opening-progress { font-size: 9px; }
   .opening-progress { bottom: 4svh; }
-}
-@media (max-width: 370px) {
-  .opening-progress { gap: 10px; letter-spacing: .12em; }
+  .opening-identity { font-size: clamp(11px, 2.35vw, 14px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .celestial-dial *, #cinematic-loader, #cinematic-loader *, #cinematic-loader *::before, #cinematic-loader *::after {

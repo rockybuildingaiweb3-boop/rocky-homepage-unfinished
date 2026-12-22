@@ -65,7 +65,8 @@ bun run dev
 
 Vite serves the application on `http://localhost:3000` by default. Use the URL printed by Vite if that port is occupied.
 
-- Open `/` in a fresh tab for the rose under glass, the B 612 engraving and the handwritten signature. The counter tracks the three acts of the opening. The dial and ink settle into Home after about 6.6 seconds. Reduced motion shows a still for 0.9 seconds.
+- The opening photograph is [A single red rose covered in water droplets](https://unsplash.com/photos/a-single-red-rose-covered-in-water-droplets-o919sDqltcs) by Mohadeseh Az, used under the [Unsplash License](https://unsplash.com/license). The site serves a local 1600 × 1800 WebP.
+- Open `/` in a fresh tab for the rain-covered rose, the B 612 dedication and the handwritten signature. The counter tracks the three acts of the opening. The dial and ink settle into Home after about 6.6 seconds. Reduced motion shows a still for 0.9 seconds.
 - Finish the opening, select **Skip intro** or press Esc to go straight to Home on subsequent loads in this tab. **Replay intro** on Home plays it once without changing that preference.
 - Open `/?autostart=1` to jump straight to Home for layout checks. Preloading still runs. Always check the normal entry separately after changes to loading, motion or fonts.
 
@@ -90,7 +91,7 @@ The production build runs Skills validation before Vite and writes `dist/`. Run 
 | `bun run clean` | Remove generated build output and the configured generated server file. |
 | `bun run validate:skills` | Run the Skills dataset and layout validation. |
 | `bun run validate:icons` | Validate icon resolution and local SVG assets. |
-| `bun run optimize:flower` | Regenerate the legacy loader-flower.webp from the fallback PNG. The opening uses prelude-rose.webp. |
+| `bun run optimize:flower` | Regenerate the legacy loader-flower.webp from the fallback PNG. The opening uses b612-rose.webp. |
 
 `bun run test` currently includes:
 
