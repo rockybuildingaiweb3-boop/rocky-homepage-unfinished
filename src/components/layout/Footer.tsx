@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { ChapterArc } from '../ceremony/ChapterArc';
 import {
   RxGithubLogo,
   RxDiscordLogo,
@@ -338,7 +339,7 @@ export const Footer: React.FC<FooterProps> = memo(({ siteData, onNavigateRoute }
   return (
     <footer id="contact" aria-label="Footer & Contact" data-seal-active={isFooterVisible}>
       <MoonlitSky light="dusk" />
-      <div className="contact-horizon" aria-hidden="true"><i /></div>
+      <ChapterArc chapter="contact" />
       <div className="contact-letter">
         <div className="contact-invitation">
           <p className="contact-kicker">Correspondence</p>

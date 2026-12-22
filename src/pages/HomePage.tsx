@@ -49,7 +49,8 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
   const endVisit = useCallback(() => setVisit(null), []);
 
   return (
-    <main className="relative z-10 w-full overflow-x-hidden">
+    // Clip stray horizontal art without creating a scroll container for the chapter timelines.
+    <main className="relative z-10 w-full overflow-x-clip">
       <Navbar onNavigate={handleNavigate} activeSection={activeSection} visible={isHeroAwake} />
       <HomeSection onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
       <StudioSection onExplore={exploreProjectSkill} />

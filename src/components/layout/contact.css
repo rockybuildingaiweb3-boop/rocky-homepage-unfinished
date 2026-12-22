@@ -12,33 +12,18 @@
   min-height: min(100svh, 1080px);
   padding: clamp(102px, 13svh, 164px) max(7vw, (100vw - 1510px) / 2) max(1.4rem, env(safe-area-inset-bottom));
   color: var(--ivory);
-  background: linear-gradient(#08091b96, #0b081d94 54%, #070515f0);
+  background: linear-gradient(transparent, #08091b96 96px, #0b081d94 54%, #070515f0);
 }
-#contact .sky-dusk { z-index: -2; }
+#contact .sky-dusk { z-index: -2; mask-image: linear-gradient(transparent, black 145px); }
 #contact::before {
   position: absolute;
   content: '';
   inset: 0;
   z-index: -1;
+  mask-image: linear-gradient(transparent, black 84px);
   background:
     radial-gradient(ellipse 64% 62% at 23% 40%, #070719ed 3%, #0c0a20a8 54%, transparent 83%),
     linear-gradient(#03001485, transparent 18%, #0a071989 70%, #060514 100%);
-}
-.contact-horizon {
-  position: absolute;
-  inset: 10px 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg,transparent,#edcd9842 18%,#ffe3ad 50%,#edcd9842 82%,transparent);
-}
-.contact-horizon i {
-  display: block;
-  width: 10px;
-  height: 10px;
-  rotate: 45deg;
-  margin: -5px auto;
-  background: #9f3049;
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 14px #ffc18c;
 }
 .contact-letter {
   display: grid;

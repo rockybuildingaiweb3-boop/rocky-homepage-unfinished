@@ -20,7 +20,7 @@
 - 新会话从 `/` 进入会走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 1.2 秒后结束。
 - 点 **Skip intro** 或按 Esc 时，在 `sessionStorage` 写入 `rb_skip_intro=1`。同标签页刷新直接进入首页。**Replay intro** 清除偏好并从头播放。自然结束和超时退出均不写入偏好。存储不可用时仍可跳过与重播。
 - `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载与首页入场仍会运行。
-- [Navbar](../src/components/layout/Navbar.tsx) 挂载时通过 [useBackgroundMusic](../src/features/audio/useBackgroundMusic.ts) 初始化[音乐](../src/features/audio/audioManager.ts)。默认尝试播放，浏览器拒绝后等待首次指针或键盘输入。静音状态保存在当前会话的 `rb_music_muted`。测试首次访问时使用新会话，分别检查静音状态与实际播放状态。
+- [导航](../src/components/layout/Navbar.tsx)和移动菜单共用[播放状态](../src/features/audio/useBackgroundMusic.ts)。新会话不会请求 MP3。跳过开场、展开面板、点击导航和按键都不会自动开启音乐。
 
 开场退出时，Loader 读取 `#home .garden-dial` 的实际位置和宽度，窗口尺寸改变时重算。交接期间首页保持 `inert`，目标星盘隐藏但保留布局。`land-crest` 动画结束时再切换到首页星盘，避免慢帧时提前消失。调整[动画名称](../src/components/ceremony/ceremony.css)时须同步更新 Loader 的 `onAnimationEnd` 条件。
 
@@ -37,6 +37,14 @@
 [GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、侧边展签、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起边注。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和页脚印章共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
 
 首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 18% 保持文字清晰，54% 时隐藏前景，56% 至 70% 让幕间题签完整显现，92% 时退场。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
+
+[月相分隔线](../src/components/ceremony/ChapterArc.tsx)放在 Skills 与 Contact 现有的顶部留白中。两侧曲线可横向拉伸，中央月相使用独立坐标以保持正圆。[滚动动画](../src/components/ceremony/chapter-arc.css)使用原生视图时间轴。保留 [HomePage](../src/pages/HomePage.tsx) 的 `overflow-x-clip`。换成 `hidden` 时，浏览器会把 main 视为滚动容器，导致页面滚动时光点停在原地。验证时把月相从视口下沿滚到中央、再往上滚，最后反向滚回。系统开启减少动态效果或浏览器不支持该特性时显示静态刻纹。
+
+### 背景音乐
+
+- 点 **Audio** 或手机上的波形播放与暂停。旁边的箭头打开[播放器](../src/components/layout/MusicControl.tsx)。按 Esc 关闭后焦点回到箭头。面板打开期间才订阅播放时间。用方向键或拖动波形跳转，用音量滑块调整响度。设备锁定媒体音量时改用系统音量键。
+- [音频管理](../src/features/audio/audioManager.ts)在本标签页用 `rb_music_muted` 记住播放选择，用 `rb_music_volume` 记住音量。默认 35%，淡入 850 ms，暂停时淡出 320 ms。离开标签页立即暂停，回来时仅恢复原先开启的音乐。浏览器拦截续播时保持暂停，访客主动播放失败时可点 Retry。测试快速连点时确认旧请求不会覆盖新选择。
+- 换曲时同步更新文件路径、曲名、作曲者、时长和波形。当前录音约 304 秒，预览波形由 8 kHz 单声道音频等分 68 段，逐段计算均方根振幅，以 `round(3 + 29 × RMS / 最大 RMS)` 映射到画面高度。部署时检查 MP3 分段请求返回 206，并在播放后拖至中段核对实际进度。
 
 ### Studio 作品画廊
 
@@ -126,7 +134,7 @@ bun run build
 bun run preview
 ```
 
-`test` 包含两项数据验证和两组 Node 测试。`lint` 执行 TypeScript 类型检查。`build` 先运行 Skills 验证，接着生成 Vite 静态文件。成功构建仍需单独执行图标验证与测试，完整的 `test` 已包含这些步骤。
+`test` 包含两项数据验证和三组 Node 测试。`lint` 执行 TypeScript 类型检查。`build` 先运行 Skills 验证，接着生成 Vite 静态文件。成功构建仍需单独执行图标验证与测试，完整的 `test` 已包含这些步骤。
 
 - 本地开发默认端口 3000，预览使用终端打印的地址。发布目录为 `dist/`，静态资源使用站点根路径。[vercel.json](../vercel.json) 将请求重写到 `/index.html`。若部署到子目录，先处理绝对资源路径。
 - 在预览和部署后分别检查首页、`/assets/imgs/home-back.webp`、`/videos/skills-bg.webm` 和音频。确认响应内容类型正确，避免把回退 HTML 的 200 响应当作资源加载成功。

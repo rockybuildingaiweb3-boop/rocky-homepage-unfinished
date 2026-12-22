@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CONTACT_EMAIL } from '../../data/site/siteData';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
+import { MusicControl, musicAction } from './MusicControl';
 import { useBackgroundMusic } from '../../features/audio';
 import {
   computeNavbarBackdropState,
@@ -36,7 +37,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
   const [hoverIndicator, setHoverIndicator] = useState<SlidingIndicatorTransform>({ x: 0, width: 0 });
 
   const { isMobile, prefersReducedMotion } = useDeviceCapabilities();
-  const { isMuted, toggleMute } = useBackgroundMusic();
+  const music = useBackgroundMusic();
 
   const [backdropState, setBackdropState] = useState(() =>
     computeNavbarBackdropState({
@@ -504,7 +505,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
                       <span className="inline-flex items-center gap-1.5">
                         <span
                           className={`w-1.5 h-1.5 rounded-full animate-pulse ${
-                            useLightInk ? 'bg-violet-600' : 'bg-purple-400'
+                            useLightInk ? 'bg-[#9f3049]' : 'bg-[#edcd98]'
                           }`}
                         />
                         {item.label}
@@ -521,7 +522,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
                 data-testid="navbar-hover-preview"
                 aria-hidden="true"
                 className={`pointer-events-none absolute bottom-0 left-0 w-[100px] h-[1px] origin-left rounded-full transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  useLightInk ? 'bg-violet-700/65' : 'bg-purple-200/75'
+                  useLightInk ? 'bg-[#946630]/65' : 'bg-[#f2d193]/75'
                 }`}
                 style={{
                   opacity: showHoverPreview ? 0.5 : 0,
@@ -542,11 +543,11 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
                     activeIndicator.width / 100
                   })`,
                   backgroundImage: useLightInk
-                    ? 'linear-gradient(90deg, rgba(109,40,217,0.7) 0%, rgba(139,92,246,1) 50%, rgba(109,40,217,0.7) 100%)'
-                    : 'linear-gradient(90deg, rgba(192,132,252,0.75) 0%, rgba(255,255,255,0.98) 50%, rgba(192,132,252,0.75) 100%)',
+                    ? 'linear-gradient(90deg, rgba(148,102,48,0.52) 0%, rgba(159,48,73,0.95) 50%, rgba(148,102,48,0.52) 100%)'
+                    : 'linear-gradient(90deg, rgba(237,205,152,0.65) 0%, rgba(255,255,255,0.98) 50%, rgba(237,205,152,0.65) 100%)',
                   boxShadow: useLightInk
-                    ? '0 0 8px rgba(109,40,217,0.35)'
-                    : '0 0 12px 1px rgba(216,180,254,0.85)',
+                    ? '0 0 8px rgba(159,48,73,0.25)'
+                    : '0 0 9px rgba(237,205,152,0.56)',
                 }}
               />
             </div>
@@ -563,72 +564,9 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
             >
               GITHUB
             </a>
-
-            <div
-              className={`font-mono uppercase text-[11px] lg:text-xs tracking-[0.14em] lg:tracking-[0.2em] inline-flex items-center pl-2 lg:pl-2.5 border-l whitespace-nowrap shrink-0 ${
-                useLightInk ? 'border-[#1c1630]/15' : 'border-white/10'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={toggleMute}
-                data-cursor="pointer"
-                aria-label={isMuted ? 'Play background music (Clair de lune)' : 'Mute background music (Clair de lune)'}
-                title={isMuted ? 'Sound: Muted (Click to play)' : 'Sound: Playing (Click to mute)'}
-                className={`group border-none bg-transparent tracking-inherit cursor-pointer clickable transition-colors duration-150 relative py-1 px-1.5 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded ${
-                  useLightInk
-                    ? 'text-[#1c1630]/75 hover:text-[#0f0b1c]'
-                    : 'text-white/75 hover:text-white'
-                }`}
-              >
-                <div className="flex items-end gap-[2.5px] h-3 w-3.5 mb-[1px]" aria-hidden="true">
-                  {isMuted ? (
-                    <span className={`w-3.5 h-3.5 ${useLightInk ? 'text-[#1c1630]/50' : 'text-white/40'}`}>×</span>
-                  ) : (
-                    <>
-                      <span className={`w-[2px] h-1.5 rounded-full ${useLightInk ? 'bg-violet-600' : 'bg-purple-300'}`} />
-                      <span className={`w-[2px] h-3 rounded-full ${useLightInk ? 'bg-violet-700' : 'bg-purple-200'}`} />
-                      <span className={`w-[2px] h-1.5 rounded-full ${useLightInk ? 'bg-fuchsia-600' : 'bg-fuchsia-300'}`} />
-                    </>
-                  )}
-                </div>
-                <span
-                  className={`font-mono text-[10px] transition-colors tracking-widest ${
-                    useLightInk
-                      ? 'text-[#1c1630]/65 group-hover:text-[#0f0b1c]'
-                      : 'text-white/55 group-hover:text-white/90'
-                  }`}
-                >
-                  {isMuted ? 'MUTED' : 'AUDIO'}
-                </span>
-              </button>
-            </div>
           </div>
-
-          {/* Mobile Controls */}
-          <div className="md:hidden flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-label={isMuted ? 'Play background music' : 'Mute background music'}
-              title={isMuted ? 'Sound: Muted' : 'Sound: Playing'}
-              className={`rounded-full p-2 flex items-center justify-center clickable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 transition-colors ${
-                useLightInk
-                  ? 'border border-[#1c1630]/20 bg-white/55 backdrop-blur-md text-[#1c1630]/85'
-                  : 'border border-white/15 bg-black/40 backdrop-blur-md text-white/80'
-              }`}
-            >
-              {isMuted ? (
-                <span className={`text-xs ${useLightInk ? 'text-[#1c1630]/65' : 'text-white/50'}`}>×</span>
-              ) : (
-                <div className="flex items-end gap-[2px] h-3 w-3" aria-hidden="true">
-                  <span className={`w-[2px] h-1.5 rounded-full ${useLightInk ? 'bg-violet-600' : 'bg-purple-300'}`} />
-                  <span className={`w-[2px] h-3 rounded-full ${useLightInk ? 'bg-violet-700' : 'bg-purple-200'}`} />
-                  <span className={`w-[2px] h-1.5 rounded-full ${useLightInk ? 'bg-fuchsia-600' : 'bg-fuchsia-300'}`} />
-                </div>
-              )}
-            </button>
-
+          <MusicControl music={music} light={useLightInk} available={visible && !mobileMenuActive} />
+          <div className="md:hidden flex items-center">
             <button
               ref={menuToggleBtnRef}
               type="button"
@@ -789,10 +727,10 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
             <button
               type="button"
               tabIndex={mobileMenuActive ? 0 : -1}
-              onClick={toggleMute}
+              onClick={music.toggleMute}
               className="inline-flex items-center gap-2 bg-transparent border-none cursor-pointer font-mono text-xs tracking-[0.18em] uppercase text-white/75 hover:text-white py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded"
             >
-              <span className="text-purple-300">{isMuted ? 'audio: muted' : 'audio: playing'}</span>
+              <span className="text-[#f1d6ad]">{musicAction[music.status]} music</span>
             </button>
           </div>
 

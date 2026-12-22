@@ -1,0 +1,57 @@
+.chapter-arc {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+  height: clamp(72px, 10svh, 102px);
+  color: #edcd98;
+  display: grid;
+  place-items: center;
+  view-timeline-name: --passage;
+}
+.arc-orbit { top: 0; }
+.arc-contact { top: 3px; height: clamp(64px, 9svh, 92px); }
+.chapter-arc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 48% 48% at 50% 50%, #9966d340, transparent);
+}
+.arc-contact::before { background: radial-gradient(ellipse 50% 47% at 50%, #c26a7140, transparent); }
+.arc-threads, .arc-moon { position: absolute; width: 100%; height: 100%; }
+.arc-threads {
+  mask-image: linear-gradient(90deg, transparent 3%, black 29%, #0007 42%, transparent 49% 51%, #0007 58%, black 71%, transparent 97%);
+}
+.arc-threads path { vector-effect: non-scaling-stroke; }
+.arc-moon { height: 92%; max-width: 64vw; }
+.arc-contact .arc-moon { height: 77%; }
+.arc-scale { opacity: .82; }
+.arc-glint { stroke: #fff1c8; stroke-dasharray: .065 1; stroke-dashoffset: -.3; filter: drop-shadow(0 0 3px #f4c480); }
+.arc-disc { filter: drop-shadow(0 0 7px #ffd597ad); }
+/* Reverses with native scrolling. Browsers without view timelines keep the
+   fully drawn engraving and don't need a scroll event fallback. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chapter-arc > .arc-moon { animation: moon-rise linear both; }
+    .chapter-arc .arc-scale { animation: moon-turn linear both; }
+    .chapter-arc .arc-glint { animation: arc-trace linear both; }
+    .chapter-arc::before { animation: arc-light linear both; }
+    .chapter-arc > .arc-moon, .chapter-arc .arc-scale, .chapter-arc .arc-glint, .chapter-arc::before {
+      animation-timeline: --passage;
+      animation-range: cover 5% cover 93%;
+    }
+  }
+}
+@keyframes arc-trace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -.935; } }
+@keyframes moon-turn { from { transform: rotate(-52deg); } to { transform: rotate(52deg); } }
+@keyframes moon-rise {
+  0%, 100% { opacity: 0; transform: scale(.76); }
+  36%, 64% { opacity: 1; transform: scale(1); }
+}
+@keyframes arc-light {
+  0%, 100% { opacity: .25; transform: scaleX(.48); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+@media (max-width: 767px) {
+  .arc-orbit { height: 68px; top: 3px; }
+  .arc-contact { height: 76px; top: 9px; }
+}

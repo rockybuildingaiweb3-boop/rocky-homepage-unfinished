@@ -22,7 +22,9 @@ The site is organized as a single-page portfolio with four primary areas:
 - **Skills** — explore 88 technologies in a living orbit or search the index by name or discipline. Select a mark to read its entry and follow connections. When you arrive from Studio, use the return link at the top of the entry to reopen the project at the original technology.
 - **Contact** — an email link with a copy action, a four-stroke signature seal, social links and a return to the garden.
 
-Global presentation systems include the custom cursor, ambient starfield, film-grain texture, navigation state, and optional background audio.
+Global presentation systems include the custom cursor, ambient starfield, film-grain texture, navigation state, and a pair of lunar engravings between the night chapters.
+
+Select **Audio** (the waveform on phones) to play or pause Debussy’s *Clair de lune*. The adjacent arrow opens the player with the recording’s waveform, elapsed time and volume. A fresh session requests no audio until the visitor chooses Play. Playback pauses in a hidden tab. The same tab remembers the visitor’s choice and volume when session storage is available.
 
 ## Technology Stack
 
@@ -94,6 +96,7 @@ The production build runs Skills validation before Vite and writes `dist/`. Run 
 2. `scripts/validateIcons.ts`
 3. `src/features/skills/livingOrbitEngine.test.ts`
 4. `src/features/scroll/performanceOptimization.test.ts`
+5. `src/features/audio/audioManager.test.ts`
 
 The validation scripts check the Skills and icon registries in addition to the unit tests. Keep these checks in the default test command when changing the project configuration.
 

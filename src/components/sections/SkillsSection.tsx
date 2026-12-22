@@ -1,6 +1,7 @@
 import React, { memo, useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 import type { ProjectVisit } from '../../features/skills/projectStack';
+import { ChapterArc } from '../ceremony/ChapterArc';
 import { SkillsAtmosphere } from '../skills/SkillsAtmosphere';
 import { OrbitNavigation } from '../skills/OrbitNavigation';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
@@ -175,6 +176,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
         interactionLevel={interactionLevel}
       />
 
+      <ChapterArc chapter="orbit" />
       <header className="orbit-heading">
         <div>
           <p>Skills <span aria-hidden="true" /> {SKILLS_DATA.length} technologies</p>

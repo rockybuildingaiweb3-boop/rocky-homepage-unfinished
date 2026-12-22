@@ -128,8 +128,8 @@ export function resolveNavbarSectionTheme(
   if (useLightInk) {
     return {
       ...base,
-      accentGradient: 'linear-gradient(90deg, rgba(109,40,217,0.32) 0%, rgba(124,58,237,0.78) 100%)',
-      cometColor: 'rgba(109, 40, 217, 0.92)',
+      accentGradient: 'linear-gradient(90deg, #94663054, #9f3049c9)',
+      cometColor: '#9f3049',
     };
   }
 
@@ -137,27 +137,27 @@ export function resolveNavbarSectionTheme(
     case 'studio':
       return {
         ...base,
-        accentGradient: 'linear-gradient(90deg, rgba(168,85,247,0.28) 0%, rgba(192,132,252,0.82) 55%, rgba(129,140,248,0.92) 100%)',
-        cometColor: 'rgba(196, 181, 253, 0.98)',
+        accentGradient: 'linear-gradient(90deg, #94663055, #dba675cd 55%, #edcd98ef)',
+        cometColor: '#ffdda9',
       };
     case 'skills':
       return {
         ...base,
-        accentGradient: 'linear-gradient(90deg, rgba(168,85,247,0.28) 0%, rgba(139,92,246,0.82) 55%, rgba(56,189,248,0.88) 100%)',
-        cometColor: 'rgba(125, 211, 252, 0.96)',
+        accentGradient: 'linear-gradient(90deg, #d5a76361, #c19aeace 55%, #afcef3e0)',
+        cometColor: '#cce6ff',
       };
     case 'contact':
       return {
         ...base,
-        accentGradient: 'linear-gradient(90deg, rgba(168,85,247,0.32) 0%, rgba(216,180,254,0.85) 60%, rgba(244,114,182,0.88) 100%)',
-        cometColor: 'rgba(249, 168, 212, 0.98)',
+        accentGradient: 'linear-gradient(90deg, #c6a6de65, #e9c796db 60%, #ba5974ed)',
+        cometColor: '#ffbdaf',
       };
     case 'home':
     default:
       return {
         ...base,
-        accentGradient: 'linear-gradient(90deg, rgba(168,85,247,0.25) 0%, rgba(216,180,254,0.78) 100%)',
-        cometColor: 'rgba(233, 213, 255, 0.95)',
+        accentGradient: 'linear-gradient(90deg, #d9a66155, #ffe1b6ca)',
+        cometColor: '#ffe1b6',
       };
   }
 }

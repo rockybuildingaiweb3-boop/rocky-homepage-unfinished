@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react';
-import { audioManager, AudioState } from './audioManager';
+import { useEffect, useSyncExternalStore } from 'react';
+import { audioManager } from './audioManager';
 
 export function useBackgroundMusic() {
-  const [state, setState] = useState<AudioState>(() => audioManager.getState());
+  const state = useSyncExternalStore(audioManager.subscribe, audioManager.getState);
 
   useEffect(() => {
     audioManager.init();
-    return audioManager.subscribe(() => setState(audioManager.getState()));
+    document.addEventListener('visibilitychange', audioManager.syncVisibility);
+    return () => document.removeEventListener('visibilitychange', audioManager.syncVisibility);
   }, []);
 
   return {
-    isMuted: state.isMuted,
-    toggleMute: () => audioManager.toggleMute(),
+    ...state,
+    toggleMute: audioManager.toggleMute,
+    setVolume: audioManager.setVolume,
+    seek: audioManager.seek,
   };
 }
