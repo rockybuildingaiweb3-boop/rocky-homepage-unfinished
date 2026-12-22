@@ -304,6 +304,8 @@
   50% { scale: 1.1; opacity: 1; }
 }
 .garden-controls {
+  visibility: var(--control-visibility, inherit);
+  opacity: clamp(0, (var(--garden-light, 1) - .62) * 10, 1);
   position: absolute;
   inset: auto var(--gutter) calc(var(--foot) - 21px);
   display: grid;

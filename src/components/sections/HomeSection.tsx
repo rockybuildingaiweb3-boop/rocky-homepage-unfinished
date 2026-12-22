@@ -1,6 +1,8 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import './garden.css';
 import { GardenLetter } from './GardenLetter';
+import { GardenHorizon } from './GardenHorizon';
+import { GardenLightSwitch } from './GardenLightSwitch';
 import { SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import { GardenPlate, PetalGilding, TulipEngraving } from './GardenPlate';
@@ -18,6 +20,8 @@ interface HomeSectionProps {
   onNavigate?: (targetId: string) => void;
   isAwake?: boolean;
   onReplay?: () => void;
+  moonlit?: boolean;
+  onToggleMoonlight?: () => void;
   onReadJournal?: (language: 'en' | 'zh-CN') => void;
 }
 
@@ -50,12 +54,15 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   isAwake = true,
   onReplay,
   onReadJournal,
+  moonlit = false,
+  onToggleMoonlight,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
   const bgPictureRef = useRef<HTMLDivElement>(null);
   const motesLayerRef = useRef<HTMLDivElement>(null);
   const foregroundRef = useRef<HTMLDivElement>(null);
+  const horizonRef = useRef<HTMLDivElement>(null);
   const bottomGradientRef = useRef<HTMLDivElement>(null);
   const titlePlaneRef = useRef<HTMLDivElement>(null);
   const dialRef = useRef<HTMLDivElement>(null);
@@ -99,6 +106,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       sectionEl.style.backgroundColor = m.sectionBackgroundColor;
       sectionEl.style.setProperty('--garden-light', String(1 - m.dayToNightProgress));
       sectionEl.style.setProperty('--inscription', String(m.inscriptionOpacity));
+      sectionEl.style.setProperty('--control-visibility', m.inscriptionOpacity > 0 ? 'hidden' : 'inherit');
       sectionEl.style.setProperty('--sky-y', `${m.nebulaOffsetY}px`);
 
       if (bgLayerRef.current) {
@@ -113,6 +121,10 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         foregroundRef.current.style.visibility = m.heroOpacity === 0 ? 'hidden' : 'visible';
       }
 
+      if (horizonRef.current) {
+        horizonRef.current.style.opacity = String(m.horizonOpacity);
+        horizonRef.current.style.setProperty('--sunset', String(m.sunsetProgress));
+      }
       if (bottomGradientRef.current) {
         bottomGradientRef.current.style.opacity = String(m.bottomGradientOpacity);
       }
@@ -434,9 +446,10 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       id="home"
       tabIndex={-1}
       data-awake={isAwake}
+      data-moonlit={moonlit}
       ref={sectionRef}
       data-transitioning={isTransitioningToStudio ? 'studio' : 'idle'}
-      className={`garden relative w-full overflow-hidden box-border select-none flex items-center justify-center transition-colors duration-500 ${
+      className={`garden relative w-full overflow-hidden box-border select-none flex items-center justify-center motion-safe:transition-[background-color] duration-500 ${
         !isHeroInView ? 'hero-offscreen-paused' : ''
       }`}
       style={{
@@ -504,6 +517,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       </div>
 
       <div className="garden-paper" aria-hidden="true" />
+      <div className="garden-nocturne" aria-hidden="true" />
       <GardenPlate />
       <div className="garden-starlight" aria-hidden="true">
         <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
@@ -560,6 +574,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
       <div ref={foregroundRef} className="garden-foreground">
         {onReadJournal && <GardenLetter onReadJournal={onReadJournal} />}
+        <GardenLightSwitch moonlit={moonlit} onToggle={onToggleMoonlight} />
         <div className="garden-composition">
           <div className="garden-seal">
             <TulipEngraving />
@@ -647,6 +662,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       </div>
 
       <div ref={bottomGradientRef} className="garden-veil" aria-hidden="true" />
+      <div ref={horizonRef} className="garden-horizon" aria-hidden="true"><GardenHorizon /></div>
       <svg className="garden-interlude" viewBox="0 0 400 52" fill="none" aria-hidden="true">
         <defs><path id="garden-arc" d="M4 17 Q200 62 396 17" /></defs>
         <path d="M8 25 Q200 70 392 25" stroke="currentColor" opacity=".5" strokeWidth=".7" />

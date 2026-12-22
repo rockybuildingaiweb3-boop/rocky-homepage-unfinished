@@ -58,7 +58,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const isDraggingRef = useRef<boolean>(false);
 
   const [isRevealed, setIsRevealed] = useState<boolean>(false);
-  const { prefersReducedMotion: isReducedMotion } = useDeviceCapabilities();
+  const { prefersReducedMotion: isReducedMotion, hasCoarsePointer } = useDeviceCapabilities();
   const [page, setPage] = useState(0);
   const [pageCount, setPageCount] = useState(1);
   const pageRef = useRef(0);
@@ -660,6 +660,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
               ref={(el) => { itemRefs.current[index] = el; }}
               imageRef={(el) => { imageRefs.current[index] = el; }}
               project={item}
+              trackLight={!isReducedMotion && !hasCoarsePointer && !isHolding && currentActive < 0}
               index={index}
               onFocusItem={revealItem}
               onToggleActive={openProject}

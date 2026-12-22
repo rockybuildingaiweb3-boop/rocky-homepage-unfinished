@@ -41,9 +41,7 @@
   mask-composite: intersect;
   transform: translate3d(calc(var(--nebula-mx, 0px) * .4), calc(var(--nebula-my, 0px) * .4), 0);
 }
-.sky-dawn .sky-moon { top: 40%; left: 77%; width: clamp(90px, min(10vw, 17svh), 180px); }
 .sky-dawn .sky-asterism { left: 23%; top: 39%; width: min(15vw, 230px); color: #fff4cd; }
-.sky-dawn .sky-crescent { filter: drop-shadow(0 0 5px #cfecff) drop-shadow(0 1px 1px #44325665); }
 .sky-dusk .sky-pigment {
   transform: scaleX(-1);
   background-position: center 24%;
@@ -62,15 +60,14 @@
     mask-image: linear-gradient(transparent 5%, #0009 25%, #0007 43%, transparent 80%),
       radial-gradient(ellipse 54% 45% at 50% 63%, transparent 15%, black 96%);
   }
-  .sky-dawn .sky-moon { top: 33%; left: 79%; width: 18vw; max-width: 82px; }
   .sky-dawn .sky-asterism { left: 21%; top: 32%; width: 23vw; }
   .sky-dusk .sky-asterism { width: 23%; left: 17%; top: 13%; }
   .sky-dusk .sky-pigment { height: 64%; background-position: 39% center; }
 }
 @media (max-width: 760px) and (max-height: 700px) {
-  .sky-dawn .sky-moon, .sky-dawn .sky-asterism { display: none; }
+  .sky-dawn .sky-asterism { display: none; }
 }
 @media (max-height: 560px) {
   .sky-night .sky-moon, .sky-night .sky-asterism { top: 39%; width: 12vw; }
-  .sky-dawn .sky-moon, .sky-dawn .sky-asterism { top: 55%; }
+  .sky-dawn .sky-asterism { top: 55%; }
 }

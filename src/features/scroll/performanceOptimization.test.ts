@@ -133,6 +133,28 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
     assert.equal(computeHeroParallaxMetrics(NaN, 0).inscriptionOpacity, 0);
   });
 
+  it('sets the sun after the title clears and leaves the gallery unobstructed', () => {
+    for (const height of [568, 844, 900, 1080]) {
+      const frame = (phase: number) => computeHeroParallaxMetrics(phase * height * .85, height);
+      assert.equal(frame(.25).heroOpacity, 1);
+      assert.equal(frame(.25).heroBlurPx, 0);
+      assert.equal(frame(.41).horizonOpacity, 0);
+      assert.equal(frame(.6).heroOpacity, 0);
+      assert.equal(frame(.6).horizonOpacity, 1);
+      assert.ok(Math.abs(frame(.64).sunsetProgress - .5) < 1e-6);
+      assert.equal(frame(.95).horizonOpacity, 0);
+      let previous = 0;
+      for (let i = -10; i <= 110; i++) {
+        const { sunsetProgress, horizonOpacity } = frame(i / 100);
+        assert.ok(sunsetProgress >= previous && sunsetProgress <= 1);
+        assert.ok(horizonOpacity >= 0 && horizonOpacity <= 1);
+        previous = sunsetProgress;
+      }
+      assert.equal(previous, 1);
+    }
+    assert.equal(computeHeroParallaxMetrics(NaN, 0).sunsetProgress, 0);
+  });
+
   it('resolves active navigation section from IntersectionObserver snapshots & scroll boundaries', () => {
     const sectionIds = ['home', 'studio', 'skills', 'contact'] as const;
     const baseSnapshots = [

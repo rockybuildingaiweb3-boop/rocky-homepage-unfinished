@@ -29,7 +29,7 @@ export const MoonlitSky = memo(function MoonlitSky({ light }: { light: 'night' |
           </g>
         ))}
       </svg>
-      {light !== 'dusk' && (
+      {light === 'night' && (
         <svg className="sky-moon" viewBox="-90 -90 180 180" fill="none">
           <circle r="50" stroke="currentColor" strokeWidth=".8" />
           <circle r="56" stroke="currentColor" strokeDasharray="1 5" />

@@ -162,7 +162,7 @@
   height: 100%;
 }
 .work-cover { position: relative; background: transparent; color: var(--ivory); }
-.work-cover picture { overflow: hidden; }
+.work-cover picture { overflow: hidden; pointer-events: none; }
 .work-cover img { object-fit: cover; opacity: .92; transition: transform 1.35s var(--ease); }
 .work-cover::before, .work-cover::after {
   position: absolute;
@@ -176,8 +176,15 @@
 }
 .work-cover::after {
   z-index: 2;
-  background: linear-gradient(115deg, transparent 42%,#fff0c74a 50%,transparent 58%) 100% 0 / 300% 100%;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 56% 46% at var(--light-x,50%) var(--light-y,41%), #fff5cf66, #f5c78a26 45%, transparent),
+    linear-gradient(115deg, transparent 41%, #fff3cf2b 49%, #fff4d854 50%, #fff4d815 51%, transparent 59%)
+      center / 200% 200% no-repeat;
+  background-position: center, calc(100% - var(--light-x,50%)) calc(100% - var(--light-y,41%));
+  transition: opacity .55s var(--ease);
 }
+.work-cover:is(:focus-visible,:active)::after { opacity: .65; }
 .work-edition, .work-caption, .work-inspect, .work-frame {
   position: absolute;
   pointer-events: none;
@@ -233,7 +240,7 @@
   .studio-window[data-dragging=false] .work-cover:hover .work-caption { translate: 0 -6px; }
   .studio-window[data-dragging=false] .work-cover:hover .work-inspect { translate: 3px -9px; }
   .studio-window[data-dragging=false] .work-cover:hover img { transform: scale(1.055); }
-  .studio-window[data-dragging=false] .work-cover:hover::after { transition: background-position 1.3s; background-position: 0 0; }
+  .studio-window[data-dragging=false] .work-cover:hover::after { opacity: .9; }
 }
 .studio-foot {
   gap: 4vw;

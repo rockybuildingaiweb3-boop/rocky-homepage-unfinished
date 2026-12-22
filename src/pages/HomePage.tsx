@@ -13,6 +13,8 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true, onReplay }) => {
+  const [moonlit, setMoonlit] = useState(false);
+  const toggleMoonlight = useCallback(() => setMoonlit(previous => !previous), []);
   const studio = useRef<StudioHandle>(null);
   const readJournal = useCallback((language: 'en' | 'zh-CN') => studio.current?.openJournal(language), []);
   const [visit, setVisit] = useState<ProjectVisit | null>(null);
@@ -53,8 +55,9 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
   return (
     // Clip stray horizontal art without creating a scroll container for the chapter timelines.
     <main className="relative z-10 w-full overflow-x-clip">
-      <Navbar onNavigate={handleNavigate} activeSection={activeSection} visible={isHeroAwake} />
-      <HomeSection onReadJournal={readJournal} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
+      <Navbar moonlit={moonlit} onNavigate={handleNavigate} activeSection={activeSection} visible={isHeroAwake} />
+      <HomeSection moonlit={moonlit} onToggleMoonlight={toggleMoonlight}
+        onReadJournal={readJournal} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
       <StudioSection ref={studio} onExplore={exploreProjectSkill} />
       <SkillsSection requested={skillsRequested} visit={visit} onEndVisit={endVisit} />
       <Footer siteData={siteData} />

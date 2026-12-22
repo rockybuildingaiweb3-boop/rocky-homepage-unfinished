@@ -129,7 +129,7 @@ export const GardenLetter = memo(function GardenLetter({ onReadJournal }: Letter
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="letter-trigger" aria-label="Open a letter from Rocky"
+      <button type="button" className="garden-keepsake letter-trigger" aria-label="Open a letter from Rocky"
         aria-haspopup="dialog" onClick={event => {
           event.currentTarget.focus({ preventScroll: true });
           setOpen(true);
@@ -138,7 +138,7 @@ export const GardenLetter = memo(function GardenLetter({ onReadJournal }: Letter
           <span className="letter-flap" />
           <WaxSeal />
         </span>
-        <span className="letter-caption">A letter</span>
+        <span className="garden-caption">A letter</span>
       </button>
       {open && createPortal(
         <Letter onDismiss={() => setOpen(false)} onReadJournal={onReadJournal} />,

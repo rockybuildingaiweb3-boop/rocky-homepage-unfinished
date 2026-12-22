@@ -18,6 +18,7 @@ interface NavbarProps {
   onNavigate: (targetId: string) => void;
   activeSection?: string;
   visible?: boolean;
+  moonlit?: boolean;
 }
 
 const NAV_ITEMS = [
@@ -39,7 +40,7 @@ function OutwardArrow() {
 
 type NavItemId = (typeof NAV_ITEMS)[number]['id'];
 
-export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection = 'home', visible = true }) => {
+export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection = 'home', visible = true, moonlit = false }) => {
   const [mobileMenuActive, setMobileMenuActive] = useState(false);
   const [hoveredNavId, setHoveredNavId] = useState<NavItemId | null>(null);
   const [logoSweepCount, setLogoSweepCount] = useState(0);
@@ -75,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
 
   // A direct jump to the night chapters changes the ink before the next scroll event.
   const useLightInk =
-    activeSection === 'home' && backdropState.isLightHeroBackdrop && !mobileMenuActive;
+    !moonlit && activeSection === 'home' && backdropState.isLightHeroBackdrop && !mobileMenuActive;
   const isScrolled = backdropState.isScrolled || activeSection !== 'home';
   const sectionTheme = resolveNavbarSectionTheme(activeSection, useLightInk);
   const normalizedActiveNavId = sectionTheme.id;

@@ -1,0 +1,32 @@
+.garden-horizon {
+  --rim: #ff9871;
+  --sky: #652745;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 15%;
+  height: clamp(116px,23svh,310px);
+  translate: 0 50%;
+  z-index: 7;
+  color: #ffdda7;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 39% 2% at center, #fffacf, transparent),
+    radial-gradient(ellipse 28% 22% at center, color-mix(in srgb,var(--rim) 54%,transparent), transparent),
+    radial-gradient(ellipse 62% 51% at center,var(--sky),transparent);
+}
+#home[data-moonlit=true] .garden-horizon { --rim: #bfcaff; --sky: #392d6f; color: #f7e1c8; }
+.horizon-wings, .horizon-sun { position: absolute; width: 100%; height: 100%; }
+.horizon-wings {
+  transform: scaleX(calc(.76 + .38 * var(--sunset, 0)));
+  mask-image: linear-gradient(90deg,transparent 1%,black 34%,#0009 49% 51%,black 66%,transparent 99%);
+}
+.horizon-sun { left: 50%; translate: -50%; max-width: 88vw; }
+.horizon-scale { transform: rotate(calc(40deg * var(--sunset, 0))); }
+.horizon-disc {
+  transform: translateY(calc(-45px + 84px * var(--sunset, 0)));
+  filter: drop-shadow(0 0 12px var(--rim));
+}
+@media (max-width: 767px) {
+  .garden-horizon { height: min(22svh, 45vw); bottom: max(14%,78px); }
+}

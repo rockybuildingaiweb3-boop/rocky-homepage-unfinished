@@ -32,7 +32,7 @@
 
 [RB 矢量字标](../public/assets/imgs/rb-monogram.svg)在[浏览器标签](../index.html)独立显示。导航和页脚用[同一轮廓](../src/index.css)作蒙版，从各自的背景色与文字色取色。改文件名时同步更新这两处和[预加载列表](../src/hooks/usePreloadAssets.ts)。调整轮廓时核对 1060 × 794 的宽高比及四芒星中心（横向约 87%，纵向约 10%）。
 
-[导航](../src/components/layout/Navbar.tsx)在字体切换和窗口缩放后重新测量四个按钮，按实际边界移动菱形标记。用键盘或指针预览其他章节时，`aria-current` 仍标识当前章节。夜景中，宽度达到 1200 px 时在字标旁显示作者姓名。检查 768、1120 和 1200 px 两侧的[响应式布局](../src/components/layout/navigation.css)，确认目录仍与视口中心对齐，左右控件有独立的点按区域。
+[导航](../src/components/layout/Navbar.tsx)在字体切换和窗口缩放后重新测量四个按钮，按实际边界移动菱形标记。用键盘或指针预览其他章节时，`aria-current` 仍标识当前章节。滚入暗色章节后，宽度达到 1200 px 时在字标旁显示作者姓名。检查 768、1120 和 1200 px 两侧的[响应式布局](../src/components/layout/navigation.css)，确认目录仍与视口中心对齐，左右控件有独立的点按区域。
 
 小于 768 px 时使用原生 `dialog` 展开目录，焦点进入 Home。Esc 或关闭按钮将焦点交还菜单按钮。目录打开期间锁定页面滚动，关闭或切换到平板布局后恢复。短横屏采用两栏。音乐选择与桌面同步。
 
@@ -46,9 +46,11 @@
 
 [花园来信](../src/components/sections/GardenLetter.tsx)通过 Portal 把原生对话框挂到 body。开信时花园装饰暂停动画，焦点落到关闭按钮。两种译文占据同一网格位置，按较长一版定高，隐藏的一版不参与朗读。短屏可在信纸内滚动。Esc、关闭按钮或点信纸外侧会把焦点还给信封。若选择翻阅博客，先关闭信件，再调用 `StudioHandle.openJournal`。画廊按作品 ID 定位封面并沿用选定的语言。关闭详情时回到这张封面。
 
-首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 18% 保持文字清晰，54% 时隐藏前景，56% 至 70% 让幕间题签完整显现，92% 时退场。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
+[月亮按钮](../src/components/sections/GardenLightSwitch.tsx)切换 [HomePage](../src/pages/HomePage.tsx) 的 `moonlit` 状态。导航、花园和地平线同时换色。重播、打开信件或切换章节不重置，刷新恢复白昼。此状态与音乐和本地时间无关。支持 View Transitions 的浏览器从按钮中心展开[圆形遮罩](../src/components/sections/garden-light.css)，滚动或调整窗口大小时提前结束。开启减少动态效果或缺少 API 时直接切换。验收时检查正反两次切换、键盘焦点和动画中断后的滚动。
 
-[月相分隔线](../src/components/ceremony/ChapterArc.tsx)放在 Skills 与 Contact 现有的顶部留白中。两侧曲线可横向拉伸，中央月相使用独立坐标以保持正圆。[滚动动画](../src/components/ceremony/chapter-arc.css)使用原生视图时间轴。保留 [HomePage](../src/pages/HomePage.tsx) 的 `overflow-x-clip`。换成 `hidden` 时，浏览器会把 main 视为滚动容器，导致页面滚动时光点停在原地。验证时把月相从视口下沿滚到中央、再往上滚，最后反向滚回。系统开启减少动态效果或浏览器不支持该特性时显示静态刻纹。
+首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 27% 保持文字清晰，底部操作在 38% 时隐去，54% 时隐藏前景。56% 至 70% 让幕间题签完整显现，92% 时退场。[日落图案](../src/components/sections/GardenHorizon.tsx)在 42% 至 86% 下沉，64% 时圆心接近地平线，93% 时完全隐去。位置与透明度都由同一帧的滚动距离决定。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
+
+[月相分隔线](../src/components/ceremony/ChapterArc.tsx)放在 Skills 与 Contact 现有的顶部留白中。两侧曲线可横向拉伸，中央月相使用独立坐标以保持正圆。Skills 用两个反向移动的遮片表现月相，Contact 让宝石的正面随滚动展开。[滚动动画](../src/components/ceremony/chapter-arc.css)使用原生视图时间轴。保留 [HomePage](../src/pages/HomePage.tsx) 的 `overflow-x-clip`。换成 `hidden` 时，浏览器会把 main 视为滚动容器，导致页面滚动时光点停在原地。验证时把月相从视口下沿滚到中央、再往上滚，最后反向滚回。系统开启减少动态效果或浏览器不支持该特性时显示静态刻纹。
 
 ### 背景音乐
 
@@ -66,7 +68,7 @@
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
 - [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。着色器按纹理原始比例居中裁切，与普通图片的 `object-fit: cover` 对齐。若发现封面空白，检查图片选源、纹理加载、DOM 透明度和布局同步，再看[着色器](../src/components/studio/shaders.ts)。
 
-[作品图案](../src/components/studio/ProjectEngraving.tsx) 按作品 ID 选择线稿，放在图片及 WebGL 纹理上方。[图案样式](../src/components/studio/engraving.css)分别控制封面、详情页与纸面水印。没有对应线稿的作品仍显示原图。Rocky Blog 印签按英文目录长度计数，修改 `readings` 时核对两种语言的条目是否对应。
+[作品图案](../src/components/studio/ProjectEngraving.tsx) 按作品 ID 选择线稿，放在图片及 WebGL 纹理上方。[图案样式](../src/components/studio/engraving.css)分别控制封面、详情页与纸面水印。在封面上移动指针会改变玻璃反光与星芒的角度。进入时测量一次表盘位置，后续用相对按钮的指针坐标更新 CSS 变量。保持图片与线稿的 `pointer-events: none`，避免跨越子元素时光线跳动。拖动、触摸和减少动态效果时停用追光。键盘聚焦或打开作品也可看到一次线稿动画，开启减少动态效果后直接显示终态。没有对应线稿的作品仍显示原图。Rocky Blog 印签按英文目录长度计数，修改 `readings` 时核对两种语言的条目是否对应。
 
 ### 从作品查阅技术
 

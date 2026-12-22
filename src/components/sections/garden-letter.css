@@ -1,18 +1,3 @@
-/* Counterweight to the crescent. The stationery lifts off the moving star chart. */
-.letter-trigger {
-  --size: clamp(56px, min(5.4vw, 9svh), 92px);
-  position: absolute;
-  left: 22%;
-  top: 21%;
-  translate: -50% -50%;
-  display: grid;
-  place-items: center;
-  width: calc(var(--size) + 20px);
-  min-height: max(48px, var(--size));
-  pointer-events: auto;
-  cursor: pointer;
-  z-index: 2;
-}
 .letter-envelope {
   position: relative;
   display: grid;
@@ -62,31 +47,8 @@
   box-shadow: inset 1px 2px 3px #520829ae, -1px -1px 2px #5b1029, 1px 1px 1px #ec7864a1;
 }
 .letter-wax .rb-monogram { width: 60%; translate: 1% 1%; }
-.letter-caption {
-  position: absolute;
-  top: 97%;
-  color: var(--ink);
-  font: italic 400 clamp(16px, 1.24vw, 21px)/1.2 var(--title-font);
-  letter-spacing: .04em;
-  text-shadow: 0 0 3px #fffaf1, 0 0 6px #fffaf1, 0 0 12px #fffaf1;
-}
 .letter-trigger:is(:hover,:focus-visible) .letter-envelope { transform: translateY(-6px); rotate: -2deg; }
 .letter-trigger:active .letter-envelope { transform: scale(.96); }
-@media (max-width: 767px) {
-  .letter-trigger { --size: 47px; left: 21%; top: 14.8%; }
-  .letter-caption { display: none; }
-}
-@media (max-height: 740px) and (max-width: 767px) {
-  .letter-trigger { --size: 37px; left: 14%; top: 19%; }
-  .garden-tulip { display: none; }
-  .sky-dawn .sky-moon { display: block; left: 86%; top: 42%; width: 54px; }
-}
-@media (max-height: 560px) and (min-width: 568px) {
-  .letter-trigger { --size: 43px; left: 16%; top: 24%; }
-  .letter-caption { display: none; }
-  .sky-dawn .sky-moon { left: 84%; top: 49%; width: 63px; }
-}
-
 /* The dark cover and warm letter share a single fold. */
 html:has(.garden-letter[open]) { overflow: hidden; }
 .garden-letter {
@@ -236,7 +198,6 @@ html:has(.garden-letter[open]) { overflow: hidden; }
   .letter-autograph .letter-wax { width: 43px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #home[data-awake=true] .letter-trigger { animation: letter-arrive 1.15s 1s var(--silk) backwards; }
   .garden-letter[open] { animation: letter-arrive .65s var(--silk); }
   .garden-letter[open]::backdrop { animation: letter-fade .45s ease-out; }
   @media (min-width: 761px) {
@@ -261,5 +222,4 @@ html:has(.garden-letter[open]) { overflow: hidden; }
 @keyframes letter-stamp { from { opacity: 0; scale: 1.26; } }
 @media (forced-colors: active) {
   .letter-envelope, .letter-trigger, .garden-letter { border: 1px solid ButtonText; }
-  .letter-caption { display: block; }
 }

@@ -82,7 +82,59 @@
   .work-ribbon { bottom: calc(100% + 6px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #studio[data-revealed=true] .work-engraving { animation: print-appear 1.15s .25s var(--ease) backwards; }
+  #studio[data-revealed=true] .work-cover .work-engraving { animation: print-appear 1.15s .25s var(--ease) backwards; }
   #studio[data-paused=true] .work-engraving { animation-play-state: paused; }
 }
 @keyframes print-appear { from { opacity: 0; transform: translateY(12px); } }
+
+/* A stationary highlight for keyboard focus, a travelling one with a mouse. */
+.engraving-bearing {
+  opacity: var(--glint,0);
+  color: #fff9dd;
+  filter: drop-shadow(0 0 5px #ffbf4c);
+  transform: rotate(var(--bearing,-38deg));
+  transition: opacity .42s;
+}
+.work-cover:focus-visible, .project-dialog[open] .project-art {
+  --turn-print: print-turn;
+  --draw-print: print-write;
+  --pulse-print: print-pulse;
+  --glint: 1;
+}
+@media (hover:hover) and (pointer:fine) {
+  .studio-window[data-dragging=false] .work-cover:hover {
+    --turn-print: print-turn;
+    --draw-print: print-write;
+    --pulse-print: print-pulse;
+    --glint: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-cover .work-engraving {
+    transition: scale .95s var(--ease), color .45s, translate .65s var(--ease);
+    translate: calc(-50% + (var(--light-x,50%) - 50%) * .14) calc(-50% + (var(--light-y,41%) - 41%) * .1);
+  }
+  .print-orbit { --turn: 60deg; }
+  .print-vault { --turn: 72deg; }
+  .print-identity { --turn: 90deg; }
+  .project-dialog[open] .project-art { --unveil: .24s; }
+  .print-orbit, .print-vault, .print-identity { animation: var(--turn-print,none) 1.55s var(--unveil,0s) var(--ease); }
+  .print-pages path { animation: var(--draw-print,none) 1.2s var(--unveil,0s) var(--ease) both; }
+  .print-pages path:nth-child(2) { animation-delay: calc(var(--unveil,0s) + .09s); }
+  .print-pages path:nth-child(3) { animation-delay: calc(var(--unveil,0s) + .18s); }
+  .print-pages path:nth-child(4) { animation-delay: calc(var(--unveil,0s) + .27s); }
+  .print-wave { animation: var(--pulse-print,none) 1.5s var(--unveil,0s) var(--ease); }
+  #studio[data-paused=true] :is(.print-orbit,.print-vault,.print-identity,.print-pages path,.print-wave) {
+    animation-play-state: paused;
+  }
+}
+@keyframes print-turn { from { transform: rotate(calc(-1 * var(--turn))); } }
+@keyframes print-write {
+  from { stroke-dasharray: 0 1; }
+  to { stroke-dasharray: 1 0; }
+}
+@keyframes print-pulse {
+  0% { transform: scaleY(.12); }
+  42% { transform: scaleY(1.24); }
+  100% { transform: scaleY(1); }
+}

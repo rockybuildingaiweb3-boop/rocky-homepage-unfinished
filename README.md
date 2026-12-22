@@ -17,8 +17,8 @@ The two Chinese guides distinguish current behavior from proposed changes. The s
 
 The site is organized as a single-page portfolio with four primary areas:
 
-- **Home** — an engraved gold dial settles behind the signature as the night sky gives way to a watercolor tulip garden. Open the sealed envelope opposite the moon to read a [letter from Rocky](src/data/site/gardenLetter.ts) in English or Chinese. Its link opens the matching reading list in Studio.
-- **Studio** — a framed gallery with keyboard, drag and swipe navigation. Five engraved covers open into project views. Select an underlined technology in a project’s stack to inspect it in Skills. Rocky Blog includes an English and Chinese reading index.
+- **Home** — an engraved gold dial settles behind the signature as the night sky gives way to a watercolor tulip garden. Select the moon to see the same flowers under the Milky Way, or the sun to bring back daylight. Scroll slowly to watch the light sink below the horizon. Open the sealed envelope to read a [letter from Rocky](src/data/site/gardenLetter.ts) in English or Chinese. Its link opens the matching reading list in Studio.
+- **Studio** — a framed gallery with keyboard, drag and swipe navigation. Move the pointer across the glass to steer its reflection. Focus a cover or open its project to see its engraving move. Select an underlined technology in a project’s stack to inspect it in Skills. Rocky Blog includes an English and Chinese reading index.
 - **Skills** — explore 88 technologies in a living orbit or search the index by name or discipline. Select a mark to read its entry and follow connections. When you arrive from Studio, use the return link at the top of the entry to reopen the project at the original technology.
 - **Contact** — an email link with a copy action, a four-stroke signature seal, social links and a return to the garden.
 

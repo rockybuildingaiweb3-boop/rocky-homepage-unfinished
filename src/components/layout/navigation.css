@@ -16,7 +16,7 @@
   align-items: center;
   height: 76px;
   padding-inline: var(--nav-inset);
-  transition: color .32s, opacity .5s, transform .62s var(--silk);
+  transition: opacity .5s, transform .62s var(--silk);
 }
 .folio-nav[data-visible=false] { opacity: 0; transform: translateY(-14px); }
 .folio-nav[data-light=true] {
@@ -31,8 +31,10 @@
   z-index: -1;
   inset: 0;
   background: linear-gradient(#fff9eb66, transparent);
-  transition: background-color .36s ease, backdrop-filter .36s ease;
+  /* Switch pigment and type in the same frame at the day/night threshold. */
+  transition: backdrop-filter .36s ease;
 }
+.folio-nav[data-light=false]::before { background: linear-gradient(#08061894, transparent); }
 .folio-nav[data-scrolled=true]::before { backdrop-filter: blur(19px); background: #090616e3; }
 .folio-nav[data-light=true][data-scrolled=true]::before { background: #fffaefeb; }
 .folio-nav button, .folio-drawer button { cursor: pointer; }
@@ -86,7 +88,6 @@
   padding: 0 6px;
   gap: 8px;
   letter-spacing: .006em;
-  transition: color .3s;
 }
 .folio-links button span {
   color: var(--foil);
@@ -131,7 +132,6 @@
 .folio-github {
   height: 44px;
   font: 400 20px/1 var(--title-font);
-  transition: color .24s;
 }
 .folio-github svg { width: 11px; color: var(--foil); transition: transform .4s var(--silk); }
 .folio-github .folio-github-icon { display: none; width: 20px; height: 20px; color: inherit; }
@@ -177,7 +177,7 @@
 /* On the title page, give the name all the space. The running title reappears
    beside the monogram as the reader passes into the dark chapters. */
 @media (min-width: 768px) {
-  .folio-nav[data-light=true] .folio-index { display: none; }
+  .folio-nav:is([data-scrolled=false],[data-light=true]) .folio-index { display: none; }
 }
 @media (min-width: 768px) and (max-width: 1199px) {
   .folio-index { display: none; }

@@ -8,6 +8,8 @@ export interface HeroParallaxMetrics {
   textParallaxY: number;
   dayToNightProgress: number;
   inscriptionOpacity: number;
+  sunsetProgress: number;
+  horizonOpacity: number;
   heroOpacity: number;
   heroScale: number;
   heroBlurPx: number;
@@ -15,6 +17,12 @@ export interface HeroParallaxMetrics {
   bgBrightness: number;
   bottomGradientOpacity: number;
   sectionBackgroundColor: '#06040f' | '#ebe8e1';
+}
+
+// Easing by scroll distance makes the light retrace its path on the way back.
+function smoothStep(from: number, to: number, value: number) {
+  const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
 }
 
 /**
@@ -42,8 +50,12 @@ export function computeHeroParallaxMetrics(
     ? Math.min(1, Math.max(0, rawProgress))
     : 0;
 
-  // Short scrolls should leave the copy legible. Clear the plaque before the gold arc peaks.
-  const heroOpacity = Math.max(0, Math.min(1, (0.54 - dayToNightProgress) / 0.36));
+  // Keep the type sharp on short scrolls. The disc replaces the fading plaque.
+  const heroOpacity = 1 - smoothStep(.27, .54, dayToNightProgress);
+  const dusk = smoothStep(.2, .94, dayToNightProgress);
+  const sunsetProgress = smoothStep(.42, .86, dayToNightProgress);
+  const horizonOpacity = smoothStep(.42, .56, dayToNightProgress)
+    * (1 - smoothStep(.72, .93, dayToNightProgress));
 
   return {
     safeScrollY,
@@ -52,15 +64,17 @@ export function computeHeroParallaxMetrics(
     nebulaOffsetY: nebulaParallaxY - dayToNightProgress * 60,
     textParallaxY,
     dayToNightProgress,
+    sunsetProgress,
+    horizonOpacity,
     // The inscription occupies the space vacated by the scroll cue, then clears the gallery.
     inscriptionOpacity: Math.max(0, Math.min(
       1, (dayToNightProgress - 0.38) / 0.18, (0.92 - dayToNightProgress) / 0.22
     )),
     heroOpacity,
     heroScale: Math.max(0.94, 1 - dayToNightProgress * 0.08),
-    heroBlurPx: (1 - heroOpacity) * 2.5,
-    bgSaturate: Math.max(0.08, 1 - dayToNightProgress * 0.92),
-    bgBrightness: Math.max(0.18, 1 - dayToNightProgress * 0.76),
+    heroBlurPx: (1 - heroOpacity) * 1.1,
+    bgSaturate: 1 - dusk * .86,
+    bgBrightness: 1 - dusk * .8,
     bottomGradientOpacity: Math.min(1, 0.4 + dayToNightProgress * 1.2),
     sectionBackgroundColor: dayToNightProgress > 0.45 ? '#06040f' : '#ebe8e1',
   };

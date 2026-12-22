@@ -27,6 +27,8 @@
 .arc-scale { opacity: .82; }
 .arc-glint { stroke: #fff1c8; stroke-dasharray: .065 1; stroke-dashoffset: -.3; filter: drop-shadow(0 0 3px #f4c480); }
 .arc-disc { filter: drop-shadow(0 0 7px #ffd597ad); }
+.arc-shadow { transform: translateX(-35px); }
+.arc-jewel { filter: drop-shadow(0 0 6px #f95381b3); }
 /* Reverses with native scrolling. Browsers without view timelines keep the
    fully drawn engraving and don't need a scroll event fallback. */
 @supports (animation-timeline: view()) {
@@ -35,11 +37,22 @@
     .chapter-arc .arc-scale { animation: moon-turn linear both; }
     .chapter-arc .arc-glint { animation: arc-trace linear both; }
     .chapter-arc::before { animation: arc-light linear both; }
-    .chapter-arc > .arc-moon, .chapter-arc .arc-scale, .chapter-arc .arc-glint, .chapter-arc::before {
+    .chapter-arc .arc-shadow { animation: moon-phase linear both; }
+    .chapter-arc .waning { animation-direction: reverse; }
+    .chapter-arc .arc-jewel { animation: jewel-turn linear both; }
+    .chapter-arc :is(.arc-moon,.arc-scale,.arc-glint,.arc-shadow,.arc-jewel), .chapter-arc::before {
       animation-timeline: --passage;
       animation-range: cover 5% cover 93%;
     }
   }
+}
+@keyframes moon-phase {
+  0%, 10% { transform: translateX(-3px); }
+  47%, 100% { transform: translateX(-35px); }
+}
+@keyframes jewel-turn {
+  0%, 100% { transform: scaleX(.08); }
+  45%, 55% { transform: scaleX(1); }
 }
 @keyframes arc-trace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -.935; } }
 @keyframes moon-turn { from { transform: rotate(-52deg); } to { transform: rotate(52deg); } }
