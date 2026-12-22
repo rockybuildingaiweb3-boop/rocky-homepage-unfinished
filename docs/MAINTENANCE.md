@@ -10,19 +10,19 @@
 
 | 阶段 | 当前行为 | 调试入口 |
 | --- | --- | --- |
-| 首次请求 | HTML 预加载玫瑰与花园 WebP，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
-| 资源就绪 | 读取本地站点数据，并行加载玫瑰、花园与 RB 标志。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
-| 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.92 秒显示 100%，6.22 秒唤醒首页。星盘落位后解除滚动锁，全程约 7.4 秒。8.5 秒超时退出 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
+| 首次请求 | HTML 预加载花园 WebP，开场挂载时才以高优先级请求玫瑰，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
+| 资源就绪 | 读取本地站点数据，并行加载花园与 RB 标志。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
+| 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.15 秒显示 100%，5.35 秒唤醒首页。星盘和签名落位后解除滚动锁，全程约 6.6 秒。7.6 秒超时退出 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
 | 首页显现 | 首页启动文字和按钮的分段入场。开场结束后才挂载自定义光标，移动端不显示光标 | [HomeSection](../src/components/sections/HomeSection.tsx)、[CursorDot](../src/features/cursor/CursorDot.tsx) |
 
 **排查开场时要分开看两套进度。** 预加载钩子返回 `progress` 和 `loadingDone`。Loader 的可见百分比由自身的 `displayProgress` 计算，当前退出逻辑不等待 `loadingDone`。上述时间从开场组件启动算起，无法代表从请求页面到访客能操作的总时长。
 
-- 新会话从 `/` 进入会走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 1.2 秒后结束。
-- 点 **Skip intro** 或按 Esc 时，在 `sessionStorage` 写入 `rb_skip_intro=1`。同标签页刷新直接进入首页。**Replay intro** 清除偏好并从头播放。自然结束和超时退出均不写入偏好。存储不可用时仍可跳过与重播。
+- 新会话从 `/` 进入会走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 0.9 秒后结束。
+- 开场结束（含超时）、点 **Skip intro** 或按 Esc 时，在 `sessionStorage` 写入 `rb_skip_intro=1`。同标签页刷新直接进入首页。**Replay intro** 单次重播，不清除偏好。存储不可用时仍可跳过与重播。
 - `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载与首页入场仍会运行。
 - [导航](../src/components/layout/Navbar.tsx)和移动菜单共用[播放状态](../src/features/audio/useBackgroundMusic.ts)。新会话不会请求 MP3。跳过开场、展开面板、点击导航和按键都不会自动开启音乐。
 
-开场退出时，Loader 读取 `#home .garden-dial` 的实际位置和宽度，窗口尺寸改变时重算。交接期间首页保持 `inert`，目标星盘隐藏但保留布局。`land-crest` 动画结束时再切换到首页星盘，避免慢帧时提前消失。调整[动画名称](../src/components/ceremony/ceremony.css)时须同步更新 Loader 的 `onAnimationEnd` 条件。
+开场退出时，Loader 分别读取 `#home .garden-dial` 和 `.garden-signature` 的实际位置、宽度和花园配色，在目标或窗口尺寸改变时重算。交接期间首页保持 `inert`，两个目标隐藏但保留布局。`land-crest` 动画结束时再切换到首页星盘和签名，避免慢帧时提前消失。调整[动画名称](../src/components/ceremony/ceremony.css)时须同步更新 Loader 的 `onAnimationEnd` 条件。
 
 ## 页面与交互
 
@@ -114,7 +114,7 @@
 | 花园来信 | [中英文文案和作品 ID](../src/data/site/gardenLetter.ts)、[信笺样式](../src/components/sections/garden-letter.css) | 更换文章时核对两篇文章的标题和顺序、语言及来信中的介绍。修改后复测 320 × 568 的翻阅入口与切换语言前后的纸张高度 |
 | 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。封面显示年份和摘要，详情读取 `category`、`year`、`roles`、`metadata.stack`、`links` 以及可选的双语 `readings` |
 | 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |
-| 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，玫瑰保留 WebP/PNG。`bun run optimize:flower` 会从 PNG 重新生成并覆盖玫瑰 WebP。开场与首页共用 [SVG 笔迹](../src/components/ceremony/signatureGeometry.ts) 和 [金色星盘](../src/components/ceremony/CelestialDial.tsx)，页脚有独立笔迹和时序 |
+| 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，开场优先使用透明底 `prelude-rose.webp`（960 × 960），加载失败时使用原有 `loader-flower.png`。`bun run optimize:flower` 只会覆盖旧版 `loader-flower.webp`。开场与首页共用 [SVG 笔迹](../src/components/ceremony/signatureGeometry.ts) 和 [金色星盘](../src/components/ceremony/CelestialDial.tsx)，页脚有独立笔迹和时序 |
 
 ### 添加或替换一个作品
 

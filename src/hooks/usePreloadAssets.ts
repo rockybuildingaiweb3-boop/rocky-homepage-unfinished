@@ -41,7 +41,6 @@ export function usePreloadAssets(): PreloadAssetsResult {
         setProgress(30);
 
         const criticalImages = [
-          '/assets/imgs/loader-flower.webp',
           '/assets/imgs/home-back.webp',
           '/assets/imgs/rb-monogram.svg',
         ];

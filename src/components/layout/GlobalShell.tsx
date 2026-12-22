@@ -24,15 +24,6 @@ function initialOpening(): Opening {
   }
 }
 
-function rememberSkip(skip: boolean) {
-  try {
-    if (skip) sessionStorage.setItem(SKIP_KEY, '1');
-    else sessionStorage.removeItem(SKIP_KEY);
-  } catch {
-    // The controls still work when storage is unavailable.
-  }
-}
-
 export const GlobalShell: React.FC<GlobalShellProps> = ({
   progress, loadingDone, isMobile, onAwakenHero, children,
 }) => {
@@ -53,14 +44,18 @@ export const GlobalShell: React.FC<GlobalShellProps> = ({
   }, [done]);
 
   const replay = useCallback(() => {
-    rememberSkip(false);
     restoreFocus.current = document.getElementById('replay-intro');
     window.scrollTo({ top: 0, behavior: 'instant' });
     setOpening('playing');
   }, []);
 
-  const finish = useCallback((skipped = false) => {
-    if (skipped) rememberSkip(true);
+  const finish = useCallback(() => {
+    // A replay is a single viewing. It never opts this tab back into autoplay.
+    try {
+      sessionStorage.setItem(SKIP_KEY, '1');
+    } catch {
+      // Storage is optional. Never keep the garden locked.
+    }
     restoreFocus.current ??= document.getElementById('home');
     setOpening('done');
   }, []);

@@ -1,24 +1,25 @@
 // One clock for the ink, rose, progress bar and the CSS handoff. Sampling by
 // elapsed time also gives the right finished strokes after a missed frame.
-const signing = 2410;
-const convergence = 4210;
-const climax = 4910;
-const silence = 5660;
-export const ARRIVAL_MS = 5920;
-export const HANDOFF_MS = 1180;
-const exit = 6220;
+const signing = 1750;
+const convergence = 3590;
+const climax = 4230;
+const silence = 4930;
+export const ARRIVAL_MS = 5150;
+export const HANDOFF_MS = 1250;
+export const EXIT_MS = 5350;
+export const COMPLETE_MS = EXIT_MS + HANDOFF_MS;
 
 const cues = [
-  { at: 0, phase: 'VOID', percent: 1 },
-  { at: 440, phase: 'AWAKENING', percent: 12 },
-  { at: 1340, phase: 'EMERGENCE', percent: 28 },
-  { at: signing, phase: 'SIGNING', percent: 48 },
-  { at: convergence, phase: 'CONVERGENCE', percent: 76 },
+  { at: 0, phase: 'VOID', percent: 0 },
+  { at: 240, phase: 'AWAKENING', percent: 5 },
+  { at: 890, phase: 'EMERGENCE', percent: 17 },
+  { at: signing, phase: 'SIGNING', percent: 34 },
+  { at: convergence, phase: 'CONVERGENCE', percent: 70 },
   { at: climax, phase: 'CLIMAX', percent: 82 },
   { at: silence, phase: 'SILENCE', percent: 96 },
   { at: ARRIVAL_MS, phase: 'ARRIVAL', percent: 100 },
-  { at: exit, phase: 'EXITING', percent: 100 },
-  { at: exit + HANDOFF_MS, phase: 'COMPLETE', percent: 100 },
+  { at: EXIT_MS, phase: 'EXITING', percent: 100 },
+  { at: COMPLETE_MS, phase: 'COMPLETE', percent: 100 },
 ] as const;
 
 export function getOpeningFrame(elapsed: number) {
@@ -29,7 +30,7 @@ export function getOpeningFrame(elapsed: number) {
   const cue = cues[index];
   const next = cues[index + 1];
   // A brief pause after the flourish gives the ink time to settle.
-  const hold = cue.phase === 'CONVERGENCE' ? 300 : 0;
+  const hold = cue.phase === 'CONVERGENCE' ? 180 : 0;
   const phaseProgress = next ? progress(cue.at + hold, next.at) : 1;
   const displayProgress = ms < ARRIVAL_MS
     ? Math.min(99, Math.round(cue.percent + phaseProgress * (next.percent - cue.percent)))
@@ -40,7 +41,7 @@ export function getOpeningFrame(elapsed: number) {
     phaseProgress,
     displayProgress,
     strokeProgress: progress(signing, convergence),
-    convergenceProgress: progress(convergence + 300, climax),
+    convergenceProgress: progress(convergence + 180, climax),
     climaxProgress: progress(climax, silence),
   };
 }

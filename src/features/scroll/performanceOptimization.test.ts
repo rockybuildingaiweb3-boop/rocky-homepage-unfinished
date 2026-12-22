@@ -65,17 +65,21 @@ describe('Opening and garden handoff', () => {
 
   it('lands the complete signature even when a frame skips the end of a phase', () => {
     assert.equal(getOpeningFrame(-5).phase, 'VOID');
-    assert.equal(getOpeningFrame(3310).strokeProgress, 0.5);
-    assert.equal(getOpeningFrame(4490).convergenceProgress, 0);
-    assert.equal(getOpeningFrame(4710).convergenceProgress, 0.5);
-    const arrival = getOpeningFrame(5920);
+    assert.equal(getOpeningFrame(0).displayProgress, 0);
+    assert.equal(getOpeningFrame(890).phase, 'EMERGENCE');
+    assert.equal(getOpeningFrame(1750).strokeProgress, 0);
+    assert.equal(getOpeningFrame(3590).strokeProgress, 1);
+    assert.equal(getOpeningFrame(2670).strokeProgress, 0.5);
+    assert.equal(getOpeningFrame(3769).convergenceProgress, 0);
+    assert.equal(getOpeningFrame(4000).convergenceProgress, 0.5);
+    const arrival = getOpeningFrame(5150);
     assert.equal(arrival.phase, 'ARRIVAL');
     assert.equal(arrival.strokeProgress, 1);
     assert.equal(arrival.climaxProgress, 1);
     assert.equal(arrival.displayProgress, 100);
-    assert.equal(getOpeningFrame(6220).phase, 'EXITING');
-    assert.equal(getOpeningFrame(7399).phase, 'EXITING');
-    assert.equal(getOpeningFrame(7400).phase, 'COMPLETE');
+    assert.equal(getOpeningFrame(5350).phase, 'EXITING');
+    assert.equal(getOpeningFrame(6599).phase, 'EXITING');
+    assert.equal(getOpeningFrame(6600).phase, 'COMPLETE');
   });
 
   it('keeps the dial counter monotonic and reserves 100% for the arrival', () => {
@@ -83,7 +87,7 @@ describe('Opening and garden handoff', () => {
     for (let ms = 0; ms < 8500; ms += 13) {
       const frame = getOpeningFrame(ms);
       assert.ok(frame.displayProgress >= last && frame.displayProgress <= 100);
-      assert.equal(frame.displayProgress === 100, ms >= 5920);
+      assert.equal(frame.displayProgress === 100, ms >= 5150);
       assert.ok(frame.phaseProgress >= 0 && frame.phaseProgress <= 1);
       last = frame.displayProgress;
     }

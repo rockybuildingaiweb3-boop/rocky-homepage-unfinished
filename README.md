@@ -65,8 +65,8 @@ bun run dev
 
 Vite serves the application on `http://localhost:3000` by default. Use the URL printed by Vite if that port is occupied.
 
-- Open `/` in a fresh tab for the rose, engraved dial and handwritten signature. Its counter follows an animation timeline. The full sequence takes about 7.4 seconds. With reduced motion enabled, a still frame appears for 1.2 seconds.
-- **Skip intro** and Esc skip the ceremony for this tab. **Replay intro** on Home clears that preference. Completing the animation normally leaves it enabled.
+- Open `/` in a fresh tab for the rose under glass, the B 612 engraving and the handwritten signature. The counter tracks the three acts of the opening. The dial and ink settle into Home after about 6.6 seconds. Reduced motion shows a still for 0.9 seconds.
+- Finish the opening, select **Skip intro** or press Esc to go straight to Home on subsequent loads in this tab. **Replay intro** on Home plays it once without changing that preference.
 - Open `/?autostart=1` to jump straight to Home for layout checks. Preloading still runs. Always check the normal entry separately after changes to loading, motion or fonts.
 
 ### Build and preview
@@ -90,7 +90,7 @@ The production build runs Skills validation before Vite and writes `dist/`. Run 
 | `bun run clean` | Remove generated build output and the configured generated server file. |
 | `bun run validate:skills` | Run the Skills dataset and layout validation. |
 | `bun run validate:icons` | Validate icon resolution and local SVG assets. |
-| `bun run optimize:flower` | Run the flower-image processing utility. |
+| `bun run optimize:flower` | Regenerate the legacy loader-flower.webp from the fallback PNG. The opening uses prelude-rose.webp. |
 
 `bun run test` currently includes:
 
