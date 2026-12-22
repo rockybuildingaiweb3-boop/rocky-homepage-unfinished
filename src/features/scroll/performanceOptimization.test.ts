@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import { getOpeningFrame } from '../opening/timeline';
+import { gardenLetter, LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
+import { STUDIO_PROJECTS } from '../../data/studioProjects';
 import assert from 'node:assert/strict';
 import {
   computeHeroMouseParallax,
@@ -44,6 +46,23 @@ import {
 } from '../../features/device/deviceCapabilities';
 
 describe('Opening and garden handoff', () => {
+  it('connects both versions of the garden letter to the promised pair of essays', () => {
+    const journal = STUDIO_PROJECTS.find(project => project.id === LETTER_JOURNAL_ID);
+    assert.ok(journal?.readings);
+    const links = new Set<string>();
+    for (const locale of ['en', 'zh-CN'] as const) {
+      assert.ok(gardenLetter[locale].action.includes(journal.title));
+      const readings = journal.readings[locale];
+      assert.equal(readings.length, 2);
+      for (const reading of readings) {
+        assert.ok(reading.title.trim());
+        assert.equal(new URL(reading.href).protocol, 'https:');
+        links.add(reading.href);
+      }
+    }
+    assert.equal(links.size, 4);
+  });
+
   it('lands the complete signature even when a frame skips the end of a phase', () => {
     assert.equal(getOpeningFrame(-5).phase, 'VOID');
     assert.equal(getOpeningFrame(3310).strokeProgress, 0.5);

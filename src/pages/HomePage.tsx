@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Navbar, Footer } from '../components/layout';
-import { HomeSection, StudioSection, SkillsSection } from '../components/sections';
+import { HomeSection, StudioSection, SkillsSection, type StudioHandle } from '../components/sections';
 import { useScrollSpy } from '../features/scroll';
 import { getReducedMotionPreference } from '../hooks/useDeviceCapabilities';
 import type { ProjectVisit } from '../features/skills/projectStack';
@@ -13,6 +13,8 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true, onReplay }) => {
+  const studio = useRef<StudioHandle>(null);
+  const readJournal = useCallback((language: 'en' | 'zh-CN') => studio.current?.openJournal(language), []);
   const [visit, setVisit] = useState<ProjectVisit | null>(null);
   const [skillsRequested, setSkillsRequested] = useState(false);
   const { activeSection } = useScrollSpy({
@@ -52,8 +54,8 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
     // Clip stray horizontal art without creating a scroll container for the chapter timelines.
     <main className="relative z-10 w-full overflow-x-clip">
       <Navbar onNavigate={handleNavigate} activeSection={activeSection} visible={isHeroAwake} />
-      <HomeSection onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
-      <StudioSection onExplore={exploreProjectSkill} />
+      <HomeSection onReadJournal={readJournal} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
+      <StudioSection ref={studio} onExplore={exploreProjectSkill} />
       <SkillsSection requested={skillsRequested} visit={visit} onEndVisit={endVisit} />
       <Footer siteData={siteData} />
     </main>

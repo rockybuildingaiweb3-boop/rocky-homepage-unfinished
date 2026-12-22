@@ -1,5 +1,6 @@
-import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
+import { LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
 import {
   useDeviceCapabilities,
   probeGpuCapabilities,
@@ -25,12 +26,18 @@ import {
 import type { StudioProject } from '../../types';
 import type { ProjectVisit } from '../../features/skills/projectStack';
 
+export interface StudioHandle {
+  openJournal: (language: 'en' | 'zh-CN') => void;
+}
+
 interface StudioSectionProps {
+  ref?: React.Ref<StudioHandle>;
   onExplore?: (visit: ProjectVisit) => void;
   projects?: StudioProject[];
 }
 
 export const StudioSection: React.FC<StudioSectionProps> = memo(({
+  ref,
   projects = STUDIO_PROJECTS,
   onExplore,
 }) => {
@@ -168,6 +175,22 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     setCurrentActive(-1);
   }, [revealItem]);
 
+  // Arrive behind the native dialog so closing it returns to the right cover.
+  const visitProject = useCallback((index: number) => {
+    const section = sectionRef.current;
+    if (!section || index < 0) return;
+    const inset = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+    window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - inset, behavior: 'instant' });
+    openProject(index);
+  }, [openProject]);
+
+  useImperativeHandle(ref, () => ({
+    openJournal(locale) {
+      setLanguage(locale);
+      visitProject(projects.findIndex(project => project.id === LETTER_JOURNAL_ID));
+    },
+  }), [projects, visitProject]);
+
   const exploreSkill = (skillId: string) => {
     if (!onExplore) return;
     handleCloseDetails();
@@ -175,11 +198,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       title: projects[currentActive].title,
       skillId,
       reopen: () => {
-        const section = sectionRef.current;
-        if (!section) return;
-        const inset = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
-        window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - inset, behavior: 'instant' });
-        openProject(currentActive);
+        visitProject(currentActive);
         setRestoreSkill(skillId);
       },
     });

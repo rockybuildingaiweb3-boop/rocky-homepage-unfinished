@@ -30,6 +30,7 @@ function ExternalMark() {
 function Journal({ readings, language, onLanguage }: LanguageProps & { readings: NonNullable<StudioProject['readings']> }) {
   return (
     <div className="journal-sheet" lang={language}>
+      <span className="journal-bookmark" aria-hidden="true"><span className="rb-monogram" /></span>
       <div className="journal-masthead">
         <span lang="en">Rocky Blog</span>
         <div role="group" aria-label="Reading language">

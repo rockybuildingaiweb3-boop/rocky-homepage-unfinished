@@ -1,8 +1,9 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import './garden.css';
+import { GardenLetter } from './GardenLetter';
 import { SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
 import { CelestialDial } from '../ceremony/CelestialDial';
-import { GardenPlate, TulipEngraving } from './GardenPlate';
+import { GardenPlate, PetalGilding, TulipEngraving } from './GardenPlate';
 import {
   computeHeroMouseParallax,
   computeHeroParallaxMetrics,
@@ -17,6 +18,7 @@ interface HomeSectionProps {
   onNavigate?: (targetId: string) => void;
   isAwake?: boolean;
   onReplay?: () => void;
+  onReadJournal?: (language: 'en' | 'zh-CN') => void;
 }
 
 interface BotanicalMote {
@@ -47,6 +49,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   onNavigate,
   isAwake = true,
   onReplay,
+  onReadJournal,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
@@ -458,20 +461,23 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
           className="w-full h-full will-change-transform"
           style={{ transform: 'translate3d(0px, 0px, 0) scale(1.025)' }}
         >
-          <picture className="w-full h-full block">
-            <source srcSet="/assets/imgs/home-back.webp" type="image/webp" />
-            <img
-              src="/assets/imgs/home-back.jpg"
-              alt="Rocky Babcock watercolor tulip garden"
-              width={1920}
-              height={1306}
-              fetchPriority="high"
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              className="garden-art"
-            />
-          </picture>
+          <div className="garden-print">
+            <picture className="w-full h-full block">
+              <source srcSet="/assets/imgs/home-back.webp" type="image/webp" />
+              <img
+                src="/assets/imgs/home-back.jpg"
+                alt="Rocky Babcock watercolor tulip garden"
+                width={1920}
+                height={1306}
+                fetchPriority="high"
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                className="garden-art"
+              />
+            </picture>
+            <PetalGilding />
+          </div>
         </div>
       </div>
 
@@ -553,6 +559,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       </div>
 
       <div ref={foregroundRef} className="garden-foreground">
+        {onReadJournal && <GardenLetter onReadJournal={onReadJournal} />}
         <div className="garden-composition">
           <div className="garden-seal">
             <TulipEngraving />

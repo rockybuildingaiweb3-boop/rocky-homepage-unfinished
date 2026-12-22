@@ -38,9 +38,13 @@
 
 首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 采集区块位置，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
-进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单四个入口。
+进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页信件另有直达 Rocky Blog 的入口。
 
 [GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、侧边展签、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起边注。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和页脚印章共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
+
+`PetalGilding` 以原画一半的 960 × 653 坐标描出六朵花的局部轮廓。[首页样式](../src/components/sections/garden.css)让图像与描金共用 `.garden-print` 的缩放、视差和裁切中心。浏览器不支持容器单位时仅保留原画。换图前核对花瓣位置，尤其是 390 × 844 竖屏的红、紫两朵花。纸纹变量 `--paper-grain` 由首页、信纸和文章目录共用。
+
+[花园来信](../src/components/sections/GardenLetter.tsx)通过 Portal 把原生对话框挂到 body。开信时花园装饰暂停动画，焦点落到关闭按钮。两种译文占据同一网格位置，按较长一版定高，隐藏的一版不参与朗读。短屏可在信纸内滚动。Esc、关闭按钮或点信纸外侧会把焦点还给信封。若选择翻阅博客，先关闭信件，再调用 `StudioHandle.openJournal`。画廊按作品 ID 定位封面并沿用选定的语言。关闭详情时回到这张封面。
 
 首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 18% 保持文字清晰，54% 时隐藏前景，56% 至 70% 让幕间题签完整显现，92% 时退场。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
 
@@ -105,6 +109,7 @@
 | 标题、简介与分享信息 | [index.html](../index.html)、[metadata.json](../metadata.json) | HTML 含浏览器标题、描述、Open Graph、Twitter 卡片。同步检查开场的[身份文字](../src/components/ceremony/CeremonyIdentity.tsx)和首页职业表述 |
 | 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。缺省或 `TBD` 显示一般联系文案，其他非空值显示项目合作邀请。首页统一使用 “Get in touch” 跳到页脚，不显示年份 |
 | 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 在 [siteData.ts](../src/data/site/siteData.ts) 修改 `CONTACT_EMAIL`。实际社交链接由 `FOOTER_DATA` 渲染，品牌映射也存有 URL。仓库入口与个人资料入口用途不同 |
+| 花园来信 | [中英文文案和作品 ID](../src/data/site/gardenLetter.ts)、[信笺样式](../src/components/sections/garden-letter.css) | 更换文章时核对两篇文章的标题和顺序、语言及来信中的介绍。修改后复测 320 × 568 的翻阅入口与切换语言前后的纸张高度 |
 | 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。封面显示年份和摘要，详情读取 `category`、`year`、`roles`、`metadata.stack`、`links` 以及可选的双语 `readings` |
 | 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |
 | 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，玫瑰保留 WebP/PNG。`bun run optimize:flower` 会从 PNG 重新生成并覆盖玫瑰 WebP。开场与首页共用 [SVG 笔迹](../src/components/ceremony/signatureGeometry.ts) 和 [金色星盘](../src/components/ceremony/CelestialDial.tsx)，页脚有独立笔迹和时序 |

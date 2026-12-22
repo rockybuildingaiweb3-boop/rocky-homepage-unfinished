@@ -17,7 +17,7 @@ The two Chinese guides distinguish current behavior from proposed changes. The s
 
 The site is organized as a single-page portfolio with four primary areas:
 
-- **Home** — an engraved gold dial settles behind the signature as the night sky gives way to a watercolor tulip garden.
+- **Home** — an engraved gold dial settles behind the signature as the night sky gives way to a watercolor tulip garden. Open the sealed envelope opposite the moon to read a [letter from Rocky](src/data/site/gardenLetter.ts) in English or Chinese. Its link opens the matching reading list in Studio.
 - **Studio** — a framed gallery with keyboard, drag and swipe navigation. Five engraved covers open into project views. Select an underlined technology in a project’s stack to inspect it in Skills. Rocky Blog includes an English and Chinese reading index.
 - **Skills** — explore 88 technologies in a living orbit or search the index by name or discipline. Select a mark to read its entry and follow connections. When you arrive from Studio, use the return link at the top of the entry to reopen the project at the original technology.
 - **Contact** — an email link with a copy action, a four-stroke signature seal, social links and a return to the garden.
@@ -145,6 +145,7 @@ The validation scripts check the Skills and icon registries in addition to the u
 - `src/pages/HomePage.tsx` composes the Navbar, Home, Studio, Skills, and Footer areas.
 - [Opening styles](src/components/ceremony/ceremony.css) and [Home styles](src/components/sections/garden.css) share [the dial](src/components/ceremony/CelestialDial.tsx) and [signature paths](src/components/ceremony/signatureGeometry.ts).
 - Skills keeps its section and atmosphere mounted. Opening and Home can render before the orbit and [searchable index](src/components/skills/SkillIndex.tsx) load. In a production preview, check that `LivingOrbitStage` is requested when navigating to Skills or approaching the section.
+- The [garden letter](src/components/sections/GardenLetter.tsx) uses a native dialog. Escape restores focus to the envelope. Check the handoff to Rocky Blog in both languages, including the return from Skills. Keep the [petal highlights](src/components/sections/GardenPlate.tsx) aligned with the watercolor at both desktop and portrait crops.
 - [Studio](src/components/studio/StudioSection.tsx) uses measured groups of three, two or one work. Test Home, End, Tab, Enter, arrow keys, Esc and the reduced-motion path. Keep [project links and readings](src/data/studioProjects.ts) aligned with their actual destinations.
 - `src/data/` contains project and Skills datasets plus availability metadata. Hero copy, social destinations and email also live in components. See the [editing map](docs/MAINTENANCE.md#content).
 - `src/features/` contains reusable feature logic that should remain independent of presentation where practical.
