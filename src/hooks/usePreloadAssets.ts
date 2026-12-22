@@ -43,7 +43,7 @@ export function usePreloadAssets(): PreloadAssetsResult {
         const criticalImages = [
           '/assets/imgs/loader-flower.webp',
           '/assets/imgs/home-back.webp',
-          '/assets/imgs/logo-rb-cyber.svg',
+          '/assets/imgs/rb-monogram.svg',
         ];
 
         let loadedCount = 0;

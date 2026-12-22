@@ -30,6 +30,12 @@
 
 ### 导航和滚动
 
+[RB 矢量字标](../public/assets/imgs/rb-monogram.svg)在[浏览器标签](../index.html)独立显示。导航和页脚用[同一轮廓](../src/index.css)作蒙版，从各自的背景色与文字色取色。改文件名时同步更新这两处和[预加载列表](../src/hooks/usePreloadAssets.ts)。调整轮廓时核对 1060 × 794 的宽高比及四芒星中心（横向约 87%，纵向约 10%）。
+
+[导航](../src/components/layout/Navbar.tsx)在字体切换和窗口缩放后重新测量四个按钮，按实际边界移动菱形标记。用键盘或指针预览其他章节时，`aria-current` 仍标识当前章节。夜景中，宽度达到 1200 px 时在字标旁显示作者姓名。检查 768、1120 和 1200 px 两侧的[响应式布局](../src/components/layout/navigation.css)，确认目录仍与视口中心对齐，左右控件有独立的点按区域。
+
+小于 768 px 时使用原生 `dialog` 展开目录，焦点进入 Home。Esc 或关闭按钮将焦点交还菜单按钮。目录打开期间锁定页面滚动，关闭或切换到平板布局后恢复。短横屏采用两栏。音乐选择与桌面同步。
+
 首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 采集区块位置，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
 进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单四个入口。
@@ -137,6 +143,6 @@ bun run preview
 `test` 包含两项数据验证和三组 Node 测试。`lint` 执行 TypeScript 类型检查。`build` 先运行 Skills 验证，接着生成 Vite 静态文件。成功构建仍需单独执行图标验证与测试，完整的 `test` 已包含这些步骤。
 
 - 本地开发默认端口 3000，预览使用终端打印的地址。发布目录为 `dist/`，静态资源使用站点根路径。[vercel.json](../vercel.json) 将请求重写到 `/index.html`。若部署到子目录，先处理绝对资源路径。
-- 在预览和部署后分别检查首页、`/assets/imgs/home-back.webp`、`/videos/skills-bg.webm` 和音频。确认响应内容类型正确，避免把回退 HTML 的 200 响应当作资源加载成功。
+- 在预览和部署后分别检查首页、`/assets/imgs/rb-monogram.svg`、`/assets/imgs/home-back.webp`、`/videos/skills-bg.webm` 和音频。确认响应内容类型正确，避免把回退 HTML 的 200 响应当作资源加载成功。
 - 桌面 1440 × 900、平板 768 × 1024、手机 390 × 844 和短屏 320 × 568 至少各走一遍首页、作品详情、技能聚焦、联系与返回顶部。记录正常和减少动态效果、WebGL 和 2D、字体正常和回退时的差异。
 - 发布前核对控制台、资源失败、链接目的地、页面标题与分享图。记录已知问题和预期变化，按[路线图验收表](DESIGN_ROADMAP.md#review)对照。

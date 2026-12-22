@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 254 1060 794" fill-rule="evenodd">
+  <title>Rocky Babcock</title>
+  <style>
+    svg { color: #241933 }
+    .star { fill: #9f3049 }
+    @media (max-width: 32px) { g { stroke: currentColor; stroke-width: 22 } }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #fff8e9 }
+      .star { fill: #edcd98 }
+    }
+  </style>
+  <g fill="currentColor">
+    <!-- The counters and fine serifs are cut for a 36–46 px cap height. -->
+    <path d="M114 274H382C512 274 592 333 592 421
+      C592 528 511 596 363 606C492 635 521 792 697 921
+      C825 1017 1001 1034 1146 945C1097 994 984 1030 867 1030
+      C649 1030 484 877 391 706C361 650 330 612 279 612H264V817
+      C264 884 275 894 334 899V911H114V899
+      C173 895 182 882 182 817V365C182 305 170 291 114 286Z
+      M264 291V595H310C434 595 489 545 489 432
+      C489 343 440 291 329 291Z"/>
+    <path d="M582 411H815C935 411 1016 453 1016 538
+      C1016 612 954 659 863 674C986 678 1066 718 1066 818
+      C1066 918 964 993 844 996L795 982
+      C887 981 946 908 946 819C946 726 904 686 795 686H725V923
+      Q680 897 637 857V505C637 446 625 430 582 424Z
+      M725 429V668H775C861 668 910 629 910 541
+      C910 467 872 429 780 429Z"/>
+  </g>
+  <path class="star" d="M1022 262C1028 324 1035 325 1096 332
+    C1036 339 1028 344 1022 404C1015 344 1009 339 948 332
+    C1009 325 1015 324 1022 262Z"/>
+</svg>

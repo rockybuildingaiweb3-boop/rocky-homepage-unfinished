@@ -22,9 +22,11 @@ The site is organized as a single-page portfolio with four primary areas:
 - **Skills** — explore 88 technologies in a living orbit or search the index by name or discipline. Select a mark to read its entry and follow connections. When you arrive from Studio, use the return link at the top of the entry to reopen the project at the original technology.
 - **Contact** — an email link with a copy action, a four-stroke signature seal, social links and a return to the garden.
 
-Global presentation systems include the custom cursor, ambient starfield, film-grain texture, navigation state, and a pair of lunar engravings between the night chapters.
+The [RB monogram](public/assets/imgs/rb-monogram.svg) returns to Home from the masthead and footer. Four numbered chapters sit above the desktop layout. On phones, open the menu beside the waveform to see the illustrated contents page. Escape returns to the menu button.
 
-Select **Audio** (the waveform on phones) to play or pause Debussy’s *Clair de lune*. The adjacent arrow opens the player with the recording’s waveform, elapsed time and volume. A fresh session requests no audio until the visitor chooses Play. Playback pauses in a hidden tab. The same tab remembers the visitor’s choice and volume when session storage is available.
+The night chapters share a starfield and two lunar engravings. A grain texture and a custom pointer carry through the page.
+
+Select **Audio** (the waveform on smaller screens) to play or pause Debussy’s *Clair de lune*. The adjacent arrow opens the player with the recording’s waveform, elapsed time and volume. A fresh session requests no audio until the visitor chooses Play. Playback pauses in a hidden tab. The same tab remembers the visitor’s choice and volume when session storage is available.
 
 ## Technology Stack
 

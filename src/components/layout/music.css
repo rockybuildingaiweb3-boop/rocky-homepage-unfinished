@@ -1,9 +1,3 @@
-/* At control size the site's comet needs a finer point. */
-#root:has(nav[aria-label="Primary navigation"]:hover) [data-cursor-layer] > div {
-  scale: .32;
-  filter: sepia(.8);
-}
-#root:has(nav[aria-label="Primary navigation"]:hover) [data-cursor-layer=aura] { opacity: .26; }
 .music {
   --brass: #edcd98;
   --accent: var(--brass);

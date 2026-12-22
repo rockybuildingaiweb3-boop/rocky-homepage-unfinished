@@ -523,7 +523,7 @@ export const Footer: React.FC<FooterProps> = memo(({ siteData, onNavigateRoute }
               onNavigateRoute('/');
             }
           }}>
-            <img src="/assets/imgs/logo-rb-cyber.svg" alt="" width={106} height={49} loading="lazy" />
+            <span className="rb-monogram" aria-hidden="true" />
           </a>
           <p>Designed &amp; engineered as a living digital museum.</p>
           <a href="https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished"

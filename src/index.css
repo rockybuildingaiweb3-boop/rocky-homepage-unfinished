@@ -65,7 +65,17 @@ button { font: inherit; }
   animation-play-state: paused;
 }
 
-/* ── Navbar Living Navigation System ───────────────────────────────────── */
+/* One silhouette for the garden, the night chapters and the colophon. */
+.rb-monogram {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1060 / 794;
+  mask: url('/assets/imgs/rb-monogram.svg') center / contain no-repeat;
+  background: radial-gradient(ellipse 8% 10% at 87% 10%, var(--rb-star, #ffdfa0) 90%, transparent 100%), currentColor;
+}
+@media (forced-colors: active) {
+  .rb-monogram { forced-color-adjust: none; color: LinkText; }
+}
 @keyframes rb-logo-sweep {
   0% {
     transform: translate3d(-125%, 0, 0) skewX(-22deg);
@@ -85,8 +95,8 @@ button { font: inherit; }
     transform: scale(1);
   }
   38% {
-    transform: scale(0.88);
-    filter: brightness(1.35) drop-shadow(0 0 12px rgba(216, 180, 254, 0.72));
+    transform: scale(0.93);
+    filter: brightness(1.15);
   }
   100% {
     transform: scale(1);

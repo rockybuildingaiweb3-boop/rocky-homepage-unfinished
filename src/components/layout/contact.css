@@ -155,7 +155,7 @@
   padding-block: clamp(26px, 3.4svh, 53px);
 }
 .contact-brand { font-size: 15px; line-height: 1.55; color: #d1cbdc; }
-.contact-brand img { width: 75px; height: auto; }
+.contact-brand .rb-monogram { width: 59px; }
 .contact-brand p { max-width: 215px; margin: 18px 0 12px; }
 .contact-brand a { display: inline-flex; gap: 9px; align-items: center; font-size: 14px; color: var(--gold); min-height: 32px; }
 .contact-brand a:hover { color: var(--ivory); }

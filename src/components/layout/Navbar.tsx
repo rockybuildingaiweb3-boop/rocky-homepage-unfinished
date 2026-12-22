@@ -1,4 +1,6 @@
 import React, { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { RxGithubLogo } from 'react-icons/rx';
+import './navigation.css';
 import { CONTACT_EMAIL } from '../../data/site/siteData';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
 import { MusicControl, musicAction } from './MusicControl';
@@ -19,11 +21,21 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'home', label: 'HOME' },
-  { id: 'studio', label: 'STUDIO' },
-  { id: 'skills', label: 'SKILLS' },
-  { id: 'contact', label: 'CONTACT' },
+  { id: 'home', label: 'Home' },
+  { id: 'studio', label: 'Studio' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
 ] as const;
+
+const REPOSITORY = 'https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished';
+
+function OutwardArrow() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor">
+      <path d="M2 14L14 2M3 2H14V13" />
+    </svg>
+  );
+}
 
 type NavItemId = (typeof NAV_ITEMS)[number]['id'];
 
@@ -48,14 +60,11 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
   );
 
   // Refs for accessible menu & focus management
-  const menuToggleBtnRef = useRef<HTMLButtonElement>(null);
-  const mobileDrawerRef = useRef<HTMLDivElement>(null);
+  const mobileDrawerRef = useRef<HTMLDialogElement>(null);
   const firstMobileNavRef = useRef<HTMLButtonElement>(null);
-  const wasMobileMenuOpenRef = useRef<boolean>(false);
-  const skipFocusRestoreRef = useRef<boolean>(false);
   const logoConvergeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Refs for top 1.5px smooth scroll progress filament (zero React per-frame state)
+  // Refs for scroll progress along the lower edge (zero React per-frame state)
   const progressContainerRef = useRef<HTMLDivElement>(null);
   const progressFillRef = useRef<HTMLDivElement>(null);
   const progressCometRef = useRef<HTMLDivElement>(null);
@@ -64,20 +73,12 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
   const navClusterRef = useRef<HTMLDivElement>(null);
   const navButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const normalizedActiveNavId: NavItemId =
-    activeSection === 'footer' || activeSection === 'contact'
-      ? 'contact'
-      : activeSection === 'studio'
-      ? 'studio'
-      : activeSection === 'skills'
-      ? 'skills'
-      : 'home';
-
-  // Synchronously bind light-ink state to activeSection === 'home' so dark sections never lag for even 1 frame
+  // A direct jump to the night chapters changes the ink before the next scroll event.
   const useLightInk =
     activeSection === 'home' && backdropState.isLightHeroBackdrop && !mobileMenuActive;
   const isScrolled = backdropState.isScrolled || activeSection !== 'home';
   const sectionTheme = resolveNavbarSectionTheme(activeSection, useLightInk);
+  const normalizedActiveNavId = sectionTheme.id;
 
   // Cleanup timer on unmount
   useEffect(() => {
@@ -191,7 +192,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
     };
   }, [prefersReducedMotion]);
 
-  // Measure and sync shared sliding active indicator and hover preview bar
+  // Keep both markers registered to the type as the web font resolves.
   const syncSlidingIndicators = useCallback(() => {
     const activeBtn = navButtonRefs.current[normalizedActiveNavId];
     if (activeBtn) {
@@ -237,106 +238,51 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(handleResize);
       ro.observe(cluster);
+      for (const button of Object.values(navButtonRefs.current)) {
+        if (button) ro.observe(button);
+      }
     }
 
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(handleResize).catch(() => undefined);
+    // The observer catches font swaps too. Without it, wait for the first font load.
+    let mounted = true;
+    if (!ro && document.fonts?.ready) {
+      document.fonts.ready.then(() => { if (mounted) handleResize(); });
     }
 
     return () => {
+      mounted = false;
       window.removeEventListener('resize', handleResize);
       ro?.disconnect();
     };
   }, [syncSlidingIndicators]);
 
-  // Close mobile drawer cleanly when transitioning to desktop width
-  useEffect(() => {
-    if (!isMobile && mobileMenuActive) {
-      skipFocusRestoreRef.current = true;
-      setMobileMenuActive(false);
-    }
-  }, [isMobile, mobileMenuActive]);
-
-  // Manage inert attribute, Escape-to-close, body scroll lock, and focus restoration
-  useEffect(() => {
+  // A native modal keeps the page below the contents out of the focus order.
+  useLayoutEffect(() => {
     const drawer = mobileDrawerRef.current;
-    if (drawer) {
-      drawer.inert = !mobileMenuActive;
-    }
-
-    if (mobileMenuActive) {
-      wasMobileMenuOpenRef.current = true;
-      const prevBodyOverflow = document.body.style.overflow;
-      const prevHtmlOverflow = document.documentElement.style.overflow;
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-
-      const focusRaf = requestAnimationFrame(() => {
-        firstMobileNavRef.current?.focus({ preventScroll: true });
-      });
-
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          skipFocusRestoreRef.current = false;
-          setMobileMenuActive(false);
-          return;
-        }
-
-        if (e.key === 'Tab' && drawer) {
-          const drawerFocusable = Array.from(
-            drawer.querySelectorAll<HTMLElement>(
-              'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-            )
-          );
-          const focusables: HTMLElement[] = menuToggleBtnRef.current
-            ? [menuToggleBtnRef.current, ...drawerFocusable]
-            : drawerFocusable;
-          if (focusables.length === 0) return;
-
-          const firstEl = focusables[0];
-          const lastEl = focusables[focusables.length - 1];
-          const activeEl = document.activeElement as HTMLElement | null;
-
-          if (e.shiftKey) {
-            if (!activeEl || activeEl === firstEl || !focusables.includes(activeEl)) {
-              e.preventDefault();
-              lastEl.focus({ preventScroll: true });
-            }
-          } else if (!activeEl || activeEl === lastEl || !focusables.includes(activeEl)) {
-            e.preventDefault();
-            firstEl.focus({ preventScroll: true });
-          }
-        }
-      };
-
-      window.addEventListener('keydown', handleKeyDown);
-
-      return () => {
-        cancelAnimationFrame(focusRaf);
-        window.removeEventListener('keydown', handleKeyDown);
-        document.body.style.overflow = prevBodyOverflow;
-        document.documentElement.style.overflow = prevHtmlOverflow;
-      };
-    }
-
-    if (wasMobileMenuOpenRef.current) {
-      wasMobileMenuOpenRef.current = false;
-      if (!skipFocusRestoreRef.current) {
-        menuToggleBtnRef.current?.focus({ preventScroll: true });
-      }
-      skipFocusRestoreRef.current = false;
-    }
-  }, [mobileMenuActive]);
-
-  const handleNavClick = useCallback(
-    (targetId: string) => {
-      skipFocusRestoreRef.current = true;
+    if (!drawer || !mobileMenuActive) return;
+    if (!isMobile || !visible) {
       setMobileMenuActive(false);
-      onNavigate(targetId);
-    },
-    [onNavigate]
-  );
+      return;
+    }
+    const body = document.body.style;
+    const html = document.documentElement.style;
+    const saved = [body.overflow, html.overflow];
+    body.overflow = html.overflow = 'hidden';
+    drawer.showModal();
+    firstMobileNavRef.current?.focus({ preventScroll: true });
+    return () => {
+      drawer.close();
+      [body.overflow, html.overflow] = saved;
+    };
+  }, [mobileMenuActive, isMobile, visible]);
+
+  const handleNavClick = useCallback((targetId: string) => {
+    if (mobileDrawerRef.current?.open) {
+      mobileDrawerRef.current.close();
+      setMobileMenuActive(false);
+    }
+    onNavigate(targetId);
+  }, [onNavigate]);
 
   const handleLogoHover = useCallback(() => {
     if (!prefersReducedMotion) {
@@ -355,399 +301,136 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
     handleNavClick('home');
   }, [handleNavClick, prefersReducedMotion]);
 
-  const navSurfaceClass = mobileMenuActive
-    ? 'bg-transparent'
-    : useLightInk
-    ? 'bg-gradient-to-b from-[#ebe8e1]/45 via-[#ebe8e1]/15 to-transparent'
-    : isScrolled
-    ? 'bg-[#030014]/82 backdrop-blur-md border-b border-white/[0.06]'
-    : 'bg-transparent';
-
-  const showHoverPreview =
-    Boolean(hoveredNavId && hoveredNavId !== normalizedActiveNavId && hoverIndicator.width > 0);
+  const showHoverPreview = Boolean(
+    hoveredNavId && hoveredNavId !== normalizedActiveNavId && hoverIndicator.width > 0
+  );
+  const brand = (
+    <button type="button" className="folio-brand" onClick={handleLogoClick}
+      onMouseEnter={handleLogoHover} onFocus={handleLogoHover}
+      data-logo-state={isLogoConverging ? 'converging' : 'idle'} aria-label="Scroll to home">
+      <span className={`rb-monogram ${isLogoConverging ? 'rb-logo-converge' : ''}`} aria-hidden="true">
+        {logoSweepCount > 0 && !prefersReducedMotion && <i key={logoSweepCount} className="rb-logo-sweep-beam" />}
+      </span>
+    </button>
+  );
 
   return (
     <>
-      <nav
-        aria-label="Primary navigation"
-        data-active-section={sectionTheme.id}
-        className={`fixed top-0 left-0 w-full z-[110] px-5 sm:px-8 md:px-8 lg:px-14 py-3.5 sm:py-4 lg:py-5 flex flex-row justify-between items-center box-border pointer-events-none transition-[opacity,transform,background-color] duration-150 ease-out ${navSurfaceClass} ${
-          visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'
-        }`}
-      >
-        {/* Top 1.5px Living Page Progress Filament (no percentage numbers) */}
-        <div
-          ref={progressContainerRef}
-          data-testid="navbar-progress-line"
-          data-progress="0.000"
-          aria-hidden="true"
-          className={`pointer-events-none fixed top-0 left-0 right-0 h-[1.5px] z-[112] overflow-hidden ${
-            useLightInk ? 'bg-violet-950/[0.08]' : 'bg-purple-300/[0.08]'
-          }`}
-        >
-          <div
-            ref={progressFillRef}
-            className="h-full w-full origin-left will-change-transform transition-[background] duration-500 ease-out"
-            style={{
-              transform: 'scaleX(0)',
-              background: sectionTheme.accentGradient,
-            }}
-          />
-          <div
-            ref={progressCometRef}
-            className="pointer-events-none absolute top-0 left-0 -ml-4 w-5 h-[2px] rounded-full will-change-transform transition-opacity duration-300"
-            style={{
-              transform: 'translate3d(0vw, 0, 0)',
-              opacity: 0,
-              background: `radial-gradient(circle at 80% 50%, ${sectionTheme.cometColor} 0%, transparent 100%)`,
-              boxShadow: `0 0 8px 1px ${sectionTheme.cometColor}`,
-            }}
-          />
+      <nav aria-label="Primary navigation" className="folio-nav" data-active-section={sectionTheme.id}
+        data-light={useLightInk} data-scrolled={isScrolled} data-visible={visible} inert={!visible}>
+        <div className="folio-identity">
+          {brand}
+          <div data-testid="navbar-section-index" className="folio-index" aria-hidden="true">
+            <i />
+            {isMobile ? (
+              <span key={sectionTheme.id}>
+                <small>{sectionTheme.indexLabel}</small>
+                <em>{NAV_ITEMS.find(item => item.id === sectionTheme.id)?.label}</em>
+              </span>
+            ) : <em>Rocky Babcock</em>}
+          </div>
         </div>
 
-        {/* Left Zone: Brand RB Emblem Choreography + Quiet Unboxed Section Index */}
-        <div className="flex items-center gap-4 shrink-0 pointer-events-auto">
-          <div className="h-7 sm:h-8 lg:h-9 w-14 sm:w-16 lg:w-20 shrink-0 flex items-center justify-start">
-            <button
-              type="button"
-              onClick={handleLogoClick}
-              onMouseEnter={handleLogoHover}
-              data-logo-state={isLogoConverging ? 'converging' : 'idle'}
-              className="group relative overflow-hidden border-none bg-transparent cursor-pointer p-0 m-0 w-full h-full flex items-center justify-start clickable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded-lg transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.045]"
-              aria-label="Scroll to home"
-            >
-              <img
-                src="/assets/imgs/logo-rb-cyber.svg"
-                alt="Rocky Babcock RB Logo"
-                width={106}
-                height={49}
-                draggable="false"
-                className={`h-full w-auto object-contain transition-[filter] duration-300 group-hover:drop-shadow-[0_0_8px_rgba(216,180,254,0.45)] ${
-                  isLogoConverging ? 'rb-logo-converge' : ''
-                }`}
-              />
-              {logoSweepCount > 0 && !prefersReducedMotion && (
-                <span
-                  key={logoSweepCount}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    WebkitMaskImage: 'url(/assets/imgs/logo-rb-cyber.svg)',
-                    maskImage: 'url(/assets/imgs/logo-rb-cyber.svg)',
-                    WebkitMaskSize: 'contain',
-                    maskSize: 'contain',
-                    WebkitMaskRepeat: 'no-repeat',
-                    maskRepeat: 'no-repeat',
-                    WebkitMaskPosition: 'left center',
-                    maskPosition: 'left center',
-                  }}
-                >
-                  <span
-                    className="rb-logo-sweep-beam block h-full w-1/2"
-                    style={{
-                      background:
-                        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.88) 50%, transparent 100%)',
-                    }}
-                  />
-                </span>
-              )}
+        <div className="folio-links" ref={navClusterRef} onMouseLeave={() => setHoveredNavId(null)}>
+          {NAV_ITEMS.map(({ id, label }, i) => (
+            <button key={id} type="button" ref={el => { navButtonRefs.current[id] = el; }}
+              aria-current={normalizedActiveNavId === id ? 'location' : undefined}
+              onMouseEnter={() => setHoveredNavId(id)}
+              onFocus={() => setHoveredNavId(id)} onBlur={() => setHoveredNavId(null)}
+              onClick={() => handleNavClick(id)}>
+              <span aria-hidden="true">0{i + 1}</span>
+              {label}
             </button>
-          </div>
-
-          {/* Unboxed Micro Section Index (desktop only to keep tablet bar spacious) */}
-          <div
-            data-testid="navbar-section-index"
-            className={`hidden lg:inline-flex items-center gap-2.5 font-mono text-[10px] tracking-[0.22em] uppercase tabular-nums whitespace-nowrap select-none transition-colors duration-150 ${
-              useLightInk ? 'text-[#1c1630]/65' : 'text-white/60'
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`w-3 h-[1px] ${useLightInk ? 'bg-[#1c1630]/25' : 'bg-white/25'}`}
-            />
-            <span>{sectionTheme.formattedBadge}</span>
-          </div>
+          ))}
+          <span className="folio-preview" data-testid="navbar-hover-preview" aria-hidden="true"
+            style={{
+              opacity: showHoverPreview ? .7 : 0,
+              transform: `translateX(${hoverIndicator.x}px) scaleX(${hoverIndicator.width / 100})`,
+            }} />
+          <span className="folio-marker" data-testid="navbar-active-indicator" aria-hidden="true"
+            data-studio={shouldShowStudioActiveDot('studio', activeSection)}
+            style={{
+              opacity: activeIndicator.width ? 1 : 0,
+              width: activeIndicator.width,
+              transform: `translateX(${activeIndicator.x}px)`,
+            }}>
+            <i className="living-nav-shimmer" />
+          </span>
         </div>
 
-        {/* Right Zone: Desktop Links with Shared Sliding Indicator + Actions */}
-        <div className="flex items-center shrink-0 pointer-events-auto">
-          <div className="hidden md:flex items-center md:gap-4 lg:gap-7 xl:gap-8">
-            <div
-              ref={navClusterRef}
-              onMouseLeave={() => setHoveredNavId(null)}
-              className="relative flex items-center md:gap-4 lg:gap-7 xl:gap-8 pb-1"
-            >
-              {NAV_ITEMS.map((item) => {
-                const active = item.id === normalizedActiveNavId;
-                const showStudioDot = shouldShowStudioActiveDot(item.id, activeSection);
-
-                const linkColorClass = useLightInk
-                  ? active
-                    ? 'text-[#120e1f] font-semibold drop-shadow-[0_1px_8px_rgba(255,255,255,0.75)]'
-                    : 'text-[#1c1630]/75 hover:text-[#0f0b1c] drop-shadow-[0_1px_6px_rgba(255,255,255,0.65)]'
-                  : active
-                  ? 'text-white font-semibold drop-shadow-[0_0_12px_rgba(216,180,254,0.85)]'
-                  : 'text-white/75 hover:text-white';
-
-                return (
-                  <button
-                    key={item.id}
-                    ref={(el) => {
-                      navButtonRefs.current[item.id] = el;
-                    }}
-                    type="button"
-                    onClick={() => handleNavClick(item.id)}
-                    onMouseEnter={() => setHoveredNavId(item.id)}
-                    aria-current={active ? 'location' : undefined}
-                    className={`font-mono uppercase text-[11px] lg:text-xs tracking-[0.14em] lg:tracking-[0.2em] whitespace-nowrap shrink-0 border-none bg-transparent cursor-pointer clickable transition-colors duration-150 relative py-1 px-1 lg:px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded ${linkColorClass}`}
-                  >
-                    {showStudioDot ? (
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full animate-pulse ${
-                            useLightInk ? 'bg-[#9f3049]' : 'bg-[#edcd98]'
-                          }`}
-                        />
-                        {item.label}
-                      </span>
-                    ) : (
-                      item.label
-                    )}
-                  </button>
-                );
-              })}
-
-              {/* Weaker shared hover preview track */}
-              <span
-                data-testid="navbar-hover-preview"
-                aria-hidden="true"
-                className={`pointer-events-none absolute bottom-0 left-0 w-[100px] h-[1px] origin-left rounded-full transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  useLightInk ? 'bg-[#946630]/65' : 'bg-[#f2d193]/75'
-                }`}
-                style={{
-                  opacity: showHoverPreview ? 0.5 : 0,
-                  transform: `translate3d(${hoverIndicator.x}px, 0, 0) scaleX(${
-                    (showHoverPreview ? hoverIndicator.width : activeIndicator.width) / 100
-                  })`,
-                }}
-              />
-
-              {/* Primary shared sliding active indicator with delicate flowing shimmer */}
-              <span
-                data-testid="navbar-active-indicator"
-                aria-hidden="true"
-                className="living-nav-shimmer pointer-events-none absolute bottom-0 left-0 w-[100px] h-[1.5px] origin-left rounded-full transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                style={{
-                  opacity: activeIndicator.width > 0 ? 1 : 0,
-                  transform: `translate3d(${activeIndicator.x}px, 0, 0) scaleX(${
-                    activeIndicator.width / 100
-                  })`,
-                  backgroundImage: useLightInk
-                    ? 'linear-gradient(90deg, rgba(148,102,48,0.52) 0%, rgba(159,48,73,0.95) 50%, rgba(148,102,48,0.52) 100%)'
-                    : 'linear-gradient(90deg, rgba(237,205,152,0.65) 0%, rgba(255,255,255,0.98) 50%, rgba(237,205,152,0.65) 100%)',
-                  boxShadow: useLightInk
-                    ? '0 0 8px rgba(159,48,73,0.25)'
-                    : '0 0 9px rgba(237,205,152,0.56)',
-                }}
-              />
-            </div>
-
-            <a
-              href="https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished"
-              target="_blank"
-              rel="noreferrer"
-              className={`font-mono uppercase text-[11px] lg:text-xs tracking-[0.14em] lg:tracking-[0.2em] whitespace-nowrap shrink-0 no-underline clickable transition-colors py-1 px-1 lg:px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded ${
-                useLightInk
-                  ? 'text-[#1c1630]/75 hover:text-[#0f0b1c] drop-shadow-[0_1px_6px_rgba(255,255,255,0.65)]'
-                  : 'text-white/75 hover:text-white'
-              }`}
-            >
-              GITHUB
-            </a>
-          </div>
+        <div className="folio-actions">
+          <a href={REPOSITORY} target="_blank" rel="noreferrer" className="folio-github" aria-label="GitHub">
+            <RxGithubLogo className="folio-github-icon" aria-hidden="true" />
+            <span>GitHub</span><OutwardArrow />
+          </a>
           <MusicControl music={music} light={useLightInk} available={visible && !mobileMenuActive} />
-          <div className="md:hidden flex items-center">
-            <button
-              ref={menuToggleBtnRef}
-              type="button"
-              onClick={() => {
-                skipFocusRestoreRef.current = false;
-                setMobileMenuActive((prev) => !prev);
-              }}
-              className="border-none bg-transparent cursor-pointer p-2 z-[115] relative clickable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded"
-              aria-label={mobileMenuActive ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-              aria-expanded={mobileMenuActive}
-              aria-controls="mobile-navigation-drawer"
-            >
-              <div className="flex flex-col justify-center w-[24px] h-[18px] gap-[5px] transition-all duration-300">
-                <span
-                  className={`block h-[2px] transition-all duration-300 ${
-                    useLightInk ? 'bg-[#171324]' : 'bg-white'
-                  } ${mobileMenuActive ? 'translate-y-[7px] rotate-[-45deg] w-full' : 'w-full'}`}
-                />
-                <span
-                  className={`block h-[2px] transition-all duration-300 ${
-                    useLightInk ? 'bg-[#171324]' : 'bg-white'
-                  } ${mobileMenuActive ? 'opacity-0 w-0' : 'w-full'}`}
-                />
-                <span
-                  className={`block h-[2px] transition-all duration-300 ${
-                    useLightInk ? 'bg-[#171324]' : 'bg-white'
-                  } ${mobileMenuActive ? '-translate-y-[7px] rotate-[45deg] w-full' : 'w-full'}`}
-                />
-              </div>
-            </button>
-          </div>
+          <button type="button" className="folio-menu" onClick={() => setMobileMenuActive(true)}
+            aria-label="Open Navigation Menu" aria-expanded={mobileMenuActive}
+            aria-haspopup="dialog" aria-controls="mobile-navigation-drawer">
+            <svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor">
+              <path d="M1 7H29M1 17H19" strokeWidth="1.4" />
+              <path d="M25 13Q25 17 29 17Q25 17 25 21Q25 17 21 17Q25 17 25 13Z" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="folio-progress" ref={progressContainerRef}
+          data-testid="navbar-progress-line" data-progress="0.000" aria-hidden="true">
+          <div ref={progressFillRef} style={{ background: sectionTheme.accentGradient }} />
+          <div ref={progressCometRef} style={{ color: sectionTheme.cometColor }} />
         </div>
       </nav>
 
-      {/* 4-Layer Choreographed Mobile Navigation Mode (GPU transform + opacity, no clip-path/heavy-blur stall) */}
-      <div
-        id="mobile-navigation-drawer"
-        ref={mobileDrawerRef}
-        role="dialog"
-        aria-modal={mobileMenuActive || undefined}
-        aria-hidden={!mobileMenuActive}
-        aria-label="Mobile navigation menu"
-        data-nav-mode={mobileMenuActive ? 'open' : 'closed'}
-        className={`fixed inset-0 h-screen w-screen bg-[#050311]/[0.97] backdrop-blur-md z-[105] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform overflow-hidden flex flex-col justify-between px-8 sm:px-12 pt-24 pb-12 ${
-          mobileMenuActive
-            ? 'pointer-events-auto opacity-100 translate-x-0'
-            : 'pointer-events-none opacity-0 translate-x-full'
-        }`}
-      >
-        {/* Subtle radial atmospheric depth inside Navigation Mode */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full"
-          style={{
-            background: 'radial-gradient(circle, rgba(168,85,247,0.18) 0%, transparent 72%)',
-          }}
-        />
-
-        {/* Layer 1 Header Caption */}
-        <div
-          style={{
-            transitionDelay: mobileMenuActive ? '40ms' : '0ms',
-          }}
-          className={`relative w-full flex justify-between items-center border-b border-white/10 pb-4 transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            mobileMenuActive ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
-          }`}
-        >
-          <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/55">
-            navigation mode
-          </span>
-          <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-purple-300/80 tabular-nums">
-            {sectionTheme.formattedBadge}
-          </span>
-        </div>
-
-        {/* Layer 2 & Layer 3: Staggered 4 Section Destinations with Active Marker */}
-        <ul className="relative list-none flex flex-col justify-center w-full my-auto p-0 space-y-5">
-          {NAV_ITEMS.map((item, index) => {
-            const active = item.id === normalizedActiveNavId;
-            const showStudioDot = shouldShowStudioActiveDot(item.id, activeSection);
-
-            return (
-              <li
-                key={item.id}
-                style={{
-                  transitionDelay: mobileMenuActive ? `${60 + index * 40}ms` : `${(3 - index) * 20}ms`,
-                }}
-                className={`border-b border-white/[0.08] pb-4 transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  mobileMenuActive ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6'
-                }`}
-              >
-                <button
-                  ref={index === 0 ? firstMobileNavRef : undefined}
-                  type="button"
-                  tabIndex={mobileMenuActive ? 0 : -1}
-                  onClick={() => handleNavClick(item.id)}
-                  aria-current={active ? 'location' : undefined}
-                  className="w-full flex items-center justify-between bg-transparent border-none cursor-pointer py-2 text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded relative"
-                >
-                  <div className="flex items-center gap-4">
-                    {/* Layer 3: Vertical luminous active bar */}
-                    <span
-                      aria-hidden="true"
-                      className={`w-[2px] h-6 rounded-full transition-all duration-200 ${
-                        active
-                          ? 'bg-purple-300 shadow-[0_0_12px_rgba(216,180,254,0.9)] opacity-100 scale-y-100'
-                          : 'bg-white/20 opacity-0 scale-y-50 group-hover:opacity-60 group-hover:scale-y-75'
-                      }`}
-                    />
-                    <span className="font-mono text-xs tracking-widest text-purple-300/65 font-light tabular-nums">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span
-                      className={`font-mono text-2xl uppercase tracking-[0.18em] transition-all duration-200 flex items-center gap-2.5 ${
-                        active
-                          ? 'text-white font-medium translate-x-1'
-                          : 'text-white/55 group-hover:text-white group-hover:translate-x-1'
-                      }`}
-                    >
-                      {showStudioDot && (
-                        <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
-                      )}
-                      {item.label.toLowerCase()}
-                    </span>
-                  </div>
-                  {active && (
-                    <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-purple-300">
-                      active
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-
-        {/* Layer 4: Bottom Dock with GitHub, Audio Toggle & Contact */}
-        <div
-          style={{
-            transitionDelay: mobileMenuActive ? '200ms' : '0ms',
-          }}
-          className={`relative pt-5 border-t border-white/10 flex flex-col gap-4 transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            mobileMenuActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-4">
-            <a
-              href="https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished"
-              target="_blank"
-              rel="noreferrer"
-              tabIndex={mobileMenuActive ? 0 : -1}
-              className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.18em] uppercase text-white/75 hover:text-white no-underline py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded"
-            >
-              <span>github</span>
-              <span aria-hidden="true" className="text-purple-300/80">&#8599;</span>
-            </a>
-
-            <button
-              type="button"
-              tabIndex={mobileMenuActive ? 0 : -1}
-              onClick={music.toggleMute}
-              className="inline-flex items-center gap-2 bg-transparent border-none cursor-pointer font-mono text-xs tracking-[0.18em] uppercase text-white/75 hover:text-white py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded"
-            >
-              <span className="text-[#f1d6ad]">{musicAction[music.status]} music</span>
+      <dialog id="mobile-navigation-drawer" className="folio-drawer" ref={mobileDrawerRef}
+        aria-label="Mobile navigation menu" data-nav-mode={mobileMenuActive ? 'open' : 'closed'}
+        onCancel={event => { event.preventDefault(); setMobileMenuActive(false); }}>
+        <div className="folio-sheet">
+          <header>
+            {brand}
+            <button type="button" aria-label="Close Navigation Menu" onClick={() => setMobileMenuActive(false)}>
+              <svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor">
+                <path d="M2 2L22 22M22 2L2 22" strokeWidth="1.3" />
+              </svg>
             </button>
+          </header>
+          <div className="folio-directory">
+            <div className="folio-heading">
+              <span>Contents</span>
+              <svg className="folio-luna" aria-hidden="true" viewBox="0 0 180 96" fill="none" stroke="currentColor">
+                <g transform="translate(90 48) rotate(-17)">
+                  <ellipse rx="82" ry="23" strokeWidth=".7" />
+                  <ellipse rx="72" ry="32" strokeWidth=".5" strokeDasharray="1 3" />
+                  <circle cx="-64" cy="14" r="2" fill="currentColor" />
+                  <circle cx="78" cy="-7" r="2" fill="currentColor" />
+                </g>
+                <circle cx="90" cy="48" r="32" strokeDasharray="1 3" opacity=".6" />
+                <path d="M90 25A23 23 0 1 0 112 55A19 19 0 0 1 90 25Z" fill="#fff2cf" />
+                <path d="M104 20Q105 34 115 35Q105 36 104 49Q103 36 93 35Q103 34 104 20Z" fill="currentColor" />
+              </svg>
+            </div>
+            <ol>
+              {NAV_ITEMS.map(({ id, label }, index) => (
+                <li key={id} style={{ animationDelay: `${60 + index * 50}ms` }}>
+                  <button type="button" ref={index === 0 ? firstMobileNavRef : undefined}
+                    onClick={() => handleNavClick(id)} aria-current={normalizedActiveNavId === id ? 'location' : undefined}>
+                    <span aria-hidden="true">0{index + 1}</span>{label}
+                    <svg aria-hidden="true" width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="currentColor">
+                      <path d="M1 8H34M27 1L34 8L27 15" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ol>
           </div>
-
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1.5 pt-2 border-t border-white/[0.06]">
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              tabIndex={mobileMenuActive ? 0 : -1}
-              className="font-mono text-xs tracking-wide text-white/65 hover:text-white no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 rounded py-1"
-            >
-              {CONTACT_EMAIL} &rarr;
-            </a>
-            <span className="font-mono text-[10px] tracking-[0.2em] text-white/40 uppercase">
-              creative technologist
-            </span>
-          </div>
+          <footer>
+            <div>
+              <a href={REPOSITORY} target="_blank" rel="noreferrer">GitHub <OutwardArrow /></a>
+              <button type="button" onClick={music.toggleMute}>{musicAction[music.status]} music</button>
+            </div>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          </footer>
         </div>
-      </div>
+      </dialog>
     </>
   );
 });
