@@ -1,68 +1,46 @@
-// Both faces share the bezel. Only the small enamel centre changes with the light.
+// Two exposures of the same lunar print give the crescent a crisp terminator.
 export function GardenPendant({ moonlit }: { moonlit: boolean }) {
   return (
-    <svg viewBox="-108 -108 216 216" className="garden-luminary" fill="none" aria-hidden="true">
+    <svg viewBox="-70 -62 140 124" className="garden-luminary" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="pendant-gold" x2=".71" y2="1">
-          <stop stopColor="#6d381d" />
-          <stop offset=".18" stopColor="#ffdc8d" />
-          <stop offset=".29" stopColor="#fff5ce" />
-          <stop offset=".44" stopColor="#c58240" />
-          <stop offset=".57" stopColor="#80441e" />
-          <stop offset=".76" stopColor="#ffe6a4" />
-          <stop offset=".89" stopColor="#fff3c4" />
-          <stop offset="1" stopColor="#9e5228" />
-        </linearGradient>
-        <radialGradient id="pendant-glass" cx=".32" cy=".19" r=".86">
-          <stop stopColor={moonlit ? '#a8502d' : '#435892'} />
-          <stop offset=".58" stopColor={moonlit ? '#661d32' : '#1b1e48'} />
-          <stop offset="1" stopColor="#100921" />
+        <radialGradient id="garden-sun" cx=".38" cy=".35" r=".72">
+          <stop stopColor="#fffdf2" />
+          <stop offset=".74" stopColor="#f3dcac" />
+          <stop offset="1" stopColor="#c99f6a" />
         </radialGradient>
-        <radialGradient id="pendant-pearl" cx=".29" cy=".24" r=".81">
-          <stop stopColor="#fff" />
-          <stop offset=".52" stopColor="#fff2c4" />
-          <stop offset=".88" stopColor="#efb966" />
-          <stop offset="1" stopColor="#af672d" />
-        </radialGradient>
-        <path id="pendant-star" d="M0-20Q2-2 14 0Q2 2 0 20Q-2 2-14 0Q-2-2 0-20Z" />
+        <clipPath id="garden-terminator">
+          <path d="M-9-36.5A37.6 37.6 0 1 0 36.5 9A35.4 35.4 0 0 1-9-36.5Z" />
+        </clipPath>
+        <image id="garden-lunar-print" href="/assets/imgs/garden-luna.webp" x="-39" y="-39" width="78" height="78" />
+        <path id="garden-north-star" d="M0-11Q.5-1 7 0Q.5 1 0 11Q-.5 1-7 0Q-.5-1 0-11Z" />
       </defs>
-      <g className="luminary-orbit">
-        <ellipse rx="108" ry="31" transform="rotate(-26)" stroke="#693b23" strokeWidth="2.5" />
-        <ellipse rx="108" ry="31" transform="rotate(-26)" stroke="url(#pendant-gold)" strokeWidth="1.65" />
-        <circle cx="96" cy="-47" r="6" fill="url(#pendant-pearl)" stroke="#884620" />
-        <circle cx="-80" cy="55" r="4.5" fill="url(#pendant-pearl)" stroke="#884620" />
+      <g stroke="currentColor" strokeWidth=".9">
+        <circle r="44" strokeDasharray=".9 4.2" />
+        <path d="M-37-31A48 48 0 0 1 29-38M36 32A48 48 0 0 1-33 35" />
       </g>
-      <circle r="70" fill="#512a19" stroke="url(#pendant-gold)" strokeWidth="3" />
-      <circle r="66" stroke="url(#pendant-gold)" strokeWidth="6" />
-      <circle r="66" pathLength="108" strokeDasharray=".24 .76" stroke="#341820" strokeWidth="6" opacity=".76" />
-      <circle r="61" fill="url(#pendant-glass)" stroke="url(#pendant-gold)" strokeWidth="3" />
-      <g className="luminary-scale" stroke="url(#pendant-gold)">
-        <circle r="54" pathLength="60" strokeDasharray=".28 .72" strokeWidth="4.5" />
-        <circle r="54" pathLength="12" strokeDasharray=".065 .935" strokeWidth="10" />
+      <g className="luminary-orbit" stroke="currentColor" strokeWidth=".9">
+        <path d="M-33-10C-111 56 38 23 61-22Q69-39 34-30" />
+        <circle cx="-58" cy="27" r="2.6" fill="currentColor" />
+        <circle cx="57" cy="-30" r="2" fill="currentColor" />
       </g>
       {moonlit ? (
         <g className="luminary-sun">
-          {Array.from({ length: 12 }, (_, i) => (
-            <path key={i} transform={`rotate(${i * 30})`} fill="url(#pendant-gold)"
-              d="M-4-24Q1-35 0-46Q1-38 4-24ZM5-24Q10-33 9-38Q12-30 9-23Z" />
-          ))}
-          <circle r="22" fill="url(#pendant-pearl)" stroke="#ffdd99" strokeWidth="2" />
+          <circle r="22" fill="url(#garden-sun)" />
+          <circle r="25" stroke="currentColor" />
+          <circle r="31" stroke="currentColor" pathLength="48" strokeDasharray=".18 .82" strokeWidth="7" />
+          <circle r="34" stroke="currentColor" pathLength="16" strokeDasharray=".09 .91" strokeWidth="13" />
         </g>
       ) : (
         <g className="luminary-moon">
-          <path d="M-5-43A43 43 0 1 0 42 9A37 37 0 0 1-5-43Z"
-            fill="url(#pendant-pearl)" stroke="url(#pendant-gold)" strokeWidth="3" />
-          <path d="M-26-31A41 41 0 0 0 15 37M-10-41A39 39 0 0 0 40 13"
-            stroke="#fffdf0" strokeWidth="2.2" />
-          <use href="#pendant-star" x="17" y="-15" fill="url(#pendant-pearl)" />
-          <path d="M11-22L23-8M23-22L11-8" stroke="#ffde8e" strokeWidth="1.6" />
-          <circle cx="34" cy="-3" r="2.6" fill="#ffeac5" />
-          <circle cx="-2" cy="-23" r="2" fill="#ffdd92" />
-          <circle cy="2" r="2.8" fill="#ffdd92" />
+          <circle r="37.7" fill="#f3e8d3" stroke="currentColor" />
+          <use href="#garden-lunar-print" opacity=".13" />
+          <use href="#garden-lunar-print" className="luminary-crescent" clipPath="url(#garden-terminator)" />
+          <use href="#garden-north-star" x="9" y="-10" fill="currentColor" />
+          <circle cx="23" cy="-7" r="1.5" fill="currentColor" />
         </g>
       )}
-      <path d="M-55-5A55 55 0 0 1 46-30Q-14-37-55-5" fill="#fff" opacity=".12" />
-      <use href="#pendant-star" className="luminary-glint" x="-46" y="-47" fill="#fffbe0" />
+      <use href="#garden-north-star" fill="currentColor" x="-32" y="-35" />
+      <use href="#garden-north-star" fill="currentColor" x="35" y="34" />
     </svg>
   );
 }

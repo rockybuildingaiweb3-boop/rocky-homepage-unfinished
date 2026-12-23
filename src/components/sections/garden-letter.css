@@ -6,11 +6,12 @@
   --lift: 0;
   width: var(--size);
   aspect-ratio: 160 / 104;
+  filter: saturate(.61);
   rotate: -10deg;
   background: linear-gradient(160deg,#855528,#d6a76b 42%,#f2d79e);
   border: 1px solid #93612e;
   border-radius: 2%;
-  box-shadow: 0 1px #fff4da, 0 2px #79421c, 0 4px 4px #411d225c, 1px 11px 14px #24102d4a;
+  box-shadow: 0 1px #fff4da, 0 2px #79421c, 0 3px 4px #411d2238, 1px 8px 12px #24102d2a;
   transition: transform .6s var(--silk), rotate .6s var(--silk), scale .14s;
   pointer-events: none;
 }

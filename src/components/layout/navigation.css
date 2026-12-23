@@ -35,6 +35,17 @@
   /* Switch pigment and type in the same frame at the day/night threshold. */
   transition: backdrop-filter .36s ease;
 }
+/* Carry the title's letterforms through the garden navigation. */
+.folio-nav[data-active-section=home] {
+  --title-font: "Garden Cormorant", "Playfair Display", Georgia, serif;
+}
+.folio-nav[data-active-section=home][data-light=true] {
+  --foil: #835f35;
+  --ruby: #713846;
+  --rb-star: #864759;
+  color: #30242a;
+}
+.folio-nav[data-active-section=home] .folio-links button { letter-spacing: .02em; }
 .folio-nav[data-light=false]::before { background: linear-gradient(#08061894, transparent); }
 .folio-nav[data-scrolled=true]::before { backdrop-filter: blur(19px); background: #090616e3; }
 .folio-nav[data-light=true][data-scrolled=true]::before { background: #fffaefeb; }

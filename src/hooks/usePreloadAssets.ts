@@ -40,18 +40,21 @@ export function usePreloadAssets(): PreloadAssetsResult {
         setSiteData(sData);
         setProgress(30);
 
+        // Wait on the actual picture. A second Image can select a different
+        // crop or issue another request with a different CORS mode.
+        const garden = document.querySelector<HTMLImageElement>('#home .garden-art');
         const criticalImages = [
-          '/assets/imgs/home-back.webp',
-          '/assets/imgs/rb-monogram.svg',
+          garden?.decode(),
+          loadImage('/assets/imgs/rb-monogram.svg', 3000),
         ];
 
         let loadedCount = 0;
         const total = criticalImages.length;
 
         await Promise.all(
-          criticalImages.map(async (src) => {
+          criticalImages.map(async (image) => {
             try {
-              await loadImage(src, 3000);
+              await image;
             } catch {
               // Decorative assets must never block initialization
             }

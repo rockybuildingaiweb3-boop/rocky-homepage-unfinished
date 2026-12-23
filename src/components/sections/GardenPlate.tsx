@@ -1,11 +1,9 @@
-import { memo } from 'react';
-import { MoonlitSky } from '../ceremony/MoonlitSky';
+import { memo, useState } from 'react';
 
 // The hairlines are drawn at the size of the sheet. Only the graduated ring rotates.
 export const GardenPlate = memo(function GardenPlate() {
   return (
     <div className="garden-plate" aria-hidden="true">
-      <MoonlitSky light="dawn" />
       <div className="garden-sky">
         <svg viewBox="-510 -510 1020 1020" fill="none" stroke="currentColor">
           <circle r="494" />
@@ -28,14 +26,14 @@ export const GardenPlate = memo(function GardenPlate() {
       <div className="garden-frame">
         {['nw', 'ne', 'se', 'sw'].map((corner) => (
           <svg key={corner} className={`garden-corner ${corner}`} viewBox="0 0 64 64" fill="none">
-            <path d="M1 63V23L23 1H63M7 50V27L27 7H50" stroke="currentColor" strokeWidth=".8" />
-            <path d="M1 1H20Q1 1 1 20ZM11 3Q11 11 19 11Q11 11 11 19Q11 11 3 11Q11 11 11 3Z" fill="currentColor" />
-            <circle cx="21" cy="21" r="1.5" fill="currentColor" />
+            <path d="M1 64V1H64M6 48V38Q6 6 38 6H48M1 35Q4 4 35 1" stroke="currentColor" strokeWidth=".8" />
+            <path d="M10 1Q10 10 19 10Q10 10 10 19Q10 10 1 10Q10 10 10 1Z" fill="currentColor" />
+            <circle cx="16" cy="16" r="1.5" fill="currentColor" />
           </svg>
         ))}
         <div className="garden-head-rule"><i /></div>
-        <div className="garden-margin verso">Vol. I · Living Digital Museum</div>
-        <div className="garden-margin recto">Botanica × Astrolabe</div>
+        <div className="garden-margin verso" />
+        <div className="garden-margin recto" />
       </div>
     </div>
   );
@@ -56,37 +54,67 @@ export function TulipEngraving() {
   );
 }
 
-// Registered to the original 1920 × 1306 painting at half scale. Only the
-// catching edges of the foreground petals are gilded, leaving the washes open.
-const highlights = [
-  'M144 536Q147 491 151 482C116 474 103 446 150 377Q164 371 165 395Q194 381 214 405M151 482Q181 457 182 407Q176 462 159 479Q183 474 210 442C222 428 233 419 241 404Q251 449 178 478',
-  'M239 501Q252 449 261 431Q232 412 255 359Q275 312 287 309L291 324Q323 303 337 334M256 404Q254 362 285 321M272 432Q309 436 328 400',
-  'M368 574L366 527Q331 518 325 467Q324 435 336 435Q343 442 344 459Q365 409 384 450L399 430Q413 425 425 466Q412 510 371 526M359 510Q353 481 397 445M343 460Q338 483 352 512',
-  'M552 584L560 538C513 524 531 451 552 425Q561 418 573 427Q588 437 584 450L609 438C621 472 602 535 563 537M584 450Q565 495 566 519M609 449Q603 510 571 531',
-  'M626 544L636 456C594 448 593 402 604 368Q611 337 630 360L638 365Q654 350 664 370C680 343 698 349 695 395Q691 441 642 456M616 439Q622 413 657 381Q664 420 645 447M670 434Q680 410 680 390',
-  'M772 508L771 471Q732 471 723 425L715 374Q726 382 751 370M774 471Q842 465 820 378Q816 357 805 359M802 367Q827 416 807 448',
+// Gild a few veins only, tracing each painting in its native coordinate space.
+const estuary = [
+  'M11 390Q14 353 39 337C96 309 160 241 180 163M47 320C24 280 2 241 17 208C41 162 125 125 114 74',
+  'M342 322C368 317 348 294 335 279C346 273 356 265 350 253M247 186Q264 158 284 157L309 161',
+  'M49 576C71 571 116 589 171 569C234 548 219 481 243 432M102 569Q126 537 118 502',
+  'M229 786Q292 787 330 754Q382 692 442 707M391 721Q378 655 361 642',
+  'M1683 245C1597 201 1484 360 1388 314M1646 124C1654 159 1671 176 1664 192M1476 244C1442 254 1410 248 1408 220',
+  'M1683 473C1640 515 1576 495 1529 445C1466 391 1403 426 1398 457M1561 542C1526 570 1458 576 1443 563',
+  'M1552 608C1510 610 1468 661 1472 689M1693 844Q1639 733 1664 588',
+];
+const square = [
+  'M37 614Q14 572 55 514Q103 473 91 407M75 638Q153 664 196 612M247 600Q297 579 290 621',
+  'M21 813Q89 837 90 752M92 876Q148 872 192 829M163 1092Q159 1050 218 1007',
+  'M1076 534Q1110 524 1155 555M1033 631Q1132 679 1209 626M1033 774Q1000 750 1040 725',
+  'M1164 888C1129 885 1089 829 1017 863M1068 1009Q1085 981 1108 946',
+];
+const portrait = [
+  'M10 1100Q88 1068 110 970M154 954Q162 930 184 917M168 1093Q237 1097 255 1035',
+  'M5 1385Q78 1423 131 1374M56 1581Q36 1540 66 1487M127 1766Q160 1738 229 1716',
+  'M811 1110C764 1121 715 1210 593 1176M778 1017Q780 1003 762 993',
+  'M821 1342C765 1405 725 1286 642 1293M725 1415Q673 1466 584 1424M742 1484Q706 1467 659 1548',
 ];
 
 export const PetalGilding = memo(function PetalGilding() {
   return (
-    <svg className="garden-gilding" viewBox="0 0 960 653" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="petal-foil" x1="0" y1="1" x2=".42" y2="0">
-          <stop stopColor="#eeb874" stopOpacity="0" />
-          <stop offset=".42" stopColor="#f9c16d" stopOpacity=".84" />
-          <stop offset=".58" stopColor="#fffdde" />
-          <stop offset=".8" stopColor="#f4b555" />
-          <stop offset="1" stopColor="#fffbd9" />
-        </linearGradient>
-      </defs>
-      <g stroke="url(#petal-foil)" strokeWidth=".86" strokeLinecap="round" strokeLinejoin="round">
-        {highlights.map(path => <path key={path} d={path} pathLength="1" />)}
-      </g>
-      <g fill="#fff3b6">
-        {[[150,377],[287,309],[399,430],[552,425],[664,370],[805,359]].map(([x,y]) => (
-          <path key={x} transform={`translate(${x} ${y})`} d="M0-6Q.4-.4 4 0Q.4.4 0 6Q-.4.4-4 0Q-.4-.4 0-6Z" />
-        ))}
-      </g>
-    </svg>
+    <>
+      {[
+        { style: 'wide', box: '0 0 1774 887', veins: estuary },
+        { style: 'square', box: '0 0 1254 1254', veins: square },
+        { style: 'portrait', box: '0 0 852 1846', veins: portrait },
+      ].map(({ style, box, veins }) => (
+        <svg key={style} viewBox={box} preserveAspectRatio="none"
+          className={`garden-gilding ${style}`} aria-hidden="true" fill="none">
+          <g stroke="currentColor" strokeLinecap="round" strokeWidth="1.25">
+            {veins.map(path => <path key={path} d={path} pathLength="1" />)}
+          </g>
+        </svg>
+      ))}
+      <span className="garden-reflection" aria-hidden="true" />
+    </>
+  );
+});
+
+// Keep the original watercolour available for old browsers and failed requests.
+export const GardenArtwork = memo(function GardenArtwork() {
+  const [failed, setFailed] = useState(false);
+  return (
+    <>
+      <picture>
+        {!failed && (
+          <>
+            <source media="(aspect-ratio < 7/10)" srcSet="/assets/imgs/garden-estuary-portrait.webp" type="image/webp" />
+            <source media="(aspect-ratio < 7/5)" srcSet="/assets/imgs/garden-estuary-square.webp" type="image/webp" />
+            <source srcSet="/assets/imgs/garden-estuary.webp" type="image/webp" />
+          </>
+        )}
+        <img src="/assets/imgs/home-back.jpg" alt="" width={1920} height={1306}
+          key={failed ? 'fallback' : 'estuary'} fetchPriority="high" loading="eager" decoding="async"
+          onError={() => setFailed(true)} draggable={false} className={failed ? 'garden-art garden-fallback' : 'garden-art'} />
+      </picture>
+      {!failed && <PetalGilding />}
+    </>
   );
 });

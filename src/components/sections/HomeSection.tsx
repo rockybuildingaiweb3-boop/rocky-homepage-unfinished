@@ -5,7 +5,7 @@ import { GardenHorizon } from './GardenHorizon';
 import { GardenLightSwitch } from './GardenLightSwitch';
 import { SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
 import { CelestialDial } from '../ceremony/CelestialDial';
-import { GardenPlate, PetalGilding, TulipEngraving } from './GardenPlate';
+import { GardenArtwork, GardenPlate, TulipEngraving } from './GardenPlate';
 import {
   computeHeroMouseParallax,
   computeHeroParallaxMetrics,
@@ -472,21 +472,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
           style={{ transform: 'translate3d(0px, 0px, 0) scale(1.025)' }}
         >
           <div className="garden-print">
-            <picture className="w-full h-full block">
-              <source srcSet="/assets/imgs/home-back.webp" type="image/webp" />
-              <img
-                src="/assets/imgs/home-back.jpg"
-                alt="Rocky Babcock watercolor tulip garden"
-                width={1920}
-                height={1306}
-                fetchPriority="high"
-                loading="eager"
-                decoding="async"
-                draggable={false}
-                className="garden-art"
-              />
-            </picture>
-            <PetalGilding />
+            <GardenArtwork />
           </div>
         </div>
       </div>
@@ -524,7 +510,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
             <path d="M-25 95Q720 478 1465 95" opacity=".45" />
           </g>
         </svg>
-        {[.055, .135, .245, .36, .5, .64, .755, .865, .945].map((t, i) => (
+        {[.135, .31, .5, .69, .865].map((t, i) => (
           <i key={t} style={{
             left: `${(1490 * t - 25) / 14.4}%`,
             top: `${(42 + 876 * t * (1 - t)) / 3.2}%`,
@@ -574,6 +560,11 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         <GardenLightSwitch moonlit={moonlit} onToggle={onToggleMoonlight} />
         <div className="garden-composition">
           <div className="garden-seal">
+            <svg className="garden-arc" aria-hidden="true" viewBox="0 0 800 130" fill="none" stroke="currentColor">
+              <path d="M0 73C140 65 244 12 353 10M447 10C556 12 660 65 800 73" strokeWidth=".75" />
+              <path d="M0 78C140 70 244 17 353 15M447 15C556 17 660 70 800 78" strokeDasharray="1 5" />
+              {[65,202,598,735].map(x => <circle key={x} cx={x} cy={x===65 || x===735 ? 66 : 37} r="2" fill="currentColor" />)}
+            </svg>
             <TulipEngraving />
             <div ref={dialRef} className="garden-dial"><CelestialDial crest /></div>
             <TulipEngraving />
@@ -584,7 +575,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
               </svg>
             </div>
           </div>
-          <div ref={titlePlaneRef}>
+          <div className="garden-title-plane" ref={titlePlaneRef}>
             <h1 className="garden-name" aria-label="Rocky Babcock">
               <span>rocky</span>{' '}<span>babcock</span>
             </h1>
@@ -592,9 +583,12 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
           <p className="garden-profession">
             <span>Creative technologist</span> <em>&amp;</em> <span>Frontend developer</span>
           </p>
+          <svg viewBox="-74 -10 148 20" className="garden-ornament" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth=".85">
+            <path d="M-74 0H-21Q-12 0-9-4L-5 0L-9 4Q-12 0-21 0M74 0H21Q12 0 9-4L5 0L9 4Q12 0 21 0" />
+            <path d="M0-8Q.7-1 5 0Q.7 1 0 8Q-.7 1-5 0Q-.7-1 0-8" fill="currentColor" />
+          </svg>
           <div className="garden-motto">
             <p lang="zh-Hans"><span>写有呼吸的代码，造看得见光的界面。</span></p>
-            <i className="garden-ruby" aria-hidden="true" />
             <p>Code with breath <span aria-hidden="true">·</span> Interfaces that see light</p>
           </div>
           <div className="garden-action">
@@ -606,7 +600,6 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
               aria-label="Enter the Studio"
             >
               <span className="garden-inlay" aria-hidden="true" />
-              <i className="garden-stud" aria-hidden="true" />
               <span className="garden-label">
                 <span>Enter the Studio</span>
                 <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true">
@@ -614,7 +607,6 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
                   <path d="M0 10L6 7L11 10L6 13Z" fill="currentColor" />
                 </svg>
               </span>
-              <i className="garden-stud" aria-hidden="true" />
             </button>
           </div>
         </div>

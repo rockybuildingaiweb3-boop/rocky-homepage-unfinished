@@ -28,7 +28,7 @@
 
 ## 页面与交互
 
-[水彩银河](../public/assets/imgs/milky-way.webp)通过 [`--milky-way`](../src/index.css) 在各章节复用，不加入开场的阻塞预载。[MoonlitSky](../src/components/ceremony/MoonlitSky.tsx) 处理首页和页脚的月相与星座。[PreludeSky](../src/components/ceremony/PreludeSky.tsx) 在开场单独绘制星点和金尘轨道。[画廊](../src/components/studio/studio.css)和[技能星图](../src/components/skills/observatory.css)只叠加淡色背景，保留原有粒子渲染与交互。
+[水彩银河](../public/assets/imgs/milky-way.webp)通过 [`--milky-way`](../src/index.css) 在各章节复用，不加入开场的阻塞预载。[MoonlitSky](../src/components/ceremony/MoonlitSky.tsx) 处理页脚的月相与星座。[PreludeSky](../src/components/ceremony/PreludeSky.tsx) 在开场单独绘制星点和金尘轨道。[画廊](../src/components/studio/studio.css)和[技能星图](../src/components/skills/observatory.css)只叠加淡色背景，保留原有粒子渲染与交互。
 
 ### 导航和滚动
 
@@ -42,13 +42,23 @@
 
 进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
 
-[GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、侧边展签、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起边注。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和页脚印章共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
+[GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、细边框、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起侧线。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和页脚印章共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
 
-`PetalGilding` 以原画一半的 960 × 653 坐标描出六朵花的局部轮廓。[首页样式](../src/components/sections/garden.css)让图像与描金共用 `.garden-print` 的缩放、视差和裁切中心。浏览器不支持容器单位时仅保留原画。换图前核对花瓣位置，尤其是 390 × 844 竖屏的红、紫两朵花。纸纹变量 `--paper-grain` 由首页、信纸和文章目录共用。
+首页的湖畔郁金香有三张独立的水彩画稿。文件位于[图片目录](../public/assets/imgs)。画稿和月面均为此版首页生成，已转为 WebP。
+
+| 视口宽高比 | 画稿 | 描金坐标系 |
+| --- | --- | --- |
+| 小于 0.7 | `garden-estuary-portrait.webp` | 852 × 1846 |
+| 0.7 至小于 1.4 | `garden-estuary-square.webp` | 1254 × 1254 |
+| 1.4 及以上 | `garden-estuary.webp` | 1774 × 887 |
+
+调整分界时同步检查 [HTML 预载](../index.html)、`GardenArtwork` 的 `picture` 和 [描金样式](../src/components/sections/garden.css)。[预载钩子](../src/hooks/usePreloadAssets.ts) 等待页面中实际选中图片的解码结果。新图请求失败时回退到原来的 `home-back.jpg`，同时去掉新画的描金和水光。换图时要依照新画稿重描 `PetalGilding` 的花脉，核对湖面反光与山脊的相对位置。保持横竖屏旋转后只显示一组花脉。
+
+姓名和首页导航使用本地 Cormorant Garamond 字体，常规和斜体各一份拉丁字形子集。字体与[授权文件](../public/assets/fonts/Cormorant-OFL.txt)一起维护。检查 `rocky` 下伸的 y 在单行和双行之间切换时是否完整，中文题铭在横屏时是否换行。
 
 [花园来信](../src/components/sections/GardenLetter.tsx)通过 Portal 把原生对话框挂到 body。悬停或键盘聚焦会掀开信封，触摸可直接打开。信件展开的原点根据当前信封的位置计算。开信时花园装饰暂停动画，焦点落到关闭按钮。两种译文占据同一网格位置，按较长一版定高，隐藏的一版不参与朗读。短屏可在信纸内滚动。Esc、关闭按钮或点信纸外侧会把焦点还给信封。选择 Rocky Blog 会在新标签页打开对应语言的博客。若选择「两篇选读」，先关闭信件，再调用 `StudioHandle.openJournal`。画廊按作品 ID 定位封面并沿用选定的语言。关闭详情时回到这张封面。
 
-[月亮按钮](../src/components/sections/GardenLightSwitch.tsx)切换 [HomePage](../src/pages/HomePage.tsx) 的 `moonlit` 状态。导航、花园和地平线同时换色。重播、打开信件或切换章节不重置，刷新恢复白昼。此状态与音乐和本地时间无关。月相、太阳和共用的珐琅外圈都在 [GardenPendant](../src/components/sections/GardenPendant.tsx) 内绘制。支持 View Transitions 的浏览器从按钮中心展开[柔边圆形遮罩](../src/components/sections/garden-light.css)，滚动或调整窗口大小时提前结束。开启减少动态效果或缺少 API 时直接切换。验收时检查正反两次切换、键盘焦点和动画中断后的滚动。
+[月亮按钮](../src/components/sections/GardenLightSwitch.tsx)切换 [HomePage](../src/pages/HomePage.tsx) 的 `moonlit` 状态。导航、花园和地平线同时换色。重播、打开信件或切换章节不重置，刷新恢复白昼。此状态与音乐和本地时间无关。[GardenPendant](../src/components/sections/GardenPendant.tsx) 用同一张月面图的两层明暗裁出新月，细轨道从背后穿过。进入夜景后换为日轮。支持 View Transitions 的浏览器从按钮中心展开[柔边圆形遮罩](../src/components/sections/garden-light.css)，滚动或调整窗口大小时提前结束。开启减少动态效果或缺少 API 时直接切换。验收时检查正反两次切换、键盘焦点和动画中断后的滚动。
 
 首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 27% 保持文字清晰，底部操作在 38% 时隐去，54% 时隐藏前景。56% 至 70% 让幕间题签完整显现，92% 时退场。[日落图案](../src/components/sections/GardenHorizon.tsx)在 42% 至 86% 下沉，64% 时圆心接近地平线，93% 时完全隐去。位置与透明度都由同一帧的滚动距离决定。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
 
@@ -152,6 +162,6 @@ bun run preview
 `test` 包含两项数据验证和三组 Node 测试。`lint` 执行 TypeScript 类型检查。`build` 先运行 Skills 验证，接着生成 Vite 静态文件。成功构建仍需单独执行图标验证与测试，完整的 `test` 已包含这些步骤。
 
 - 本地开发默认端口 3000，预览使用终端打印的地址。发布目录为 `dist/`，静态资源使用站点根路径。[vercel.json](../vercel.json) 将请求重写到 `/index.html`。若部署到子目录，先处理绝对资源路径。
-- 在预览和部署后分别检查首页、`/assets/imgs/rb-monogram.svg`、`/assets/imgs/home-back.webp`、`/videos/skills-bg.webm` 和音频。确认响应内容类型正确，避免把回退 HTML 的 200 响应当作资源加载成功。
+- 在预览和部署后分别检查首页、`/assets/imgs/rb-monogram.svg`、三张 `garden-estuary*.webp` 和 `garden-luna.webp`、`/videos/skills-bg.webm` 和音频。确认响应内容类型正确，避免把回退 HTML 的 200 响应当作资源加载成功。
 - 桌面 1440 × 900、平板 768 × 1024、手机 390 × 844 和短屏 320 × 568 至少各走一遍首页、作品详情、技能聚焦、联系与返回顶部。记录正常和减少动态效果、WebGL 和 2D、字体正常和回退时的差异。
 - 发布前核对控制台、资源失败、链接目的地、页面标题与分享图。记录已知问题和预期变化，按[路线图验收表](DESIGN_ROADMAP.md#review)对照。
