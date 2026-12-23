@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { GardenLake } from './GardenLake';
 
 // The hairlines are drawn at the size of the sheet. Only the graduated ring rotates.
 export const GardenPlate = memo(function GardenPlate() {
@@ -56,49 +57,92 @@ export function TulipEngraving() {
 
 // Gild a few veins only, tracing each painting in its native coordinate space.
 const estuary = [
-  'M11 390Q14 353 39 337C96 309 160 241 180 163M47 320C24 280 2 241 17 208C41 162 125 125 114 74',
-  'M342 322C368 317 348 294 335 279C346 273 356 265 350 253M247 186Q264 158 284 157L309 161',
-  'M49 576C71 571 116 589 171 569C234 548 219 481 243 432M102 569Q126 537 118 502',
-  'M229 786Q292 787 330 754Q382 692 442 707M391 721Q378 655 361 642',
-  'M1683 245C1597 201 1484 360 1388 314M1646 124C1654 159 1671 176 1664 192M1476 244C1442 254 1410 248 1408 220',
-  'M1683 473C1640 515 1576 495 1529 445C1466 391 1403 426 1398 457M1561 542C1526 570 1458 576 1443 563',
-  'M1552 608C1510 610 1468 661 1472 689M1693 844Q1639 733 1664 588',
+  'M28 245C32 124 185 173 192 46M60 229C87 69 219 180 229 86',
+  'M76 279C126 204 153 270 187 224M221 204Q237 219 182 253',
+  'M87 287C192 320 272 179 324 178M144 316C221 340 258 228 317 251',
+  'M42 473Q104 445 126 554M131 565C236 546 195 463 263 470M152 492Q132 457 190 452',
+  'M46 620Q67 510 119 637M114 648Q120 705 170 740',
+  'M265 753C223 694 301 629 265 589M270 761C328 718 412 670 431 707',
+  'M91 862C143 789 222 866 273 840M133 770Q204 714 228 820',
+  'M1461 161C1577 154 1598 222 1636 249M1534 140Q1567 161 1596 108',
+  'M1436 278C1495 301 1562 326 1619 261M1415 319Q1403 275 1464 276',
+  'M1472 368C1474 440 1533 437 1592 544M1495 384Q1523 333 1559 377',
+  'M1373 534C1406 488 1482 496 1534 527M1392 578C1430 510 1457 505 1505 519',
+  'M1538 612Q1488 688 1474 691M1565 612C1629 635 1581 761 1667 819',
+  'M1602 869C1628 811 1679 806 1738 727M1663 579Q1702 536 1766 526',
 ];
 const square = [
-  'M37 614Q14 572 55 514Q103 473 91 407M75 638Q153 664 196 612M247 600Q297 579 290 621',
-  'M21 813Q89 837 90 752M92 876Q148 872 192 829M163 1092Q159 1050 218 1007',
-  'M1076 534Q1110 524 1155 555M1033 631Q1132 679 1209 626M1033 774Q1000 750 1040 725',
-  'M1164 888C1129 885 1089 829 1017 863M1068 1009Q1085 981 1108 946',
+  'M31 588C36 477 165 505 137 386M51 604C98 535 150 603 172 545',
+  'M75 632C167 665 203 550 264 534M191 634Q237 544 290 605',
+  'M79 861Q81 772 4 783M85 871C152 879 165 786 208 785M85 950Q140 997 127 1047',
+  'M156 1078Q140 1044 199 1010M171 1093C207 1060 279 1019 309 1037M65 1193C174 1115 224 1257 263 1161',
+  'M1061 517C1149 503 1189 549 1213 601M1147 499Q1179 496 1190 477',
+  'M1016 624C1101 669 1174 654 1219 617M1000 637Q975 656 990 700',
+  'M1054 721C1064 793 1116 794 1153 877M962 902C1017 834 1074 855 1162 892',
+  'M1052 998Q1056 952 1117 932M1058 1090Q1087 1026 1170 1075M1169 1148Q1178 1242 1211 1246',
 ];
 const portrait = [
-  'M10 1100Q88 1068 110 970M154 954Q162 930 184 917M168 1093Q237 1097 255 1035',
-  'M5 1385Q78 1423 131 1374M56 1581Q36 1540 66 1487M127 1766Q160 1738 229 1716',
-  'M811 1110C764 1121 715 1210 593 1176M778 1017Q780 1003 762 993',
-  'M821 1342C765 1405 725 1286 642 1293M725 1415Q673 1466 584 1424M742 1484Q706 1467 659 1548',
+  'M46 1067C58 936 189 990 151 867M80 999Q117 938 183 944',
+  'M77 1104C147 1129 206 1003 252 994M142 1125Q224 1032 281 1080',
+  'M56 1378Q47 1306 3 1301M68 1391C117 1400 168 1277 174 1296M61 1463Q120 1490 105 1553',
+  'M70 1735Q40 1694 125 1666M79 1748C130 1719 197 1683 234 1690M17 1799Q96 1710 209 1823',
+  'M657 1041Q762 1043 779 1112M701 1027Q715 1009 741 1003',
+  'M624 1146Q695 1189 776 1136M584 1219Q551 1161 620 1146',
+  'M647 1246C653 1333 710 1318 755 1405M548 1413C594 1347 672 1374 727 1397',
+  'M668 1539Q662 1498 734 1462M720 1714C711 1611 825 1612 824 1545',
+];
+
+type Dew = readonly [number, number, number];
+const plates: { style: string; box: string; veins: string[]; drops: Dew[] }[] = [
+  {
+    style: 'wide', box: '0 0 1774 887', veins: estuary,
+    drops: [[184,191,6],[193,183,2],[128,306,3],[155,422,4],[170,430,2],[355,718,5],[374,720,2],
+      [1556,271,6],[1544,275,2],[1483,392,4],[1533,536,5],[1528,548,2],[1504,663,3]],
+  },
+  {
+    style: 'square', box: '0 0 1254 1254', veins: square,
+    drops: [[140,541,6],[155,538,2],[106,815,3],[231,1058,6],[249,1052,2],
+      [1125,631,6],[1135,622,2],[1079,751,4],[1054,884,5],[1046,893,2]],
+  },
+  {
+    style: 'portrait', box: '0 0 852 1846', veins: portrait,
+    drops: [[144,1029,7],[127,1034,3],[99,1245,4],[160,1716,7],[173,1706,3],
+      [693,1152,6],[708,1156,2],[665,1302,4],[642,1395,7],[631,1409,3]],
+  },
 ];
 
 export const PetalGilding = memo(function PetalGilding() {
   return (
     <>
-      {[
-        { style: 'wide', box: '0 0 1774 887', veins: estuary },
-        { style: 'square', box: '0 0 1254 1254', veins: square },
-        { style: 'portrait', box: '0 0 852 1846', veins: portrait },
-      ].map(({ style, box, veins }) => (
+      {plates.map(({ style, box, veins, drops }) => (
         <svg key={style} viewBox={box} preserveAspectRatio="none"
           className={`garden-gilding ${style}`} aria-hidden="true" fill="none">
-          <g stroke="currentColor" strokeLinecap="round" strokeWidth="1.25">
+          <defs>
+            <radialGradient id={`dew-${style}`} cx=".37" cy=".24" r=".74">
+              <stop stopColor="#57282a" stopOpacity=".4" />
+              <stop offset=".5" stopColor="#6b3930" stopOpacity=".22" />
+              <stop offset=".87" stopColor="#fff6ce" stopOpacity=".88" />
+              <stop offset="1" stopColor="#885649" stopOpacity=".76" />
+            </radialGradient>
+          </defs>
+          <g stroke="currentColor" strokeLinecap="round" strokeWidth="1.3">
             {veins.map(path => <path key={path} d={path} pathLength="1" />)}
           </g>
+          {drops.map(([x, y, r]) => (
+            <g key={x} transform={`translate(${x} ${y}) scale(${r})`}>
+              <ellipse cy=".28" rx="1.07" ry=".9" fill="#471a2c" opacity=".3" />
+              <circle r="1" fill={`url(#dew-${style})`} />
+              <circle className="dew-glint" cx="-.32" cy="-.49" r=".28" fill="#fff" />
+            </g>
+          ))}
         </svg>
       ))}
-      <span className="garden-reflection" aria-hidden="true" />
     </>
   );
 });
 
 // Keep the original watercolour available for old browsers and failed requests.
-export const GardenArtwork = memo(function GardenArtwork() {
+export const GardenArtwork = memo(function GardenArtwork({ prepareMoonrise = false }: { prepareMoonrise?: boolean }) {
   const [failed, setFailed] = useState(false);
   return (
     <>
@@ -114,7 +158,12 @@ export const GardenArtwork = memo(function GardenArtwork() {
           key={failed ? 'fallback' : 'estuary'} fetchPriority="high" loading="eager" decoding="async"
           onError={() => setFailed(true)} draggable={false} className={failed ? 'garden-art garden-fallback' : 'garden-art'} />
       </picture>
-      {!failed && <PetalGilding />}
+      {!failed && (
+        <>
+          <GardenLake prepareMoonrise={prepareMoonrise} />
+          <PetalGilding />
+        </>
+      )}
     </>
   );
 });

@@ -43,8 +43,12 @@
   height: 100%;
   inset: 0;
 }
-.garden-art { filter: saturate(.79); }
-.garden-gilding { display: none; color: #ffeab2; opacity: .52; }
+.garden-art { filter: saturate(.92) contrast(1.038); }
+.garden-gilding { display: none; color: #fff0b2; opacity: .85; }
+.garden-gilding path { opacity: .76; }
+.dew-glint {
+  transform: translate(calc(var(--nebula-mx, 0px) * .023), calc(var(--nebula-my, 0px) * .024));
+}
 .garden-fallback { object-fit: cover; opacity: .58; }
 @media (aspect-ratio >= 7/5) {
   .garden-gilding.wide { display: block; }
@@ -52,26 +56,10 @@
 @media (7/10 <= aspect-ratio < 7/5) {
   .garden-gilding.square { display: block; }
   .garden-print { width: max(100%, 86svh); left: 50%; translate: -50% 0; }
-  .garden-print .garden-reflection { left: 57%; }
 }
 @media (aspect-ratio < 7/10) {
   .garden-gilding.portrait { display: block; }
   .garden-print { width: max(100%, 48svh); left: 50%; translate: -50% 0; }
-}
-.garden-reflection {
-  position: absolute;
-  bottom: 1.5%;
-  height: 10.5%;
-  width: 12%;
-  left: 53%;
-  translate: -50%;
-  background: repeating-linear-gradient(177deg, transparent 0 4px, #fffedd 5px, transparent 6px 9px);
-  mask: radial-gradient(ellipse closest-side,#000,transparent);
-  animation: garden-water 5s ease-in-out infinite alternate;
-}
-@keyframes garden-water {
-  from { opacity: .37; transform: skewX(-9deg) scale(.8,.9); }
-  to { opacity: .85; transform: skewX(12deg) scale(1.09,1); }
 }
 .garden-paper, .garden-starlight { opacity: var(--garden-light,1); }
 .garden-paper {
@@ -80,8 +68,9 @@
   z-index: 3;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 45% 50% at 50% 39%,#fffbf3b5,#fff9ee77 49%,transparent 81%),
-    linear-gradient(#fffaf0bc,transparent 19%, transparent 85%,#17132614 90%,#141527d6 100%);
+    radial-gradient(ellipse 43% 46% at 50% 37%,#fffcf39c,#fff9ee55 49%,transparent 81%),
+    radial-gradient(ellipse 12% 11% at 9% 3%,#fffaf1ad,transparent),
+    linear-gradient(#fffaf0b8,transparent 15%,transparent 87%,#1b18352b 91%,#111126e6 99.5%);
 }
 .garden-foreground {
   position: relative;
@@ -302,7 +291,7 @@
   position: absolute;
   inset: auto 0 0;
   height: calc(68% - 48% * var(--garden-light, 1));
-  background: linear-gradient(transparent, #09051985 44%, #030014ed 80%, #030014);
+  background: linear-gradient(transparent 21%, #0905193d 50%, #030014ed 85%, #030014);
   opacity: .4;
   pointer-events: none;
   z-index: 4;
@@ -450,7 +439,6 @@ body:has(.garden-letter[open]) #home * {
 }
 @media (orientation: portrait) {
   #home { --arc: 57vw; --crest-y: 20%; }
-  .garden-reflection { left: 51%; width: 28%; }
   .garden-title-plane { margin-top: 26.4svh; }
   .garden-name { font-size: min(21.5vw,11.45svh); line-height: .87; }
   .garden-name span { display: block; }
@@ -463,8 +451,8 @@ body:has(.garden-letter[open]) #home * {
   }
   .garden-paper {
     background:
-      radial-gradient(ellipse 64% 21% at 50% 56%,#fff6e7 22%,#fff5e5da 55%, transparent 94%),
-      linear-gradient(#fff8ef80,transparent 25%,transparent 84%,#17152528 90%,#131527d6 100%);
+      radial-gradient(ellipse 59% 19% at 50% 56%,#fff6e7 22%,#fff5e5db 54%, transparent 88%),
+      linear-gradient(#fff8ef85,transparent 18%,transparent 87%,#17152530 91%,#101329ef 99.5%);
   }
 }
 @media (max-width: 767px) {
@@ -500,6 +488,15 @@ body:has(.garden-letter[open]) #home * {
   .garden-name { font-size: 10.8svh; }
   .garden-ornament { margin-block: 6px; }
 }
+/* Limit type by height on wide, shallow monitors so the lake stays open. */
+@media (min-aspect-ratio: 9/5) and (min-height: 701px) {
+  .garden-title-plane { margin-top: 32.1svh; }
+  .garden-profession { font-size: clamp(10px, 1.55svh, 15px); margin-top: 2.6svh; }
+  .garden-ornament { width: min(15svh, 158px); }
+  .garden-motto p:first-child { font-size: clamp(16px, 2.2svh, 24px); }
+  .garden-motto p:last-child { font-size: clamp(19px, 2.72svh, 30px); }
+  .garden-action { margin-top: 3.25svh; }
+}
 /* Landscape phones keep a readable measure and the full destination button. */
 @media (min-width: 568px) and (max-height: 560px) {
   #home { min-height: 448px; --crest-y: 25%; }
@@ -516,11 +513,20 @@ body:has(.garden-letter[open]) #home * {
   .garden-scroll span { position: absolute; clip-path: inset(50%); }
 }
 
-@media (min-width: 568px) and (max-height: 360px) {
-  #home { --crest-y: 21%; }
-  .garden-title-plane { margin-top: 124px; }
+/* On short landscape screens keep the boat clear of the button and in
+   the first view. Allow the foot controls to scroll on a 320px display. */
+@media (min-width: 568px) and (max-height: 447px) {
+  #home { min-height: 356px; --crest-y: max(95px, 23svh); }
+  .garden-title-plane { margin-top: max(120px, 31svh); }
   .garden-seal { height: 47px; width: 110px; }
   .garden-ornament { margin-block: 2px; }
   .garden-profession { margin-top: 7px; }
   .garden-action { margin-top: 9px; }
+  .garden-starlight { bottom: 6.7%; }
+  .garden-controls { bottom: max(0px, env(safe-area-inset-bottom)); }
+  .garden-controls .garden-scroll { padding-bottom: 0; }
+}
+@media (min-width: 568px) and (max-height: 406px) {
+  .garden-ornament { display: none; }
+  .garden-motto { margin-top: 5px; }
 }

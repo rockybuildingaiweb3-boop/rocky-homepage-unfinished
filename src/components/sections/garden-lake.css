@@ -1,0 +1,60 @@
+/* Feather the banks into the tulips and move the ridges more slowly than
+   the flowers. All dimensions are relative to the botanical plate. */
+.garden-lake {
+  position: absolute;
+  bottom: 4.25%;
+  left: 50%;
+  width: 64%;
+  height: clamp(33%, 22.75vw, 42%);
+  translate: -50%;
+  transform: translate(calc(var(--nebula-mx, 0px) * .55), calc(var(--nebula-my, 0px) * .46));
+  pointer-events: none;
+  opacity: 0;
+  color: #fffde5;
+  mask-image: linear-gradient(transparent, black 35% 87%, transparent),
+    linear-gradient(90deg, transparent 6%, black 19% 82%, transparent 96%),
+    radial-gradient(ellipse 60% 88% at 50% 28%, black 71%, transparent 97%);
+  mask-composite: intersect;
+}
+@supports not (mask-composite: intersect) {
+  .garden-lake { display: none; }
+}
+.garden-lake[data-day=true],
+#home[data-moonlit=true] .garden-lake[data-night=true] { opacity: 1; }
+.garden-lake img, .garden-lake svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lake-day, .lake-night { opacity: 0; }
+.garden-lake[data-day=true] .lake-day { opacity: 1; filter: saturate(.9); }
+.lake-lanterns { display: none; }
+.lake-ripples { opacity: .83; }
+#home[data-moonlit=true] .garden-lake { color: #ecf8ff; }
+/* A cool wash keeps the hour consistent while the optional night image loads. */
+#home[data-moonlit=true] .lake-day { filter: grayscale(.86) brightness(.49) contrast(1.25); }
+#home[data-moonlit=true] .garden-lake[data-night=true] .lake-night {
+  opacity: 1;
+  filter: saturate(.79) brightness(1.14);
+}
+#home[data-moonlit=true] .lake-lanterns {
+  display: block;
+  filter: drop-shadow(0 0 8px #ffae45);
+}
+@media (7/10 <= aspect-ratio < 7/5) {
+  .garden-lake { width: 75%; height: clamp(25%, 26vw, 33%); bottom: 5.5%; }
+}
+@media (aspect-ratio < 7/10) {
+  .garden-lake { width: 91%; height: max(21%, 35vw); bottom: 7%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garden-lake { transition: opacity .8s ease-out; }
+  .lake-ripples path { animation: lake-glitter 3.6s ease-in-out infinite alternate; }
+  .lake-ripples path:nth-child(2) { animation-duration: 2.55s; animation-delay: -3.4s; }
+  .lake-ripples path:last-child { animation-duration: 4.5s; animation-delay: -2.9s; }
+}
+@keyframes lake-glitter {
+  from { transform: translate(-5px, -2px); opacity: .16; }
+  to { transform: translate(6px, 3px); opacity: 1; }
+}

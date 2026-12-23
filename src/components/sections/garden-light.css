@@ -78,7 +78,7 @@
   to { --garden-radius: calc(var(--iris-radius) + 12vmin); clip-path: circle(calc(var(--iris-radius) + 12vmin) at var(--iris-center)); }
 }
 
-/* A slate wash lets the same botanical drawing show through after dusk. */
+/* Keep the edges of the plate out of the densest part of the star field. */
 .garden-nocturne { display: none; }
 #home[data-moonlit=true] { --ink: #faf0dc; --gilt: #d7b985; }
 #home[data-moonlit=true] .garden-paper { display: none; }
@@ -89,8 +89,9 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 44% 62% at 50% 36%,#0d1226f0 18%,#151a30e3 43%,transparent 85%),
-    linear-gradient(#0d1229d9,#19203f80 50%,#21283b6b 76%,#1317332e 88%,#04091ef7);
+    radial-gradient(ellipse 48% 53% at 50% 36%,#0c1228fa 18%,#101831e8 42%,#0d153254 71%,transparent 85%),
+    linear-gradient(#0d1229e6, #1d234b64 26%, #17244666 50%, #161d4073 68%, #16163100 83%, #04091ef7),
+    radial-gradient(ellipse 34% 20% at 50% 85%, transparent 62%, #11163530);
 }
 .garden-nocturne::before {
   content: '';
@@ -99,14 +100,14 @@
   background: var(--milky-way) center 34% / cover no-repeat;
   filter: saturate(.37);
   mask-image: linear-gradient(#000a,#000 25%,#0003 56%,transparent 82%),
-    linear-gradient(90deg,#0004,black 26% 74%,#0004),
+    linear-gradient(90deg,transparent, #0002 12%, black 28% 72%, #0002 88%,transparent),
     radial-gradient(ellipse 48% 44% at 50% 44%, #0004 20%,#000 86%);
   mask-composite: intersect, intersect;
   opacity: .71;
 }
-#home[data-moonlit=true] .garden-art { filter: brightness(.68) contrast(1.33) saturate(.62); }
+#home[data-moonlit=true] .garden-art { filter: brightness(.77) contrast(1.56) saturate(.59); }
 #home[data-moonlit=true] .garden-print { background: #131e37; }
-#home[data-moonlit=true] .garden-gilding { color: #ffedcb; opacity: .92; }
+#home[data-moonlit=true] .garden-gilding { color: #fff1d6; opacity: .96; }
 #home[data-moonlit=true] .garden-sky { opacity: .19; }
 #home[data-moonlit=true] .garden-plate::before { opacity: .09; animation: none; }
 #home[data-moonlit=true] :is(.garden-caption,.garden-motto,.garden-profession) { text-shadow: 0 1px 5px #070c1f; }
@@ -123,8 +124,8 @@
 @media (orientation: portrait) {
   #home[data-moonlit=true] .garden-nocturne {
     background:
-      radial-gradient(ellipse 76% 53% at 50% 36%,#0d1226f5 19%, #0f142aea 57%, transparent),
-      linear-gradient(#080e23e6,#1d273f66 66%,#10122942 88%,#07041bf2);
+      radial-gradient(ellipse 70% 51% at 50% 36%,#0d1226fa 23%, #0f142aea 57%, transparent),
+      linear-gradient(#080e23e6,#1d273f6b 66%,#10122904 85%,#07041bf2);
   }
 }
 @media (forced-colors: active) {

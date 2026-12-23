@@ -52,7 +52,11 @@
 | 0.7 至小于 1.4 | `garden-estuary-square.webp` | 1254 × 1254 |
 | 1.4 及以上 | `garden-estuary.webp` | 1774 × 887 |
 
-调整分界时同步检查 [HTML 预载](../index.html)、`GardenArtwork` 的 `picture` 和 [描金样式](../src/components/sections/garden.css)。[预载钩子](../src/hooks/usePreloadAssets.ts) 等待页面中实际选中图片的解码结果。新图请求失败时回退到原来的 `home-back.jpg`，同时去掉新画的描金和水光。换图时要依照新画稿重描 `PetalGilding` 的花脉，核对湖面反光与山脊的相对位置。保持横竖屏旋转后只显示一组花脉。
+调整分界时同步检查 [HTML 预载](../index.html)、`GardenArtwork` 的 `picture` 和 [描金样式](../src/components/sections/garden.css)。[预载钩子](../src/hooks/usePreloadAssets.ts) 等待页面中实际选中图片的解码结果。新图请求失败时回退到原来的 `home-back.jpg`，同时去掉新画的描金和湖景。换图时要依照新画稿重描 `PetalGilding` 的花脉和露珠。旋转屏幕后应只显示对应画稿的一组花脉。
+
+[湖面](../src/components/sections/GardenLake.tsx) 在花卉画稿上叠加两幅同构图的水彩。`garden-lake-*.webp` 是晨景，`garden-moonrise-*.webp` 是夜景，均提供 1086 × 362 和 2172 × 724 两档。仅在指针进入、聚焦 Moonlight 或切换到夜间时请求夜画。两幅图都不阻塞开场。夜画加载期间或失败时先用压暗的晨景，湖景都不可用时保留底画。更换时检查帆船、圆亭、倒影与 SVG 水光是否对齐。
+
+[湖景样式](../src/components/sections/garden-lake.css) 用渐隐边缘把湖岸接回三张花卉画稿，复用视差坐标让远山移动得更慢。改宽度时同步检查图片 `sizes`。在 568 × 320、844 × 390、1600 × 720 与 2560 × 1080 下复核白帆和主按钮的间隔。最矮的横屏允许底部操作随页面滚入。
 
 姓名和首页导航使用本地 Cormorant Garamond 字体，常规和斜体各一份拉丁字形子集。字体与[授权文件](../public/assets/fonts/Cormorant-OFL.txt)一起维护。检查 `rocky` 下伸的 y 在单行和双行之间切换时是否完整，中文题铭在横屏时是否换行。
 

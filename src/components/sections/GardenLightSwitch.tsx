@@ -7,9 +7,10 @@ import './garden-light.css';
 interface GardenLightProps {
   moonlit: boolean;
   onToggle?: () => void;
+  onPrepare?: () => void;
 }
 
-export const GardenLightSwitch = memo(function GardenLightSwitch({ moonlit, onToggle }: GardenLightProps) {
+export const GardenLightSwitch = memo(function GardenLightSwitch({ moonlit, onToggle, onPrepare }: GardenLightProps) {
   const pending = useRef<ViewTransition | null>(null);
   useEffect(() => () => pending.current?.skipTransition(), []);
 
@@ -52,6 +53,7 @@ export const GardenLightSwitch = memo(function GardenLightSwitch({ moonlit, onTo
   if (!onToggle) return <span className="garden-keepsake garden-switch" aria-hidden="true">{dial}</span>;
   return (
     <button type="button" className="garden-keepsake garden-switch" onClick={e => changeLight(e.currentTarget)}
+      onPointerEnter={onPrepare} onFocus={onPrepare}
       aria-label="Moonlight in the garden" aria-pressed={moonlit}
       title={moonlit ? 'Return to daylight' : 'See the garden by moonlight'}>
       {dial}

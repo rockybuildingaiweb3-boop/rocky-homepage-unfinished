@@ -75,6 +75,8 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
   const [isTransitioningToStudio, setIsTransitioningToStudio] = useState<boolean>(false);
   const [isHeroInView, setIsHeroInView] = useState<boolean>(true);
+  const [prepareMoonrise, setPrepareMoonrise] = useState(false);
+  const requestMoonrise = useCallback(() => setPrepareMoonrise(true), []);
 
   // Independent, zero-React-render Hero scroll parallax & visibility pausing
   useEffect(() => {
@@ -472,7 +474,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
           style={{ transform: 'translate3d(0px, 0px, 0) scale(1.025)' }}
         >
           <div className="garden-print">
-            <GardenArtwork />
+            <GardenArtwork prepareMoonrise={prepareMoonrise || moonlit} />
           </div>
         </div>
       </div>
@@ -557,7 +559,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
       <div ref={foregroundRef} className="garden-foreground">
         {onReadJournal && <GardenLetter onReadJournal={onReadJournal} />}
-        <GardenLightSwitch moonlit={moonlit} onToggle={onToggleMoonlight} />
+        <GardenLightSwitch moonlit={moonlit} onToggle={onToggleMoonlight} onPrepare={requestMoonrise} />
         <div className="garden-composition">
           <div className="garden-seal">
             <svg className="garden-arc" aria-hidden="true" viewBox="0 0 800 130" fill="none" stroke="currentColor">
