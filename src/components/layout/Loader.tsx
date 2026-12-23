@@ -3,6 +3,7 @@ import { GildedOrbit, PreludeSky } from '../ceremony/PreludeSky';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import '../ceremony/ceremony.css';
 import { ARRIVAL_MS, COMPLETE_MS, HANDOFF_MS, getOpeningFrame } from '../../features/opening/timeline';
+import { InkReflection } from '../ceremony/InkReflection';
 import { CeremonyFlower } from '../ceremony/CeremonyFlower';
 import { CeremonySignature } from '../ceremony/CeremonySignature';
 import { CeremonyProgress } from '../ceremony/CeremonyProgress';
@@ -48,6 +49,8 @@ export const Loader: React.FC<LoaderProps> = ({
     };
     place();
     const observer = new ResizeObserver(place);
+    if (dialRef.current) observer.observe(dialRef.current);
+    if (signatureRef.current) observer.observe(signatureRef.current);
     observer.observe(crest);
     observer.observe(signature);
     window.addEventListener('resize', place);
@@ -160,9 +163,10 @@ export const Loader: React.FC<LoaderProps> = ({
       <CeremonyFlower />
       <GildedOrbit />
       <div className="opening-stage" ref={signatureRef}>
-        <CeremonySignature progress={strokeProgress} convergenceProgress={convergenceProgress} />
+        <CeremonySignature progress={strokeProgress} />
       </div>
       <CeremonyIdentity />
+      {phase === 'CONVERGENCE' && <InkReflection progress={convergenceProgress} />}
       <CeremonyProgress displayProgress={displayProgress} phase={phase} />
     </div>
   );

@@ -10,6 +10,7 @@ export const CeremonyFlower = memo(function CeremonyFlower() {
         src={fallback ? '/assets/imgs/loader-flower.png' : '/assets/imgs/b612-rose.webp'}
         onError={fallback ? undefined : () => setFallback(true)}
         fetchPriority="high" draggable={false} alt="" />
+      {!fallback && <span className="rose-dew" />}
     </div>
   );
 });

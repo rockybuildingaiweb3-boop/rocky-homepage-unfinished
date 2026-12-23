@@ -22,6 +22,8 @@
 - `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载与首页入场仍会运行。
 - [导航](../src/components/layout/Navbar.tsx)和移动菜单共用[播放状态](../src/features/audio/useBackgroundMusic.ts)。新会话不会请求 MP3。跳过开场、展开面板、点击导航和按键都不会自动开启音乐。
 
+签名收笔时，[InkReflection](../src/components/ceremony/InkReflection.tsx) 读取最后一段笔迹的末点和 `.rose-dew` 的中心。窗口变化时重新测量，[弧线](../src/features/opening/reflection.ts) 在两点间插值。水珠中心位于原照片的 (525, 1028)，替换照片后要同步修改锚点的百分比。备用 PNG 没有对应水珠，回退时省略这段反光。
+
 开场退出时，Loader 分别读取 `#home .garden-dial` 和 `.garden-signature` 的实际位置、宽度和花园配色，在目标或窗口尺寸改变时重算。交接期间首页保持 `inert`，两个目标隐藏但保留布局。`land-crest` 动画结束时再切换到首页星盘和签名，避免慢帧时提前消失。调整[动画名称](../src/components/ceremony/ceremony.css)时须同步更新 Loader 的 `onAnimationEnd` 条件。
 
 ## 页面与交互

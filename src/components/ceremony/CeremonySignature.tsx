@@ -3,7 +3,6 @@ import { SIGNATURE_STROKE_DEFS, INITIAL_PEN_COORDINATES, computeStrokeProgressWi
 
 interface CeremonySignatureProps {
   progress: number;
-  convergenceProgress: number;
 }
 
 // A dash pattern restarts at every SVG moveto. Measure the two parts of
@@ -13,7 +12,7 @@ const strokes = SIGNATURE_STROKE_DEFS.map(({ pathD, id }) => ({
 }));
 const approach = .115;
 
-export const CeremonySignature = memo(function CeremonySignature({ progress, convergenceProgress }: CeremonySignatureProps) {
+export const CeremonySignature = memo(function CeremonySignature({ progress }: CeremonySignatureProps) {
   const ink = useRef<SVGGElement>(null);
   const [paths, setPaths] = useState<SVGPathElement[][]>([]);
   useLayoutEffect(() => {
@@ -43,7 +42,7 @@ export const CeremonySignature = memo(function CeremonySignature({ progress, con
   const letters = strokes.map(({ id, parts }, i) => {
     const stroke = windows[i];
     const t = Math.min(1, Math.max(0, (time - stroke.startTime) / stroke.strokeDuration));
-    // Ease into each stroke, then release pressure on the upstroke.
+    // Ease into each stroke and decelerate before the pen lifts.
     let distance = (t - .055 * Math.sin(2 * Math.PI * t)) * stroke.length;
     return (
       <g key={id}>
@@ -77,12 +76,13 @@ export const CeremonySignature = memo(function CeremonySignature({ progress, con
       <g strokeLinecap="round" strokeLinejoin="round">
         <g id="prelude-script" ref={ink}>{letters}</g>
         {/* A slant-cut nib lays a wider edge on descenders. */}
-        <use href="#prelude-script" className="opening-gilt" x="2.5" y="-.8" />
+        <use href="#prelude-script" className="opening-gilt" x="2.7" y="-.65" />
       </g>
-      {tip && <circle cx={tip.x} cy={tip.y} r="19" fill="url(#prelude-nib)" />}
-      {convergenceProgress > 0 && convergenceProgress < 1 && (
-        <circle cx={1100 - convergenceProgress * 525} cy={174 * (1 - convergenceProgress) ** 2}
-          r="15" fill="url(#prelude-nib)" opacity={1 - convergenceProgress} />
+      {tip && (
+        <g transform={`translate(${tip.x} ${tip.y})`}>
+          <circle r="21" fill="url(#prelude-nib)" />
+          <path d="M-13 0Q-1.4-1 0-18Q1.4-1 13 0Q1.4 1 0 18Q-1.4 1-13 0Z" fill="#fff9df" />
+        </g>
       )}
     </svg>
   );

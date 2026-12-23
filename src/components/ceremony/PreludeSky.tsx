@@ -47,6 +47,8 @@ export const GildedOrbit = memo(function GildedOrbit() {
       <g transform="rotate(-27)" stroke="url(#prelude-gold)">
         <path d={dust} strokeLinecap="round" strokeWidth=".9" opacity=".72"/>
         <ellipse rx="388" ry="144" strokeWidth=".52" />
+        <ellipse className="orbit-trace" rx="388" ry="144" pathLength="1"
+          stroke="#ffedbc" strokeDasharray=".067 .933" strokeWidth="1" strokeLinecap="round" />
         <ellipse rx="395" ry="148" strokeWidth=".32" opacity=".72" />
         <g stroke="#f0ce95" strokeWidth=".6">
           <circle cx="-388" r="6" />

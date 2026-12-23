@@ -106,6 +106,16 @@
   from { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg); }
   37% { opacity: .7; }
 }
+.orbit-trace {
+  opacity: 0;
+  filter: drop-shadow(0 0 3px #ffd68d);
+  animation: orbit-reflection 3.4s .26s ease-in-out;
+}
+@keyframes orbit-reflection {
+  from { stroke-dashoffset: .26; opacity: 0; }
+  27%, 67% { opacity: .92; }
+  to { stroke-dashoffset: -.46; opacity: 0; }
+}
 .opening-spark {
   filter: drop-shadow(0 0 4px #ffbb66);
   animation: spark-light 2.3s ease-in-out alternate infinite;
@@ -118,36 +128,68 @@
   mask-image: radial-gradient(ellipse closest-side, black 47%, #000b 63%, #0003 83%, transparent),
     linear-gradient(black 58%, #0009 79%, transparent 91%);
   mask-composite: intersect;
-  animation: prelude-light 1.38s .14s backwards;
+  animation: prelude-light 1.05s .08s backwards;
+  isolation: isolate;
 }
 .opening-rose img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: rose-light 5.35s ease-out backwards;
+  animation: rose-light 3.59s ease-out backwards;
 }
 .rose-bloom { filter: saturate(.8) contrast(1.14) brightness(1.02); }
 .rose-fallback { object-fit: contain; }
 @keyframes rose-light {
   from { transform: scale(1.07); opacity: .12; }
-  34% { opacity: 1; }
+  40% { opacity: 1; }
 }
 /* The brightest reflection lies on the actual drop, not on the dial. */
-.opening-rose:has(.rose-bloom)::before {
-  content: '';
+.rose-dew {
   position: absolute;
   z-index: 1;
-  left: 32.7%;
-  top: 57.1%;
-  width: 5%;
+  left: 32.8125%; /* (525, 1028) on the 1600 × 1800 plate */
+  top: 57.111%;
+  width: 8%;
   aspect-ratio: 1;
   translate: -50% -50%;
   background: radial-gradient(closest-side, #fffce6, #ffe5b04d 19%, transparent);
   mix-blend-mode: screen;
   opacity: 0;
-  animation: dew-light 1.24s 3.58s;
 }
-@keyframes dew-light { 40% { opacity: .75; } }
+.rose-dew::before, .rose-dew::after {
+  content: '';
+  position: absolute;
+  inset: 48% 0;
+  background: linear-gradient(90deg, transparent, #ffefbc, transparent);
+  rotate: -18deg;
+}
+.rose-dew::after { rotate: 72deg; scale: .66; }
+#cinematic-loader:is([data-phase=CLIMAX],[data-phase=SILENCE],[data-phase=ARRIVAL]) .rose-dew {
+  animation: dew-light 1s ease-out both;
+}
+@keyframes dew-light {
+  from { opacity: .78; transform: scale(.34); }
+  23% { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.5); }
+}
+.ink-reflection { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Raking light crosses the wet petals once. The dark surround stays dark. */
+.opening-rose::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(116deg, transparent 20%, #ffcf8b99 42%, #ffe6c5d4 50%, transparent 72%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  animation: rose-exposure 2s .12s ease-in-out;
+}
+@keyframes rose-exposure {
+  from { transform: translateX(-62%); opacity: 0; }
+  40% { opacity: .86; }
+  to { transform: translateX(55%); opacity: 0; }
+}
 .opening-rose::after {
   content: '';
   position: absolute;
@@ -167,6 +209,7 @@
 }
 .opening-stage svg { display: block; width: 100%; overflow: visible; stroke-width: 3.1; }
 .opening-stage svg > g { stroke: currentColor; }
+.opening-stage svg > g + g { stroke: none; }
 .opening-gilt { stroke: url(#prelude-ink); }
 .opening-dedication, .opening-identity {
   left: var(--ink-x);
@@ -177,12 +220,12 @@
 }
 .opening-dedication {
   top: calc(var(--baseline) - var(--script) * .218);
-  font-size: clamp(11px, 1.1vw, 20px);
+  font-size: clamp(12px, 1.1vw, 20px);
   letter-spacing: .42em;
   text-indent: .42em;
   animation: prelude-light 1s .3s backwards;
 }
-.opening-dedication svg { width: 10em; margin: 0 auto .55em; }
+.opening-dedication svg { width: 11.5em; margin: 0 auto .45em; }
 .opening-identity {
   top: calc(var(--baseline) + var(--script) * .19);
   font-size: clamp(16px, min(1.68vw, 3.3svh), 34px);
@@ -268,6 +311,14 @@
 #cinematic-loader[data-phase=EXITING] > .opening-space {
   animation: fade-to-paper 1.14s ease-in-out both;
 }
+#cinematic-loader[data-phase=EXITING] .opening-horizon {
+  animation: first-light var(--handoff) ease-in-out both;
+  transform-origin: 50% 100%;
+}
+@keyframes first-light {
+  0%, 18% { transform: scale(1); }
+  70%, to { transform: scale(1.45, 3.8); }
+}
 #cinematic-loader[data-phase=EXITING] :is(.opening-dial,.opening-stage) {
   animation: land-crest var(--handoff) cubic-bezier(.63,.04,.19,1) both;
 }
@@ -282,11 +333,11 @@
 @keyframes part-curtain { to { opacity: 0; } }
 @keyframes fade-to-paper {
   40% { opacity: 1; }
-  53% { opacity: .89; }
+  53% { opacity: .92; }
   to { opacity: 0; }
 }
 @keyframes land-crest {
-  28% { color: #ffe4b3; }
+  43% { color: #ffe4b3; }
   86%, to {
     transform: translate(-50%, -50%) translate(var(--landing-x, 0px), var(--landing-y, 0px)) scale(var(--landing-scale, .24));
     color: var(--landing-color);
@@ -309,6 +360,7 @@
   .opening-dedication { top: 58svh; }
   .opening-orbits { mask-image: radial-gradient(ellipse 26% 35%, transparent 56%, black); mask-composite: add; }
   .opening-identity { font-size: clamp(15px, min(4.5vw, 2.5svh), 26px); }
+  .opening-dedication svg { width: min(11em, 34vw); }
   .opening-progress { gap: 11px; }
   .opening-mark { width: 38px; }
 }
@@ -318,6 +370,8 @@
   .opening-skip, .opening-progress { font-size: 9px; }
   .opening-progress { bottom: 4svh; }
   .opening-identity { font-size: clamp(11px, 2.35vw, 14px); }
+  .opening-dedication { font-size: 10px; }
+  .opening-dedication svg { width: 8em; margin-bottom: 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .celestial-dial *, #cinematic-loader, #cinematic-loader *, #cinematic-loader *::before, #cinematic-loader *::after {

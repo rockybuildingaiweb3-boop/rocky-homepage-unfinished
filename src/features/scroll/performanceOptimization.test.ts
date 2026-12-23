@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { reflectionAt } from '../opening/reflection';
 import { getOpeningFrame } from '../opening/timeline';
 import { gardenLetter, LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
@@ -80,6 +81,23 @@ describe('Opening and garden handoff', () => {
     assert.equal(getOpeningFrame(5350).phase, 'EXITING');
     assert.equal(getOpeningFrame(6599).phase, 'EXITING');
     assert.equal(getOpeningFrame(6600).phase, 'COMPLETE');
+  });
+
+  it('carries the last stroke to the drop, clearing the portrait dedication', () => {
+    const wide = { x: 743, y: 439 };
+    const rain = { x: 1020, y: 471 };
+    assert.deepEqual(reflectionAt(wide, rain, -1), wide);
+    assert.ok(reflectionAt(wide, rain, .5).y < wide.y);
+    assert.deepEqual(reflectionAt(wide, rain, 1.2), rain);
+
+    const mobile = { x: 355, y: 597 };
+    const petal = { x: 119, y: 306 };
+    for (let t = 0; t <= 1; t += .01) {
+      const p = reflectionAt(mobile, petal, t);
+      if (p.y >= 465 && p.y <= 515) assert.ok(p.x > 275);
+      assert.ok(p.y >= petal.y && p.y <= mobile.y);
+    }
+    assert.deepEqual(reflectionAt(mobile, petal, 1), petal);
   });
 
   it('keeps the dial counter monotonic and reserves 100% for the arrival', () => {
