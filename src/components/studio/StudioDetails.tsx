@@ -41,7 +41,7 @@ function Journal({ readings, language, onLanguage }: LanguageProps & { readings:
         </div>
       </div>
       <ProjectEngraving id="rocky-blog" />
-      <p>{language === 'en' ? 'Selected writing on GitHub' : '文章选读 · GitHub'}</p>
+      <p>{language === 'en' ? 'Selected writing · imrocky.cv' : '文章选读 · imrocky.cv'}</p>
       {readings[language].map(({ title, href }) => (
         <a key={href} href={href} target="_blank" rel="noopener noreferrer">
           {title} <ExternalMark />

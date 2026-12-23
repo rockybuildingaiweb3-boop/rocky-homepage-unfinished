@@ -40,15 +40,15 @@
 
 首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 采集区块位置，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
-进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页信件另有直达 Rocky Blog 的入口。
+进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
 
 [GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、侧边展签、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起边注。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和页脚印章共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
 
 `PetalGilding` 以原画一半的 960 × 653 坐标描出六朵花的局部轮廓。[首页样式](../src/components/sections/garden.css)让图像与描金共用 `.garden-print` 的缩放、视差和裁切中心。浏览器不支持容器单位时仅保留原画。换图前核对花瓣位置，尤其是 390 × 844 竖屏的红、紫两朵花。纸纹变量 `--paper-grain` 由首页、信纸和文章目录共用。
 
-[花园来信](../src/components/sections/GardenLetter.tsx)通过 Portal 把原生对话框挂到 body。开信时花园装饰暂停动画，焦点落到关闭按钮。两种译文占据同一网格位置，按较长一版定高，隐藏的一版不参与朗读。短屏可在信纸内滚动。Esc、关闭按钮或点信纸外侧会把焦点还给信封。若选择翻阅博客，先关闭信件，再调用 `StudioHandle.openJournal`。画廊按作品 ID 定位封面并沿用选定的语言。关闭详情时回到这张封面。
+[花园来信](../src/components/sections/GardenLetter.tsx)通过 Portal 把原生对话框挂到 body。悬停或键盘聚焦会掀开信封，触摸可直接打开。信件展开的原点根据当前信封的位置计算。开信时花园装饰暂停动画，焦点落到关闭按钮。两种译文占据同一网格位置，按较长一版定高，隐藏的一版不参与朗读。短屏可在信纸内滚动。Esc、关闭按钮或点信纸外侧会把焦点还给信封。选择 Rocky Blog 会在新标签页打开对应语言的博客。若选择「两篇选读」，先关闭信件，再调用 `StudioHandle.openJournal`。画廊按作品 ID 定位封面并沿用选定的语言。关闭详情时回到这张封面。
 
-[月亮按钮](../src/components/sections/GardenLightSwitch.tsx)切换 [HomePage](../src/pages/HomePage.tsx) 的 `moonlit` 状态。导航、花园和地平线同时换色。重播、打开信件或切换章节不重置，刷新恢复白昼。此状态与音乐和本地时间无关。支持 View Transitions 的浏览器从按钮中心展开[圆形遮罩](../src/components/sections/garden-light.css)，滚动或调整窗口大小时提前结束。开启减少动态效果或缺少 API 时直接切换。验收时检查正反两次切换、键盘焦点和动画中断后的滚动。
+[月亮按钮](../src/components/sections/GardenLightSwitch.tsx)切换 [HomePage](../src/pages/HomePage.tsx) 的 `moonlit` 状态。导航、花园和地平线同时换色。重播、打开信件或切换章节不重置，刷新恢复白昼。此状态与音乐和本地时间无关。月相、太阳和共用的珐琅外圈都在 [GardenPendant](../src/components/sections/GardenPendant.tsx) 内绘制。支持 View Transitions 的浏览器从按钮中心展开[柔边圆形遮罩](../src/components/sections/garden-light.css)，滚动或调整窗口大小时提前结束。开启减少动态效果或缺少 API 时直接切换。验收时检查正反两次切换、键盘焦点和动画中断后的滚动。
 
 首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 27% 保持文字清晰，底部操作在 38% 时隐去，54% 时隐藏前景。56% 至 70% 让幕间题签完整显现，92% 时退场。[日落图案](../src/components/sections/GardenHorizon.tsx)在 42% 至 86% 下沉，64% 时圆心接近地平线，93% 时完全隐去。位置与透明度都由同一帧的滚动距离决定。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
 
@@ -123,7 +123,7 @@
 1. 在 [Studio 图片目录](../public/assets/imgs/studio) 准备同一构图的 WebP 和 JPG。现有 WebP 宽 960 px，JPG 可保留更高分辨率。检查竖版封面与展开横裁两种构图。
 2. 在 `STUDIO_PROJECTS` 使用唯一且稳定的 `id`，填写中短标题、分类、摘要、描述、角色、图片 URL 和宽高。图片路径从 `/assets/imgs/studio/` 开始。前两项图片主动加载，排序也会改变加载顺序。
 3. 每个链接的文字应准确说明目标。暂无公开地址可省略 `links`，缺少专属链接的四个项目目前只标注 GitHub 个人页。补充演示或源码时分别检查目标页面。
-4. Rocky Blog 的 `readings` 使用 [博客仓库的已发布文章](https://github.com/rockybuildingaiweb3-boop/RockyBlogForHomepage/tree/main/content/blog/2026)，按 `en`、`zh-CN` 两组维护标题与 GitHub 文件地址。每次核对文章元数据中的 `draft: false`，有可访问的正式站点后再改为文章直达地址。
+4. [博客配置](../src/data/site/blog.ts) 统一维护 [Rocky Blog](https://imrocky.cv/) 的主域和语言路径。导航和项目页指向主站，信末按语言打开 `/` 或 `/en/`。修改 `readings` 时，同步[信件正文](../src/data/site/gardenLetter.ts)与目录。验证两篇文章的四个链接都能打开，并逐篇检查正文语言。部分 `/en/post/` 页面仅切换了导航语言。源码入口单独保留。
 5. 用小屏和桌面分别打开首尾项目，检查长标题、关闭按钮、链接是否在裁切区域内。自动测试不核验项目内容或外链归属。
 
 ### 更新技能或图标

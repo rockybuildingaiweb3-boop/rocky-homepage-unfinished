@@ -50,6 +50,8 @@ describe('Opening and garden handoff', () => {
   it('connects both versions of the garden letter to the promised pair of essays', () => {
     const journal = STUDIO_PROJECTS.find(project => project.id === LETTER_JOURNAL_ID);
     assert.ok(journal?.readings);
+    assert.ok(journal.links?.some(item => item.link === 'https://imrocky.cv/'));
+    assert.ok(journal.links?.some(item => item.type === 'github'));
     const links = new Set<string>();
     for (const locale of ['en', 'zh-CN'] as const) {
       assert.ok(gardenLetter[locale].action.includes(journal.title));
@@ -57,7 +59,9 @@ describe('Opening and garden handoff', () => {
       assert.equal(readings.length, 2);
       for (const reading of readings) {
         assert.ok(reading.title.trim());
-        assert.equal(new URL(reading.href).protocol, 'https:');
+        const url = new URL(reading.href);
+        assert.equal(url.origin, 'https://imrocky.cv');
+        assert.ok(url.pathname.startsWith(locale === 'en' ? '/en/post/' : '/post/'));
         links.add(reading.href);
       }
     }

@@ -73,8 +73,6 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
   const { hasCoarsePointer, prefersReducedMotion } = useDeviceCapabilities();
 
-  const [isCtaHovered, setIsCtaHovered] = useState<boolean>(false);
-  const [isCtaPressed, setIsCtaPressed] = useState<boolean>(false);
   const [isTransitioningToStudio, setIsTransitioningToStudio] = useState<boolean>(false);
   const [isHeroInView, setIsHeroInView] = useState<boolean>(true);
 
@@ -395,37 +393,36 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     };
   }, []);
 
-  const navigateToStudioWithCeremony = useCallback(() => {
+  const navigateToStudioWithCeremony = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     if (resetTransitionTimerRef.current) clearTimeout(resetTransitionTimerRef.current);
 
-    if (prefersReducedMotion || getReducedMotionPreference()) {
+    const reduced = prefersReducedMotion || getReducedMotionPreference();
+    const keyboard = event.detail === 0;
+    const enter = () => {
+      const studio = document.getElementById('studio');
       if (onNavigate) {
         onNavigate('studio');
-      } else {
-        document.getElementById('studio')?.scrollIntoView({ behavior: 'auto' });
+      } else if (studio) {
+        const inset = parseFloat(getComputedStyle(studio).scrollMarginTop) || 0;
+        const top = window.scrollY + studio.getBoundingClientRect().top - inset;
+        window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
       }
+      // Let arrow keys work on arrival, unless focus moved during the glint.
+      if (keyboard && document.activeElement === studioCtaRef.current) {
+        studio?.querySelector<HTMLElement>('.studio-window')?.focus({ preventScroll: true });
+      }
+    };
+
+    if (reduced) {
+      setIsTransitioningToStudio(false);
+      enter();
       return;
     }
 
     setIsTransitioningToStudio(true);
-
-    transitionTimerRef.current = setTimeout(() => {
-      if (onNavigate) {
-        onNavigate('studio');
-      } else {
-        const studioEl = document.getElementById('studio');
-        if (studioEl) {
-          const offset10vh = window.innerHeight * 0.1;
-          const targetY = Math.max(0, studioEl.offsetTop - offset10vh);
-          window.scrollTo({ top: targetY, behavior: 'smooth' });
-        }
-      }
-    }, 220);
-
-    resetTransitionTimerRef.current = setTimeout(() => {
-      setIsTransitioningToStudio(false);
-    }, 950);
+    transitionTimerRef.current = setTimeout(enter, 220);
+    resetTransitionTimerRef.current = setTimeout(() => setIsTransitioningToStudio(false), 950);
   }, [onNavigate, prefersReducedMotion]);
 
   const handleScrollCueClick = useCallback(() => {
@@ -605,33 +602,19 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
               ref={studioCtaRef}
               type="button"
               onClick={navigateToStudioWithCeremony}
-              onPointerEnter={() => setIsCtaHovered(true)}
-              onPointerLeave={() => {
-                setIsCtaHovered(false);
-                setIsCtaPressed(false);
-              }}
-              onPointerDown={() => setIsCtaPressed(true)}
-              onPointerUp={() => setIsCtaPressed(false)}
-              data-cta-hovered={isCtaHovered ? 'true' : 'false'}
-              data-cta-pressed={isCtaPressed ? 'true' : 'false'}
-              style={{
-                transform: isCtaPressed
-                  ? 'translate3d(var(--cta-tx, 0px), var(--cta-ty, 0px), 0) scale(0.965)'
-                  : isCtaHovered
-                  ? 'translate3d(var(--cta-tx, 0px), var(--cta-ty, 0px), 0) scale(1.012)'
-                  : 'translate3d(var(--cta-tx, 0px), var(--cta-ty, 0px), 0) scale(1)',
-              }}
               className="garden-enter clickable"
-              onPointerCancel={() => setIsCtaPressed(false)}
               aria-label="Enter the Studio"
             >
               <span className="garden-inlay" aria-hidden="true" />
+              <i className="garden-stud" aria-hidden="true" />
               <span className="garden-label">
-                <span>Enter the studio</span>
-                <svg width="30" height="14" viewBox="0 0 30 14" aria-hidden="true">
-                  <path d="M1 7h27m-6-6 6 6-6 6" stroke="currentColor" fill="none" />
+                <span>Enter the Studio</span>
+                <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true">
+                  <path d="M1 10H38M29 3Q32 9 39 10Q32 11 29 17" stroke="currentColor" strokeWidth="1.25" fill="none" />
+                  <path d="M0 10L6 7L11 10L6 13Z" fill="currentColor" />
                 </svg>
               </span>
+              <i className="garden-stud" aria-hidden="true" />
             </button>
           </div>
         </div>

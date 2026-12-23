@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RxGithubLogo } from 'react-icons/rx';
 import './navigation.css';
+import { BLOG_URL } from '../../data/site/blog';
 import { CONTACT_EMAIL } from '../../data/site/siteData';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
 import { MusicControl, musicAction } from './MusicControl';
@@ -360,7 +361,10 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
         </div>
 
         <div className="folio-actions">
-          <a href={REPOSITORY} target="_blank" rel="noreferrer" className="folio-github" aria-label="GitHub">
+          <a href={BLOG_URL} target="_blank" rel="noreferrer" className="folio-external folio-blog">
+            Blog <OutwardArrow />
+          </a>
+          <a href={REPOSITORY} target="_blank" rel="noreferrer" className="folio-external folio-github" aria-label="GitHub">
             <RxGithubLogo className="folio-github-icon" aria-hidden="true" />
             <span>GitHub</span><OutwardArrow />
           </a>
@@ -425,6 +429,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
           </div>
           <footer>
             <div>
+              <a href={BLOG_URL} target="_blank" rel="noreferrer">Blog <OutwardArrow /></a>
               <a href={REPOSITORY} target="_blank" rel="noreferrer">GitHub <OutwardArrow /></a>
               <button type="button" onClick={music.toggleMute}>{musicAction[music.status]} music</button>
             </div>

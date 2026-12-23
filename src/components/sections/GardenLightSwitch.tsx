@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { getReducedMotionPreference } from '../../hooks/useDeviceCapabilities';
-import { Crescent } from '../ceremony/MoonlitSky';
+import { GardenPendant } from './GardenPendant';
 import './garden-light.css';
 
 interface GardenLightProps {
@@ -47,25 +47,7 @@ export const GardenLightSwitch = memo(function GardenLightSwitch({ moonlit, onTo
     });
   }
 
-  const dial = (
-    <svg viewBox="-96 -96 192 192" className="garden-luminary" fill="none" stroke="currentColor" aria-hidden="true">
-      <g className="luminary-orbit">
-        <ellipse rx="98" ry="28" transform="rotate(-27)" strokeWidth="1.1" />
-        <circle cx="87" cy="-44" r="3" fill="currentColor" />
-        <circle cx="-73" cy="50" r="2" fill="currentColor" />
-      </g>
-      <circle r="53" />
-      <circle r="59" strokeDasharray=".35 .65" pathLength="60" strokeWidth="4" />
-      <circle r="59" strokeDasharray=".045 .955" pathLength="12" strokeWidth="11" />
-      {moonlit ? (
-        <g className="luminary-sun">
-          <circle r="24" fill="#fff4cc" />
-          <circle r="34" pathLength="32" strokeDasharray=".26 .74" strokeWidth="12" />
-          <circle r="37" pathLength="8" strokeDasharray=".08 .92" strokeWidth="20" />
-        </g>
-      ) : <Crescent />}
-    </svg>
-  );
+  const dial = <GardenPendant moonlit={moonlit} />;
 
   if (!onToggle) return <span className="garden-keepsake garden-switch" aria-hidden="true">{dial}</span>;
   return (

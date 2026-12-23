@@ -1,8 +1,8 @@
 import type { StudioProject } from '../types';
+import { BLOG_PAGES, BLOG_URL } from './site/blog';
 
 const profile = 'https://github.com/rockybuildingaiweb3-boop';
 const journal = `${profile}/RockyBlogForHomepage`;
-const articles = `${journal}/blob/main/content/blog/2026`;
 const profileLink = { type: 'github', text: 'GitHub profile', link: profile };
 
 export const STUDIO_PROJECTS: StudioProject[] = [
@@ -12,35 +12,38 @@ export const STUDIO_PROJECTS: StudioProject[] = [
     category: 'Personal Knowledge System',
     year: '2025',
     details: {
-      summary: 'AI & Technology Journal',
+      summary: 'Engineering Notes & Essays',
       description:
-        'I built Rocky Blog as a multilingual journal for my engineering notes. Each essay starts as an MDX file. Astro turns it into a static page and connects it to its translations, related essays and the archive.',
+        'Rocky Blog is where I keep engineering notes and small stories from everyday life. I use Astro to turn each piece into a static page and connect it to translations, related posts and the archive.',
     },
     roles: ['Creator', 'Technical Writer', 'Full-Stack Developer'],
     image: '/assets/imgs/studio/project-1.jpg',
     imageWebp: '/assets/imgs/studio/project-1.webp',
     imageWidth: 960,
     imageHeight: 1440,
-    links: [{ type: 'github', text: 'Source code', link: journal }],
+    links: [
+      { type: 'website', text: 'imrocky.cv', link: BLOG_URL },
+      { type: 'github', text: 'Source code', link: journal },
+    ],
     readings: {
       'en': [
         {
-          title: 'Architecting a Decade-Long Technical System: Static Purity and Design Systems',
-          href: `${articles}/designing-personal-publication/en.mdx`,
+          title: 'A Rainy Saturday Afternoon',
+          href: `${BLOG_PAGES['en']}post/rainy-afternoon`,
         },
         {
-          title: 'The Renaissance of Static Architecture: Restraint over Complexity',
-          href: `${articles}/future-of-static-web/en.mdx`,
+          title: 'Welcome to Rocky Blog',
+          href: `${BLOG_PAGES['en']}post/getting-started`,
         },
       ],
       'zh-CN': [
         {
-          title: '构建十年可维护的技术系统：静态架构与设计系统的工程平衡',
-          href: `${articles}/designing-personal-publication/zh-CN.mdx`,
+          title: '下雨的周六下午',
+          href: `${BLOG_PAGES['zh-CN']}post/rainy-afternoon`,
         },
         {
-          title: '静态架构的文艺复兴：为什么无服务器不等于无约束',
-          href: `${articles}/future-of-static-web/zh-CN.mdx`,
+          title: '欢迎使用 Rocky Blog',
+          href: `${BLOG_PAGES['zh-CN']}post/getting-started`,
         },
       ],
     },

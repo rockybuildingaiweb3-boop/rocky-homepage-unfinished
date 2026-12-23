@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { BLOG_PAGES } from '../../data/site/blog';
 import { gardenLetter } from '../../data/site/gardenLetter';
 import { computeStrokeProgressWindows, SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
 import './garden-letter.css';
@@ -14,6 +15,30 @@ const { windows, totalDuration } = computeStrokeProgressWindows(
 
 function WaxSeal() {
   return <span className="letter-wax" aria-hidden="true"><span className="rb-monogram" /></span>;
+}
+
+function Envelope() {
+  return (
+    <span className="letter-envelope" aria-hidden="true">
+      <span className="letter-flap" />
+      <span className="letter-insert">
+        <svg viewBox="0 0 1150 360" fill="none" stroke="currentColor" strokeWidth="17" strokeLinecap="round">
+          {SIGNATURE_STROKE_DEFS.map(({ id, pathD }) => <path key={id} d={pathD} />)}
+        </svg>
+      </span>
+      <span className="letter-pocket" />
+      <svg className="letter-tooling" viewBox="0 0 160 104" fill="none" stroke="currentColor">
+        <path d="M5 9V99H155V9M2 6L80 65L158 6M3 101L80 43L157 101" strokeWidth=".86" />
+        {[1, -1].map(direction => (
+          <g key={direction} transform={direction === 1 ? undefined : 'translate(160 0) scale(-1 1)'}>
+            <path d="M13 93Q31 90 51 70M26 88Q28 78 38 74Q36 82 26 88ZM32 85Q44 86 49 79Q38 79 32 85Z" />
+            <path d="M11 85Q11 92 17 93Q11 93 11 100Q10 93 5 93Q11 92 11 85Z" fill="currentColor" />
+          </g>
+        ))}
+      </svg>
+      <WaxSeal />
+    </span>
+  );
 }
 
 // A gilt frontispiece printed over the same night sky as the opening.
@@ -52,7 +77,7 @@ const Frontispiece = memo(function Frontispiece() {
   );
 });
 
-function Letter({ onDismiss, onReadJournal }: LetterProps & { onDismiss: () => void }) {
+function Letter({ origin, onDismiss, onReadJournal }: LetterProps & { origin: string; onDismiss: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [language, setLanguage] = useState<Locale>('en');
   const locales = ['en', 'zh-CN'] as const;
@@ -64,7 +89,7 @@ function Letter({ onDismiss, onReadJournal }: LetterProps & { onDismiss: () => v
   }, []);
 
   return (
-    <dialog ref={dialog} className="garden-letter" aria-labelledby="letter-heading"
+    <dialog ref={dialog} className="garden-letter" style={{ transformOrigin: origin }} aria-labelledby="letter-heading"
       onCancel={event => { event.preventDefault(); onDismiss(); }}
       onClick={event => { if (event.target === event.currentTarget) onDismiss(); }}>
       <div className="letter-spread">
@@ -108,17 +133,25 @@ function Letter({ onDismiss, onReadJournal }: LetterProps & { onDismiss: () => v
               <WaxSeal />
             </div>
           </div>
-          <button type="button" className="letter-read" onClick={() => {
-            // Release the native focus trap before Studio focuses the journal cover.
-            dialog.current?.close();
-            onDismiss();
-            onReadJournal(language);
-          }}>
-            {gardenLetter[language].action}
-            <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
-              <path d="M0 7h34m-6-6 6 6-6 6" fill="none" stroke="currentColor" />
-            </svg>
-          </button>
+          <div className="letter-links">
+            <a href={BLOG_PAGES[language]} target="_blank" rel="noopener noreferrer">
+              {gardenLetter[language].action}
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M2 14L14 2M3 2H14V13" />
+              </svg>
+            </a>
+            <button type="button" className="letter-read" onClick={() => {
+              // Release the native focus trap before Studio focuses the journal cover.
+              dialog.current?.close();
+              onDismiss();
+              onReadJournal(language);
+            }}>
+              {gardenLetter[language].selection}
+              <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
+                <path d="M0 7h24m-6-6 6 6-6 6" fill="none" stroke="currentColor" />
+              </svg>
+            </button>
+          </div>
         </article>
       </div>
     </dialog>
@@ -126,22 +159,21 @@ function Letter({ onDismiss, onReadJournal }: LetterProps & { onDismiss: () => v
 }
 
 export const GardenLetter = memo(function GardenLetter({ onReadJournal }: LetterProps) {
-  const [open, setOpen] = useState(false);
+  const [origin, setOrigin] = useState<string | null>(null);
   return (
     <>
       <button type="button" className="garden-keepsake letter-trigger" aria-label="Open a letter from Rocky"
-        aria-haspopup="dialog" onClick={event => {
+        aria-haspopup="dialog" aria-expanded={!!origin} onClick={event => {
           event.currentTarget.focus({ preventScroll: true });
-          setOpen(true);
+          const { x, y, width, height } = event.currentTarget.getBoundingClientRect();
+          // The dialog is centred, even when the flower garden is partly scrolled.
+          setOrigin(`calc(50% + ${x + width / 2 - innerWidth / 2}px) calc(50% + ${y + height / 2 - innerHeight / 2}px)`);
         }}>
-        <span className="letter-envelope" aria-hidden="true">
-          <span className="letter-flap" />
-          <WaxSeal />
-        </span>
+        <Envelope />
         <span className="garden-caption">A letter</span>
       </button>
-      {open && createPortal(
-        <Letter onDismiss={() => setOpen(false)} onReadJournal={onReadJournal} />,
+      {origin && createPortal(
+        <Letter origin={origin} onDismiss={() => setOrigin(null)} onReadJournal={onReadJournal} />,
         document.body
       )}
     </>

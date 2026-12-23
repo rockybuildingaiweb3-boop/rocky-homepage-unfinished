@@ -186,68 +186,133 @@
   letter-spacing: .064em;
 }
 .garden-motto p:last-child span { margin: 0 .26em; color: #714721; }
-.garden-action { margin-top: clamp(22px,3.6svh,46px); filter: drop-shadow(0 5px 10px #17092142); }
-#home .garden-enter {
-  --notch: 7px;
-  --plaque: polygon(0 var(--notch), var(--notch) 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, 0 calc(100% - var(--notch)));
+/* Gilded brass around a recessed enamel face. Leave the hit area rectangular. */
+.garden-action {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: 0 40px;
-  color: var(--ink);
-  background: var(--ink);
-  clip-path: var(--plaque);
+  margin-top: clamp(22px,3.6svh,46px);
+  filter: drop-shadow(0 2px 1px #300e2680) drop-shadow(0 7px 10px #1a0d2759);
+}
+#home .garden-enter {
+  --rim: linear-gradient(117deg,#805027,#f8da94 10%,#fff5cc 23%,#ba783e 35%,#ffd893 58%,#915124 73%,#ffe3a2 87%,#fffae4 89%,#9c602f);
+  --enamel: linear-gradient(178deg,#492f51,#2b1b3b 48%,#210f2a 52%,#351c3b 85%,#592b42);
+  --lettering: #fff3d5;
+  --inlay: #ffda91;
+  --reflection: #bc526f80;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 62px;
+  padding: 0 46px;
+  color: var(--lettering);
+  font: 400 clamp(20px,1.35vw,24px)/1.2 var(--title-font);
+  letter-spacing: .055em;
   pointer-events: auto;
   cursor: pointer;
-  font: 500 12px/1.25 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: .15em;
-  transition: transform .2s ease-out, color .28s;
+  transform: translate3d(var(--cta-tx,0px),var(--cta-ty,0px),0);
+  transition: transform .17s ease-out, translate .38s var(--silk), scale .38s var(--silk);
 }
-.garden-enter::before, .garden-enter::after, .garden-inlay { position: absolute; content: ''; pointer-events: none; }
-.garden-enter::before {
-  inset: 1px;
-  background: linear-gradient(110deg, #f3e5c8, #fffaf1 30% 65%, #f4e9d4);
-  clip-path: var(--plaque);
+#home[data-moonlit=true] .garden-enter {
+  --enamel: linear-gradient(178deg,#fff9ea,#f7e1bb 48%,#efd2a1 53%,#fff1cd 87%,#ddac64);
+  --lettering: #321737;
+  --inlay: #7b3b24;
+  --reflection: #fffef1ea;
 }
-.garden-enter::after {
-  inset: 0;
-  background: radial-gradient(120px circle at var(--cta-spot-x,50%) var(--cta-spot-y,50%), #50324f, var(--ink));
-  clip-path: ellipse(0% 0%);
-  transition: clip-path .62s var(--silk);
-}
-.garden-inlay { inset: 5px; z-index: 1; border: 1px solid #94663096; }
-.garden-inlay::before, .garden-inlay::after {
+.garden-enter::before, .garden-enter::after, .garden-inlay, .garden-inlay::before, .garden-inlay::after {
+  --cut: 10px;
   position: absolute;
   content: '';
-  width: 6px;
-  height: 6px;
-  top: calc(50% - 3px);
-  left: -3.5px;
-  background: var(--gilt);
-  transform: scaleY(1.45) rotate(45deg);
+  inset: 0;
+  pointer-events: none;
+  clip-path: polygon(0 var(--cut),var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
 }
-.garden-inlay::after { left: auto; right: -3.5px; }
+.garden-enter::before { background: var(--rim); box-shadow: inset 0 1px #ffffdf, inset 0 -2px #72401c; }
+.garden-enter::after { --cut: 9px; inset: 2px 2px 3px; background: var(--enamel); }
+.garden-inlay {
+  --cut: 6px;
+  inset: 6px 6px 7px;
+  z-index: 1;
+  background: linear-gradient(100deg,var(--inlay),transparent 48%,var(--inlay)),var(--rim);
+}
+.garden-inlay::before {
+  --cut: 5px;
+  inset: 1px;
+  background: var(--enamel);
+  box-shadow: inset 0 2px 5px #19082047;
+}
+.garden-inlay::after {
+  background:
+    linear-gradient(113deg,transparent 39%,#fff4ca4a 48%,#fff9e766 50%,transparent 58%) 120% 0 / 280% 100% no-repeat,
+    radial-gradient(ellipse 55% 150% at var(--cta-spot-x,50%) var(--cta-spot-y,50%),var(--reflection), transparent);
+  opacity: 0;
+  transition: opacity .42s;
+}
 .garden-label {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   pointer-events: none;
   transform: translate3d(var(--cta-ix, 0px), var(--cta-iy, 0px), 0);
 }
-.garden-label svg { color: var(--gilt); transition: transform .6s var(--silk); }
-#home .garden-enter:is(:hover, :focus-visible, :active) { color: #faf7ef; --gilt: #f0cf91; }
-.garden-enter:is(:hover, :focus-visible, :active)::after { clip-path: ellipse(76% 160%); }
-.garden-enter:is(:hover, :focus-visible, :active) .garden-inlay { border-color: #e5be82bd; }
-.garden-enter:is(:hover, :focus-visible, :active) svg { transform: translateX(6px); }
-#home button:focus-visible, .garden-action:has(:focus-visible) {
+.garden-label svg { color: var(--inlay); transition: transform .65s var(--silk); }
+.garden-stud {
+  position: absolute;
+  width: 15px;
+  height: 22px;
+  top: calc(50% - 12px);
+  left: 12px;
+  z-index: 2;
+  background: var(--inlay);
+  clip-path: polygon(50% 1%,61% 35%,100% 50%,61% 63%,50% 100%,39% 63%,0% 50%,39% 35%);
+  transition: rotate .8s var(--silk);
+  pointer-events: none;
+}
+.garden-stud:last-child { left: auto; right: 12px; }
+.garden-enter:is(:hover,:focus-visible,:active) .garden-inlay::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .garden-enter:is(:hover,:focus-visible) { translate: 0 -2px; }
+  .garden-enter:is(:hover,:focus-visible) .garden-stud { rotate: 180deg; }
+  .garden-enter:is(:hover,:focus-visible) .garden-inlay::after { animation: studio-glint .95s var(--silk) both; }
+  .garden-enter:is(:hover,:focus-visible) svg { transform: translateX(5px); }
+  #home .garden-enter:active { scale: .97; translate: 0 2px; transition-duration: .09s; }
+  #home[data-transitioning=studio] .garden-label svg { transform: translateX(7px) rotate(90deg); transition-duration: .27s; }
+  #home[data-transitioning=studio] .garden-action::after {
+    content: '';
+    position: absolute;
+    width: min(76vw, 740px);
+    height: 2px;
+    top: 50%;
+    left: 50%;
+    translate: -50%;
+    z-index: -1;
+    background: linear-gradient(90deg, transparent,#ffe19d 12%,white 50%,#ffe19d 88%,transparent);
+    filter: drop-shadow(0 0 4px #ffd292);
+    animation: studio-ray .6s ease-out both;
+  }
+}
+@keyframes studio-glint { to { background-position: -20% 0, 0 0; } }
+@keyframes studio-ray {
+  from { scale: .28 1; }
+  55% { opacity: 1; }
+  to { scale: 1 1; opacity: 0; }
+}
+#home button:focus-visible {
   outline: 2px solid white;
   outline-offset: 4px;
   box-shadow: 0 0 0 7px #21102d;
+}
+
+#home .garden-keepsake:focus-visible, #home .garden-enter:focus-visible {
+  border-radius: 12px;
+  outline: 2px solid #351931;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px #ffecbd;
+}
+#home .garden-switch:focus-visible { border-radius: 50%; }
+#home .garden-keepsake:focus-visible .garden-caption { translate: 0 4px; }
+@media (forced-colors: active) {
+  #home button:focus-visible { outline-color: Highlight; }
 }
 
 /* Use the same scroll phase for the dark wash and the inscription. */
@@ -397,8 +462,8 @@ body:has(.garden-letter[open]) #home * {
 }
 @media (forced-colors: active) {
   .garden-name span { color: CanvasText; background: none; }
-  .garden-enter::before, .garden-enter::after, .garden-inlay { display: none; }
-  #home .garden-enter { border: 1px solid ButtonText; clip-path: none; }
+  .garden-enter::before, .garden-enter::after, .garden-inlay, .garden-stud { display: none; }
+  #home .garden-enter { border: 1px solid ButtonText; }
 }
 
 @media (max-width: 980px), (max-height: 640px) {
@@ -426,7 +491,7 @@ body:has(.garden-letter[open]) #home * {
   .garden-controls button { font-size: 10px; letter-spacing: .09em; gap: 6px; }
   .garden-scroll span { position: absolute; clip-path: inset(50%); }
   .garden-controls .garden-scroll { width: 44px; padding-bottom: 0; }
-  #home .garden-enter { min-height: 52px; font-size: 11px; padding: 0 34px; }
+  #home .garden-enter { min-height: 54px; font-size: 18px; padding: 0 37px; }
   .garden-starlight { height: 22%; bottom: 9%; }
   .garden-print { --crop-x: 46%; --crop-y: 50%; }
   .garden-composition { margin-top: -4svh; }
@@ -459,6 +524,6 @@ body:has(.garden-letter[open]) #home * {
   .garden-motto p:first-child { font-size: 14px; }
   .garden-motto p:last-child { font-size: 12px; }
   .garden-action { margin-top: 14px; }
-  #home .garden-enter { min-height: 46px; }
+  #home .garden-enter { min-height: 46px; font-size: 18px; }
   .garden-scroll span { position: absolute; clip-path: inset(50%); }
 }
