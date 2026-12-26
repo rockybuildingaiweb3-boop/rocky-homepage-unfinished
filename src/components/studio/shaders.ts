@@ -81,6 +81,7 @@ export const vertexShader = `
 	uniform sampler2D uTexture;
 	uniform vec2 uOffset;
 	uniform float uTime;
+	varying vec2 vPlane;
 	varying vec2 vUv;
 	varying float vWave;
 
@@ -89,6 +90,7 @@ export const vertexShader = `
 	${noiseFunction}
 
 	void main() {
+		vPlane = uv;
 		vUv = uv + sin(uv.yx * M_PI) * uOffset * 0.12;
 		vec3 pos = position;
 		vec3 noisePosition = vec3(pos.x * 2.5 + uTime, pos.y, pos.z);
@@ -115,8 +117,10 @@ export function getFragmentShaders() {
 			precision highp float;
 			uniform sampler2D uTexture;
 			uniform float uAlpha;
+			uniform vec2 uReveal;
 			uniform vec2 uMeshSize;
 			uniform vec2 uImgSize;
+			varying vec2 vPlane;
 			varying vec2 vUv;
 			varying float vWave;
 
@@ -124,7 +128,10 @@ export function getFragmentShaders() {
 				vec2 uv = vUv;
 				${fragmentSnippet}
 				vec3 color = texture2D(uTexture, pos + vWave).rgb;
-				gl_FragColor = vec4(color, uAlpha);
+				// Match the 115 degree mask on the HTML picture.
+				float axis = dot(vPlane - 0.5, vec2(0.682, -0.318));
+				float light = smoothstep(-0.055, 0.055, 0.5 + axis * uReveal.x - uReveal.y);
+				gl_FragColor = vec4(color, light * uAlpha);
 			}
 		`;
 	}

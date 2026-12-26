@@ -272,14 +272,17 @@ export function galleryTarget(index: number, position: number, pitch: number, co
   return -index * pitch + Math.round((position + index * pitch) / turn) * turn;
 }
 
-/** Shared by the HTML plates and the optional Three.js image planes. The
- * prints pass through one opening. At rest only the selected print is lit. */
+/** A diagonal reveal passes through both works in stage coordinates. Convert
+ * its position back into each moving print's frame so the two halves meet.
+ * At 115 degrees the horizontal part of the square gradient spans 68.2%. */
 export function galleryPose(index: number, position: number, pitch: number, count: number) {
-  const x = position - galleryTarget(index, position, pitch, count);
-  const distance = Math.abs(x) / Math.max(1, pitch);
-  const t = Math.min(distance, 1);
+  const offset = position - galleryTarget(index, position, pitch, count);
+  const t = Math.min(Math.abs(offset) / Math.max(1, pitch), 1);
   const focus = 1 - t * t * (3 - 2 * t);
-  const opacity = 1 - t ** 4;
-  return { x, focus, opacity, scale: .95 + .05 * focus };
+  const scale = 1 - .16 * t;
+  const drift = .068 * t;
+  const x = Math.sign(offset) * drift * pitch;
+  const cut = .5 + ((t - .5) * 1.26 - .682 * drift) / scale;
+  return { x, focus, cut, scale, opacity: t < 1 ? .8 + .2 * focus : 0 };
 }
 export type GalleryPose = ReturnType<typeof galleryPose>;

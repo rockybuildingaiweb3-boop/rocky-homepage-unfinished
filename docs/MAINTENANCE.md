@@ -78,14 +78,16 @@
 
 [StudioSection](../src/components/studio/StudioSection.tsx) 负责轨道、进入视口、拖拽与详情状态。[studioLoopLogic.ts](../src/components/studio/studioLoopLogic.ts) 计算横向意图、触摸方向、按键动作和动画循环是否继续。
 
-- [画廊样式](../src/components/studio/studio.css) 把标题、引言和入口放在左页，右页用一个固定画框展示完整插画。手机与竖屏平板按目录、画作、标题、翻页的顺序排列。短屏省略引言，紧凑横屏把翻页放在标题下。标题和引言各自预留高度，切换到 Neural Synthesizer 时检查版面是否跳动。
-- 背景沿用与 Skills 共用的全站星空。半透明墨色和水彩银河压低文字后的亮度。画外的反光按作品换色，滚动时间线让画框在进入视口时靠近。星空的粒子数量与渲染策略保持原样。
-- 画廊用 `.studio-track` 的宽度作步长。`galleryPose` 将位置、透明度和缩放同步交给 HTML 和 WebGL。方向键和画外翻页按钮按 `galleryGlide` 的 760 ms 曲线切换，拖动与横向滚轮可从当前位置接管。指针松开后就近停靠。Shift 加滚轮切换作品，普通滚轮保留纵向滚动。开启减少动态效果时直接显示目标作品。 聚焦画廊后左右键循环切换，Home 与 End 跳至首尾，Enter 打开当前作品。Tab 可依次聚焦画作，Enter 或空格打开详情。
-- [作品目录](../src/components/studio/StudioIndex.tsx) 从同一组作品数据生成缩略索引。按 Esc 返回目录按钮。选中作品时先关闭目录，再将焦点交给对应画框并打开详情。关闭详情应能直接看见这件作品。
+- [画廊样式](../src/components/studio/studio.css) 在左侧排印标题、类别、年份和引言，右侧留给方形纸艺主图。底部的五个小图可以直接切换作品。手机与竖屏平板按目录、作品、标题、翻页的顺序排列。短屏省略引言。切换到 Neural Synthesizer 时检查长标题是否挤压翻页栏。
+- 背景沿用与 Skills 共用的全站星空。半透明墨色和水彩银河压低文字后的亮度。主图和缩略图以 lighten 混合暗底，弧线置于主图后。画外的反光按作品换色，滚动时间线让纸艺主图在进入视口时靠近。
+- 画廊用 `.studio-track` 的宽度作步长。`galleryPose` 将位置、透明度、缩放和斜向遮罩的进度同步交给 HTML 和 WebGL。方向键和画外翻页按钮按 `galleryGlide` 的 760 ms 曲线切换，拖动与横向滚轮可从当前位置接管。指针松开后就近停靠。Shift 加滚轮切换作品，普通滚轮保留纵向滚动。开启减少动态效果时直接显示目标作品。聚焦画廊后左右键循环切换，Home 与 End 跳至首尾，Enter 打开当前作品。Tab 可依次聚焦画作，Enter 或空格打开详情。
+- [作品目录](../src/components/studio/StudioIndex.tsx) 从同一组作品数据生成缩略索引。按 Esc 返回目录按钮。选中作品时先关闭目录，再将焦点交给对应封面并打开详情。关闭详情应能直接看见这件作品。
 - [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。宽度不超过 860 px 时将左图右文改为上图下文。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
 - [双语展签](../src/data/studioStories.ts) 由项目 ID 关联展厅英文引言 `introduction`、双语图注、问题、实现思路与使用体验。未配置展签的项目回退到原描述。项目语言沿用来信或上一次选择，详情翻页保持语言。
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
-- [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。[画框](../src/components/studio/StudioPlate.tsx) 在视窗外保持静止，画布与普通图片共用 250:335 的矩形视窗，原点在其中心。[着色器](../src/components/studio/shaders.ts) 以纹理原始比例居中裁切，匹配 `object-fit: cover`。若发现空白，检查图片选源、纹理加载、DOM 透明度、视窗尺寸与位置。
+- [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。画布与普通图片共用方形视窗，原点在其中心。[着色器](../src/components/studio/shaders.ts) 以纹理原始比例居中裁切，匹配 `object-fit: cover`。调整斜向过渡时，同步修改 CSS 遮罩角度（115° 或反向的 −65°）、边缘宽度与着色器的投影，检查切换到一半时两张图交接处的亮度。
+
+- [放大镜](../src/components/studio/StudioLoupe.tsx) 在同一方形区域内按百分比定位。镜框直径占主图的 32%，镜内图片宽度为镜框的 625%，对应两倍放大。打开后用方向键移动、Esc 关闭，触屏拖动仅移动镜头。更换作品会重置镜头。
 
 [作品图案](../src/components/studio/ProjectEngraving.tsx) 和[描光动画](../src/components/studio/engraving.css) 用于详情页。展厅只在鼠标悬停时显示轻微玻璃反光。进入时测量一次按钮尺寸，后续用相对按钮的指针坐标更新 CSS 变量。图片与玻璃保持 `pointer-events: none`。拖动、触摸和减少动态效果时停用追光。没有对应线稿的作品仍显示原图。
 
@@ -131,14 +133,14 @@
 | 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。缺省或 `TBD` 显示一般联系文案，其他非空值显示项目合作邀请。首页统一使用 “Get in touch” 跳到页脚，不显示年份 |
 | 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 在 [siteData.ts](../src/data/site/siteData.ts) 修改 `CONTACT_EMAIL`。实际社交链接由 `FOOTER_DATA` 渲染，品牌映射也存有 URL。仓库入口与个人资料入口用途不同 |
 | 花园来信 | [中英文文案和作品 ID](../src/data/site/gardenLetter.ts)、[信笺样式](../src/components/sections/garden-letter.css) | 更换文章时核对两篇文章的标题和顺序、语言及来信中的介绍。修改后复测 320 × 568 的翻阅入口与切换语言前后的纸张高度 |
-| 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。宽屏画框下方显示年份和摘要，详情读取 `category`、`year`、`roles`、`metadata.stack`、`links` 以及可选的双语 `readings` |
+| 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。标题下方显示年份和摘要，详情读取 `category`、`year`、`roles`、`metadata.stack`、`links` 以及可选的双语 `readings` |
 | 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |
 | 花园、玫瑰与签名 | [图片目录](../public/assets/imgs)、[开场](../src/components/ceremony)、[页脚](../src/components/layout/Footer.tsx) | 花园保留 WebP/JPG，开场使用 [Mohadeseh Az 的雨后玫瑰摄影](https://unsplash.com/photos/a-single-red-rose-covered-in-water-droplets-o919sDqltcs)，本地文件为 `b612-rose.webp`（1600 × 1800，[Unsplash License](https://unsplash.com/license)）。替换照片时同步校准 `.opening-rose` 的边缘遮罩和水滴反光位置，加载失败时使用原有 `loader-flower.png`。`bun run optimize:flower` 只会覆盖旧版 `loader-flower.webp`。开场与首页共用 [SVG 笔迹](../src/components/ceremony/signatureGeometry.ts) 和 [金色星盘](../src/components/ceremony/CelestialDial.tsx)，页脚有独立笔迹和时序 |
 
 ### 添加或替换一个作品
 
-1. 在 [Studio 图片目录](../public/assets/imgs/studio) 准备约 3:4 的竖版 WebP 和备用 JPG。现有插画为 623 × 836 或 764 × 1024，加载失败时恢复旧版 JPG。检查展厅、4:5 的目录缩略图与画册里的裁切。
-2. [画册光线](../src/components/studio/PlateLight.tsx) 按 250 × 335 的画面描绘高光路径。替换图片后复核路径与星芒，在 `studio.css` 的 `data-work` 规则维护环境光与印刷色。
+1. 在 [Studio 图片目录](../public/assets/imgs/studio) 准备暗底方形纸艺图（当前 1254 × 1254 WebP）、约 3:4 的竖版插画和备用 JPG。前者用于展厅与底部导航，后者用于目录和画册。分别检查手机上的全图、目录裁切和图片加载失败后的 JPG 回退。
+2. 在 [studioStories.ts](../src/data/studioStories.ts) 填写 `object.src`、`object.alt` 和 `object.focus`。焦点是相对左上角的横纵百分比，建议放在纸张切面、折角或金线处。[画册光线](../src/components/studio/PlateLight.tsx) 按 250 × 335 的画面描绘高光路径。替换图片后复核路径与星芒，在 `studio.css` 的 `data-work` 规则维护环境光与印刷色。
 3. 在 `STUDIO_PROJECTS` 使用唯一且稳定的 `id`，填写中短标题、分类、摘要、描述、角色、图片 URL 和宽高。图片路径从 `/assets/imgs/studio/` 开始。前两项图片主动加载，其余可延迟加载。展厅入场后请求全部画作，避免直接跳到末项时留白。
 4. 每个链接的文字应准确说明目标。暂无公开地址可省略 `links`，缺少专属链接的四个项目目前只标注 GitHub 个人页。补充演示或源码时分别检查目标页面。
 5. [博客配置](../src/data/site/blog.ts) 统一维护 [Rocky Blog](https://imrocky.cv/) 的主域和语言路径。导航指向主站，作品页与信末按语言打开 `/` 或 `/en/`。修改 `readings` 时，同步[信件正文](../src/data/site/gardenLetter.ts)与目录。验证两篇文章的四个链接都能打开，并逐篇检查正文语言。部分 `/en/post/` 页面仅切换了导航语言。源码入口单独保留。

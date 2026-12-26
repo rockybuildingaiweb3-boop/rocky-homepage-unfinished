@@ -7,9 +7,10 @@ import {
   probeGpuCapabilities,
 } from '../../hooks/useDeviceCapabilities';
 import { StudioRenderer } from './StudioRenderer';
+import { StudioLoupe } from './StudioLoupe';
 import { StudioIndex } from './StudioIndex';
 import { StudioArrows } from './StudioArrows';
-import { PlateFrame, ProjectTitle } from './StudioPlate';
+import { PlateFrame, ProjectTitle, StudioPlate } from './StudioPlate';
 import './studio.css';
 import './engraving.css';
 import { StudioItem } from './StudioItem';
@@ -138,6 +139,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       if (item) {
         item.style.transform = `translate3d(${pose.x}px,0,0) scale(${pose.scale})`;
         item.style.opacity = String(pose.opacity);
+        item.style.setProperty('--edge', (pose.cut * 100).toFixed(2) + '%');
+        item.style.setProperty('--wipe', pose.x < 0 ? '-65deg' : '115deg');
         item.style.pointerEvents = pose.focus >= .5 ? 'auto' : 'none';
         item.style.zIndex = String(Math.round(pose.focus * 10));
       }
@@ -647,6 +650,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   const featured = projects[page];
   if (!featured) return null;
+  const object = studioStories[featured.id]?.object;
   const digits = (value: number) => String(value).padStart(2, '0');
 
   return (
@@ -663,6 +667,10 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         <div className="work-caption">
           <div key={featured.id} className="work-text">
             <h3 className="work-title"><ProjectTitle text={featured.title} /></h3>
+            <p className="work-label">
+              {featured.details.summary || featured.category}
+              {featured.year && <time>{featured.year}</time>}
+            </p>
             <p className="studio-introduction">
               {studioStories[featured.id]?.introduction ?? featured.details.description}
             </p>
@@ -676,7 +684,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
           </button>
         </div>
         <div className="studio-mount">
-          <PlateFrame />
+          <PlateFrame key={featured.id} />
           <div
             ref={containerRef}
             role="region"
@@ -712,6 +720,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
               ))}
             </ul>
           </div>
+          {object && <StudioLoupe key={object.src} art={object} title={featured.title} />}
         </div>
         <div className="studio-foot">
           <StudioArrows subject="group" previous={() => goToPage(page - 1)} next={() => goToPage(page + 1)}
@@ -720,21 +729,19 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
             {featured.title}, {page + 1} of {pageCount}
           </span>
           <p id="studio-hint" className="sr-only">Swipe, drag or use the arrow keys to change works. Enter opens the project.</p>
+          <div aria-hidden="true" className="studio-folio-no">
+            <span>{digits(page + 1)}</span><i />{digits(pageCount)}
+          </div>
           <div className="studio-scale" role="group" aria-label="Spotlight a work">
-            <span aria-hidden="true">{digits(page + 1)}</span>
             {projects.map((project, index) => (
               <button key={project.id} type="button" aria-label={`Show ${project.title}`}
                 aria-current={index === page ? 'true' : undefined} onClick={() => goToPage(index)}>
-                <span aria-hidden="true" />
+                <StudioPlate project={project} objectSrc={studioStories[project.id]?.object.src} eager={isRevealed} />
+                <span aria-hidden="true">{project.title}</span>
               </button>
             ))}
-            <span aria-hidden="true">{digits(pageCount)}</span>
           </div>
         </div>
-        <p className="work-label" key={featured.id}>
-          {featured.details.summary || featured.category}
-          {featured.year && <time>{featured.year}</time>}
-        </p>
       </div>
       {projects[currentActive] && (
         <StudioDetails project={projects[currentActive]} index={currentActive} count={projects.length}

@@ -643,11 +643,22 @@ describe('Studio exhibition', () => {
         assert.equal(Math.abs(centre.x), 0);
         const left = view[galleryIndex(step - 1, count)];
         const right = view[galleryIndex(step + 1, count)];
-        assert.equal(left.x, -pitch);
-        assert.equal(right.x, pitch);
+        assert.ok(centre.cut < -.055);
+        assert.ok(left.cut > 1.055 && right.cut > 1.055);
+        assert.ok(left.x < 0 && right.x > 0);
+        assert.equal(left.x, -right.x);
         assert.equal(left.scale, right.scale);
         assert.ok(left.scale < 1 && left.scale > .6);
       }
+    }
+  });
+
+  it('keeps the edges of the two reveals together at every drag position', () => {
+    for (let offset = 1; offset < 480; offset++) {
+      const a = galleryPose(0, -offset, 480, 5);
+      const b = galleryPose(1, -offset, 480, 5);
+      const boundary = (p: typeof a) => .682 * p.x / 480 + Math.sign(p.x) * p.scale * (p.cut - .5);
+      assert.ok(Math.abs(boundary(a) - boundary(b)) < 1e-6);
     }
   });
 
@@ -667,7 +678,9 @@ describe('Studio exhibition', () => {
 
   it('has bilingual captions, design decisions and outcomes for each work', () => {
     for (const project of STUDIO_PROJECTS) {
-      assert.ok(studioStories[project.id].introduction);
+      const { object, introduction } = studioStories[project.id];
+      assert.ok(introduction && object.alt);
+      assert.ok(object.focus.every(n => n >= 0 && n <= 100));
       for (const lang of ['en', 'zh-CN'] as const) {
         const copy = studioStories[project.id][lang];
         assert.ok(copy.lead && copy.approach && copy.outcome && copy.caption);

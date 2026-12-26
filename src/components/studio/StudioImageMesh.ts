@@ -38,6 +38,7 @@ export class StudioImageMesh {
     uTime: { value: number };
     uOffset: { value: THREE.Vector2 };
     uAlpha: { value: number };
+    uReveal: { value: THREE.Vector2 };
   };
 
   constructor(
@@ -73,6 +74,7 @@ export class StudioImageMesh {
       uTime: { value: 0.0 },
       uOffset: { value: new THREE.Vector2(0.0, 0.0) },
       uAlpha: { value: 1 },
+      uReveal: { value: new THREE.Vector2(1, -1) },
     };
 
     this.createMesh(initialTrackX, viewportWidth);
@@ -201,6 +203,7 @@ export class StudioImageMesh {
       this.mesh.position.set(pose.x, 0, 0);
       this.mesh.scale.set(this.cachedWidth * pose.scale, this.cachedHeight * pose.scale, 1);
       this.uniforms.uAlpha.value = pose.opacity;
+      this.uniforms.uReveal.value.set(pose.x < 0 ? -1 : 1, pose.cut);
     } else {
       this.applyCachedPosition(currentTrackX, viewportWidth);
     }

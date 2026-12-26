@@ -1,4 +1,5 @@
 import { forwardRef, memo, useRef, type PointerEvent } from 'react';
+import { studioStories } from '../../data/studioStories';
 import { StudioPlate } from './StudioPlate';
 import type { StudioProject } from '../../types';
 
@@ -59,7 +60,7 @@ export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
           if (event.target.matches(':focus-visible')) onFocusItem(index);
         }}
       >
-        <StudioPlate project={project} eager={eager} imageRef={imageRef} />
+        <StudioPlate project={project} objectSrc={studioStories[project.id]?.object.src} eager={eager} imageRef={imageRef} />
         <span className="work-glass" aria-hidden="true" />
       </button>
     </li>

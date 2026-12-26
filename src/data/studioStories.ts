@@ -7,7 +7,14 @@ interface Story {
   outcome: string;
 }
 
+export interface PaperObject {
+  src: string;
+  alt: string;
+  focus: [number, number];
+}
+
 interface BilingualStory {
+  object: PaperObject;
   introduction: string;
   en: Story;
   'zh-CN': Story & { category: string; roles: string; summary: string };
@@ -15,6 +22,11 @@ interface BilingualStory {
 
 export const studioStories: Record<string, BilingualStory> = {
   'rocky-blog': {
+    object: {
+      src: '/assets/imgs/studio/nocturne.webp',
+      alt: 'A paper boat sails over waves folded from the pages of an open book.',
+      focus: [57, 40],
+    },
     introduction: 'A journal of code and rainy Saturdays, in English and Chinese.',
     en: {
       caption: 'An open book at the last light of day.',
@@ -31,6 +43,11 @@ export const studioStories: Record<string, BilingualStory> = {
     },
   },
   'aether-protocol': {
+    object: {
+      src: '/assets/imgs/studio/meridian.webp',
+      alt: 'Rings of gilt paper trace different routes over a miniature mountain range.',
+      focus: [52, 30],
+    },
     introduction: 'Follow the route of a trade across decentralized markets.',
     en: {
       caption: 'Several orbits, one point of reference.',
@@ -47,6 +64,11 @@ export const studioStories: Record<string, BilingualStory> = {
     },
   },
   'neural-canvas': {
+    object: {
+      src: '/assets/imgs/studio/resonance.webp',
+      alt: 'A paper songbird carries golden threads of sound from a gramophone.',
+      focus: [46, 33],
+    },
     introduction: 'Speak into a microphone and watch your voice take shape.',
     en: {
       caption: 'A single note leaves a ribbon on the water.',
@@ -63,6 +85,11 @@ export const studioStories: Record<string, BilingualStory> = {
     },
   },
   'quantum-vault': {
+    object: {
+      src: '/assets/imgs/studio/bridges.webp',
+      alt: 'Suspended bridges link a paper observatory to its outlying towers.',
+      focus: [63, 40],
+    },
     introduction: 'A live map of how AI agents pass work to one another.',
     en: {
       caption: 'A city drawn by the bridges between its towers.',
@@ -79,6 +106,11 @@ export const studioStories: Record<string, BilingualStory> = {
     },
   },
   'veritas-identity': {
+    object: {
+      src: '/assets/imgs/studio/veil.webp',
+      alt: 'An ivory mask opens into folds of red paper along a golden seam.',
+      focus: [51, 49],
+    },
     introduction: 'Prove a single fact while keeping other details private.',
     en: {
       caption: 'A fine line of gold reveals only the seam.',
