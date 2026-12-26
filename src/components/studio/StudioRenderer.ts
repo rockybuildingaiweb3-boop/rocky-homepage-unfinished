@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { StudioImageMesh } from './StudioImageMesh';
+import type { GalleryPose } from './studioLoopLogic';
 
 export interface StudioRendererOptions {
   getTrackX?: () => number;
@@ -156,7 +157,7 @@ export class StudioRenderer {
     this.onNeedsRender?.();
   };
 
-  render(speed: number, currentTrackX: number = this.getTrackX()): void {
+  render(speed: number, currentTrackX: number = this.getTrackX(), poses?: GalleryPose[]): void {
     if (this.isDisposed || !this.renderer || !this.camera) return;
 
     let hasActiveMesh = false;
@@ -164,7 +165,7 @@ export class StudioRenderer {
       const mesh = this.meshItems[i];
       if (!mesh.hasFailed && mesh.hasLoaded) {
         hasActiveMesh = true;
-        mesh.render(speed, currentTrackX, this.cachedWidth);
+        mesh.render(speed, currentTrackX, this.cachedWidth, poses?.[i]);
       }
     }
 

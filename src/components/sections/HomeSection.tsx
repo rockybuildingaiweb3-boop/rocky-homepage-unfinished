@@ -645,7 +645,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         <path d="M8 25 Q200 70 392 25" stroke="currentColor" opacity=".5" strokeWidth=".7" />
         <text fill="currentColor" textAnchor="middle">
           <textPath href="#garden-arc" startOffset="26%">I · THE GARDEN</textPath>
-          <textPath href="#garden-arc" startOffset="78%">II · SELECTED WORKS</textPath>
+          <textPath href="#garden-arc" startOffset="78%">II · THE GALLERY</textPath>
         </text>
         <path d="M200 14Q201 31 211 32Q201 33 200 48Q199 33 189 32Q199 31 200 14Z" fill="currentColor" />
       </svg>

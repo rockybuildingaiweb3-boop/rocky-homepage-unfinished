@@ -3,6 +3,7 @@ import { reflectionAt } from '../opening/reflection';
 import { getOpeningFrame } from '../opening/timeline';
 import { gardenLetter, LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
+import { studioStories } from '../../data/studioStories';
 import assert from 'node:assert/strict';
 import {
   computeHeroMouseParallax,
@@ -12,6 +13,9 @@ import {
 } from './heroParallax';
 import {
   computeMeshCenterOffsetX,
+  galleryIndex,
+  galleryPose,
+  galleryTarget,
   computeNextStudioSnapTarget,
   nearestStudioStop,
   studioPageForItem,
@@ -615,3 +619,43 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
   });
 });
 
+
+describe('Studio exhibition', () => {
+  it('centres one painting with two equally lit neighbours even across the seam', () => {
+    const count = STUDIO_PROJECTS.length;
+    for (const pitch of [252, 365, 430]) {
+      for (let step = -count * 2; step <= count * 2; step++) {
+        const view = STUDIO_PROJECTS.map((_, i) => galleryPose(i, -step * pitch, pitch, count));
+        assert.equal(view.filter(p => p.opacity > 0).length, 3);
+        assert.equal(view[galleryIndex(step, count)].scale, 1);
+        const left = view[galleryIndex(step - 1, count)];
+        const right = view[galleryIndex(step + 1, count)];
+        assert.equal(left.x, -pitch);
+        assert.equal(right.x, pitch);
+        assert.equal(left.scale, right.scale);
+        assert.ok(left.scale < 1 && left.scale > .6);
+      }
+    }
+  });
+
+  it('shares light at mid-drag and takes the short route to the next exhibit', () => {
+    const first = galleryPose(0, 175, 350, 5);
+    const last = galleryPose(4, 175, 350, 5);
+    assert.equal(first.focus, .5);
+    assert.equal(last.focus, first.focus);
+    assert.equal(first.x, -last.x);
+    assert.equal(galleryTarget(4, 0, 350, 5), 350);
+    assert.equal(galleryTarget(0, -1400, 350, 5), -1750);
+    assert.equal(galleryTarget(0, 0, 0, 0), 0);
+    assert.equal(galleryIndex(-1, 5), 4);
+  });
+
+  it('has bilingual captions, design decisions and outcomes for each work', () => {
+    for (const project of STUDIO_PROJECTS) {
+      for (const lang of ['en', 'zh-CN'] as const) {
+        const copy = studioStories[project.id][lang];
+        assert.ok(copy.lead && copy.approach && copy.outcome && copy.caption);
+      }
+    }
+  });
+});

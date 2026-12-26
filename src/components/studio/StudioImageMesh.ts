@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { getFragmentShaders, vertexShader } from './shaders';
-import { computeMeshCenterOffsetX } from './studioLoopLogic';
+import { computeMeshCenterOffsetX, type GalleryPose } from './studioLoopLogic';
 
 export class StudioImageMesh {
   element: HTMLImageElement;
@@ -87,8 +87,10 @@ export class StudioImageMesh {
 
     const rect = this.dimensionsNode.getBoundingClientRect();
 
-    this.cachedWidth = rect.width;
-    this.cachedHeight = rect.height;
+    // The DOM plate may already be receding when a texture arrives. Start
+    // with its untransformed box and apply the same pose exactly once.
+    this.cachedWidth = this.dimensionsNode.offsetWidth;
+    this.cachedHeight = this.dimensionsNode.offsetHeight;
     // On short landscape screens the carousel sits beside the title.
     this.cachedBaseLeft = rect.left - this.container.getBoundingClientRect().left - currentTrackX;
     // The DOM image box already has the cropped ratio. Use the source aspect
@@ -191,10 +193,16 @@ export class StudioImageMesh {
     this.uniforms.uTexture.value = this.texture;
   }
 
-  render(speed: number, currentTrackX: number, viewportWidth: number): void {
+  render(speed: number, currentTrackX: number, viewportWidth: number, pose?: GalleryPose): void {
     if (this.isDisposed || this.hasFailed || !this.hasLoaded || !this.mesh) return;
 
-    this.applyCachedPosition(currentTrackX, viewportWidth);
+    if (pose) {
+      this.mesh.position.set(pose.x, 0, 0);
+      this.mesh.scale.set(this.cachedWidth * pose.scale, this.cachedHeight * pose.scale, 1);
+      this.uniforms.uAlpha.value = pose.opacity;
+    } else {
+      this.applyCachedPosition(currentTrackX, viewportWidth);
+    }
     this.checkShader();
 
     // Warping and distortion effect driven by velocity (calibrated to reference)

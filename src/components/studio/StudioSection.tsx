@@ -14,10 +14,10 @@ import './engraving.css';
 import { StudioItem } from './StudioItem';
 import { StudioDetails } from './StudioDetails';
 import {
-  studioTrackStops,
+  galleryIndex,
+  galleryPose,
+  galleryTarget,
   advanceStudioTrack,
-  nearestStudioStop,
-  studioPageForItem,
   resolveStudioKeyboardAction,
   resolveStudioTouchAxis,
   resolveStudioWheelIntent,
@@ -49,7 +49,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const imageRefs = useRef<(HTMLImageElement | null)[]>([]);
 
   const [currentActive, setCurrentActive] = useState<number>(-1);
-  const [restoreSkill, setRestoreSkill] = useState<string>();
+  const [bookmark, setBookmark] = useState<{ skillId: string; scrollTop: number }>();
   const [language, setLanguage] = useState<'en' | 'zh-CN'>('en');
   const originRef = useRef(0);
   const currentActiveRef = useRef<number>(-1);
@@ -61,9 +61,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const [isRevealed, setIsRevealed] = useState<boolean>(false);
   const { prefersReducedMotion: isReducedMotion, hasCoarsePointer } = useDeviceCapabilities();
   const [page, setPage] = useState(0);
-  const [pageCount, setPageCount] = useState(1);
+  const pageCount = projects.length;
   const pageRef = useRef(0);
-  const stopsRef = useRef([0]);
+  const pitchRef = useRef(1);
 
   // Visibility & transition gating for on-demand RAF/WebGL rendering
   const isInViewportRef = useRef<boolean>(false);
@@ -114,22 +114,43 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     setPage(next);
   }, []);
 
+  // The list is one bay wide. Its children are positioned about that axis.
   const updateTrackBoundsCache = useCallback(() => {
-    const list = listRef.current;
-    const width = containerRef.current?.clientWidth;
-    if (!list || !width) return;
-    const offsets = itemRefs.current.slice(0, projects.length).map(item => item?.offsetLeft ?? 0);
-    const stops = studioTrackStops(offsets, list.scrollWidth - width);
-    stopsRef.current = stops;
-    setPageCount(stops.length);
-    const focused = itemRefs.current.findIndex(item => item?.contains(document.activeElement));
-    const index = currentActiveRef.current >= 0 ? currentActiveRef.current : focused;
-    const next = index < 0
-      ? Math.min(pageRef.current, stops.length - 1)
-      : studioPageForItem(index, pageRef.current, projects.length, stops.length);
-    updatePage(next);
-    if (!sliderState.current.isInteracting) sliderState.current.targetPosition = -stops[next];
-  }, [projects.length, updatePage]);
+    const pitch = listRef.current?.offsetWidth;
+    if (!pitch || pitch === pitchRef.current) return;
+    const state = sliderState.current;
+    const ratio = pitch / pitchRef.current;
+    state.currentPosition *= ratio;
+    state.targetPosition *= ratio;
+    state.initialPosition *= ratio;
+    pitchRef.current = pitch;
+  }, []);
+
+  const paint = useCallback((position: number, speed = 0) => {
+    const pitch = pitchRef.current;
+    const poses = projects.map((_, index) => {
+      const pose = galleryPose(index, position, pitch, pageCount);
+      const item = itemRefs.current[index];
+      if (item) {
+        item.style.transform = `translate3d(${pose.x}px,0,0) scale(${pose.scale})`;
+        item.style.opacity = String(pose.opacity);
+        item.style.pointerEvents = pose.opacity > .45 ? 'auto' : 'none';
+        item.style.setProperty('--focus', String(pose.focus));
+        item.style.zIndex = String(Math.round(pose.focus * 10));
+      }
+      return pose;
+    });
+    const room = sectionRef.current;
+    if (room) {
+      const angle = (position / pitch) * 2 * Math.PI / Math.max(1, pageCount);
+      room.style.setProperty('--pan', Math.sin(angle).toFixed(4));
+      room.style.setProperty('--travel', Math.min(1, Math.abs(speed) / pitch).toFixed(4));
+    }
+    rendererRef.current?.render(speed, position, poses);
+  }, [pageCount, projects]);
+
+  const nearest = useCallback((position: number) =>
+    galleryIndex(Math.round(-position / pitchRef.current), pageCount), [pageCount]);
 
   const stopIntro = useCallback(() => {
     const intro = introState.current;
@@ -140,28 +161,24 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   }, []);
 
   const goToPage = useCallback((requested: number, instant = false) => {
-    const stops = stopsRef.current;
-    const next = Math.max(0, Math.min(stops.length - 1, requested));
+    const next = galleryIndex(requested, pageCount);
     stopIntro();
     updatePage(next);
     const state = sliderState.current;
-    state.targetPosition = -stops[next];
+    state.targetPosition = galleryTarget(next, state.currentPosition, pitchRef.current, pageCount);
     if (instant) {
       state.currentPosition = state.targetPosition;
       state.speed = 0;
-      if (listRef.current) listRef.current.style.transform = `translate3d(${state.targetPosition}px,0,0)`;
+      paint(state.currentPosition);
     }
     wakeLoopRef.current();
-  }, [stopIntro, updatePage]);
+  }, [pageCount, paint, stopIntro, updatePage]);
 
-  const revealItem = useCallback((index: number) => {
-    const next = studioPageForItem(index, pageRef.current, projects.length, stopsRef.current.length);
-    goToPage(next, true);
-  }, [goToPage, projects.length]);
+  const revealItem = useCallback((index: number) => goToPage(index, true), [goToPage]);
 
   const openProject = useCallback((index: number) => {
     if (isDraggingRef.current || !projects[index]) return;
-    setRestoreSkill(undefined);
+    setBookmark(undefined);
     if (currentActiveRef.current < 0) {
       originRef.current = index;
       revealItem(index);
@@ -192,7 +209,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     },
   }), [projects, visitProject]);
 
-  const exploreSkill = (skillId: string) => {
+  const exploreSkill = (skillId: string, scrollTop: number) => {
     if (!onExplore) return;
     handleCloseDetails();
     onExplore({
@@ -200,7 +217,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       skillId,
       reopen: () => {
         visitProject(currentActive);
-        setRestoreSkill(skillId);
+        setBookmark({ skillId, scrollTop });
       },
     });
   };
@@ -231,12 +248,11 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       isDraggingRef.current = true;
     }
 
-    const end = stopsRef.current[stopsRef.current.length - 1];
-    const target = Math.max(-end, Math.min(0, sliderState.current.initialPosition - diff));
+    const target = sliderState.current.initialPosition - diff;
     sliderState.current.targetPosition = target;
-    updatePage(nearestStudioStop(stopsRef.current, target));
+    updatePage(nearest(target));
     wakeLoopRef.current();
-  }, [updatePage]);
+  }, [nearest, updatePage]);
 
   const handleDragEnd = useCallback(() => {
     if (!sliderState.current.isInteracting) return;
@@ -244,9 +260,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     setIsHolding(false);
     const state = sliderState.current;
     const distance = state.initialMouseX - state.currentMouseX;
-    const nearest = nearestStudioStop(stopsRef.current, state.targetPosition);
-    const flick = nearest === state.dragStartPage && Math.abs(distance) > 48;
-    if (isDraggingRef.current) goToPage(flick ? nearest + Math.sign(distance) : nearest);
+    const settled = nearest(state.targetPosition);
+    const flick = settled === state.dragStartPage && Math.abs(distance) > 48;
+    if (isDraggingRef.current) goToPage(flick ? settled + Math.sign(distance) : settled);
     if (dragEndTimerRef.current !== null) {
       clearTimeout(dragEndTimerRef.current);
     }
@@ -254,7 +270,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       dragEndTimerRef.current = null;
       isDraggingRef.current = false;
     }, 50);
-  }, [goToPage]);
+  }, [goToPage, nearest]);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     const touch = e.touches[0];
@@ -337,7 +353,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     const focused = itemRefs.current.findIndex(item => item?.contains(event.target as Node));
     if (focused >= 0) {
       const index = action.type === 'jump-start' ? 0 : action.type === 'jump-end'
-        ? projects.length - 1 : focused + action.direction;
+        ? projects.length - 1 : galleryIndex(focused + action.direction, pageCount);
       if (projects[index]) {
         revealItem(index);
         itemRefs.current[index]?.querySelector('button')?.focus({ preventScroll: true });
@@ -345,8 +361,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       return;
     }
     goToPage(action.type === 'jump-start' ? 0 : action.type === 'jump-end'
-      ? stopsRef.current.length - 1 : pageRef.current + action.direction);
-  }, [goToPage, handleCloseDetails, openProject, projects, revealItem]);
+      ? pageCount - 1 : pageRef.current + action.direction);
+  }, [goToPage, handleCloseDetails, openProject, pageCount, projects, revealItem]);
 
   // Initialize WebGL, Intersection/Visibility Pause, ResizeObserver, and On-Demand Animation Loop
   useEffect(() => {
@@ -430,14 +446,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         state.speed = 0;
       }
 
-      const roundedX = Math.round(state.currentPosition * 100) / 100;
-      if (listEl) {
-        listEl.style.transform = `translate3d(${roundedX}px, 0px, 0px)`;
-      }
-
-      if (rendererRef.current) {
-        rendererRef.current.render(state.speed, roundedX);
-      }
+      paint(state.currentPosition, state.speed);
 
       if (continueLoop) {
         state.rafId = requestAnimationFrame(step);
@@ -451,7 +460,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         const state = sliderState.current;
         state.currentPosition = state.targetPosition;
         state.speed = 0;
-        if (listRef.current) listRef.current.style.transform = `translate3d(${state.targetPosition}px,0,0)`;
+        paint(state.currentPosition);
         return;
       }
       if (sliderState.current.rafId === 0) {
@@ -576,10 +585,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       }
 
       stopIntro();
-      const stops = stopsRef.current;
-      const nextTarget = sliderState.current.targetPosition - intent.delta * 1.5;
-      sliderState.current.targetPosition = Math.max(-stops[stops.length - 1], Math.min(0, nextTarget));
-      updatePage(nearestStudioStop(stops, sliderState.current.targetPosition));
+      sliderState.current.targetPosition -= intent.delta * 1.25;
+      updatePage(nearest(sliderState.current.targetPosition));
       wakeLoop();
       window.clearTimeout(wheelTimer);
       wheelTimer = window.setTimeout(() => {
@@ -614,30 +621,35 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         rendererRef.current = null;
       }
     };
-  }, [goToPage, isReducedMotion, stopIntro, updatePage, updateTrackBoundsCache]);
+  }, [goToPage, isReducedMotion, nearest, paint, stopIntro, updatePage, updateTrackBoundsCache]);
 
   if (!projects.length) return null;
-  const last = Math.min(projects.length, page + projects.length - pageCount + 1);
+  const featured = projects[page];
   const digits = (value: number) => String(value).padStart(2, '0');
 
   return (
-    <section id="studio" ref={sectionRef} aria-label="Studio Showcase"
+    <section id="studio" ref={sectionRef} aria-label="Studio Showcase" data-work={featured?.id}
       data-revealed={isRevealed || isReducedMotion} onKeyDown={handleKeyDown}>
+      <div className="gallery-room" aria-hidden="true">
+        <div className="gallery-portico" />
+        <div className="gallery-light" key={featured?.id} />
+      </div>
       <div className="studio-orrery" aria-hidden="true">
         <CelestialDial />
         <i className="studio-needle" style={{ transform: `rotate(${(page / Math.max(1, pageCount - 1) - .5) * 82}deg)` }} />
       </div>
       <header className="studio-head">
         <p className="studio-kicker"><span />Studio<span /></p>
-        <h2>Selected <em>Works</em></h2>
+        <h2>The <em>Gallery</em></h2>
+        <p className="studio-introduction">From a page of writing to a voice made visible.</p>
       </header>
       <div className="studio-stage">
         <StudioArrows subject="group" previous={() => goToPage(page - 1)} next={() => goToPage(page + 1)}
-          atStart={page === 0} atEnd={page === pageCount - 1} />
+          atStart={pageCount < 2} atEnd={pageCount < 2} />
         <div
           ref={containerRef}
           role="region"
-          aria-label="Studio carousel slider"
+          aria-label="Selected works"
           aria-roledescription="carousel"
           aria-describedby="studio-hint"
           tabIndex={0}
@@ -660,6 +672,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
                 ref={(el) => { itemRefs.current[index] = el; }}
                 imageRef={(el) => { imageRefs.current[index] = el; }}
                 project={item}
+                featured={page === index}
                 eager={index < 2 || isRevealed}
                 trackLight={!isReducedMotion && !hasCoarsePointer && !isHolding && currentActive < 0}
                 index={index}
@@ -673,16 +686,17 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       <div className="studio-foot">
         <div className="studio-range">
           <span role="status" aria-atomic="true" className="studio-counter">
-            {digits(page + 1)}{last !== page + 1 && ` – ${digits(last)}`} <span>/ {digits(projects.length)}</span>
+            {digits(page + 1)} <span>/ {digits(projects.length)}</span>
+            <span className="sr-only"> {featured?.title}</span>
           </span>
           <p id="studio-hint">
             <span>Drag or use arrow keys</span>
             <span>Swipe to explore</span>
           </p>
         </div>
-        <div className="studio-scale" role="group" aria-label="Project groups">
+        <div className="studio-scale" role="group" aria-label="Spotlight a work">
           {Array.from({ length: pageCount }, (_, index) => (
-            <button key={index} type="button" aria-label={`Show from ${projects[index]?.title}`}
+            <button key={index} type="button" aria-label={`Show ${projects[index]?.title}`}
               aria-current={index === page ? 'true' : undefined} onClick={() => goToPage(index)}>
               <span aria-hidden="true" />
             </button>
@@ -693,7 +707,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       {projects[currentActive] && (
         <StudioDetails project={projects[currentActive]} index={currentActive} count={projects.length}
           language={language} onLanguage={setLanguage}
-          onExplore={onExplore ? exploreSkill : undefined} restoreSkill={restoreSkill}
+          onExplore={onExplore ? exploreSkill : undefined} bookmark={bookmark}
           onClose={handleCloseDetails} onSelect={openProject} />
       )}
     </section>

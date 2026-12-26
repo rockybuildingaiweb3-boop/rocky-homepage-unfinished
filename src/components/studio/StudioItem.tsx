@@ -6,6 +6,7 @@ import type { StudioProject } from '../../types';
 interface StudioItemProps {
   project: StudioProject;
   index: number;
+  featured: boolean;
   eager: boolean;
   trackLight: boolean;
   onToggleActive: (index: number) => void;
@@ -50,8 +51,8 @@ function useCoverLight(enabled: boolean) {
 }
 
 export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
-  ({ project, index, eager, trackLight, onToggleActive, onFocusItem, imageRef }, ref) => (
-    <li ref={ref} className="work">
+  ({ project, index, featured, eager, trackLight, onToggleActive, onFocusItem, imageRef }, ref) => (
+    <li ref={ref} className="work" data-featured={featured} data-work={project.id}>
       <button
         type="button"
         className="work-cover"
@@ -64,7 +65,8 @@ export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
           if (event.target.matches(':focus-visible')) onFocusItem(index);
         }}
       >
-        <StudioPlate project={project} eager={eager} imageRef={imageRef} />
+        <StudioPlate project={project} light eager={eager} imageRef={imageRef} />
+        <span className="work-glass" aria-hidden="true" />
         <PlateFrame />
         <span className="work-caption">
           <span className="work-edition">

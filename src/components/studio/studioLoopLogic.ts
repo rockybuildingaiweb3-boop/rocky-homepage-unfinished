@@ -254,3 +254,26 @@ export function advanceStudioTrack(position: number, target: number, elapsedMs: 
   const remaining = Math.pow(0.9, Math.max(0, elapsedMs) * 60 / 1000);
   return target + (position - target) * remaining;
 }
+
+/** A full revolution lands on the same five DOM buttons, without clones. */
+export function galleryIndex(index: number, count: number) {
+  return count < 2 ? 0 : ((index % count) + count) % count;
+}
+
+export function galleryTarget(index: number, position: number, pitch: number, count: number) {
+  if (!pitch || count < 2) return 0;
+  const turn = count * pitch;
+  return -index * pitch + Math.round((position + index * pitch) / turn) * turn;
+}
+
+/** Shared by the HTML plates and the optional Three.js image planes. The
+ * hidden pair changes sides out of sight. Focus follows the actual drag. */
+export function galleryPose(index: number, position: number, pitch: number, count: number) {
+  const x = position - galleryTarget(index, position, pitch, count);
+  const distance = Math.abs(x) / Math.max(1, pitch);
+  const t = Math.min(distance, 1);
+  const focus = 1 - t * t * (3 - 2 * t);
+  const opacity = Math.max(0, Math.min(1, (1.72 - distance) / .6));
+  return { x, focus, opacity, scale: .695 + .305 * focus };
+}
+export type GalleryPose = ReturnType<typeof galleryPose>;

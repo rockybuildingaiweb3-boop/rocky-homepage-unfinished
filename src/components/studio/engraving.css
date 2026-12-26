@@ -75,3 +75,46 @@
   42% { transform: scaleY(1.24); }
   100% { transform: scaleY(1); }
 }
+
+/* A light follows the painting once, then lets the visitor read. */
+.plate-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #ffefc6;
+  filter: drop-shadow(0 0 3px #ffb154);
+  pointer-events: none;
+}
+.work-cover .plate-light {
+  height: calc(100% - var(--mat));
+  z-index: 1;
+  transition: transform 1.25s var(--ease);
+}
+.plate-light path { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #studio[data-revealed=true] .work[data-featured=true], .project-art {
+    --trace: trace-paint;
+    --star: plate-flash;
+  }
+  .plate-light > path {
+    stroke-width: .85;
+    stroke-dasharray: 15 104;
+    animation: var(--trace,none) 1.8s .38s cubic-bezier(.26,.52,.38,1) both;
+  }
+  .plate-light > path + path { animation-delay: .83s; stroke-width: .6; }
+  .plate-light g path {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: var(--star,none) 1.55s .88s ease both;
+  }
+}
+@keyframes trace-paint {
+  0% { stroke-dashoffset: 16; }
+  24%,55% { opacity: .85; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes plate-flash {
+  0%,100% { scale: .2; opacity: 0; }
+  40% { scale: 1; opacity: .98; }
+}
