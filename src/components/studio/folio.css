@@ -69,10 +69,9 @@ html:has(.studio-directory[open]) { overflow: hidden; }
 .studio-directory img {
   width: clamp(44px,7svh,66px);
   height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 4/5;
   object-fit: cover;
-  border-radius: 50% 50% 0 0;
-  border: 1px solid #b69265;
+  border: 1px solid #d6c59e66;
 }
 @media (max-width: 560px) {
   .studio-directory li button { grid-template-columns: auto 1fr auto; font-size: clamp(21px,6vw,28px); }

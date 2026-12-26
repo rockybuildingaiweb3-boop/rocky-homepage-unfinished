@@ -8,12 +8,14 @@ interface Story {
 }
 
 interface BilingualStory {
+  introduction: string;
   en: Story;
   'zh-CN': Story & { category: string; roles: string; summary: string };
 }
 
 export const studioStories: Record<string, BilingualStory> = {
   'rocky-blog': {
+    introduction: 'A journal of code and rainy Saturdays, in English and Chinese.',
     en: {
       caption: 'An open book at the last light of day.',
       lead: 'Where does a rainy Saturday belong in a notebook full of code?',
@@ -29,6 +31,7 @@ export const studioStories: Record<string, BilingualStory> = {
     },
   },
   'aether-protocol': {
+    introduction: 'Follow the route of a trade across decentralized markets.',
     en: {
       caption: 'Several orbits, one point of reference.',
       lead: 'A price chart shows a market moving. Which path will a trade take through it?',
@@ -44,6 +47,7 @@ export const studioStories: Record<string, BilingualStory> = {
     },
   },
   'neural-canvas': {
+    introduction: 'Speak into a microphone and watch your voice take shape.',
     en: {
       caption: 'A single note leaves a ribbon on the water.',
       lead: 'What shape does a voice leave in the air?',
@@ -59,6 +63,7 @@ export const studioStories: Record<string, BilingualStory> = {
     },
   },
   'quantum-vault': {
+    introduction: 'A live map of how AI agents pass work to one another.',
     en: {
       caption: 'A city drawn by the bridges between its towers.',
       lead: 'When several AI agents share a task, how can you tell who handed work to whom?',
@@ -74,6 +79,7 @@ export const studioStories: Record<string, BilingualStory> = {
     },
   },
   'veritas-identity': {
+    introduction: 'Prove a single fact while keeping other details private.',
     en: {
       caption: 'A fine line of gold reveals only the seam.',
       lead: 'How much of yourself should you have to reveal to prove a single fact?',

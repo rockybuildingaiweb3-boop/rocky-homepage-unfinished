@@ -255,6 +255,12 @@ export function advanceStudioTrack(position: number, target: number, elapsedMs: 
   return target + (position - target) * remaining;
 }
 
+/** A timed slide for deliberate selections. Pointer input uses the free track. */
+export function galleryGlide(elapsedMs: number): number {
+  const t = Math.max(0, Math.min(1, elapsedMs / 760));
+  return t * t * (3 - 2 * t);
+}
+
 /** A full revolution lands on the same five DOM buttons, without clones. */
 export function galleryIndex(index: number, count: number) {
   return count < 2 ? 0 : ((index % count) + count) % count;
@@ -267,13 +273,13 @@ export function galleryTarget(index: number, position: number, pitch: number, co
 }
 
 /** Shared by the HTML plates and the optional Three.js image planes. The
- * hidden pair changes sides out of sight. Focus follows the actual drag. */
+ * prints pass through one opening. At rest only the selected print is lit. */
 export function galleryPose(index: number, position: number, pitch: number, count: number) {
   const x = position - galleryTarget(index, position, pitch, count);
   const distance = Math.abs(x) / Math.max(1, pitch);
   const t = Math.min(distance, 1);
   const focus = 1 - t * t * (3 - 2 * t);
-  const opacity = Math.max(0, Math.min(1, (1.72 - distance) / .6));
-  return { x, focus, opacity, scale: .695 + .305 * focus };
+  const opacity = 1 - t ** 4;
+  return { x, focus, opacity, scale: .95 + .05 * focus };
 }
 export type GalleryPose = ReturnType<typeof galleryPose>;

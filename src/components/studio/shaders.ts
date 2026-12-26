@@ -1,6 +1,4 @@
-// GLSL shaders for Studio scroller warping and RGB split distortion effect
-// Ported directly from the primary reference implementation
-
+// A small change of perspective inside the stationary mount.
 const noiseFunction = `
 	vec3 mod289(vec3 x) {
 		return x - floor(x * (1.0 / 289.0)) * 289.0;
@@ -83,7 +81,6 @@ export const vertexShader = `
 	uniform sampler2D uTexture;
 	uniform vec2 uOffset;
 	uniform float uTime;
-	varying vec2 vFrame;
 	varying vec2 vUv;
 	varying float vWave;
 
@@ -92,9 +89,7 @@ export const vertexShader = `
 	${noiseFunction}
 
 	void main() {
-		// Bend the image within the stationary gilt frame.
-		vFrame = uv;
-		vUv = uv + sin(uv.yx * M_PI) * uOffset * 0.36;
+		vUv = uv + sin(uv.yx * M_PI) * uOffset * 0.12;
 		vec3 pos = position;
 		vec3 noisePosition = vec3(pos.x * 2.5 + uTime, pos.y, pos.z);
 		pos.z += snoise(noisePosition) * 0.05;
@@ -120,26 +115,15 @@ export function getFragmentShaders() {
 			precision highp float;
 			uniform sampler2D uTexture;
 			uniform float uAlpha;
-			uniform vec2 uOffset;
 			uniform vec2 uMeshSize;
 			uniform vec2 uImgSize;
-			varying vec2 vFrame;
 			varying vec2 vUv;
 			varying float vWave;
 
-			vec3 rgbShift(sampler2D textureImage, vec2 uv, vec2 offset) {
-				${fragmentSnippet}
-				
-				float r = texture2D(textureImage, pos + offset + vWave).r;
-				vec2 gb = texture2D(textureImage, pos + vWave).gb;
-				return vec3(r, gb);
-			}
-
 			void main() {
-				// Match the top 42% ellipse on the HTML picture.
-				vec2 arch = (vFrame - vec2(0.5, 0.58)) / vec2(0.5, 0.42);
-				if (arch.y > 0.0 && dot(arch, arch) > 1.0) discard;
-				vec3 color = rgbShift(uTexture, vUv, uOffset * 0.12);
+				vec2 uv = vUv;
+				${fragmentSnippet}
+				vec3 color = texture2D(uTexture, pos + vWave).rgb;
 				gl_FragColor = vec4(color, uAlpha);
 			}
 		`;

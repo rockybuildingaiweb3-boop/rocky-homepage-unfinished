@@ -197,6 +197,7 @@ export class StudioImageMesh {
     if (this.isDisposed || this.hasFailed || !this.hasLoaded || !this.mesh) return;
 
     if (pose) {
+      this.mesh.visible = pose.opacity > 0;
       this.mesh.position.set(pose.x, 0, 0);
       this.mesh.scale.set(this.cachedWidth * pose.scale, this.cachedHeight * pose.scale, 1);
       this.uniforms.uAlpha.value = pose.opacity;
@@ -205,11 +206,11 @@ export class StudioImageMesh {
     }
     this.checkShader();
 
-    // Warping and distortion effect driven by velocity (calibrated to reference)
+    // Keep displacement inside the print subtle, including on long jumps.
     const factorX = -0.00012;
     const factorY = 0.00003;
-    const clampedOffsetX = Math.max(-0.25, Math.min(0.25, speed * factorX));
-    const clampedOffsetY = Math.max(0, Math.min(0.08, Math.abs(speed * factorY)));
+    const clampedOffsetX = Math.max(-0.06, Math.min(0.06, speed * factorX));
+    const clampedOffsetY = Math.max(0, Math.min(0.02, Math.abs(speed * factorY)));
     this.uniforms.uOffset.value.set(clampedOffsetX, clampedOffsetY);
     this.uniforms.uTime.value = (performance.now() - this.startTimeMs) * 0.0008;
   }

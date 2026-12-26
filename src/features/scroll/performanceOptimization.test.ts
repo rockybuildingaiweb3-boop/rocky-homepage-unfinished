@@ -13,6 +13,7 @@ import {
 } from './heroParallax';
 import {
   computeMeshCenterOffsetX,
+  galleryGlide,
   galleryIndex,
   galleryPose,
   galleryTarget,
@@ -621,13 +622,25 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
 
 
 describe('Studio exhibition', () => {
-  it('centres one painting with two equally lit neighbours even across the seam', () => {
+  it('eases deliberate changes to a stop without overshooting on late frames', () => {
+    assert.equal(galleryGlide(-15), 0);
+    assert.ok(galleryGlide(76) < .05);
+    assert.equal(galleryGlide(380), .5);
+    assert.ok(galleryGlide(684) > .95);
+    assert.equal(galleryGlide(760), 1);
+    assert.equal(galleryGlide(1400), 1);
+  });
+
+  it('centres one print and hides both neighbours at every stop across the seam', () => {
     const count = STUDIO_PROJECTS.length;
     for (const pitch of [252, 365, 430]) {
       for (let step = -count * 2; step <= count * 2; step++) {
         const view = STUDIO_PROJECTS.map((_, i) => galleryPose(i, -step * pitch, pitch, count));
-        assert.equal(view.filter(p => p.opacity > 0).length, 3);
-        assert.equal(view[galleryIndex(step, count)].scale, 1);
+        assert.equal(view.filter(p => p.opacity > 0).length, 1);
+        const centre = view[galleryIndex(step, count)];
+        assert.equal(centre.scale, 1);
+        assert.equal(centre.opacity, 1);
+        assert.equal(Math.abs(centre.x), 0);
         const left = view[galleryIndex(step - 1, count)];
         const right = view[galleryIndex(step + 1, count)];
         assert.equal(left.x, -pitch);
@@ -643,6 +656,8 @@ describe('Studio exhibition', () => {
     const last = galleryPose(4, 175, 350, 5);
     assert.equal(first.focus, .5);
     assert.equal(last.focus, first.focus);
+    assert.equal(first.opacity, last.opacity);
+    assert.ok(first.opacity > .85 && first.opacity < 1);
     assert.equal(first.x, -last.x);
     assert.equal(galleryTarget(4, 0, 350, 5), 350);
     assert.equal(galleryTarget(0, -1400, 350, 5), -1750);
@@ -652,6 +667,7 @@ describe('Studio exhibition', () => {
 
   it('has bilingual captions, design decisions and outcomes for each work', () => {
     for (const project of STUDIO_PROJECTS) {
+      assert.ok(studioStories[project.id].introduction);
       for (const lang of ['en', 'zh-CN'] as const) {
         const copy = studioStories[project.id][lang];
         assert.ok(copy.lead && copy.approach && copy.outcome && copy.caption);

@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
+import { studioStories } from '../../data/studioStories';
 import { LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
 import {
   useDeviceCapabilities,
@@ -8,12 +9,13 @@ import {
 import { StudioRenderer } from './StudioRenderer';
 import { StudioIndex } from './StudioIndex';
 import { StudioArrows } from './StudioArrows';
-import { CelestialDial } from '../ceremony/CelestialDial';
+import { PlateFrame, ProjectTitle } from './StudioPlate';
 import './studio.css';
 import './engraving.css';
 import { StudioItem } from './StudioItem';
 import { StudioDetails } from './StudioDetails';
 import {
+  galleryGlide,
   galleryIndex,
   galleryPose,
   galleryTarget,
@@ -71,6 +73,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     typeof document !== 'undefined' ? document.visibilityState !== 'hidden' : true
   );
   const transitionUntilRef = useRef<number>(0);
+  const glideRef = useRef<{ from: number; start: number } | null>(null);
 
   // Slider motion & animation state
   const sliderState = useRef({
@@ -123,6 +126,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     state.currentPosition *= ratio;
     state.targetPosition *= ratio;
     state.initialPosition *= ratio;
+    if (glideRef.current) glideRef.current.from *= ratio;
     pitchRef.current = pitch;
   }, []);
 
@@ -134,8 +138,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       if (item) {
         item.style.transform = `translate3d(${pose.x}px,0,0) scale(${pose.scale})`;
         item.style.opacity = String(pose.opacity);
-        item.style.pointerEvents = pose.opacity > .45 ? 'auto' : 'none';
-        item.style.setProperty('--focus', String(pose.focus));
+        item.style.pointerEvents = pose.focus >= .5 ? 'auto' : 'none';
         item.style.zIndex = String(Math.round(pose.focus * 10));
       }
       return pose;
@@ -152,7 +155,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const nearest = useCallback((position: number) =>
     galleryIndex(Math.round(-position / pitchRef.current), pageCount), [pageCount]);
 
-  const stopIntro = useCallback(() => {
+  const stopMotion = useCallback(() => {
+    glideRef.current = null;
+    transitionUntilRef.current = 0;
     const intro = introState.current;
     intro.hasStarted = true;
     intro.isIntroPlaying = false;
@@ -160,30 +165,32 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     setIsRevealed(true);
   }, []);
 
-  const goToPage = useCallback((requested: number, instant = false) => {
+  const goToPage = useCallback((requested: number, mode: 'glide' | 'settle' | 'instant' = 'glide') => {
     const next = galleryIndex(requested, pageCount);
-    stopIntro();
+    stopMotion();
     updatePage(next);
     const state = sliderState.current;
     state.targetPosition = galleryTarget(next, state.currentPosition, pitchRef.current, pageCount);
-    if (instant) {
+    if (mode === 'glide' && !isReducedMotion && state.currentPosition !== state.targetPosition) {
+      glideRef.current = { from: state.currentPosition, start: performance.now() };
+    } else if (mode === 'instant' || isReducedMotion) {
       state.currentPosition = state.targetPosition;
       state.speed = 0;
       paint(state.currentPosition);
     }
     wakeLoopRef.current();
-  }, [pageCount, paint, stopIntro, updatePage]);
+  }, [isReducedMotion, pageCount, paint, stopMotion, updatePage]);
 
-  const revealItem = useCallback((index: number) => goToPage(index, true), [goToPage]);
+  const revealItem = useCallback((index: number) => goToPage(index, 'instant'), [goToPage]);
 
-  const openProject = useCallback((index: number) => {
+  const openProject = useCallback((index: number, trigger?: HTMLButtonElement) => {
     if (isDraggingRef.current || !projects[index]) return;
     setBookmark(undefined);
     if (currentActiveRef.current < 0) {
       originRef.current = index;
       revealItem(index);
       // Safari does not always focus a clicked button before showModal().
-      itemRefs.current[index]?.querySelector('button')?.focus({ preventScroll: true });
+      (trigger ?? itemRefs.current[index]?.querySelector('button'))?.focus({ preventScroll: true });
     }
     setCurrentActive(index);
   }, [projects, revealItem]);
@@ -226,7 +233,12 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const handleDragStart = useCallback((clientX: number) => {
     if (currentActiveRef.current >= 0 || !listRef.current) return;
 
-    stopIntro();
+    if (glideRef.current) {
+      const visible = sliderState.current.currentPosition;
+      sliderState.current.targetPosition = visible;
+      updatePage(nearest(visible));
+    }
+    stopMotion();
     if (dragEndTimerRef.current !== null) clearTimeout(dragEndTimerRef.current);
     sliderState.current.dragStartPage = pageRef.current;
     sliderState.current.isInteracting = true;
@@ -237,7 +249,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     setIsHolding(true);
     isDraggingRef.current = false;
     wakeLoopRef.current();
-  }, [stopIntro]);
+  }, [nearest, stopMotion, updatePage]);
 
   const handleDragMove = useCallback((clientX: number) => {
     if (!sliderState.current.isInteracting || currentActiveRef.current >= 0) return;
@@ -262,7 +274,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     const distance = state.initialMouseX - state.currentMouseX;
     const settled = nearest(state.targetPosition);
     const flick = settled === state.dragStartPage && Math.abs(distance) > 48;
-    if (isDraggingRef.current) goToPage(flick ? settled + Math.sign(distance) : settled);
+    if (isDraggingRef.current || state.targetPosition % pitchRef.current !== 0) {
+      goToPage(flick ? settled + Math.sign(distance) : settled, 'settle');
+    }
     if (dragEndTimerRef.current !== null) {
       clearTimeout(dragEndTimerRef.current);
     }
@@ -372,7 +386,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     let isCancelled = false;
     let previousFrameMs = 0;
 
-    if (isReducedMotion) stopIntro();
+    if (isReducedMotion) stopMotion();
 
     const stopLoop = () => {
       if (sliderState.current.rafId !== 0) {
@@ -418,6 +432,13 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
           state.targetPosition = 0;
           state.speed = 0;
         }
+      } else if (glideRef.current) {
+        // Buttons ease in and out. Dragging interrupts at the visible position.
+        const { from, start } = glideRef.current;
+        const progress = galleryGlide(nowMs - start);
+        state.currentPosition = from + (state.targetPosition - from) * progress;
+        state.speed = (from - state.targetPosition) * 4 * progress * (1 - progress);
+        if (progress === 1) glideRef.current = null;
       } else if (listEl) {
         state.currentPosition = advanceStudioTrack(
           state.currentPosition,
@@ -484,7 +505,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
             introState.current.isIntroPlaying = true;
             introState.current.startTime = performance.now();
 
-            const initialOffset = Math.min(window.innerWidth * 0.15, 176);
+            const initialOffset = pitchRef.current * .08;
             introState.current.initialOffset = initialOffset;
             sliderState.current.currentPosition = initialOffset;
             sliderState.current.targetPosition = 0;
@@ -584,13 +605,14 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         e.preventDefault();
       }
 
-      stopIntro();
+      if (glideRef.current) sliderState.current.targetPosition = sliderState.current.currentPosition;
+      stopMotion();
       sliderState.current.targetPosition -= intent.delta * 1.25;
       updatePage(nearest(sliderState.current.targetPosition));
       wakeLoop();
       window.clearTimeout(wheelTimer);
       wheelTimer = window.setTimeout(() => {
-        if (!sliderState.current.isInteracting) goToPage(pageRef.current);
+        if (!sliderState.current.isInteracting) goToPage(pageRef.current, 'settle');
       }, 160);
     };
 
@@ -621,88 +643,98 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         rendererRef.current = null;
       }
     };
-  }, [goToPage, isReducedMotion, nearest, paint, stopIntro, updatePage, updateTrackBoundsCache]);
+  }, [goToPage, isReducedMotion, nearest, paint, stopMotion, updatePage, updateTrackBoundsCache]);
 
-  if (!projects.length) return null;
   const featured = projects[page];
+  if (!featured) return null;
   const digits = (value: number) => String(value).padStart(2, '0');
 
   return (
-    <section id="studio" ref={sectionRef} aria-label="Studio Showcase" data-work={featured?.id}
+    <section id="studio" ref={sectionRef} aria-label="Studio Showcase" data-work={featured.id}
       data-revealed={isRevealed || isReducedMotion} onKeyDown={handleKeyDown}>
       <div className="gallery-room" aria-hidden="true">
-        <div className="gallery-portico" />
-        <div className="gallery-light" key={featured?.id} />
+        <div className="gallery-light" key={featured.id} />
       </div>
-      <div className="studio-orrery" aria-hidden="true">
-        <CelestialDial />
-        <i className="studio-needle" style={{ transform: `rotate(${(page / Math.max(1, pageCount - 1) - .5) * 82}deg)` }} />
-      </div>
-      <header className="studio-head">
-        <p className="studio-kicker"><span />Studio<span /></p>
-        <h2>The <em>Gallery</em></h2>
-        <p className="studio-introduction">From a page of writing to a voice made visible.</p>
-      </header>
       <div className="studio-stage">
-        <StudioArrows subject="group" previous={() => goToPage(page - 1)} next={() => goToPage(page + 1)}
-          atStart={pageCount < 2} atEnd={pageCount < 2} />
-        <div
-          ref={containerRef}
-          role="region"
-          aria-label="Selected works"
-          aria-roledescription="carousel"
-          aria-describedby="studio-hint"
-          tabIndex={0}
-          onMouseDown={(event) => { if (event.button === 0) handleDragStart(event.clientX); }}
-          onMouseMove={(event) => handleDragMove(event.clientX)}
-          onMouseUp={handleDragEnd}
-          onMouseLeave={handleDragEnd}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
-          className="studio-window"
-          data-cursor="drag"
-          data-dragging={isHolding}
-        >
-          <ul ref={listRef} className="studio-track">
-            {projects.map((item, index) => (
-              <StudioItem
-                key={item.id}
-                ref={(el) => { itemRefs.current[index] = el; }}
-                imageRef={(el) => { imageRefs.current[index] = el; }}
-                project={item}
-                featured={page === index}
-                eager={index < 2 || isRevealed}
-                trackLight={!isReducedMotion && !hasCoarsePointer && !isHolding && currentActive < 0}
-                index={index}
-                onFocusItem={revealItem}
-                onToggleActive={openProject}
-              />
-            ))}
-          </ul>
+        <header className="studio-head">
+          <h2 className="studio-kicker">Studio <span /> <em>Selected works</em></h2>
+          <StudioIndex projects={projects} onSelect={openProject} />
+        </header>
+        <div className="work-caption">
+          <div key={featured.id} className="work-text">
+            <h3 className="work-title"><ProjectTitle text={featured.title} /></h3>
+            <p className="studio-introduction">
+              {studioStories[featured.id]?.introduction ?? featured.details.description}
+            </p>
+          </div>
+          <button type="button" className="work-inspect" aria-haspopup="dialog"
+            onClick={event => openProject(page, event.currentTarget)}>
+            {featured.readings ? 'Read the journal' : 'View project'}
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="M1 15 14 2M3 2h11v11" />
+            </svg>
+          </button>
         </div>
-      </div>
-      <div className="studio-foot">
-        <div className="studio-range">
-          <span role="status" aria-atomic="true" className="studio-counter">
-            {digits(page + 1)} <span>/ {digits(projects.length)}</span>
-            <span className="sr-only"> {featured?.title}</span>
+        <div className="studio-mount">
+          <PlateFrame />
+          <div
+            ref={containerRef}
+            role="region"
+            aria-label="Selected works"
+            aria-roledescription="carousel"
+            aria-describedby="studio-hint"
+            tabIndex={0}
+            onMouseDown={(event) => { if (event.button === 0) handleDragStart(event.clientX); }}
+            onMouseMove={(event) => handleDragMove(event.clientX)}
+            onMouseUp={handleDragEnd}
+            onMouseLeave={handleDragEnd}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchEnd}
+            className="studio-window"
+            data-dragging={isHolding}
+          >
+            <ul ref={listRef} className="studio-track">
+              {projects.map((item, index) => (
+                <StudioItem
+                  key={item.id}
+                  ref={(el) => { itemRefs.current[index] = el; }}
+                  imageRef={(el) => { imageRefs.current[index] = el; }}
+                  project={item}
+                  featured={page === index}
+                  eager={index < 2 || isRevealed}
+                  trackLight={!isReducedMotion && !hasCoarsePointer && !isHolding && currentActive < 0}
+                  index={index}
+                  onFocusItem={revealItem}
+                  onToggleActive={openProject}
+                />
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="studio-foot">
+          <StudioArrows subject="group" previous={() => goToPage(page - 1)} next={() => goToPage(page + 1)}
+            atStart={pageCount < 2} atEnd={pageCount < 2} />
+          <span role="status" aria-atomic="true" className="sr-only">
+            {featured.title}, {page + 1} of {pageCount}
           </span>
-          <p id="studio-hint">
-            <span>Drag or use arrow keys</span>
-            <span>Swipe to explore</span>
-          </p>
+          <p id="studio-hint" className="sr-only">Swipe, drag or use the arrow keys to change works. Enter opens the project.</p>
+          <div className="studio-scale" role="group" aria-label="Spotlight a work">
+            <span aria-hidden="true">{digits(page + 1)}</span>
+            {projects.map((project, index) => (
+              <button key={project.id} type="button" aria-label={`Show ${project.title}`}
+                aria-current={index === page ? 'true' : undefined} onClick={() => goToPage(index)}>
+                <span aria-hidden="true" />
+              </button>
+            ))}
+            <span aria-hidden="true">{digits(pageCount)}</span>
+          </div>
         </div>
-        <div className="studio-scale" role="group" aria-label="Spotlight a work">
-          {Array.from({ length: pageCount }, (_, index) => (
-            <button key={index} type="button" aria-label={`Show ${projects[index]?.title}`}
-              aria-current={index === page ? 'true' : undefined} onClick={() => goToPage(index)}>
-              <span aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-        <StudioIndex projects={projects} onSelect={openProject} />
+        <p className="work-label" key={featured.id}>
+          {featured.details.summary || featured.category}
+          {featured.year && <time>{featured.year}</time>}
+        </p>
       </div>
       {projects[currentActive] && (
         <StudioDetails project={projects[currentActive]} index={currentActive} count={projects.length}

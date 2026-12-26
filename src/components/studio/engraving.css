@@ -10,45 +10,20 @@
   z-index: 2;
   color: #ffe7b4;
   filter: drop-shadow(0 2px 5px #0a0016aa);
-  transition: scale .95s var(--ease), color .45s;
 }
-.work-edition .work-engraving { top: 24px; }
 .engraving-glass { fill: #0d1425; }
 .engraving-vernier { opacity: .9; transition: transform 1.25s var(--ease); }
-@media (hover:hover) and (pointer:fine) {
-  .studio-window[data-dragging=false] .work-cover:hover .work-engraving {
-    color: #fff5d6;
-    scale: 1.1;
-  }
-  .work-cover:is(:focus-visible,:hover) .engraving-vernier { transform: rotate(53deg); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  #studio[data-revealed=true] .work-cover .work-engraving { animation: print-appear 1.15s .25s var(--ease) backwards; }
-  #studio[data-paused=true] .work-engraving { animation-play-state: paused; }
-}
-@keyframes print-appear { from { opacity: 0; transform: translateY(12px); } }
-
-/* A stationary highlight for keyboard focus, a travelling one with a mouse. */
 .engraving-bearing {
-  opacity: var(--glint,0);
+  opacity: .65;
   color: #fff9dd;
   filter: drop-shadow(0 0 5px #ffbf4c);
-  transform: rotate(var(--bearing,-38deg));
+  transform: rotate(-38deg);
   transition: opacity .42s;
 }
-.work-cover:focus-visible, .project-dialog[open] .project-art {
+.project-dialog[open] .project-art {
   --turn-print: print-turn;
   --draw-print: print-write;
   --pulse-print: print-pulse;
-  --glint: 1;
-}
-@media (hover:hover) and (pointer:fine) {
-  .studio-window[data-dragging=false] .work-cover:hover {
-    --turn-print: print-turn;
-    --draw-print: print-write;
-    --pulse-print: print-pulse;
-    --glint: 1;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .print-orbit { --turn: 60deg; }
@@ -83,17 +58,13 @@
   width: 100%;
   height: 100%;
   color: #ffefc6;
+  opacity: .55;
   filter: drop-shadow(0 0 3px #ffb154);
   pointer-events: none;
 }
-.work-cover .plate-light {
-  height: calc(100% - var(--mat));
-  z-index: 1;
-  transition: transform 1.25s var(--ease);
-}
 .plate-light path { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  #studio[data-revealed=true] .work[data-featured=true], .project-art {
+  .project-art {
     --trace: trace-paint;
     --star: plate-flash;
   }

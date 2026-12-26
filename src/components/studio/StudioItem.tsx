@@ -1,6 +1,5 @@
 import { forwardRef, memo, useRef, type PointerEvent } from 'react';
-import { PlateFrame, ProjectTitle, StudioPlate } from './StudioPlate';
-import { ProjectEngraving } from './ProjectEngraving';
+import { StudioPlate } from './StudioPlate';
 import type { StudioProject } from '../../types';
 
 interface StudioItemProps {
@@ -14,14 +13,14 @@ interface StudioItemProps {
   imageRef: (el: HTMLImageElement | null) => void;
 }
 
-// Measure once on entry. The painting and every engraving ignore pointer
+// Measure once on entry. The painting and glass ignore pointer
 // events, so offsets stay relative to the moving cover even during a slide.
 function useCoverLight(enabled: boolean) {
-  const origin = useRef<{ width: number; height: number; centerY: number } | null>(null);
+  const origin = useRef<{ width: number; height: number } | null>(null);
 
   function clear({ currentTarget }: PointerEvent<HTMLButtonElement>) {
     origin.current = null;
-    for (const name of ['--light-x', '--light-y', '--bearing']) {
+    for (const name of ['--light-x', '--light-y']) {
       currentTarget.style.removeProperty(name);
     }
   }
@@ -30,15 +29,11 @@ function useCoverLight(enabled: boolean) {
     if (event.buttons || event.pointerType === 'touch') return;
     const { currentTarget: cover, nativeEvent: { offsetX: x, offsetY: y } } = event;
     if (!origin.current) {
-      const bounds = cover.getBoundingClientRect();
-      const dial = cover.querySelector('.work-engraving')?.getBoundingClientRect() ?? bounds;
-      origin.current = { width: bounds.width, height: bounds.height, centerY: dial.top - bounds.top + dial.height / 2 };
+      origin.current = { width: cover.offsetWidth, height: cover.offsetHeight };
     }
-    const { width, height, centerY } = origin.current;
-    const angle = Math.atan2(y - centerY, x - width / 2);
+    const { width, height } = origin.current;
     cover.style.setProperty('--light-x', `${(100 * x / width).toFixed(2)}%`);
     cover.style.setProperty('--light-y', `${(100 * y / height).toFixed(2)}%`);
-    cover.style.setProperty('--bearing', `${angle.toFixed(3)}rad`);
   }
 
   return {
@@ -57,7 +52,6 @@ export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
         type="button"
         className="work-cover"
         {...useCoverLight(trackLight)}
-        data-cursor="view"
         aria-haspopup="dialog"
         aria-label={`View ${project.title}`}
         onClick={() => onToggleActive(index)}
@@ -65,24 +59,8 @@ export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
           if (event.target.matches(':focus-visible')) onFocusItem(index);
         }}
       >
-        <StudioPlate project={project} light eager={eager} imageRef={imageRef} />
+        <StudioPlate project={project} eager={eager} imageRef={imageRef} />
         <span className="work-glass" aria-hidden="true" />
-        <PlateFrame />
-        <span className="work-caption">
-          <span className="work-edition">
-            <span>№ {String(index + 1).padStart(2, '0')}</span>
-            <ProjectEngraving id={project.id} />
-            <span>{project.year}</span>
-          </span>
-          <span className="work-title"><ProjectTitle text={project.title} /></span>
-          <span className="work-label">{project.details.summary || project.category}</span>
-          <span className="work-inspect" aria-hidden="true">
-            {project.readings ? `Read ${project.readings.en.length} essays` : 'View project'}
-            <svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor">
-              <path d="M1 17 17 1M3 1h14v14" />
-            </svg>
-          </span>
-        </span>
       </button>
     </li>
   )
