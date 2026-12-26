@@ -23,7 +23,7 @@ export interface TechLogoProps {
 /**
  * Optical Mass Normalization Multipliers (Living Orbit 2.1)
  *
- * Calibrates perceived visual weight across all 88 technology marks so a 48px React
+ * Calibrates perceived visual weight across the technology marks so a 48px React
  * orbital atom, a 48px dense TypeScript square, and a 48px thin Three.js wireframe
  * feel optically balanced without placing icons inside generic circles:
  * - Dense solid square/shield marks (TypeScript, JS, HTML5, Unstructured) are tempered (< 1.0).
@@ -244,6 +244,16 @@ export const TechLogo: React.FC<TechLogoProps> = memo(({
           decoding="async"
           draggable={false}
         />
+      </span>
+    );
+  }
+
+  if (resolved.kind === 'concept') {
+    const Symbol = resolved.glyph;
+    return (
+      <span style={{ ...containerStyle, color: color || resolved.brandColor }} data-visual-mode="glyph"
+        className={`inline-flex shrink-0 pointer-events-none ${className}`} aria-hidden="true">
+        <Symbol size="100%" strokeWidth={1.45} />
       </span>
     );
   }

@@ -1,23 +1,16 @@
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 
 const shortNames: Record<string, string> = {
-  frontend: 'Frontend',
-  graphics: 'Spatial & 3D',
-  backend: 'Backend',
-  data: 'Data & Infra',
-  web3: 'Web3',
-  models: 'AI Models',
-  agents: 'AI Agents',
-  rag: 'RAG & Vector',
+  frontend: 'Frontend', graphics: 'Spatial & 3D', backend: 'Backend', data: 'Data & Infra', web3: 'Web3',
 };
 
 export const disciplines = SKILL_CATEGORIES.map(category => ({
   ...category,
-  label: shortNames[category.id] ?? category.title,
+  label: category.label ?? shortNames[category.id] ?? category.title,
 }));
 
-// Keep display names intact, but allow searches like "next js" and "erc4337".
-const normalize = (term: string) => term.toLowerCase().replace(/[^a-z0-9]/g, '');
+// Keep punctuation in display names, but treat CJK letters as searchable text.
+const normalize = (term: string) => term.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 const entries = disciplines.map(category => ({
   category,
@@ -25,14 +18,17 @@ const entries = disciplines.map(category => ({
     .sort((a, b) => a.name.localeCompare(b.name, 'en')),
 }));
 
-export function searchSkills(query: string) {
+export type Collection = 'all' | 'ai' | 'engineering';
+
+export function searchSkills(query: string, collection: Collection = 'all') {
   const key = normalize(query);
-  if (!query.trim()) return entries;
-  if (!key) return [];
-  return entries.map(({ category, skills }) => ({
+  if (query.trim() && !key) return [];
+  return entries.filter(({ category }) => collection === 'all' ||
+    (collection === 'ai') === Boolean(category.zh)).map(({ category, skills }) => ({
     category,
-    skills: [category.title, category.label].some(label => normalize(label).includes(key))
+    skills: !key || [category.title, category.label, category.zh].some(label => label && normalize(label).includes(key))
       ? skills
-      : skills.filter(skill => [skill.name, skill.id].some(term => normalize(term).includes(key))),
+      : skills.filter(skill => [skill.name, skill.id, skill.note?.label, skill.note?.aliases]
+        .some(term => term && normalize(term).includes(key))),
   })).filter(group => group.skills.length > 0);
 }

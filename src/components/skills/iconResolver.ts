@@ -1,6 +1,24 @@
+import type { IconType as Glyph } from 'react-icons';
+import { siPython, siNumpy, siPandas, siJupyter, siScipy, siScikitlearn, siPytorch, siTensorflow, siKeras, siPolars, siOpencv, siOnnx, siMlflow } from 'simple-icons';
+import {
+  LuSplit, LuDroplets, LuSlidersHorizontal, LuTrendingDown, LuWaypoints, LuChartSpline,
+  LuScale, LuChartNoAxesCombined, LuRepeat2, LuChartPie, LuNetwork, LuTextCursorInput,
+  LuChartScatter, LuScanEye, LuGitFork, LuPanelTopClose, LuListOrdered, LuLayers,
+  LuGitMerge, LuAlignCenterVertical, LuChartColumnIncreasing, LuImages, LuMessageSquareText, LuGalleryHorizontalEnd,
+  LuPanelsTopLeft, LuThermometer, LuChartArea, LuBraces, LuWrench, LuAudioLines,
+  LuFoldVertical, LuNotebookTabs, LuHand, LuBookOpenText, LuScissors, LuDraftingCompass,
+  LuOrbit, LuShare2, LuTextSearch, LuCombine, LuArrowDownWideNarrow, LuListRestart,
+  LuQuote, LuCirclePause, LuLibrary, LuGraduationCap, LuLayers2, LuLayers3,
+  LuThumbsUp, LuGauge, LuSettings2, LuGrid2X2X, LuTimerOff, LuHistory,
+  LuBlend, LuClipboardCheck, LuBookMarked, LuCrosshair, LuRadar, LuEqualApproximately,
+  LuListChecks, LuListTree, LuColumns2, LuGavel, LuChartCandlestick, LuRoute,
+  LuBinary, LuRows3, LuMemoryStick, LuCopyCheck, LuTimer, LuActivity,
+  LuChartLine, LuSignpost, LuFastForward,
+} from 'react-icons/lu';
+import { AI_TOPICS } from '../../data/aiAtlas';
 /**
  * AUTHORITATIVE MULTI-SOURCE TECHNOLOGY ICON REGISTRY
- * Deterministic multi-source icon resolution for all 88 skills.
+ * Deterministic multi-source icon resolution for the atlas.
  * 
  * Classifications:
  * - official-brand: Official company / product brand mark
@@ -34,6 +52,7 @@ import {
 import type { SimpleIcon } from 'simple-icons';
 
 export type IconSourceType =
+  | 'lucide'
   | 'tech-stack-icons'
   | 'svgl'
   | 'simple-icons'
@@ -70,6 +89,7 @@ export interface SkillIconMetadata {
   notes?: string;
   url?: string;
   simpleIcon?: SimpleIcon;
+  glyph?: Glyph;
 }
 
 export interface SkillRegistryEntry {
@@ -83,6 +103,9 @@ export type IconDefinition = SkillRegistryEntry;
 export type IconType = 'brand' | 'generic' | 'missing';
 
 export type ResolvedSkillIcon =
+  | (SkillIconMetadata & {
+      id: string; name: string; title: string; source: 'lucide'; kind: 'concept'; glyph: Glyph;
+    })
   | {
       id: string;
       name: string;
@@ -167,7 +190,119 @@ export type ResolvedSkillIcon =
       title: string;
     };
 
+// Only actual tools receive brands. Concept symbols use Lucide line drawings.
+const scientificMarks: Record<string, SimpleIcon> = {
+  python: siPython,
+  numpy: siNumpy,
+  pandas: siPandas,
+  jupyter: siJupyter,
+  scipy: siScipy,
+  sklearn: siScikitlearn,
+  pytorch: siPytorch,
+  tensorflow: siTensorflow,
+  keras: siKeras,
+  polars: siPolars,
+  opencv: siOpencv,
+  onnx: siOnnx,
+  mlflow: siMlflow,
+};
+const conceptGlyphs: Record<string, Glyph> = {
+  split: LuSplit,
+  leakage: LuDroplets,
+  features: LuSlidersHorizontal,
+  gradients: LuTrendingDown,
+  backprop: LuWaypoints,
+  loss: LuChartSpline,
+  regularize: LuScale,
+  overfit: LuChartNoAxesCombined,
+  crossval: LuRepeat2,
+  classbalance: LuChartPie,
+  trees: LuNetwork,
+  tokens: LuTextCursorInput,
+  embeddings: LuChartScatter,
+  attention: LuScanEye,
+  heads: LuGitFork,
+  causal: LuPanelTopClose,
+  position: LuListOrdered,
+  transformer: LuLayers,
+  residual: LuGitMerge,
+  norm: LuAlignCenterVertical,
+  softmax: LuChartColumnIncreasing,
+  multimodal: LuImages,
+  prompt: LuMessageSquareText,
+  fewshot: LuGalleryHorizontalEnd,
+  context: LuPanelsTopLeft,
+  sampling: LuThermometer,
+  topp: LuChartArea,
+  structured: LuBraces,
+  tools: LuWrench,
+  streaming: LuAudioLines,
+  compress: LuFoldVertical,
+  memory: LuNotebookTabs,
+  approve: LuHand,
+  ragflow: LuBookOpenText,
+  chunking: LuScissors,
+  cosine: LuDraftingCompass,
+  dense: LuOrbit,
+  hnsw: LuShare2,
+  bm25: LuTextSearch,
+  hybrid: LuCombine,
+  fusion: LuArrowDownWideNarrow,
+  rerank: LuListRestart,
+  grounded: LuQuote,
+  abstain: LuCirclePause,
+  pretrain: LuLibrary,
+  sft: LuGraduationCap,
+  lora: LuLayers2,
+  qlora: LuLayers3,
+  dpo: LuThumbsUp,
+  lr: LuGauge,
+  adam: LuSettings2,
+  dropout: LuGrid2X2X,
+  earlystop: LuTimerOff,
+  checkpoint: LuHistory,
+  mixed: LuBlend,
+  evalset: LuClipboardCheck,
+  golden: LuBookMarked,
+  precision: LuCrosshair,
+  recall: LuRadar,
+  f1: LuEqualApproximately,
+  recallk: LuListChecks,
+  mrr: LuListTree,
+  preference: LuColumns2,
+  judge: LuGavel,
+  confidence: LuChartCandlestick,
+  trace: LuRoute,
+  quantize: LuBinary,
+  batching: LuRows3,
+  kv: LuMemoryStick,
+  prefixcache: LuCopyCheck,
+  ttft: LuTimer,
+  throughput: LuActivity,
+  latency: LuChartLine,
+  routing: LuSignpost,
+  speculation: LuFastForward,
+};
+
+const atlasRegistry: Record<string, SkillRegistryEntry> = {};
+for (const { id, name, brandColor } of AI_TOPICS) {
+  const simpleIcon = scientificMarks[id];
+  const glyph = conceptGlyphs[id];
+  if (!simpleIcon && !glyph) continue;
+  const icon: SkillIconMetadata = simpleIcon ? {
+    type: 'framework', visualMode: 'logo', source: 'simple-icons', key: simpleIcon.slug,
+    sourceAssetId: 'simple-icons:' + simpleIcon.slug, simpleIcon, fallbackLevel: 3,
+    scale: .94, brightness: 1.1, classification: 'technology-framework', status: 'verified',
+  } : {
+    type: 'tool', visualMode: 'glyph', source: 'lucide', key: id, sourceAssetId: 'lucide:' + id,
+    glyph, fallbackLevel: 4, scale: .88, brightness: 1, brandColor,
+    classification: 'generic-ecosystem', status: 'generic-representation',
+  };
+  atlasRegistry[id] = { id, name, icon };
+}
+
 export const ICON_REGISTRY: Record<string, SkillRegistryEntry> = {
+  ...atlasRegistry,
   'typescript': {
     id: 'typescript',
     name: 'TypeScript',
@@ -1754,7 +1889,9 @@ export function resolveSkillIcon(skillId: string, name?: string): ResolvedSkillI
   } else {
     const { icon } = def;
 
-    if (icon.source === 'tech-stack-icons') {
+    if (icon.source === 'lucide' && icon.glyph) {
+      result = { ...icon, id: def.id, kind: 'concept', source: 'lucide', glyph: icon.glyph, name: displayName, title: displayName };
+    } else if (icon.source === 'tech-stack-icons') {
       result = {
         id: def.id,
         name: displayName,

@@ -90,6 +90,8 @@ export const SkillsAtmosphere: React.FC<SkillsAtmosphereProps> = memo(({
           <video ref={videoRef} className="orbit-film" preload="metadata" playsInline loop muted
             src="/videos/skills-bg.webm" onError={() => setFilmFailed(true)} />
         )}
+        <img className="atlas-globe" src="/assets/imgs/atlas-globe.webp" alt="" loading="lazy"
+          width="800" height="800" decoding="async" />
         <div className="orbit-instrument"><CelestialDial /></div>
       </div>
     </div>

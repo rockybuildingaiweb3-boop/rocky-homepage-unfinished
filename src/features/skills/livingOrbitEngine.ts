@@ -1,13 +1,13 @@
 /**
  * LIVING ORBIT 2.2 — Advanced Kinetic Sculpture Spatial & Arc-Length Trajectory Engine
  *
- * Art-directed 2.5D/3D spatial engine for the 88 validated technologies:
+ * Art-directed 2.5D/3D spatial engine for the 176 validated technologies:
  *
  * 1. TWO-LEVEL FEATURED TECHNOLOGY ANCHOR HIERARCHY (8 Verified Marks):
  *    - Primary Featured Anchors (4 Flagship Marks, 76–90px):
- *      `openai` (88px), `typescript` (84px), `react` (82px), `threedotjs` (80px)
+ *      `openai` (88px), `python` (84px), `pytorch` (82px), `huggingface` (80px)
  *    - Secondary Featured Anchors (4 Supporting Marks, 56–68px):
- *      `langgraph` (66px), `postgresql` (64px), `fastapi` (60px), `solidity` (58px)
+ *      `langgraph` (66px), `embeddings` (64px), `mcp` (60px), `attention` (58px)
  *    - Independent presentation configuration (does not mutate canonical Core/Professional/Ecosystem tiers).
  *
  * 2. THREE DISTINCT TRAJECTORY SYSTEMS WITH ARC-LENGTH PARAMETERIZATION:
@@ -102,8 +102,8 @@ export interface OrbitTrajectoryConfig {
 
 /**
  * Two-Level Featured Technology Anchor Configuration (8 Verified IDs):
- * - 4 Primary Featured Anchors (`primary`): 76–90px (`openai`, `typescript`, `react`, `threedotjs`)
- * - 4 Secondary Featured Anchors (`secondary`): 56–68px (`langgraph`, `postgresql`, `fastapi`, `solidity`)
+ * - 4 Primary Featured Anchors (`primary`): 76–90px (`openai`, `python`, `pytorch`, `huggingface`)
+ * - 4 Secondary Featured Anchors (`secondary`): 56–68px (`langgraph`, `embeddings`, `mcp`, `attention`)
  */
 export interface FeaturedAnchorSpec {
   id: string;
@@ -136,7 +136,7 @@ export const FEATURED_ANCHOR_SPECS: readonly FeaturedAnchorSpec[] = [
     breathFreq: 0.72,
   },
   {
-    id: 'typescript',
+    id: 'python',
     anchorTier: 'primary',
     x: 20.5,
     y: 27.5,
@@ -148,7 +148,7 @@ export const FEATURED_ANCHOR_SPECS: readonly FeaturedAnchorSpec[] = [
     breathFreq: 0.68,
   },
   {
-    id: 'react',
+    id: 'pytorch',
     anchorTier: 'primary',
     x: 36.5,
     y: 14.0,
@@ -160,7 +160,7 @@ export const FEATURED_ANCHOR_SPECS: readonly FeaturedAnchorSpec[] = [
     breathFreq: 0.62,
   },
   {
-    id: 'threedotjs',
+    id: 'huggingface',
     anchorTier: 'primary',
     x: 24.5,
     y: 66.0,
@@ -185,7 +185,7 @@ export const FEATURED_ANCHOR_SPECS: readonly FeaturedAnchorSpec[] = [
     breathFreq: 0.58,
   },
   {
-    id: 'postgresql',
+    id: 'embeddings',
     anchorTier: 'secondary',
     x: 45.5,
     y: 82.0,
@@ -197,7 +197,7 @@ export const FEATURED_ANCHOR_SPECS: readonly FeaturedAnchorSpec[] = [
     breathFreq: 0.55,
   },
   {
-    id: 'fastapi',
+    id: 'mcp',
     anchorTier: 'secondary',
     x: 10.5,
     y: 51.0,
@@ -209,7 +209,7 @@ export const FEATURED_ANCHOR_SPECS: readonly FeaturedAnchorSpec[] = [
     breathFreq: 0.61,
   },
   {
-    id: 'solidity',
+    id: 'attention',
     anchorTier: 'secondary',
     x: 71.5,
     y: 74.0,
@@ -224,9 +224,9 @@ export const FEATURED_ANCHOR_SPECS: readonly FeaturedAnchorSpec[] = [
 
 /**
  * Three Distinct Spatial Trajectory Systems (Living Orbit 2.2):
- * - Orbit A: Inner Celestial Flow (8 visible / 24 total -> apertureFraction = 0.3333, pass = 28s)
- * - Orbit B: Kinetic Sweep (10 visible / 30 total -> apertureFraction = 0.3333, pass = 33s)
- * - Orbit C: Deep Horizon (8 visible / 26 total -> apertureFraction = 0.3077, pass = 42s)
+ * - Orbit A: 38 entries, 8 visible for about 28 seconds.
+ * - Orbit B: 44 entries, 10 visible for about 33 seconds.
+ * - Orbit C: 31 entries, 8 visible for about 42 seconds.
  * Total moving visible on desktop = 26 (+ 8 Featured Anchors = 34 visible objects).
  */
 export const SPATIAL_SPLINES: readonly OrbitTrajectoryConfig[] = [
@@ -252,7 +252,7 @@ export const SPATIAL_SPLINES: readonly OrbitTrajectoryConfig[] = [
     },
     direction: 1,
     targetPassDurationSec: 28,
-    speed: parseFloat(((8 / 24) / 28).toFixed(6)), // ~0.011905 cycle/s -> 28s visible pass
+    speed: parseFloat(((8 / 38) / 28).toFixed(6)), // 28s visible pass
     visibleCapacity: 8,
     depthRange: [0.86, 1.06],
     uPeak: 0.46,
@@ -270,7 +270,7 @@ export const SPATIAL_SPLINES: readonly OrbitTrajectoryConfig[] = [
     p3: { x: 95.5, y: 16.5 },
     direction: -1,
     targetPassDurationSec: 33,
-    speed: parseFloat(((10 / 30) / 33).toFixed(6)), // ~0.010101 cycle/s -> 33s visible pass
+    speed: parseFloat(((10 / 44) / 33).toFixed(6)), // 33s visible pass
     visibleCapacity: 10,
     depthRange: [0.74, 0.99],
     uPeak: 0.54,
@@ -288,7 +288,7 @@ export const SPATIAL_SPLINES: readonly OrbitTrajectoryConfig[] = [
     p3: { x: 96.0, y: 31.5 },
     direction: 1,
     targetPassDurationSec: 42,
-    speed: parseFloat(((8 / 26) / 42).toFixed(6)), // ~0.007326 cycle/s -> 42s visible pass
+    speed: parseFloat(((8 / 31) / 42).toFixed(6)), // 42s visible pass
     visibleCapacity: 8,
     depthRange: [0.56, 0.8],
     uPeak: 0.5,
@@ -657,8 +657,8 @@ function computeCategoryFormationMap(): Map<
 }
 
 /**
- * Builds the 88 LivingSkillParticle definitions combining the 8 Featured Technology Anchors
- * (4 Primary + 4 Secondary) and the 80 Trajectory-Traveling Technologies across Orbits A, B, and C.
+ * Builds the 176 LivingSkillParticle definitions combining the 8 Featured Technology Anchors
+ * (4 Primary + 4 Secondary) and the moving AI topics. Engineering tools keep their positions for category and project views.
  */
 export function buildLivingOrbitParticles(): LivingSkillParticle[] {
   const categoryMap = new Map<string, SkillCategory>(
@@ -669,7 +669,7 @@ export function buildLivingOrbitParticles(): LivingSkillParticle[] {
     FEATURED_ANCHOR_SPECS.map((a) => [a.id, a])
   );
 
-  // Remaining 80 skills distributed across Orbit A, Orbit B, and Orbit C
+  // Remaining 168 skills distributed across Orbit A, Orbit B, and Orbit C
   const nonAnchorSkills = SKILLS_DATA.filter((s) => !anchorMap.has(s.id));
   const remainingCore = interleaveByCategory(
     nonAnchorSkills.filter((s) => s.tier === 'core')
@@ -681,12 +681,14 @@ export function buildLivingOrbitParticles(): LivingSkillParticle[] {
     nonAnchorSkills.filter((s) => s.tier === 'ecosystem')
   );
 
-  // Orbit A (Inner Celestial Flow): Remaining Core (13) + 11 prominent Professional = 24 items (8 visible)
-  const orbitASkills = [...remainingCore, ...remainingProf.slice(0, 11)];
-  // Orbit B (Kinetic Sweep): 30 supporting Professional items (10 visible)
-  const orbitBSkills = remainingProf.slice(11, 41);
-  // Orbit C (Deep Horizon): Remaining Professional (4) + Ecosystem (22) = 26 items (8 visible)
-  const orbitCSkills = [...remainingProf.slice(41), ...remainingEco];
+  // Keep a constant number of marks on screen as the catalogue grows.
+  // The bucket sizes also set the phase speeds in SPATIAL_SPLINES.
+  const ranked = [...remainingCore, ...remainingProf, ...remainingEco];
+  const ordered = ranked.filter(s => s.note);
+  const engineering = ranked.filter(s => !s.note);
+  const orbitASkills = ordered.slice(0, 38);
+  const orbitBSkills = ordered.slice(38, 82);
+  const orbitCSkills = ordered.slice(82);
 
   const orbitBuckets: Record<OrbitSystemId, SkillItem[]> = {
     'orbit-inner-celestial': orbitASkills,
@@ -738,7 +740,7 @@ export function buildLivingOrbitParticles(): LivingSkillParticle[] {
     globalIdx++;
   });
 
-  // 2. Add the 80 Trajectory-Traveling Technologies across Orbits A, B, and C
+  // Engineering entries share the stage only for category filters and focus networks.
   SPATIAL_SPLINES.forEach((orbit, splineIndex) => {
     const bucket = orbitBuckets[orbit.id];
     const total = bucket.length;
@@ -751,7 +753,8 @@ export function buildLivingOrbitParticles(): LivingSkillParticle[] {
         ? [-6.4, 5.6, -3.4, 6.8, -4.8, 3.8, -5.8, 5.0]
         : [-4.8, 4.2, -2.8, 5.2, -4.0, 3.2, -4.6, 4.3];
 
-    bucket.forEach((skill, slotIndex) => {
+    const entries = splineIndex === 2 ? [...bucket, ...engineering] : bucket;
+    entries.forEach((skill, slotIndex) => {
       const cat = categoryMap.get(skill.categoryId) || SKILL_CATEGORIES[0];
       const formation = formationMap.get(skill.id) || {
         x: 50,
@@ -872,6 +875,11 @@ export function evaluateSculptureTrajectory(
     };
   }
 
+  if (!particle.skill.note) {
+    return { ...particle.recessedPos, zPx: depthToZPx(.5), scale: .6, depth: .5,
+      opacity: 0, isVisibleInAperture: false };
+  }
+
   // ─── CASE 2: ORBIT A / B / C ARC-LENGTH TRAJECTORY TRAVELER ───
   const orbit = SPATIAL_SPLINES[particle.splineIndex];
 
@@ -923,10 +931,10 @@ export function evaluateSculptureTrajectory(
   let rawX = curvePt.x + curvePt.nx * waveAlongNormal + curvePt.ny * waveTangent;
   let rawY = curvePt.y + curvePt.ny * waveAlongNormal - curvePt.nx * waveTangent;
 
-  // 1. Planetary Core Exclusion Zone (keeps the central purple sphere at (50, 43.5) unobstructed)
+  // 1. Planetary Core Exclusion Zone (keeps the celestial globe at (50, 43.5) unobstructed)
   const cdx = rawX - 50;
   const cdy = rawY - 43.5;
-  const coreRadiusSq = (cdx / 21.5) ** 2 + (cdy / 24.5) ** 2;
+  const coreRadiusSq = (cdx / 21.5) ** 2 + (cdy / 29.2) ** 2;
   if (coreRadiusSq < 1.0 && coreRadiusSq > 0.001) {
     const push = 1.06 / Math.sqrt(coreRadiusSq);
     rawX = 50 + cdx * push;

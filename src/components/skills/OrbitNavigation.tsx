@@ -1,7 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { disciplines } from '../../features/skills/skillIndex';
 
-const filters = [{ id: null, number: '', label: 'All' }, ...disciplines];
+function filtersFor(selected: string | null) {
+  const tools = disciplines.some(item => item.id === selected && !item.zh);
+  return [
+    { id: null, number: '', label: 'All' },
+    ...disciplines.filter(item => Boolean(item.zh) !== tools),
+  ];
+}
 
 interface OrbitNavigationProps {
   selected: string | null;
@@ -10,6 +16,7 @@ interface OrbitNavigationProps {
 }
 
 export function OrbitNavigation({ selected, onSelect, reduced }: OrbitNavigationProps) {
+  const filters = filtersFor(selected);
   const rail = useRef<HTMLElement>(null);
 
   useEffect(() => {

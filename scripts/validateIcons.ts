@@ -1,3 +1,5 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SKILLS_DATA } from '../src/data/skills';
@@ -24,11 +26,11 @@ interface IconAuditResult {
 function runIconAudit(): boolean {
   const errors: string[] = [];
   const results: IconAuditResult[] = [];
-  const expectedCount = 88;
+  const expectedCount = 176;
 
   const validTypes = new Set<SkillType>(['brand', 'framework', 'protocol', 'standard', 'tool']);
   const validVisualModes = new Set<VisualMode>(['logo', 'glyph', 'symbol']);
-  const validSources = new Set<IconSourceType>(['tech-stack-icons', 'svgl', 'simple-icons', 'verified-local']);
+  const validSources = new Set<IconSourceType>(['lucide', 'tech-stack-icons', 'svgl', 'simple-icons', 'verified-local']);
 
   if (SKILLS_DATA.length !== expectedCount) {
     errors.push(`Expected exactly ${expectedCount} skills, but found ${SKILLS_DATA.length}.`);
@@ -40,6 +42,12 @@ function runIconAudit(): boolean {
     let skillError: string | undefined;
 
     // 1. Missing icon check
+    if (resolved.kind === 'concept') {
+      const svg = renderToStaticMarkup(createElement(resolved.glyph));
+      if (!svg.includes('<svg') || !/<(path|circle|rect|line|polygon|polyline)/.test(svg)) {
+        errors.push('Invalid concept illustration for ' + skill.id);
+      }
+    }
     if (resolved.kind === 'missing') {
       skillError = `Icon for "${skill.name}" (${skill.id}) resolved to MISSING state.`;
       errors.push(skillError);
@@ -181,12 +189,12 @@ function runIconAudit(): boolean {
     return false;
   }
 
-  console.log('ALL 88 SKILL ICONS VERIFIED SUCCESSFULLY:');
+  console.log('ALL 176 SKILL ICONS VERIFIED SUCCESSFULLY:');
   console.log('  - 0 missing icons');
   console.log('  - 0 text fallbacks');
   console.log('  - 0 invalid SVGs');
   console.log('  - 0 distorted aspect ratios');
-  console.log('  - Normalized scale and brightness applied to all 88 skills\n');
+  console.log('  - Normalized scale and brightness applied to all 176 skills\n');
   return true;
 }
 

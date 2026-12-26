@@ -10,6 +10,16 @@ import {
 } from '../../components/skills/iconResolver';
 
 export const CANONICAL_SKILL_NAMES: readonly string[] = [
+  // AI tools and concepts
+  "Python", "NumPy", "pandas", "Jupyter", "SciPy", "scikit-learn", "PyTorch", "TensorFlow", "Keras", "Polars", "OpenCV",
+  "Data splitting", "Data leakage", "Feature engineering", "Gradient descent", "Backpropagation", "Loss functions", "Regularization", "Overfitting", "Cross-validation", "Class imbalance", "Decision trees",
+  "Tokenization", "Embeddings", "Self-attention", "Multi-head attention", "Causal masking", "Positional encoding", "Transformer", "Residual connections", "Layer normalization", "Softmax", "Multimodal inputs",
+  "Prompt design", "Few-shot examples", "Context windows", "Temperature", "Top-p sampling", "Structured outputs", "Tool calling", "Token streaming", "Context compression", "Agent memory", "Human approval",
+  "RAG", "Chunking", "Cosine similarity", "Dense retrieval", "HNSW", "BM25", "Hybrid search", "Rank fusion", "Reranking", "Grounded answers", "Abstention",
+  "Pretraining", "Supervised fine-tuning", "LoRA", "QLoRA", "DPO", "Learning rate", "AdamW", "Dropout", "Early stopping", "Gradient checkpointing", "Mixed precision",
+  "Evaluation sets", "Regression tests", "Precision", "Recall", "F1 score", "Recall@k", "MRR", "Pairwise review", "Model graders", "Bootstrap intervals", "Tracing",
+  "ONNX", "MLflow", "Quantization", "Continuous batching", "KV cache", "Prefix caching", "Time to first token", "Throughput", "Tail latency", "Model routing", "Speculative decoding",
+
   // ROW 1 — CORE FRONTEND & INTERACTION
   'TypeScript',
   'JavaScript',
@@ -204,7 +214,7 @@ export interface ValidationReport {
 
 /**
  * Formats validation output to strictly match the canonical report schema,
- * displaying both the high-level dataset metrics and the full 88-skill resolution registry.
+ * displaying both the high-level dataset metrics and the full 176-skill resolution registry.
  */
 export function formatValidationReport(report: ValidationReport): string {
   const perCategoryStatus = report.allCategoriesHaveTargetCount
@@ -229,6 +239,7 @@ export function formatValidationReport(report: ValidationReport): string {
     `  - Source 2 (SVGL):             ${report.sourceCounts['svgl']}`,
     `  - Source 3 (Simple Icons):     ${report.sourceCounts['simple-icons']}`,
     `  - Source 4 (Verified Local):   ${report.sourceCounts['verified-local']}`,
+    `  - Lucide concepts:            ${report.sourceCounts.lucide}`,
     `  - Source 5 (Missing):          ${report.sourceCounts['missing']}`,
     '',
     'Classification Breakdown:',
@@ -263,7 +274,7 @@ export function formatValidationReport(report: ValidationReport): string {
     `${report.duplicateNames}`,
     '',
     '------------------------------------------------------------------------------------------------------',
-    '88 SKILLS RESOLUTION REPORT (Deterministic Multi-Source Registry)',
+    '176 SKILLS RESOLUTION REPORT (Deterministic Multi-Source Registry)',
     '------------------------------------------------------------------------------------------------------',
     '#   | Skill Name             | Source           | Icon Key             | Level   | Status  | Classification',
     '----+------------------------+------------------+----------------------+---------+---------+----------------------',
@@ -293,20 +304,21 @@ export function formatValidationReport(report: ValidationReport): string {
 }
 
 /**
- * Validates the canonical 88-skill dataset and multi-source icon system.
+ * Validates the canonical 176-skill dataset and multi-source icon system.
  * Enforces strict dataset integrity, exact ID coverage, canonical names,
  * deterministic source priority, physical disk asset verification, and explicit typing.
  */
 export function validateSkillsDataset(customAssetChecker?: AssetExistsChecker): ValidationReport {
   const errors: string[] = [];
   const totalSkills = SKILLS_DATA.length;
-  const expectedSkills = 88;
+  const expectedSkills = 176;
   const categoryCount = SKILL_CATEGORIES.length;
-  const expectedCategories = 8;
+  const expectedCategories = 16;
   const perCategoryTarget = 11;
   const countsPerCategory: Record<string, number> = {};
 
   const sourceCounts: Record<IconSourceType, number> = {
+    'lucide': 0,
     'tech-stack-icons': 0,
     svgl: 0,
     'simple-icons': 0,
@@ -522,6 +534,11 @@ export function validateSkillsDataset(customAssetChecker?: AssetExistsChecker): 
           errors.push(`Local SVG asset physically missing on disk for skill "${skill.name}": "${url}".`);
           missingLocalAssets++;
         }
+      }
+    } else if (icon.source === 'lucide') {
+      if (!icon.glyph || icon.visualMode !== 'glyph' || icon.classification !== 'generic-ecosystem') {
+        errors.push('Invalid concept glyph for ' + skill.id);
+        invalidMappings++;
       }
     } else if (icon.source === 'missing') {
       if (icon.fallbackLevel !== 5) {

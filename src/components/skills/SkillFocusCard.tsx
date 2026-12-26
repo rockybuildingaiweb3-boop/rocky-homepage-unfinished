@@ -1,7 +1,8 @@
-import React, { memo, useEffect, useRef } from 'react';
+import React, { memo, useContext, useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SKILLS_DATA, SKILL_CATEGORIES, SkillItem } from '../../data/skills';
 import { getRelatedSkillIds } from '../../features/skills/livingOrbitEngine';
+import { AtlasReader, PathBookmark } from './AtlasReader';
 import { TechLogo } from './TechLogo';
 
 interface SkillFocusCardProps {
@@ -278,6 +279,8 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
     const fromStudio = Boolean(backToProject);
     const close = useRef<HTMLButtonElement>(null);
     const category = SKILL_CATEGORIES.find(c => c.id === skill.categoryId);
+    const reader = useContext(AtlasReader);
+    const translated = skill.note && reader?.chinese;
     const tier = TIER_EDITORIAL_META[skill.tier];
     const related = getRelatedSkillIds(skill.id).slice(0, 5)
       .map(id => SKILLS_DATA.find(s => s.id === id))
@@ -307,7 +310,8 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
         const area = stage && stage.clientHeight <= window.innerHeight - 96 ? stage : panel;
         const bounds = area.getBoundingClientRect();
         if (bounds.top < 80 || bounds.bottom > window.innerHeight) {
-          area.scrollIntoView({ block: fromStudio ? 'start' : 'nearest', behavior });
+          const alignTop = fromStudio || bounds.top < 80 || bounds.height > window.innerHeight - 96;
+          area.scrollIntoView({ block: alignTop ? 'start' : 'nearest', behavior });
         }
       });
       return () => cancelAnimationFrame(frame);
@@ -322,7 +326,7 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
         transition={{ duration: .35, ease: [0.16, 1, 0.3, 1] }}
         style={{ width: widthPx, '--brand': skill.brandColor } as React.CSSProperties}>
         <header>
-          {backToProject ?? <span>{skill.categoryNumber} &nbsp;/&nbsp; {category?.title}</span>}
+          {backToProject ?? <span>{skill.categoryNumber} &nbsp;/&nbsp; {translated ? category?.zh : category?.title}</span>}
           <button ref={close} type="button" className="orbit-round" onClick={onClose}
             aria-label="Close technology insight" title="Close (Esc)">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M3 17 17 3" /></svg>
@@ -334,19 +338,26 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
               <TechLogo id={skill.id} name={skill.name} size={38} />
             </span>
           )}
-          <span id="orbit-name">{skill.name}</span>
+          <span id="orbit-name" data-long={skill.name.length > 15 || (isMobileLayout && /\S{13}/.test(skill.name))}>{skill.name}</span>
         </h3>
-        <div className={`orbit-tier ${tier.toneClass}`}>{tier.label}</div>
-        <p id="orbit-description">{skill.insight}</p>
+        {reader && skill.note ? (
+          <div className="atlas-language">
+            <span lang="zh-CN">{skill.note.label}</span>
+            <button type="button" aria-pressed={!translated} onClick={() => reader.changeLanguage(false)}>EN</button>
+            <button type="button" lang="zh-CN" aria-pressed={translated} onClick={() => reader.changeLanguage(true)}>中文</button>
+          </div>
+        ) : <div className={`orbit-tier ${tier.toneClass}`}>{tier.label}</div>}
+        <p lang={translated ? 'zh-CN' : 'en'} id="orbit-description">{translated ? skill.note!.zh : skill.insight}</p>
+        <PathBookmark id={skill.id} />
         {related.length > 0 && (
           <div className="orbit-links">
-            <h4>Connected systems &nbsp; / &nbsp; {String(related.length).padStart(2, '0')}</h4>
+            <h4>{translated ? '关联词条' : 'Related topics'} &nbsp; / &nbsp; {String(related.length).padStart(2, '0')}</h4>
             <div>
               {related.map(rel => (
                 <button key={rel.id} type="button" onClick={() => onSelectSkill(rel.id)}
-                  aria-label={`Inspect related technology ${rel.name}`}>
+                  aria-label={translated && rel.note ? `查看关联词条 ${rel.note.label}` : `Inspect related technology ${rel.name}`}>
                   {isMobileLayout && <TechLogo id={rel.id} name={rel.name} size={16} />}
-                  {rel.name}
+                  {translated && rel.note ? rel.note.label : rel.name}
                 </button>
               ))}
             </div>

@@ -1,8 +1,12 @@
+import { AI_CATEGORIES, AI_TOPICS } from './aiAtlas';
+
 export interface SkillCategory {
   id: string;
   number: string;
   title: string;
   subtitle: string;
+  label?: string;
+  zh?: string;
 }
 
 export type SkillTier = 'core' | 'professional' | 'ecosystem';
@@ -15,9 +19,10 @@ export interface SkillItem {
   brandColor: string;
   insight: string;
   tier: SkillTier;
+  note?: { label: string; zh: string; related: string[]; aliases?: string };
 }
 
-export const SKILL_CATEGORIES: SkillCategory[] = [
+export const ENGINEERING_CATEGORIES: SkillCategory[] = [
   {
     "id": "frontend",
     "number": "01",
@@ -48,27 +53,9 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     "title": "Web3 & Decentralized",
     "subtitle": "EVM Bytecode, Account Abstraction & Cryptographic Verification"
   },
-  {
-    "id": "models",
-    "number": "06",
-    "title": "AI Models & SDKs",
-    "subtitle": "Foundation Model Reasoning, Latent Sampling & Multimodal Streams"
-  },
-  {
-    "id": "agents",
-    "number": "07",
-    "title": "AI Agent & Orchestration",
-    "subtitle": "Cyclic State Graphs, Tool Execution & Collaborative Teams"
-  },
-  {
-    "id": "rag",
-    "number": "08",
-    "title": "RAG, Vector & Observability",
-    "subtitle": "Dense Embedding Retrieval, Hybrid Indices & Distributed Telemetry"
-  }
 ];
 
-export const SKILLS_DATA: SkillItem[] = [
+export const ENGINEERING_TOOLS: SkillItem[] = [
   {
     id: "typescript",
     name: "TypeScript",
@@ -564,304 +551,10 @@ export const SKILLS_DATA: SkillItem[] = [
     insight: "Local EVM node simulation, stack traces, and console.log debugging streamline smart contract development and deployment automation.",
     tier: "ecosystem",
   },
-  {
-    id: "openai",
-    name: "OpenAI",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#412991",
-    insight: "Frontier GPT model series with structured output modes and function calling set the standard for high-complexity reasoning tasks.",
-    tier: "core",
-  },
-  {
-    id: "anthropic",
-    name: "Anthropic",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#D97706",
-    insight: "Claude's massive context windows, steerable system prompts, and nuanced reasoning excel at deep analytical synthesis and long-form comprehension.",
-    tier: "core",
-  },
-  {
-    id: "googlegemini",
-    name: "Google Gemini",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#8E75FF",
-    insight: "Native multimodality across vision, audio, and code coupled with massive context handling empowers cross-medium spatial reasoning.",
-    tier: "core",
-  },
-  {
-    id: "deepseek",
-    name: "DeepSeek",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#0EA5E9",
-    insight: "Breakthrough mixture-of-experts architectures and multi-head latent attention deliver top-tier coding and mathematical inference at unprecedented cost efficiency.",
-    tier: "professional",
-  },
-  {
-    id: "qwen",
-    name: "Qwen",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#6366F1",
-    insight: "High-parameter open weights with multilingual depth and tool-use capabilities offer formidable self-hosted AI reasoning.",
-    tier: "professional",
-  },
-  {
-    id: "vercel",
-    name: "Vercel AI SDK",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#000000",
-    insight: "Unified streaming primitives and UI hooks bridge backend LLM inference pipelines with responsive frontend client streams.",
-    tier: "professional",
-  },
-  {
-    id: "ollama",
-    name: "Ollama",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#FFFFFF",
-    insight: "Local quantization runners bring open-source models onto developer workstations with zero external cloud dependencies.",
-    tier: "professional",
-  },
-  {
-    id: "huggingface",
-    name: "Hugging Face",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#FFD21E",
-    insight: "The central nexus of open-weights models, datasets, and tokenizers driving collaborative machine learning democratization.",
-    tier: "professional",
-  },
-  {
-    id: "groq",
-    name: "Groq",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#F55036",
-    insight: "LPU tensor streaming architectures deliver blazing token generation speeds, making conversational AI feel truly real-time.",
-    tier: "professional",
-  },
-  {
-    id: "togetherai",
-    name: "Together AI",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#0F172A",
-    insight: "High-throughput cloud inference endpoints and fine-tuning clusters make hosting open models commercially viable at scale.",
-    tier: "ecosystem",
-  },
-  {
-    id: "cohere",
-    name: "Cohere",
-    categoryId: "models",
-    categoryNumber: "06",
-    brandColor: "#39594C",
-    insight: "Command models and enterprise semantic reranking algorithms deliver targeted search relevance and business classification.",
-    tier: "ecosystem",
-  },
-  {
-    id: "langchain",
-    name: "LangChain",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#1C3C3C",
-    insight: "Standardized abstractions for prompts, memory, and model providers facilitate modular multi-step AI orchestration pipelines.",
-    tier: "core",
-  },
-  {
-    id: "langgraph",
-    name: "LangGraph",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#00A389",
-    insight: "Cyclic state graphs and human-in-the-loop checkpoints provide the deterministic control required for reliable multi-agent systems.",
-    tier: "core",
-  },
-  {
-    id: "llamaindex",
-    name: "LlamaIndex",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#8B5CF6",
-    insight: "Data framework connectors and advanced index strategies transform messy unstructured enterprise documents into LLM-ready context.",
-    tier: "core",
-  },
-  {
-    id: "crewai",
-    name: "CrewAI",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#FF4500",
-    insight: "Role-based autonomous agent collaboration with delegative task workflows mirrors human team dynamics for complex problem solving.",
-    tier: "professional",
-  },
-  {
-    id: "autogen",
-    name: "AutoGen",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#2563EB",
-    insight: "Multi-agent conversational patterns enable autonomous problem solving through iterative peer critique and code execution.",
-    tier: "professional",
-  },
-  {
-    id: "dify",
-    name: "Dify",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#155EEF",
-    insight: "Visual LLM application orchestrator and RAG workflow engine accelerating enterprise-grade agent deployment.",
-    tier: "ecosystem",
-  },
-  {
-    id: "coze",
-    name: "Coze",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#4F46E5",
-    insight: "Next-generation bot platform with plugin integrations and automated event-driven triggers for real-world agent workflows.",
-    tier: "ecosystem",
-  },
-  {
-    id: "semantickernel",
-    name: "Semantic Kernel",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#7C3AED",
-    insight: "Enterprise-grade SDK integrating LLM plugins, native skills, and memory into robust backend business applications.",
-    tier: "ecosystem",
-  },
-  {
-    id: "mcp",
-    name: "MCP",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#10B981",
-    insight: "Model Context Protocol provides an open standard for safely connecting AI models with local developer tools and data sources.",
-    tier: "core",
-  },
-  {
-    id: "haystack",
-    name: "Haystack",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#22C55E",
-    insight: "Production-ready modular NLP pipelines tailored for question answering, summarization, and neural search at scale.",
-    tier: "ecosystem",
-  },
-  {
-    id: "langsmith",
-    name: "LangSmith",
-    categoryId: "agents",
-    categoryNumber: "07",
-    brandColor: "#00A389",
-    insight: "Comprehensive observability, tracing, and automated evaluation suites turn non-deterministic LLM apps into debuggable software.",
-    tier: "professional",
-  },
-  {
-    id: "pgvector",
-    name: "pgvector",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#336791",
-    insight: "Extending PostgreSQL with HNSW and IVFFlat vector indexing allows relational data and high-dimensional embeddings to co-exist in one engine.",
-    tier: "core",
-  },
-  {
-    id: "chroma",
-    name: "Chroma",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#FF6600",
-    insight: "Developer-first lightweight open-source embedding database designed for rapid local RAG prototyping and Python integration.",
-    tier: "professional",
-  },
-  {
-    id: "milvus",
-    name: "Milvus",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#00B4D8",
-    insight: "Cloud-native distributed vector database built to query tens of billions of embeddings with sub-millisecond latency.",
-    tier: "professional",
-  },
-  {
-    id: "weaviate",
-    name: "Weaviate",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#00E699",
-    insight: "Modular vector search engine combining hybrid sparse-dense queries with graph-like multi-modal data storage.",
-    tier: "professional",
-  },
-  {
-    id: "qdrant",
-    name: "Qdrant",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#DC2626",
-    insight: "Rust-engineered vector similarity search engine with payload filtering and high-performance neural retrieval guarantees.",
-    tier: "professional",
-  },
-  {
-    id: "pinecone",
-    name: "Pinecone",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#000000",
-    insight: "Fully managed serverless vector database providing seamless scaling and metadata filtering for production RAG pipelines.",
-    tier: "core",
-  },
-  {
-    id: "llamaparse",
-    name: "LlamaParse",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#8B5CF6",
-    insight: "State-of-the-art document parsing engine extracting tables, markdown, and visual structures from complex PDFs.",
-    tier: "ecosystem",
-  },
-  {
-    id: "unstructured",
-    name: "Unstructured",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#0284C7",
-    insight: "Raw document ingestion and preprocessing pipelines transforming diverse file formats into clean LLM-ready text chunks.",
-    tier: "ecosystem",
-  },
-  {
-    id: "prometheus",
-    name: "Prometheus",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#E6522C",
-    insight: "Multi-dimensional time-series metrics collection and PromQL querying ensure real-time visibility into infrastructure health.",
-    tier: "professional",
-  },
-  {
-    id: "grafana",
-    name: "Grafana",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#F46800",
-    insight: "Composable analytical visualization dashboards transforming metrics and logs into clear, actionable operational intelligence.",
-    tier: "professional",
-  },
-  {
-    id: "sentry",
-    name: "Sentry",
-    categoryId: "rag",
-    categoryNumber: "08",
-    brandColor: "#362D59",
-    insight: "Real-time error tracking, distributed tracing, and breadcrumb capture alert engineering teams to exceptions before users complain.",
-    tier: "professional",
-  },
 ];
+
+export const SKILL_CATEGORIES = [...AI_CATEGORIES, ...ENGINEERING_CATEGORIES];
+export const SKILLS_DATA = [...AI_TOPICS, ...ENGINEERING_TOOLS];
 
 export const SKILLS_BY_CATEGORY = SKILL_CATEGORIES.reduce<Record<string, SkillItem[]>>(
   (acc, cat) => {

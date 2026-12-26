@@ -2,9 +2,9 @@
  * Constellation Spatial Field Engine
  *
  * Provides:
- * 1. Canonical V2 88-node layout exports (preserved for validation & diagnostic scripts).
+ * 1. Canonical V2 layout exports (preserved for validation & diagnostic scripts).
  * 2. Three-Level Hierarchical Constellation Architecture:
- *    - Level 1: 8 Organized Category Constellations orbiting the central purple planet.
+ *    - Level 1: 16 Organized Category Constellations orbiting the central purple planet.
  *    - Level 2: Expanded Category Constellation with 3 distinct gravitational orbital tiers
  *               (Core -> inner gravity well, Professional -> mid orbit, Ecosystem -> outer halo).
  *    - Level 3: Focused Skill Constellation with deterministic cross-category satellite anchors
@@ -236,13 +236,12 @@ const CATEGORY_ORBITAL_CONFIG: Record<
 };
 
 /**
- * Builds the 8 Category Constellation Clusters for Level 1 Overview.
+ * Builds the Category Constellation Clusters for Level 1 Overview.
  */
 export function getCategoryConstellations(): CategoryConstellationCluster[] {
   return SKILL_CATEGORIES.map((cat: SkillCategory, index: number) => {
     const config = CATEGORY_ORBITAL_CONFIG[cat.id] || {
-      x: 50,
-      y: 50,
+      ...atlasAnchor(index),
       recessedX: 10,
       recessedY: 10,
       nucleusId: '',
@@ -511,6 +510,11 @@ const AUTHORED_MOBILE_SPATIAL_ANCHORS: { x: number; y: number }[] = [
   { x: 16, y: 96 }, { x: 84, y: 96 }, { x: 6,  y: 96 }, { x: 94, y: 96 },
 ];
 
+function atlasAnchor(index: number) {
+  const angle = (index + .5) * 2 * Math.PI / SKILL_CATEGORIES.length;
+  return { x: 50 + Math.cos(angle) * 31, y: 50 + Math.sin(angle) * 30 };
+}
+
 const DESKTOP_EDITORIAL_LABELS: Record<string, { x: number; y: number }> = {
   frontend: { x: 34.0, y: 7.0 },
   graphics: { x: 76.0, y: 8.0 },
@@ -539,16 +543,7 @@ export function getInterleavedSkills(): typeof SKILLS_DATA {
     byCategory.set(cat.id, SKILLS_DATA.filter((s) => s.categoryId === cat.id));
   }
 
-  const categoryCycle = [
-    'frontend',
-    'models',
-    'graphics',
-    'data',
-    'web3',
-    'agents',
-    'backend',
-    'rag',
-  ];
+  const categoryCycle = SKILL_CATEGORIES.map(cat => cat.id);
 
   const interleaved: typeof SKILLS_DATA = [];
 
@@ -574,6 +569,26 @@ export function computeConstellationLayout(isMobile: boolean = false): Constella
 
   const anchors = isMobile ? AUTHORED_MOBILE_SPATIAL_ANCHORS : AUTHORED_DESKTOP_SPATIAL_ANCHORS;
   const rawAnchors = anchors.map((a, idx) => ({ idx, x: a.x, y: a.y }));
+
+  // Retain the original positions and seed additional nodes in the widest gaps.
+  // The legacy layout is used for diagnostics, never in the animation loop.
+  const candidates = Array.from({length: 24 * 20}, (_, i) => ({
+    x: 5 + (i % 24) * 3.9, y: 5 + Math.floor(i / 24) * 4.7,
+  })).filter(p => Math.hypot((p.x - 50) / planetRx, (p.y - 50) / planetRy) > 1.06);
+  const clearance = candidates.map(() => Infinity);
+  for (let checked = 0; rawAnchors.length < SKILLS_DATA.length;) {
+    let best = 0;
+    candidates.forEach((point, i) => {
+      for (let n = checked; n < rawAnchors.length; n++) {
+        const a = rawAnchors[n];
+        const d = ((a.x - point.x) / nodeNormW) ** 2 + ((a.y - point.y) / nodeNormH) ** 2;
+        clearance[i] = Math.min(clearance[i], d);
+      }
+      if (clearance[i] > clearance[best]) best = i;
+    });
+    checked = rawAnchors.length;
+    rawAnchors.push({ ...candidates[best], idx: checked });
+  }
 
   const ITERATIONS = isMobile ? 55 : 45;
   for (let iter = 0; iter < ITERATIONS; iter++) {
@@ -640,8 +655,8 @@ export function computeConstellationLayout(isMobile: boolean = false): Constella
   }
 
   const labelCoords = isMobile ? MOBILE_EDITORIAL_LABELS : DESKTOP_EDITORIAL_LABELS;
-  const categoryLabels: CategoryLabelPosition[] = SKILL_CATEGORIES.map((cat) => {
-    const pos = labelCoords[cat.id] || { x: 50, y: 50 };
+  const categoryLabels: CategoryLabelPosition[] = SKILL_CATEGORIES.map((cat, index) => {
+    const pos = labelCoords[cat.id] || atlasAnchor(index);
     return {
       id: cat.id,
       number: cat.number,

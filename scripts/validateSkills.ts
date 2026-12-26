@@ -48,7 +48,7 @@ if (!report.isValid) {
   });
   process.exit(1);
 } else {
-  console.log('\n[SKILLS_VALIDATION_SUCCESS] All 88 skills and icon registry entries verified.');
+  console.log('\n[SKILLS_VALIDATION_SUCCESS] All 176 skills and icon registry entries verified.');
 }
 
 // ─── LIVING ORBIT 2.3 & SMART DUAL-MODE STARFIELD VERIFICATION ───
@@ -59,8 +59,8 @@ console.log('==================================================');
 const spatialErrors: string[] = [];
 
 // 1. Verify Living Orbit particle count, Two-Level Featured Anchors & Arc-Length LUTs
-if (LIVING_ORBIT_PARTICLES.length !== 88) {
-  spatialErrors.push(`Living Orbit has ${LIVING_ORBIT_PARTICLES.length} particles (expected 88).`);
+if (LIVING_ORBIT_PARTICLES.length !== 176) {
+  spatialErrors.push(`Living Orbit has ${LIVING_ORBIT_PARTICLES.length} particles (expected 176).`);
 }
 if (FEATURED_ANCHOR_SPECS.length !== 8) {
   spatialErrors.push(`Living Orbit has ${FEATURED_ANCHOR_SPECS.length} Featured Anchors (expected 8).`);
@@ -93,9 +93,9 @@ for (let t = 0; t <= 240; t += 4) {
     spatialErrors.push(`Moving visible count ${movingVisible} outside 24-28 range at t=${t}`);
   }
 }
-if (seenInOrbitCycle.size !== 88) {
+if (seenInOrbitCycle.size !== 121) {
   spatialErrors.push(
-    `Living Orbit cycled ${seenInOrbitCycle.size}/88 skills across t=0..240s (expected all 88).`
+    `Living Orbit cycled ${seenInOrbitCycle.size}/121 topics across t=0..240s (expected all 121).`
   );
 }
 
@@ -175,7 +175,7 @@ const covMobile = evaluateStarfieldCoverage(390, 844, 0);
 const peri1440 = evaluateSkillsPeripheralCoverage(1440, 900, 0);
 const periMobile = evaluateSkillsPeripheralCoverage(390, 844, 0);
 
-console.log(`Living Orbit Particles: ${LIVING_ORBIT_PARTICLES.length} / 88`);
+console.log(`Living Orbit Particles: ${LIVING_ORBIT_PARTICLES.length} / 176`);
 console.log(
   `Primary Anchors (4):    ${primaryAnchors.map((a) => `${a.id}(${a.desktopSize}px)`).join(', ')}`
 );
@@ -187,7 +187,7 @@ console.log(
     (s) => `${s.id}[cap=${s.visibleCapacity}, pass=${s.targetPassDurationSec}s]`
   ).join(', ')}`
 );
-console.log(`Cycled in Aperture:     ${seenInOrbitCycle.size} / 88 (26 moving + 8 anchors = 34 visible)`);
+console.log(`Cycled in Aperture:     ${seenInOrbitCycle.size} / 121 (26 moving + 8 anchors = 34 visible)`);
 console.log(
   `Mode A (Normal):        ${cov1440.totalStars} stars (tiny=${cov1440.layerCounts.tiny}, medium=${cov1440.layerCounts.medium}, bright=${cov1440.layerCounts.bright}, accent=${cov1440.layerCounts.accent})`
 );
@@ -214,11 +214,11 @@ console.log(
 );
 
 // 3. Legacy constellation checks
-if (DESKTOP_CONSTELLATION.nodePositions.size !== 88) {
-  spatialErrors.push(`Desktop constellation has ${DESKTOP_CONSTELLATION.nodePositions.size} nodes (expected 88).`);
+if (DESKTOP_CONSTELLATION.nodePositions.size !== 176) {
+  spatialErrors.push(`Desktop constellation has ${DESKTOP_CONSTELLATION.nodePositions.size} nodes (expected 176).`);
 }
-if (MOBILE_CONSTELLATION.nodePositions.size !== 88) {
-  spatialErrors.push(`Mobile constellation has ${MOBILE_CONSTELLATION.nodePositions.size} nodes (expected 88).`);
+if (MOBILE_CONSTELLATION.nodePositions.size !== 176) {
+  spatialErrors.push(`Mobile constellation has ${MOBILE_CONSTELLATION.nodePositions.size} nodes (expected 176).`);
 }
 
 for (const s of SKILLS_DATA) {
@@ -233,7 +233,7 @@ for (const s of SKILLS_DATA) {
 const desktopDiag = computeGeometryDiagnostics(DESKTOP_CONSTELLATION);
 const desktopDiversity = computeCategoryDiversityDiagnostics(DESKTOP_CONSTELLATION, 4);
 console.log(
-  `Legacy Constellation:   Desktop=${DESKTOP_CONSTELLATION.nodeList.length}/88 | NN min=${desktopDiag.nearestNeighborDistance.min}% | Same-cat rate=${desktopDiversity.sameCategoryPercentage}%`
+  `Legacy Constellation:   Desktop=${DESKTOP_CONSTELLATION.nodeList.length}/176 | NN min=${desktopDiag.nearestNeighborDistance.min}% | Same-cat rate=${desktopDiversity.sameCategoryPercentage}%`
 );
 console.log('==================================================');
 

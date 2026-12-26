@@ -80,10 +80,10 @@ describe('Studio and Living Orbit', () => {
 });
 
 describe('Living Orbit 2.2 — Full-Screen Star Sea & Advanced Kinetic Sculpture', () => {
-  it('preserves all 88 canonical skills with zero duplicates', () => {
-    assert.equal(LIVING_ORBIT_PARTICLES.length, 88);
+  it('preserves all 176 canonical skills with zero duplicates', () => {
+    assert.equal(LIVING_ORBIT_PARTICLES.length, 176);
     const ids = new Set(LIVING_ORBIT_PARTICLES.map((p) => p.skill.id));
-    assert.equal(ids.size, 88);
+    assert.equal(ids.size, 176);
 
     for (const s of SKILLS_DATA) {
       assert.ok(ids.has(s.id), `Missing canonical skill ${s.id}`);
@@ -106,7 +106,7 @@ describe('Living Orbit 2.2 — Full-Screen Star Sea & Advanced Kinetic Sculpture
         p.desktopSize >= 76 && p.desktopSize <= 90,
         `Primary Featured Anchor ${p.skill.id} size ${p.desktopSize} outside 76-90px range`
       );
-      assert.ok(['openai', 'typescript', 'react', 'threedotjs'].includes(p.skill.id));
+      assert.ok(['openai', 'python', 'pytorch', 'huggingface'].includes(p.skill.id));
     }
 
     for (const s of secondaryAnchors) {
@@ -114,7 +114,7 @@ describe('Living Orbit 2.2 — Full-Screen Star Sea & Advanced Kinetic Sculpture
         s.desktopSize >= 56 && s.desktopSize <= 68,
         `Secondary Featured Anchor ${s.skill.id} size ${s.desktopSize} outside 56-68px range`
       );
-      assert.ok(['langgraph', 'postgresql', 'fastapi', 'solidity'].includes(s.skill.id));
+      assert.ok(['langgraph', 'embeddings', 'mcp', 'attention'].includes(s.skill.id));
     }
 
     const uniqueYs = new Set(FEATURED_ANCHOR_SPECS.map((a) => a.y));
@@ -212,14 +212,15 @@ describe('Living Orbit 2.2 — Full-Screen Star Sea & Advanced Kinetic Sculpture
       );
     }
 
+    assert.deepEqual(seenInAperture, new Set(SKILLS_DATA.filter(skill => skill.note).map(skill => skill.id)));
     assert.equal(
       seenInAperture.size,
-      88,
-      `Expected all 88 skills to cycle through the sculpture, saw ${seenInAperture.size}`
+      121,
+      `Expected all 121 AI topics to cycle through the sculpture, saw ${seenInAperture.size}`
     );
   });
 
-  it('provides asymmetric, non-overlapping 11-skill formations with zPx depth for each of the 8 categories', () => {
+  it('provides asymmetric, non-overlapping 11-skill formations with zPx depth for each of the 16 categories', () => {
     for (const cat of SKILL_CATEGORIES) {
       const catParticles = LIVING_ORBIT_PARTICLES.filter((p) => p.skill.categoryId === cat.id);
       assert.equal(catParticles.length, 11, `Category ${cat.id} should have 11 skills`);
@@ -631,6 +632,33 @@ describe('Tablet focus layout', () => {
         relatedPositions: [...network.values()], panelHeight: 350,
       });
       assert.equal(panel.selectedOverlap, 0, skill.name);
+    }
+  });
+});
+
+describe('AI atlas reading paths', () => {
+  it('includes 121 bilingual entries and the 55 supporting technologies', () => {
+    const topics = SKILLS_DATA.filter(item => item.note);
+    assert.equal(topics.length, 121);
+    assert.equal(SKILLS_DATA.length - topics.length, 55);
+    for (const topic of topics) {
+      assert.ok(topic.note!.zh.length >= 18, topic.id);
+      assert.ok(searchSkills(topic.note!.label, 'ai').some(group => group.skills.includes(topic)), topic.id);
+      const links = getRelatedSkillIds(topic.id);
+      assert.ok(links.length >= 3, topic.id);
+      assert.deepEqual(links, topic.note!.related);
+    }
+    assert.deepEqual(searchSkills('Python', 'engineering'), []);
+    assert.equal(searchSkills('反向传播')[0].skills[0].id, 'backprop');
+    assert.equal(searchSkills('TTFT')[0].skills[0].id, 'ttft');
+  });
+
+  it('routes every guided step to a distinct, readable topic', async () => {
+    const { ATLAS_PATHS } = await import('./atlasPaths');
+    assert.equal(ATLAS_PATHS.length, 3);
+    for (const { steps } of ATLAS_PATHS) {
+      assert.equal(new Set(steps).size, 6);
+      for (const id of steps) assert.ok(SKILLS_DATA.find(s => s.id === id)?.note, id);
     }
   });
 });

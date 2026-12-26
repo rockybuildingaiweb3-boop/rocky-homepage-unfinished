@@ -7,11 +7,12 @@
  *    - Tier 2: Professional production tools (standard scale, balanced resonance)
  *    - Tier 3: Supporting ecosystem (compact, quiet precision)
  * 2. Cross-Disciplinary Semantic Knowledge Links:
- *    - Bidirectional and contextual relationships across the 88 instruments
+ *    - Bidirectional and contextual relationships across the atlas
  * 3. Editorial Telemetry Philosophy Quotes:
  *    - Futuristic system interface copy for the HUD telemetry layer
  */
 
+import { AI_TOPICS } from '../../data/aiAtlas';
 import { SkillTier, SKILLS_DATA } from '../../data/skills';
 export type { SkillTier };
 
@@ -308,175 +309,11 @@ export const SKILL_KNOWLEDGE_MAP: Record<string, SkillKnowledgeMeta> = {
   },
 
   // ─── 06: AI MODELS & SDKS ───
-  'openai': {
-    tier: 'core',
-    editorialSummary: 'Large language models are not APIs. They are reasoning engines that synthesize intelligence.',
-    relatedIds: ['langchain', 'langgraph', 'llamaindex', 'anthropic', 'pinecone', 'pgvector', 'chroma', 'vercel'],
-  },
-  'anthropic': {
-    tier: 'core',
-    editorialSummary: 'Frontier constitutional reasoning models with industry-leading steerability and nuance.',
-    relatedIds: ['openai', 'googlegemini', 'langchain', 'langgraph', 'llamaindex'],
-  },
-  'googlegemini': {
-    tier: 'core',
-    editorialSummary: 'Native multimodal foundation models capable of reasoning across text, code, audio, and video.',
-    relatedIds: ['openai', 'anthropic', 'langchain', 'llamaindex'],
-  },
-  'deepseek': {
-    tier: 'professional',
-    editorialSummary: 'Architectural breakthroughs in Mixture of Experts (MoE) and Multi-Head Latent Attention (MLA).',
-    relatedIds: ['openai', 'qwen', 'ollama', 'huggingface'],
-  },
-  'qwen': {
-    tier: 'professional',
-    editorialSummary: 'Open-weights frontier reasoning models excelling at multilingual synthesis, math, and code generation.',
-    relatedIds: ['deepseek', 'ollama', 'huggingface', 'togetherai'],
-  },
-  'vercel': {
-    tier: 'professional',
-    editorialSummary: 'Unified TypeScript streaming SDK connecting UI components directly to language model outputs.',
-    relatedIds: ['openai', 'anthropic', 'react', 'nextdotjs', 'langchain'],
-  },
-  'ollama': {
-    tier: 'professional',
-    editorialSummary: 'Lightweight, private local LLM runner orchestrating quantized open weights on personal hardware.',
-    relatedIds: ['huggingface', 'deepseek', 'qwen', 'docker', 'langchain'],
-  },
-  'huggingface': {
-    tier: 'core',
-    editorialSummary: 'The open-source nexus for foundation model weights, datasets, tokenizers, and machine learning research.',
-    relatedIds: ['ollama', 'deepseek', 'togetherai', 'qwen'],
-  },
-  'groq': {
-    tier: 'professional',
-    editorialSummary: 'LPU Inference Engine architecture delivering hundreds of tokens per second with near-instant TTFT.',
-    relatedIds: ['openai', 'togetherai', 'langchain'],
-  },
-  'togetherai': {
-    tier: 'ecosystem',
-    editorialSummary: 'Cloud inference platform running open-source models with dedicated high-throughput endpoints.',
-    relatedIds: ['huggingface', 'qwen', 'groq', 'cohere'],
-  },
-  'cohere': {
-    tier: 'ecosystem',
-    editorialSummary: 'Enterprise-tuned language models and rerankers specializing in dense semantic search retrieval.',
-    relatedIds: ['pinecone', 'qdrant', 'llamaindex', 'langchain'],
-  },
-
-  // ─── 07: AI AGENT & ORCHESTRATION ───
-  'langchain': {
-    tier: 'core',
-    editorialSummary: 'Composable modular abstraction layer for chaining model prompts, tools, memory, and vector stores.',
-    relatedIds: ['langgraph', 'langsmith', 'openai', 'anthropic', 'llamaindex', 'chroma', 'pinecone', 'pgvector'],
-  },
-  'langgraph': {
-    tier: 'core',
-    editorialSummary: 'Cyclic stateful multi-agent graphs with built-in persistence, human-in-the-loop, and fault tolerance.',
-    relatedIds: ['langchain', 'langsmith', 'crewai', 'autogen', 'openai', 'mcp'],
-  },
-  'llamaindex': {
-    tier: 'core',
-    editorialSummary: 'Context orchestration framework turning disparate data sources into LLM-queryable semantic knowledge.',
-    relatedIds: ['llamaparse', 'langchain', 'openai', 'chroma', 'qdrant', 'weaviate', 'pinecone'],
-  },
-  'crewai': {
-    tier: 'professional',
-    editorialSummary: 'Role-playing multi-agent architecture orchestrating collaborative autonomous agent task hierarchies.',
-    relatedIds: ['langgraph', 'autogen', 'langchain', 'openai'],
-  },
-  'autogen': {
-    tier: 'professional',
-    editorialSummary: 'Conversational agent framework coordinating multi-agent problem solving through dialog turns.',
-    relatedIds: ['crewai', 'langgraph', 'semantickernel', 'openai'],
-  },
-  'dify': {
-    tier: 'professional',
-    editorialSummary: 'Visual LLM app orchestrator combining prompt IDE, RAG pipelines, and agent workflows.',
-    relatedIds: ['coze', 'langchain', 'openai'],
-  },
-  'coze': {
-    tier: 'ecosystem',
-    editorialSummary: 'All-in-one AI bot development platform with plugin marketplaces and automated messaging integrations.',
-    relatedIds: ['dify', 'openai'],
-  },
-  'semantickernel': {
-    tier: 'professional',
-    editorialSummary: 'Enterprise SDK integrating LLMs with native C#/Python/Java functions using memory connectors.',
-    relatedIds: ['langchain', 'autogen', 'mcp'],
-  },
-  'mcp': {
-    tier: 'core',
-    editorialSummary: 'Open protocol standardizing how AI models safely discover and invoke contextual tools and data.',
-    relatedIds: ['langchain', 'langgraph', 'openai', 'anthropic'],
-  },
-  'haystack': {
-    tier: 'ecosystem',
-    editorialSummary: 'End-to-end framework for building custom NLP search pipelines, question answering, and RAG.',
-    relatedIds: ['langchain', 'llamaindex', 'weaviate'],
-  },
-  'langsmith': {
-    tier: 'professional',
-    editorialSummary: 'Full-lifecycle LLM observability platform for tracing agent execution, evaluating prompts, and debugging.',
-    relatedIds: ['langchain', 'langgraph', 'sentry'],
-  },
-
-  // ─── 08: RAG, VECTOR & OBSERVABILITY ───
-  'pgvector': {
-    tier: 'core',
-    editorialSummary: 'Open-source vector similarity search directly inside PostgreSQL using HNSW and IVFFlat indexing.',
-    relatedIds: ['postgresql', 'langchain', 'llamaindex', 'prisma', 'openai', 'supabase'],
-  },
-  'chroma': {
-    tier: 'professional',
-    editorialSummary: 'AI-native open-source embedding database designed for developer velocity and local prototyping.',
-    relatedIds: ['langchain', 'llamaindex', 'openai', 'pinecone'],
-  },
-  'milvus': {
-    tier: 'professional',
-    editorialSummary: 'Cloud-native vector database built for massive-scale nearest neighbor search across billions of vectors.',
-    relatedIds: ['weaviate', 'qdrant', 'pinecone', 'kubernetes'],
-  },
-  'weaviate': {
-    tier: 'professional',
-    editorialSummary: 'Open-source vector search engine with built-in modules for multimodal vectors and hybrid search.',
-    relatedIds: ['qdrant', 'milvus', 'pinecone', 'llamaindex'],
-  },
-  'qdrant': {
-    tier: 'professional',
-    editorialSummary: 'High-performance Rust vector database with advanced payload filtering and sparse vector support.',
-    relatedIds: ['milvus', 'weaviate', 'pinecone', 'fastapi', 'llamaindex'],
-  },
-  'pinecone': {
-    tier: 'core',
-    editorialSummary: 'Serverless vector database delivering ultra-low latency similarity search at enterprise scale.',
-    relatedIds: ['openai', 'langchain', 'llamaindex', 'qdrant', 'chroma'],
-  },
-  'llamaparse': {
-    tier: 'ecosystem',
-    editorialSummary: 'GenAI-native document parsing engine extracting structured markdown from complex PDFs and tables.',
-    relatedIds: ['llamaindex', 'unstructured', 'langchain'],
-  },
-  'unstructured': {
-    tier: 'professional',
-    editorialSummary: 'ETL toolchain preprocessing enterprise unstructured text, docs, and emails for RAG pipelines.',
-    relatedIds: ['llamaparse', 'langchain', 'llamaindex'],
-  },
-  'prometheus': {
-    tier: 'professional',
-    editorialSummary: 'Dimensional time-series metric collection engine with powerful PromQL aggregation and alerting.',
-    relatedIds: ['grafana', 'kubernetes', 'docker', 'sentry'],
-  },
-  'grafana': {
-    tier: 'professional',
-    editorialSummary: 'Multi-source observability dashboards turning infrastructure telemetry into real-time insight.',
-    relatedIds: ['prometheus', 'kubernetes', 'sentry'],
-  },
-  'sentry': {
-    tier: 'professional',
-    editorialSummary: 'Application performance monitoring and stack-trace exception tracking across full-stack runtimes.',
-    relatedIds: ['prometheus', 'grafana', 'typescript', 'langsmith'],
-  },
+  ...Object.fromEntries(AI_TOPICS.map(skill => [skill.id, {
+    tier: skill.tier,
+    editorialSummary: skill.insight,
+    relatedIds: skill.note!.related,
+  }])),
 };
 
 /**
@@ -491,11 +328,12 @@ export function getSkillTier(skillId: string): SkillTier {
 /**
  * Returns related technology IDs for a given skill with deduplication.
  */
+const knownIds = new Set(SKILLS_DATA.map(skill => skill.id));
 export function getRelatedSkillIds(skillId: string): string[] {
   const raw = SKILL_KNOWLEDGE_MAP[skillId.toLowerCase()]?.relatedIds ?? [];
   const normalizedSelf = skillId.toLowerCase();
   return Array.from(new Set(raw.map((id) => id.toLowerCase()))).filter(
-    (id) => id !== normalizedSelf
+    (id) => id !== normalizedSelf && knownIds.has(id)
   );
 }
 

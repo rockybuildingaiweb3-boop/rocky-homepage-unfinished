@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AI_TOPICS } from '../../data/aiAtlas';
 import { SKILLS_DATA, SkillItem } from '../../data/skills';
 import {
   FEATURED_ANCHOR_SPECS,
@@ -20,8 +21,8 @@ interface MobileLivingOrbitProps {
 
 /**
  * Asymmetric 14-point mobile spatial coordinates in `All` mode (Living Orbit 2.2):
- * - First 4 slots: Level 1 Primary Featured Anchors (OpenAI, TypeScript, React, Three.js — 48–52px)
- * - Next 4 slots: Level 2 Secondary Featured Anchors (LangGraph, PostgreSQL, FastAPI, Solidity — 38–40px)
+ * - First 4 slots: Level 1 Primary Featured Anchors (OpenAI, Python, PyTorch, Hugging Face — 48–52px)
+ * - Next 4 slots: Level 2 Secondary Featured Anchors (LangGraph, Embeddings, MCP, Attention — 38–40px)
  * - Next 6 slots: Supporting cycling ambient marks (26–28px)
  * Leaves the central planet core (50%, 48%) clear and luminous.
  */
@@ -34,19 +35,19 @@ const MOBILE_ALL_SLOTS: readonly {
 }[] = [
   // 4 Primary Featured Anchors (Level 1 — Dominant Focal Anchors, 48–52px)
   { x: 80, y: 23, size: 52, isFeatured: true, anchorTier: 'primary' }, // OpenAI
-  { x: 20, y: 24, size: 50, isFeatured: true, anchorTier: 'primary' }, // TypeScript
-  { x: 50, y: 11.5, size: 48, isFeatured: true, anchorTier: 'primary' }, // React
-  { x: 16, y: 63, size: 48, isFeatured: true, anchorTier: 'primary' }, // Three.js
+  { x: 20, y: 24, size: 50, isFeatured: true, anchorTier: 'primary' }, // Python
+  { x: 50, y: 11.5, size: 48, isFeatured: true, anchorTier: 'primary' }, // PyTorch
+  { x: 16, y: 63, size: 48, isFeatured: true, anchorTier: 'primary' }, // Hugging Face
   // 4 Secondary Featured Anchors (Level 2 — Supporting Focal Anchors, 38–40px)
   { x: 84, y: 55, size: 40, isFeatured: true, anchorTier: 'secondary' }, // LangGraph
-  { x: 26, y: 81, size: 40, isFeatured: true, anchorTier: 'secondary' }, // PostgreSQL
-  { x: 14, y: 43, size: 38, isFeatured: true, anchorTier: 'secondary' }, // FastAPI
-  { x: 78, y: 78, size: 38, isFeatured: true, anchorTier: 'secondary' }, // Solidity
+  { x: 26, y: 81, size: 40, isFeatured: true, anchorTier: 'secondary' }, // Embeddings
+  { x: 14, y: 43, size: 38, isFeatured: true, anchorTier: 'secondary' }, // MCP
+  { x: 74, y: 76, size: 38, isFeatured: true, anchorTier: 'secondary' }, // Attention
   // 6 Supporting Ambient Slots (placed in open channels away from anchor icons & captions)
-  { x: 22, y: 7, size: 26, isFeatured: false, anchorTier: null },
-  { x: 78, y: 7, size: 26, isFeatured: false, anchorTier: null },
+  { x: 24, y: 6.5, size: 26, isFeatured: false, anchorTier: null },
+  { x: 76, y: 6.5, size: 26, isFeatured: false, anchorTier: null },
   { x: 86, y: 39, size: 27, isFeatured: false, anchorTier: null },
-  { x: 50, y: 72, size: 28, isFeatured: false, anchorTier: null },
+  { x: 51, y: 69, size: 28, isFeatured: false, anchorTier: null },
   { x: 52, y: 92, size: 26, isFeatured: false, anchorTier: null },
   { x: 86, y: 93, size: 26, isFeatured: false, anchorTier: null },
 ];
@@ -89,7 +90,7 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
   useEffect(() => {
     if (selectedCategoryId || focusedSkillId || isMotionPaused || keyboardActive) return;
     const timer = window.setInterval(() => {
-      setWaveIndex((prev) => (prev + 1) % 14);
+      setWaveIndex((prev) => (prev + 1) % Math.ceil((AI_TOPICS.length - FEATURED_ANCHOR_SPECS.length) / 6));
     }, 4800);
     return () => window.clearInterval(timer);
   }, [selectedCategoryId, focusedSkillId, isMotionPaused, keyboardActive]);
@@ -124,7 +125,7 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
     const anchorSkills = FEATURED_ANCHOR_SPECS.map(
       (a) => SKILLS_DATA.find((s) => s.id === a.id)!
     );
-    const secondaryPool = SKILLS_DATA.filter((s) => !anchorIds.has(s.id));
+    const secondaryPool = AI_TOPICS.filter((s) => !anchorIds.has(s.id));
 
     const secondarySlice: SkillItem[] = [];
     for (let i = 0; i < 6; i++) {

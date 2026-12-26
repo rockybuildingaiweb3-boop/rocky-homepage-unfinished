@@ -1,5 +1,8 @@
 import React, { memo, useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
+import { AI_TOPICS } from '../../data/aiAtlas';
+import { ATLAS_PATHS, type AtlasPath } from '../../features/skills/atlasPaths';
+import { AtlasReader } from '../skills/AtlasReader';
+import { ENGINEERING_TOOLS, SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 import type { ProjectVisit } from '../../features/skills/projectStack';
 import { ChapterArc } from '../ceremony/ChapterArc';
 import { SkillsAtmosphere } from '../skills/SkillsAtmosphere';
@@ -50,6 +53,8 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   const { sectionRef, stage, failed } = useOrbitStage(requested);
   const { prefersReducedMotion } = useDeviceCapabilities();
   const [active, setActive] = useState(false);
+  const [chinese, setChinese] = useState(false);
+  const [path, setPath] = useState<AtlasPath | null>(null);
   const [paused, setPaused] = useState(false);
   const [indexOpen, setIndexOpen] = useState(false);
   const still = paused || prefersReducedMotion || indexOpen;
@@ -60,12 +65,14 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
 
   const category = SKILL_CATEGORIES.find(item => item.id === selectedCategoryId);
+  const engineering = category && !category.zh;
 
   useEffect(() => {
     if (!visit) return;
     const skill = SKILLS_DATA.find(item => item.id === visit.skillId);
     if (!skill) return;
     returnTarget.current = indexButton.current;
+    setPath(null);
     setHoveredSkillId(null);
     setSelectedCategoryId(skill.categoryId);
     setFocusedSkillId(skill.id);
@@ -83,6 +90,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   );
 
   const handleClearSkillFocus = useCallback(() => {
+    setPath(null);
     onEndVisit?.();
     setFocusedSkillId(null);
     setHoveredSkillId(null);
@@ -110,6 +118,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   }, [active, indexOpen, focusedSkillId, selectedCategoryId, handleClearSkillFocus]);
 
   const handleSelectCategory = useCallback((categoryId: string | null) => {
+    setPath(null);
     returnTarget.current = null;
     onEndVisit?.();
     setSelectedCategoryId(categoryId);
@@ -121,6 +130,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
     const skill = SKILLS_DATA.find((s) => s.id === skillId);
     if (!skill) return;
 
+    setPath(null);
     if (!returnTarget.current && document.activeElement instanceof HTMLButtonElement) {
       returnTarget.current = document.activeElement;
     }
@@ -128,10 +138,17 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
     // If user is currently filtering by a specific category and clicks a cross-category
     // related technology, transition smoothly to that technology's category
     setSelectedCategoryId((prevCat) =>
-      prevCat && prevCat !== skill.categoryId ? skill.categoryId : prevCat
+      !skill.note || prevCat ? skill.categoryId : prevCat
     );
     setFocusedSkillId(skillId);
   }, []);
+
+  function follow(route: AtlasPath, index: number) {
+    const id = route.steps[index];
+    if (!id) return handleClearSkillFocus();
+    handleSelectSkill(id);
+    setPath(route);
+  }
 
   const handleHoverSkill = useCallback((id: string) => {
     setHoveredSkillId(id);
@@ -149,7 +166,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
       const activeSkill = SKILLS_DATA.find((s) => s.id === effectiveSkillId);
       if (activeSkill?.brandColor) return activeSkill.brandColor;
     }
-    return '#7042F8';
+    return '#577b9b';
   }, [effectiveSkillId]);
 
   const interactionLevel: 1 | 2 | 3 = focusedSkillId
@@ -163,7 +180,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
       ref={sectionRef}
       id="skills"
       className="relative flex flex-col items-center justify-center w-full mt-6 sm:mt-10 z-10 overflow-clip"
-      aria-label="Living Orbit of Technologies"
+      aria-label="Skills · AI atlas"
       data-paused={still || !active}
       data-focused={Boolean(focusedSkillId)}
     >
@@ -179,8 +196,8 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
       <ChapterArc chapter="orbit" />
       <header className="orbit-heading">
         <div>
-          <p>Skills <span aria-hidden="true" /> {SKILLS_DATA.length} technologies</p>
-          <h2>living <em>orbit</em></h2>
+          <p>Skills <span aria-hidden="true" /> {engineering ? ENGINEERING_TOOLS.length + ' tools' : AI_TOPICS.length + ' AI topics'}</p>
+          <h2>{engineering ? <>Studio <em>kit</em></> : <>AI <em>atlas</em></>}</h2>
         </div>
         <div className="orbit-actions">
           <button type="button" ref={indexButton} className="orbit-browse"
@@ -189,7 +206,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
             </svg>
-            <span>Index</span>
+            <span>Full index</span>
           </button>
           {!prefersReducedMotion && (
             <button type="button" className="orbit-round" onClick={() => setPaused(prev => !prev)}
@@ -205,10 +222,11 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
 
       {stage && indexOpen && (
         <stage.SkillIndex onClose={() => setIndexOpen(false)}
-          onSelect={id => {
+          onSelect={(id, useChinese) => {
             const skill = SKILLS_DATA.find(s => s.id === id);
             if (!skill) return;
             returnTarget.current = indexButton.current;
+            if (useChinese) setChinese(true);
             setIndexOpen(false);
             setSelectedCategoryId(skill.categoryId);
             handleSelectSkill(id);
@@ -218,17 +236,19 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
 
       <div className="orbit-exhibit">
         {stage ? (
-          <stage.LivingOrbitStage
-            backToProject={backToProject}
-            isMotionPaused={still || !active}
-            selectedCategoryId={selectedCategoryId}
-            focusedSkillId={focusedSkillId}
-            hoveredSkillId={hoveredSkillId}
-            onSelectSkill={handleSelectSkill}
-            onClearSkillFocus={handleClearSkillFocus}
-            onHoverSkill={handleHoverSkill}
-            onLeaveSkill={handleLeaveSkill}
-          />
+          <AtlasReader.Provider value={{ chinese, changeLanguage: setChinese, path, go: i => path && follow(path, i) }}>
+            <stage.LivingOrbitStage
+              backToProject={backToProject}
+              isMotionPaused={still || !active}
+              selectedCategoryId={selectedCategoryId}
+              focusedSkillId={focusedSkillId}
+              hoveredSkillId={hoveredSkillId}
+              onSelectSkill={handleSelectSkill}
+              onClearSkillFocus={handleClearSkillFocus}
+              onHoverSkill={handleHoverSkill}
+              onLeaveSkill={handleLeaveSkill}
+            />
+          </AtlasReader.Provider>
         ) : (
           <div className="orbit-placeholder flex flex-col items-center justify-center gap-4 px-5 text-center">
             {failed ? (
@@ -258,10 +278,22 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
               <span>{category.subtitle}</span>
               <button type="button" onClick={() => handleSelectCategory(null)}>← Return to all</button>
             </>
+          ) : failed ? (
+            <span>Browse by discipline</span>
           ) : (
-            <span>
-              {failed ? 'Browse by discipline' : focusedSkillId ? 'Connected technologies' : 'Select a technology to explore its connections'}
-            </span>
+            <nav className="atlas-paths" aria-label="Guided paths" hidden={Boolean(focusedSkillId)}>
+              <span>Guided paths</span>
+              {ATLAS_PATHS.map((route, i) => (
+                <button key={route.title} type="button" disabled={!stage}
+                  onClick={event => {
+                    returnTarget.current = event.currentTarget;
+                    follow(route, 0);
+                  }}>
+                  <small aria-hidden="true">{['I','II','III'][i]}</small>
+                  {chinese ? route.zh : route.title}
+                </button>
+              ))}
+            </nav>
           )}
         </div>
       </div>

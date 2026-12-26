@@ -99,11 +99,17 @@
 
 ### Skills 与全局星场
 
+星图以 11 类 AI 知识为主。八个固定标志和轮换位置从同一批 121 个条目中选择。手机每轮换六项，共 19 组。浏览完整索引时另可查阅 55 个工程工具。选择工程条目后，标题换为 Studio kit，分类栏切换到工程分组。按 All 可回到 AI 星图。
+
+[三条阅读路线](../src/features/skills/atlasPaths.ts)各有六站，依次讲解检索应用、训练模型、部署智能体。[阅读控件](../src/components/skills/AtlasReader.tsx)显示进度、前后站与中英文标题。手动选择路线外的相关词条时退出路线。校验每条路线的起点、终点、中英文切换与退出后的焦点。
+
+[天球仪](../public/assets/imgs/atlas-globe.webp)为本章单独生成的插画，导出为 800 × 800 WebP。底层视频负责光晕，表盘沿用开场金色刻度。替换图片时保留深蓝球面和透明过渡边缘的视觉效果，并检查边缘在横屏、竖屏、暂停状态下是否露出方形底色。
+
 [SkillsSection](../src/components/sections/SkillsSection.tsx) 管理分类、悬停和聚焦。[分类栏](../src/components/skills/OrbitNavigation.tsx)支持左右键、Home 和 End，切换后自动将当前分类移入可视区域。Esc 优先关闭索引，回到星图后依次关闭详情、退出分类。
 
 [桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
-[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配名称、ID 和分类。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
+[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。切换 All、AI、Engineering 时核对总数 176、121、55。输入「反向传播」并按 Enter，确认详情用中文显示，再沿相关条目进入 PyTorch。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
 
 [行星背景](../src/components/skills/SkillsAtmosphere.tsx)在页面隐藏、离开视口、打开索引或手动暂停时停止播放。减少动态效果或视频失败时展示 [WebP 静帧](../public/videos/skills-still.webp)，来自原片约 2.25 秒。替换视频后同步更新静帧。[样式](../src/components/skills/observatory.css)的 `--canvas-height` 同时控制加载占位、星盘和实际轨道。
 
@@ -148,11 +154,11 @@
 
 ### 更新技能或图标
 
-当前数据契约是 8 类 × 11 项。改动名称、ID 或数量前，核对[标准名称与验证规则](../src/features/skills/validateSkills.ts)、轨道位置、移动端位置、关联 ID、两个验证脚本和[轨道测试](../src/features/skills/livingOrbitEngine.test.ts)。仅调整描述时，优先改对应条目的 `insight`。
+[AI 知识](../src/data/aiAtlas.ts)为 11 类 × 11 项，[工程工具](../src/data/skills.ts)为 5 类 × 11 项。AI 部分收录学习笔记，项目实际使用的技术由 Studio 的项目数据决定。英文正文写在 `insight`，中文名与说明写在 `note.label` 和 `note.zh`。每项设置三个不同的关联 ID，常见缩写可加入 `note.aliases`。改动名称、ID 或数量前，核对[标准名称与验证规则](../src/features/skills/validateSkills.ts)、轨道位置、移动端位置、关联 ID、两个验证脚本和[轨道测试](../src/features/skills/livingOrbitEngine.test.ts)。更新 AI 说明时同步核对两种语言。
 
 [SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 480 px 内、点击 Skills 导航或选择作品里的技术链接时动态导入 LivingOrbitStage。加载期间按屏宽预留轨道高度。请求失败时保留技术名称列表并允许重新加载页面，避免浏览器沿用失败的模块缓存。生产预览时分别测试正常开场、跳过、直接跳转和拦截轨道脚本四条路径。
 
-图标根据注册表中的来源解析。`tech-stack-icons` 固定为 3.7.4，`package.json`、`bun.lock` 和 `package-lock.json` 三处一致。旧版 3.7.1 没有导出 `icons.json`，升级或切换安装环境时需核对该路径。当前分布为 tech-stack-icons 48、SVGL 5、Simple Icons 14、本地 SVG 21。[TechLogo](../src/components/skills/TechLogo.tsx) 还会调节视觉大小、暗部亮度并为 Kafka 选择深色版本。[Vite](../vite.config.ts) 在 JSON 转换之前按注册表选取包内的深色 SVG，缺少深色图时构建报错。图像以独立的 SVG 数据 URL 呈现，避免相同图案在星图与索引中重复使用时共享渐变 ID。变更后运行 `bun run validate:skills`、`bun run validate:icons` 和生产构建，检查轨道 gzip 大小、88 项的实际解码和深色背景对比。
+图标根据注册表中的来源解析。`tech-stack-icons` 固定为 3.7.4，`package.json`、`bun.lock` 和 `package-lock.json` 三处一致。旧版 3.7.1 没有导出 `icons.json`，升级或切换安装环境时需核对该路径。当前分布为 tech-stack-icons 48、SVGL 5、Simple Icons 27、本地 SVG 21、Lucide 75。[TechLogo](../src/components/skills/TechLogo.tsx) 还会调节视觉大小、暗部亮度并为 Kafka 选择深色版本。[Vite](../vite.config.ts) 在 JSON 转换之前按注册表选取包内的深色 SVG，缺少深色图时构建报错。图像以独立的 SVG 数据 URL 呈现，避免相同图案在星图与索引中重复使用时共享渐变 ID。变更后运行 `bun run validate:skills`、`bun run validate:icons` 和生产构建，检查轨道 gzip 大小、176 项的实际显示和深色背景对比。
 
 <a id="release"></a>
 

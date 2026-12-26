@@ -123,8 +123,8 @@ const ORBIT_TRACER_SPECS: readonly {
  * - Wide architectural stage (`width: min(92vw, 1800px)`, responsive height)
  *   with CSS 3D `perspective: 1120px` and `transform-style: preserve-3d`.
  * - Two-Level Featured Anchor Hierarchy:
- *   • 4 Primary Featured Anchors (80–88px: OpenAI, TypeScript, React, Three.js)
- *   • 4 Secondary Featured Anchors (58–66px: LangGraph, PostgreSQL, FastAPI, Solidity)
+ *   • 4 Primary Featured Anchors (80–88px: OpenAI, Python, PyTorch, Hugging Face)
+ *   • 4 Secondary Featured Anchors (58–66px: LangGraph, Embeddings, MCP, Self-attention)
  * - 3 Arc-Length Parameterized Trajectory Systems (Orbits A, B, C) with 26 simultaneous
  *   moving technologies (34 total visible objects) and 3-part SVG trajectory visualization
  *   (continuous base path + animated luminous energy segment + 6 arc-length light tracers).
@@ -228,8 +228,9 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
   } | null>(null);
 
   // Initialize particle states deterministically at t = 18.0s
-  const animStatesRef = useRef<ParticleAnimState[]>(
-    LIVING_ORBIT_PARTICLES.map((p) => {
+  const animStatesRef = useRef<ParticleAnimState[]>([]);
+  if (!animStatesRef.current.length) {
+    animStatesRef.current = LIVING_ORBIT_PARTICLES.map((p) => {
       const init = evaluateSculptureTrajectory(p, 18.0);
       return {
         x: init.x,
@@ -240,8 +241,8 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
         opacity: init.opacity,
         isVisible: init.isVisibleInAperture,
       };
-    })
-  );
+    });
+  }
 
   // Compute collision-free satellite coordinates and collision-aware dossier placement synchronously on discrete state/resize changes
   const { focusedNetworkMap, dossierPlacement } = useMemo(() => {
@@ -792,6 +793,8 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
         const p = LIVING_ORBIT_PARTICLES[i];
         const el = buttonRefs.current[i];
         if (el) {
+          // Avoid writing transforms for the far side of the orbit.
+          if (st.opacity <= .02 && el.style.visibility === 'hidden') continue;
           const px = (st.x / 100) * stageW;
           const py = (st.y / 100) * stageH;
 
@@ -1209,7 +1212,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
             })}
         </svg>
 
-        {/* 88 Floating Technology Objects in True 2.5D Perspective Space */}
+        {/* Floating tools and concepts in True 2.5D Perspective Space */}
         {LIVING_ORBIT_PARTICLES.map((particle, idx) => {
           const { skill, tier, isFeaturedAnchor, anchorTier, desktopSize } = particle;
           const isPrimaryAnchor = anchorTier === 'primary';
@@ -1219,6 +1222,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
           const isSelectedCatMember =
             Boolean(selectedCategoryId) && skill.categoryId === selectedCategoryId;
 
+          if (!skill.note && !isSelectedCatMember && !isRelated && !isFocused) return null;
           // Restrained label discipline:
           // - In default ALL view, only the 8 Featured Technology Anchors (4 Primary + 4 Secondary) display quiet captions
           // - Moving orbit technologies reveal labels only on hover, focus, related highlight, or category filter
@@ -1272,7 +1276,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                 )}px, ${st.zPx.toFixed(1)}px) translate(-50%, -50%) scale(${st.scale.toFixed(3)})`,
                 opacity: st.opacity,
                 zIndex: zLayer,
-                willChange: 'transform, opacity',
+                willChange: st.opacity > .02 ? 'transform, opacity' : undefined,
               }}
             >
               {/* Authentic Floating Brand Mark with Restrained Orbital Selection Halo */}
