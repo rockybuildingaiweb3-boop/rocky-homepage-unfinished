@@ -83,6 +83,7 @@ export const vertexShader = `
 	uniform sampler2D uTexture;
 	uniform vec2 uOffset;
 	uniform float uTime;
+	varying vec2 vFrame;
 	varying vec2 vUv;
 	varying float vWave;
 
@@ -90,22 +91,16 @@ export const vertexShader = `
 
 	${noiseFunction}
 
-	vec3 deformationCurve(vec3 position, vec2 uv, vec2 offset) {
-		position.x = position.x + (sin(uv.y * M_PI) * offset.x);
-		position.y = position.y + (sin(uv.x * M_PI) * offset.y);
-		return position;
-	}
-
 	void main() {
-		vUv = uv;
-		vec3 newPosition = deformationCurve(position, uv, uOffset);
-
+		// Bend the image within the stationary gilt frame.
+		vFrame = uv;
+		vUv = uv + sin(uv.yx * M_PI) * uOffset * 0.36;
 		vec3 pos = position;
 		vec3 noisePosition = vec3(pos.x * 2.5 + uTime, pos.y, pos.z);
 		pos.z += snoise(noisePosition) * 0.05;
-		vWave = pos.z * 0.2;
+		vWave = pos.z * min(0.12, abs(uOffset.x) * 3.0);
 
-		gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
+		gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 	}
 `;
 
@@ -128,6 +123,7 @@ export function getFragmentShaders() {
 			uniform vec2 uOffset;
 			uniform vec2 uMeshSize;
 			uniform vec2 uImgSize;
+			varying vec2 vFrame;
 			varying vec2 vUv;
 			varying float vWave;
 
@@ -140,7 +136,10 @@ export function getFragmentShaders() {
 			}
 
 			void main() {
-				vec3 color = rgbShift(uTexture, vUv, uOffset);
+				// Match the top 42% ellipse on the HTML picture.
+				vec2 arch = (vFrame - vec2(0.5, 0.58)) / vec2(0.5, 0.42);
+				if (arch.y > 0.0 && dot(arch, arch) > 1.0) discard;
+				vec3 color = rgbShift(uTexture, vUv, uOffset * 0.12);
 				gl_FragColor = vec4(color, uAlpha);
 			}
 		`;

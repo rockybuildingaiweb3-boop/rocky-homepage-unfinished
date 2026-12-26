@@ -44,6 +44,7 @@ export class StudioImageMesh {
     element: HTMLImageElement,
     scene: THREE.Scene,
     dimensionsNode: HTMLElement,
+    private readonly container: HTMLElement,
     initialTrackX: number = 0,
     viewportWidth: number = typeof window !== 'undefined' ? window.innerWidth : 1200,
     onTextureReady?: () => void
@@ -71,7 +72,7 @@ export class StudioImageMesh {
       uImgSize: { value: new THREE.Vector2(0, 0) },
       uTime: { value: 0.0 },
       uOffset: { value: new THREE.Vector2(0.0, 0.0) },
-      uAlpha: { value: 0.92 },
+      uAlpha: { value: 1 },
     };
 
     this.createMesh(initialTrackX, viewportWidth);
@@ -88,7 +89,8 @@ export class StudioImageMesh {
 
     this.cachedWidth = rect.width;
     this.cachedHeight = rect.height;
-    this.cachedBaseLeft = rect.left - currentTrackX;
+    // On short landscape screens the carousel sits beside the title.
+    this.cachedBaseLeft = rect.left - this.container.getBoundingClientRect().left - currentTrackX;
     // The DOM image box already has the cropped ratio. Use the source aspect
     // ratio so the shader matches object-fit: cover on both portrait and landscape art.
     this.cachedImgWidth = this.element.naturalWidth || this.element.width || 300;

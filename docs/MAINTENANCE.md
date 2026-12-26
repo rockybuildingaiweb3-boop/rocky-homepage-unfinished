@@ -40,7 +40,7 @@
 
 首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 采集区块位置，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
-进入 Studio 时按区块位置减去 [garden.css](../src/components/sections/garden.css) 中的 `scroll-margin-top` 计算滚动落点，桌面 94 px，手机 76 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
+进入 Studio 时按区块位置减去 [studio.css](../src/components/studio/studio.css) 中的 `scroll-margin-top` 计算滚动落点，导航高为 76 px，768–1119 px 宽度下为 70 px，更窄时为 64 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
 
 [GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、细边框、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起侧线。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和页脚印章共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
 
@@ -78,13 +78,14 @@
 
 [StudioSection](../src/components/studio/StudioSection.tsx) 负责轨道、进入视口、拖拽与详情状态。[studioLoopLogic.ts](../src/components/studio/studioLoopLogic.ts) 计算横向意图、触摸方向、按键动作和动画循环是否继续。
 
-- [画廊样式](../src/components/studio/studio.css) 在宽度大于 1050 px 时完整展示三项，671–1050 px 展示两项，≤ 670 px 展示一项并露出相邻封面的边缘。星盘金针、下方刻度和范围计数器跟随当前画面。拖动、横向触控板和 Shift 加滚轮在停止后吸附到最近的一组。竖向滚轮交给页面。
+- [画廊样式](../src/components/studio/studio.css) 在宽度大于 1050 px 时完整展示三项，671–1050 px 展示两项，≤ 670 px 展示一项。宽度至少 480 px 且高度不超过 540 px 的横屏设备将标题、刻度与目录排在左侧。星盘金针、下方刻度和范围计数器跟随当前画面。拖动、横向触控板和 Shift 加滚轮在停止后吸附到最近的一组。竖向滚轮交给页面。
 - 聚焦画廊后按左右键切组，Home 与 End 跳到首尾，Enter 打开本组首件作品。Tab 逐件聚焦时，屏幕外的作品会移入视口。聚焦某件作品后，左右键逐件切换，Enter 或空格打开。减少动态效果时直接写入最终位置，停止逐帧过渡。
-- [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。从封面进入后先聚焦关闭按钮，从技能展签返回时聚焦原技术名。左右键、前后按钮和横滑切换作品，中部可独立纵向滚动。关闭或按 Esc 回到原封面。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
+- [作品目录](../src/components/studio/StudioIndex.tsx) 从同一组作品数据生成缩略索引。按 Esc 返回目录按钮。选中作品时先关闭目录，再将焦点交给对应画框并打开详情。关闭详情应能直接看见这件作品。
+- [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。从封面进入后先聚焦关闭按钮，从技能展签返回时聚焦原技术名。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。宽度不超过 860 px 时将左图右文改为上图下文。关闭或按 Esc 回到原封面。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
-- [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。着色器按纹理原始比例居中裁切，与普通图片的 `object-fit: cover` 对齐。若发现封面空白，检查图片选源、纹理加载、DOM 透明度和布局同步，再看[着色器](../src/components/studio/shaders.ts)。
+- [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。着色器按纹理原始比例居中裁切，与普通图片的 `object-fit: cover` 对齐。拱顶占画面高度的 42%，调整时联动 [StudioPlate](../src/components/studio/StudioPlate.tsx)、画框样式与片元着色器的椭圆裁切。画布上移半个题签高度，水平坐标相对画廊窗口测量。若发现封面空白，检查图片选源、纹理加载、DOM 透明度和布局同步，再看[着色器](../src/components/studio/shaders.ts)。
 
-[作品图案](../src/components/studio/ProjectEngraving.tsx) 按作品 ID 选择线稿，放在图片及 WebGL 纹理上方。[图案样式](../src/components/studio/engraving.css)分别控制封面、详情页与纸面水印。在封面上移动指针会改变玻璃反光与星芒的角度。进入时测量一次表盘位置，后续用相对按钮的指针坐标更新 CSS 变量。保持图片与线稿的 `pointer-events: none`，避免跨越子元素时光线跳动。拖动、触摸和减少动态效果时停用追光。键盘聚焦或打开作品也可看到一次线稿动画，开启减少动态效果后直接显示终态。没有对应线稿的作品仍显示原图。Rocky Blog 印签按英文目录长度计数，修改 `readings` 时核对两种语言的条目是否对应。
+[作品图案](../src/components/studio/ProjectEngraving.tsx) 按作品 ID 选择线稿，作为画框底边的印记。[图案样式](../src/components/studio/engraving.css)控制画框和画册里的印记。在封面上移动指针会改变玻璃反光与星芒的角度。进入时测量一次表盘位置，后续用相对按钮的指针坐标更新 CSS 变量。保持图片与线稿的 `pointer-events: none`，避免跨越子元素时光线跳动。拖动、触摸和减少动态效果时停用追光。键盘聚焦或打开作品也可看到一次线稿动画，开启减少动态效果后直接显示终态。没有对应线稿的作品仍显示原图。Rocky Blog 的悬停提示按英文目录长度计数，修改 `readings` 时核对两种语言的条目是否对应。
 
 ### 从作品查阅技术
 
@@ -134,8 +135,8 @@
 
 ### 添加或替换一个作品
 
-1. 在 [Studio 图片目录](../public/assets/imgs/studio) 准备同一构图的 WebP 和 JPG。现有 WebP 宽 960 px，JPG 可保留更高分辨率。检查竖版封面与展开横裁两种构图。
-2. 在 `STUDIO_PROJECTS` 使用唯一且稳定的 `id`，填写中短标题、分类、摘要、描述、角色、图片 URL 和宽高。图片路径从 `/assets/imgs/studio/` 开始。前两项图片主动加载，排序也会改变加载顺序。
+1. 在 [Studio 图片目录](../public/assets/imgs/studio) 准备约 3:4 的竖版 WebP 和备用 JPG。当前五张主题插画尺寸为 623 × 836 或 764 × 1024，加载失败时恢复旧版 JPG。rotunda.webp 是展厅背景。核对拱形裁切、方形缩略图与画册整幅图，重要内容避开左上、右上两角。
+2. 在 `STUDIO_PROJECTS` 使用唯一且稳定的 `id`，填写中短标题、分类、摘要、描述、角色、图片 URL 和宽高。图片路径从 `/assets/imgs/studio/` 开始。前两项图片主动加载，其余可延迟加载。展厅入场后请求全部画作，避免直接跳到末项时留白。
 3. 每个链接的文字应准确说明目标。暂无公开地址可省略 `links`，缺少专属链接的四个项目目前只标注 GitHub 个人页。补充演示或源码时分别检查目标页面。
 4. [博客配置](../src/data/site/blog.ts) 统一维护 [Rocky Blog](https://imrocky.cv/) 的主域和语言路径。导航和项目页指向主站，信末按语言打开 `/` 或 `/en/`。修改 `readings` 时，同步[信件正文](../src/data/site/gardenLetter.ts)与目录。验证两篇文章的四个链接都能打开，并逐篇检查正文语言。部分 `/en/post/` 页面仅切换了导航语言。源码入口单独保留。
 5. 用小屏和桌面分别打开首尾项目，检查长标题、关闭按钮、链接是否在裁切区域内。自动测试不核验项目内容或外链归属。

@@ -3,6 +3,7 @@ import { projectStack } from '../../features/skills/projectStack';
 import type { StudioProject } from '../../types';
 import { ProjectEngraving } from './ProjectEngraving';
 import { StudioArrows } from './StudioArrows';
+import { ProjectTitle, StudioPlate } from './StudioPlate';
 
 interface LanguageProps {
   language: 'en' | 'zh-CN';
@@ -30,9 +31,8 @@ function ExternalMark() {
 function Journal({ readings, language, onLanguage }: LanguageProps & { readings: NonNullable<StudioProject['readings']> }) {
   return (
     <div className="journal-sheet" lang={language}>
-      <span className="journal-bookmark" aria-hidden="true"><span className="rb-monogram" /></span>
       <div className="journal-masthead">
-        <span lang="en">Rocky Blog</span>
+        <span>{language === 'en' ? 'Selected essays' : '文章选读'}</span>
         <div role="group" aria-label="Reading language">
           {(['en', 'zh-CN'] as const).map(locale => (
             <button key={locale} lang={locale} type="button" onClick={() => onLanguage(locale)}
@@ -40,8 +40,6 @@ function Journal({ readings, language, onLanguage }: LanguageProps & { readings:
           ))}
         </div>
       </div>
-      <ProjectEngraving id="rocky-blog" />
-      <p>{language === 'en' ? 'Selected writing · imrocky.cv' : '文章选读 · imrocky.cv'}</p>
       {readings[language].map(({ title, href }) => (
         <a key={href} href={href} target="_blank" rel="noopener noreferrer">
           {title} <ExternalMark />
@@ -111,16 +109,14 @@ export function StudioDetails({ project, index, count, onClose, onSelect, onExpl
         >
           <article key={project.id} className="project-page">
             <div className="project-art">
-              <picture>
-                {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
-                <img src={project.image} alt={`${project.title} cover`} draggable={false} />
-              </picture>
-              {project.readings ? <Journal readings={project.readings} {...language} /> : <ProjectEngraving id={project.id} />}
+              <StudioPlate project={project} eager />
+              <ProjectEngraving id={project.id} />
             </div>
             <div className="project-copy">
               <p className="studio-kicker">{project.year} {project.year && <span />} {project.category}</p>
-              <h2 id="project-heading">{project.title}</h2>
+              <h2 id="project-heading"><ProjectTitle text={project.title} /></h2>
               <p className="project-description">{project.details.description}</p>
+              {project.readings && <Journal readings={project.readings} {...language} />}
               <dl>
                 <div><dt>Role</dt><dd>{project.roles.join(' · ')}</dd></div>
                 {project.metadata?.stack && (

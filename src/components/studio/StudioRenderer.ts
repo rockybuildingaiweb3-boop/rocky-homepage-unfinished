@@ -89,6 +89,7 @@ export class StudioRenderer {
           img,
           this.scene,
           parent,
+          this.container,
           initialTrackX,
           this.cachedWidth,
           this.onNeedsRender

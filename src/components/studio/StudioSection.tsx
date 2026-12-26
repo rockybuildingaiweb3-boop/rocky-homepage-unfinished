@@ -6,6 +6,7 @@ import {
   probeGpuCapabilities,
 } from '../../hooks/useDeviceCapabilities';
 import { StudioRenderer } from './StudioRenderer';
+import { StudioIndex } from './StudioIndex';
 import { StudioArrows } from './StudioArrows';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import './studio.css';
@@ -89,7 +90,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     hasStarted: false,
     isIntroPlaying: false,
     startTime: 0,
-    duration: 1600,
+    duration: 1150,
     initialOffset: 0,
     isComplete: false,
   });
@@ -392,7 +393,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
         state.currentPosition = intro.initialOffset * remaining;
         state.targetPosition = 0;
-        state.speed = -remaining * 2500;
+        state.speed = -remaining * intro.initialOffset;
 
         if (progress >= 1) {
           intro.isIntroPlaying = false;
@@ -468,17 +469,17 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         isInViewportRef.current = entry.isIntersecting;
         sectionEl.dataset.paused = String(!entry.isIntersecting || !isPageVisibleRef.current);
         if (entry.isIntersecting) {
+          setIsRevealed(true);
           if (!introState.current.hasStarted && !isReducedMotion) {
             introState.current.hasStarted = true;
             introState.current.isIntroPlaying = true;
             introState.current.startTime = performance.now();
 
-            const initialOffset = Math.min(window.innerWidth * 0.95, 1150);
+            const initialOffset = Math.min(window.innerWidth * 0.15, 176);
             introState.current.initialOffset = initialOffset;
             sliderState.current.currentPosition = initialOffset;
             sliderState.current.targetPosition = 0;
-            transitionUntilRef.current = performance.now() + 1850;
-            setIsRevealed(true);
+            transitionUntilRef.current = performance.now() + introState.current.duration;
           }
           updateTrackBoundsCache();
           wakeLoop();
@@ -486,7 +487,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
           stopLoop();
         }
       },
-      { threshold: 0 }
+      { rootMargin: '0px 0px -24px', threshold: 0 }
     );
     intersectionObserver.observe(sectionEl);
 
@@ -627,51 +628,58 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         <i className="studio-needle" style={{ transform: `rotate(${(page / Math.max(1, pageCount - 1) - .5) * 82}deg)` }} />
       </div>
       <header className="studio-head">
-        <div>
-          <p className="studio-kicker">Studio <span /> {digits(projects.length)} projects</p>
-          <h2>selected <em>works</em></h2>
-        </div>
+        <p className="studio-kicker"><span />Studio<span /></p>
+        <h2>Selected <em>Works</em></h2>
+      </header>
+      <div className="studio-stage">
         <StudioArrows subject="group" previous={() => goToPage(page - 1)} next={() => goToPage(page + 1)}
           atStart={page === 0} atEnd={page === pageCount - 1} />
-      </header>
-      <div
-        ref={containerRef}
-        role="region"
-        aria-label="Studio carousel slider"
-        aria-roledescription="carousel"
-        aria-describedby="studio-hint"
-        tabIndex={0}
-        onMouseDown={(event) => { if (event.button === 0) handleDragStart(event.clientX); }}
-        onMouseMove={(event) => handleDragMove(event.clientX)}
-        onMouseUp={handleDragEnd}
-        onMouseLeave={handleDragEnd}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
-        className="studio-window"
-        data-cursor="drag"
-        data-dragging={isHolding}
-      >
-        <ul ref={listRef} className="studio-track">
-          {projects.map((item, index) => (
-            <StudioItem
-              key={item.id}
-              ref={(el) => { itemRefs.current[index] = el; }}
-              imageRef={(el) => { imageRefs.current[index] = el; }}
-              project={item}
-              trackLight={!isReducedMotion && !hasCoarsePointer && !isHolding && currentActive < 0}
-              index={index}
-              onFocusItem={revealItem}
-              onToggleActive={openProject}
-            />
-          ))}
-        </ul>
+        <div
+          ref={containerRef}
+          role="region"
+          aria-label="Studio carousel slider"
+          aria-roledescription="carousel"
+          aria-describedby="studio-hint"
+          tabIndex={0}
+          onMouseDown={(event) => { if (event.button === 0) handleDragStart(event.clientX); }}
+          onMouseMove={(event) => handleDragMove(event.clientX)}
+          onMouseUp={handleDragEnd}
+          onMouseLeave={handleDragEnd}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+          className="studio-window"
+          data-cursor="drag"
+          data-dragging={isHolding}
+        >
+          <ul ref={listRef} className="studio-track">
+            {projects.map((item, index) => (
+              <StudioItem
+                key={item.id}
+                ref={(el) => { itemRefs.current[index] = el; }}
+                imageRef={(el) => { imageRefs.current[index] = el; }}
+                project={item}
+                eager={index < 2 || isRevealed}
+                trackLight={!isReducedMotion && !hasCoarsePointer && !isHolding && currentActive < 0}
+                index={index}
+                onFocusItem={revealItem}
+                onToggleActive={openProject}
+              />
+            ))}
+          </ul>
+        </div>
       </div>
       <div className="studio-foot">
-        <span role="status" aria-atomic="true" className="studio-counter">
-          {digits(page + 1)}{last !== page + 1 && ` – ${digits(last)}`} <span>/ {digits(projects.length)}</span>
-        </span>
+        <div className="studio-range">
+          <span role="status" aria-atomic="true" className="studio-counter">
+            {digits(page + 1)}{last !== page + 1 && ` – ${digits(last)}`} <span>/ {digits(projects.length)}</span>
+          </span>
+          <p id="studio-hint">
+            <span>Drag or use arrow keys</span>
+            <span>Swipe to explore</span>
+          </p>
+        </div>
         <div className="studio-scale" role="group" aria-label="Project groups">
           {Array.from({ length: pageCount }, (_, index) => (
             <button key={index} type="button" aria-label={`Show from ${projects[index]?.title}`}
@@ -680,10 +688,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
             </button>
           ))}
         </div>
-        <p id="studio-hint">
-          <span>Drag or use arrow keys</span>
-          <span>Swipe to explore</span>
-        </p>
+        <StudioIndex projects={projects} onSelect={openProject} />
       </div>
       {projects[currentActive] && (
         <StudioDetails project={projects[currentActive]} index={currentActive} count={projects.length}

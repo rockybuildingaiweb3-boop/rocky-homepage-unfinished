@@ -1,0 +1,56 @@
+import { useRef } from 'react';
+import type { StudioProject } from '../../types';
+import { ProjectTitle, StudioPlate } from './StudioPlate';
+
+interface IndexProps {
+  projects: StudioProject[];
+  onSelect: (index: number) => void;
+}
+
+export function StudioIndex({ projects, onSelect }: IndexProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" className="studio-index-trigger" aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}>
+        <svg width="21" height="16" viewBox="0 0 21 16" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M0 2h2m4 0h15M0 8h2m4 0h15M0 14h2m4 0h15" />
+        </svg>
+        Project index
+      </button>
+      <dialog ref={dialog} aria-labelledby="studio-directory-heading" className="studio-directory"
+        onKeyDown={event => event.stopPropagation()}
+        onClick={event => { if (event.currentTarget === event.target) dialog.current?.close(); }}>
+        <div>
+          <header>
+            <h2 id="studio-directory-heading">Project <em>Index</em></h2>
+            <button type="button" className="project-close" aria-label="Close project index"
+              onClick={() => dialog.current?.close()}>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M2 2l16 16M2 18 18 2" />
+              </svg>
+            </button>
+          </header>
+          <ol>
+            {projects.map((project, index) => (
+              <li key={project.id}>
+                <button type="button" aria-haspopup="dialog" onClick={() => {
+                  dialog.current?.close();
+                  onSelect(index);
+                }}>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <StudioPlate project={project} />
+                  <span><ProjectTitle text={project.title} /></span>
+                  <span>{project.year}</span>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M1 17 17 1M3 1h14v14" />
+                  </svg>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </dialog>
+    </>
+  );
+}
