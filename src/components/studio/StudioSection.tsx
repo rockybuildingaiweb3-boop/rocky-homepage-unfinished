@@ -32,6 +32,7 @@ import type { ProjectVisit } from '../../features/skills/projectStack';
 
 export interface StudioHandle {
   openJournal: (language: 'en' | 'zh-CN') => void;
+  openWork: (id: string, language: 'en' | 'zh-CN') => void;
 }
 
 interface StudioSectionProps {
@@ -55,6 +56,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const [bookmark, setBookmark] = useState<{ skillId: string; scrollTop: number }>();
   const [language, setLanguage] = useState<'en' | 'zh-CN'>('en');
   const originRef = useRef(0);
+  const skillOrigin = useRef<{ top: number; trigger: Element | null } | null>(null);
   const currentActiveRef = useRef<number>(-1);
   currentActiveRef.current = currentActive;
 
@@ -201,6 +203,14 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const handleCloseDetails = useCallback(() => {
     revealItem(originRef.current);
     setCurrentActive(-1);
+    const origin = skillOrigin.current;
+    skillOrigin.current = null;
+    if (origin) requestAnimationFrame(() => {
+      if (origin.trigger instanceof HTMLElement && origin.trigger.isConnected) {
+        origin.trigger.focus({ preventScroll: true });
+      }
+      window.scrollTo({ top: origin.top, behavior: 'instant' });
+    });
   }, [revealItem]);
 
   // Arrive behind the native dialog so closing it returns to the right cover.
@@ -213,6 +223,13 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   }, [openProject]);
 
   useImperativeHandle(ref, () => ({
+    openWork(id, locale) {
+      const index = projects.findIndex(project => project.id === id);
+      if (index < 0) return;
+      skillOrigin.current = { top: window.scrollY, trigger: document.activeElement };
+      setLanguage(locale);
+      visitProject(index);
+    },
     openJournal(locale) {
       setLanguage(locale);
       visitProject(projects.findIndex(project => project.id === LETTER_JOURNAL_ID));
@@ -221,9 +238,11 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   const exploreSkill = (skillId: string, scrollTop: number) => {
     if (!onExplore) return;
+    skillOrigin.current = null;
     handleCloseDetails();
     onExplore({
       title: projects[currentActive].title,
+      language,
       skillId,
       reopen: () => {
         visitProject(currentActive);

@@ -2,6 +2,7 @@ import { SKILLS_DATA } from '../../data/skills';
 
 export interface ProjectVisit {
   title: string;
+  language?: 'en' | 'zh-CN';
   skillId: string;
   reopen: () => void;
 }

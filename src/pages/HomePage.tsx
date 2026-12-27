@@ -17,6 +17,8 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
   const toggleMoonlight = useCallback(() => setMoonlit(previous => !previous), []);
   const studio = useRef<StudioHandle>(null);
   const readJournal = useCallback((language: 'en' | 'zh-CN') => studio.current?.openJournal(language), []);
+  const readWork = useCallback((id: string, chinese: boolean) =>
+    studio.current?.openWork(id, chinese ? 'zh-CN' : 'en'), []);
   const [visit, setVisit] = useState<ProjectVisit | null>(null);
   const [skillsRequested, setSkillsRequested] = useState(false);
   const { activeSection } = useScrollSpy({
@@ -59,7 +61,7 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
       <HomeSection moonlit={moonlit} onToggleMoonlight={toggleMoonlight}
         onReadJournal={readJournal} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
       <StudioSection ref={studio} onExplore={exploreProjectSkill} />
-      <SkillsSection requested={skillsRequested} visit={visit} onEndVisit={endVisit} />
+      <SkillsSection onReadWork={readWork} requested={skillsRequested} visit={visit} onEndVisit={endVisit} />
       <Footer siteData={siteData} />
     </main>
   );

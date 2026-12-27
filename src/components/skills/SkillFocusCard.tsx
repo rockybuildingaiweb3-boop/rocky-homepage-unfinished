@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { SKILLS_DATA, SKILL_CATEGORIES, SkillItem } from '../../data/skills';
 import { getRelatedSkillIds } from '../../features/skills/livingOrbitEngine';
 import { AtlasReader, PathBookmark } from './AtlasReader';
+import { WorkReference } from './PracticeSpread';
 import { TechLogo } from './TechLogo';
 
 interface SkillFocusCardProps {
@@ -15,22 +16,9 @@ interface SkillFocusCardProps {
   isMobileLayout?: boolean;
 }
 
-const TIER_EDITORIAL_META: Record<
-  SkillItem['tier'],
-  { label: string; toneClass: string }
-> = {
-  core: {
-    label: 'Core Architecture',
-    toneClass: 'text-amber-200/85',
-  },
-  professional: {
-    label: 'Production Stack',
-    toneClass: 'text-purple-200/85',
-  },
-  ecosystem: {
-    label: 'Ecosystem Tooling',
-    toneClass: 'text-sky-200/80',
-  },
+const CATEGORY_CN: Record<string, string> = {
+  frontend: '前端工程与交互', graphics: '图形与三维', backend: '后端与接口',
+  data: '数据与基础设施', web3: 'Web3 与去中心化应用',
 };
 
 export interface DossierStageRect {
@@ -280,8 +268,8 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
     const close = useRef<HTMLButtonElement>(null);
     const category = SKILL_CATEGORIES.find(c => c.id === skill.categoryId);
     const reader = useContext(AtlasReader);
-    const translated = skill.note && reader?.chinese;
-    const tier = TIER_EDITORIAL_META[skill.tier];
+    const translation = skill.note?.zh ?? skill.insightZh;
+    const translated = Boolean(translation && reader?.chinese);
     const related = getRelatedSkillIds(skill.id).slice(0, 5)
       .map(id => SKILLS_DATA.find(s => s.id === id))
       .filter((s): s is SkillItem => Boolean(s));
@@ -326,9 +314,9 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
         transition={{ duration: .35, ease: [0.16, 1, 0.3, 1] }}
         style={{ width: widthPx, '--brand': skill.brandColor } as React.CSSProperties}>
         <header>
-          {backToProject ?? <span>{skill.categoryNumber} &nbsp;/&nbsp; {translated ? category?.zh : category?.title}</span>}
+          {backToProject ?? <span>{skill.categoryNumber} &nbsp;/&nbsp; {translated ? category?.zh ?? CATEGORY_CN[skill.categoryId] : category?.title}</span>}
           <button ref={close} type="button" className="orbit-round" onClick={onClose}
-            aria-label="Close technology insight" title="Close (Esc)">
+            aria-label={translated ? '关闭技能说明' : 'Close technology insight'} title="Close (Esc)">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M3 17 17 3" /></svg>
           </button>
         </header>
@@ -340,14 +328,15 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
           )}
           <span id="orbit-name" data-long={skill.name.length > 15 || (isMobileLayout && /\S{13}/.test(skill.name))}>{skill.name}</span>
         </h3>
-        {reader && skill.note ? (
+        {reader && translation && (
           <div className="atlas-language">
-            <span lang="zh-CN">{skill.note.label}</span>
+            <span lang="zh-CN">{skill.note?.label ?? CATEGORY_CN[skill.categoryId]}</span>
             <button type="button" aria-pressed={!translated} onClick={() => reader.changeLanguage(false)}>EN</button>
             <button type="button" lang="zh-CN" aria-pressed={translated} onClick={() => reader.changeLanguage(true)}>中文</button>
           </div>
-        ) : <div className={`orbit-tier ${tier.toneClass}`}>{tier.label}</div>}
-        <p lang={translated ? 'zh-CN' : 'en'} id="orbit-description">{translated ? skill.note!.zh : skill.insight}</p>
+        )}
+        <p lang={translated ? 'zh-CN' : 'en'} id="orbit-description">{translated ? translation : skill.insight}</p>
+        {!backToProject && !reader?.path && <WorkReference skill={skill.id} />}
         <PathBookmark id={skill.id} />
         {related.length > 0 && (
           <div className="orbit-links">
@@ -356,7 +345,7 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
               {related.map(rel => (
                 <button key={rel.id} type="button" onClick={() => onSelectSkill(rel.id)}
                   aria-label={translated && rel.note ? `查看关联词条 ${rel.note.label}` : `Inspect related technology ${rel.name}`}>
-                  {isMobileLayout && <TechLogo id={rel.id} name={rel.name} size={16} />}
+                  <TechLogo id={rel.id} name={rel.name} size={16} />
                   {translated && rel.note ? rel.note.label : rel.name}
                 </button>
               ))}

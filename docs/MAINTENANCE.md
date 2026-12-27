@@ -82,7 +82,7 @@
 - 背景沿用与 Skills 共用的全站星空。半透明墨色和水彩银河压低文字后的亮度。主图和缩略图以 lighten 混合暗底，弧线置于主图后。画外的反光按作品换色，滚动时间线让纸艺主图在进入视口时靠近。
 - 画廊用 `.studio-track` 的宽度作步长。`galleryPose` 将位置、透明度、缩放和斜向遮罩的进度同步交给 HTML 和 WebGL。方向键和画外翻页按钮按 `galleryGlide` 的 760 ms 曲线切换，拖动与横向滚轮可从当前位置接管。指针松开后就近停靠。Shift 加滚轮切换作品，普通滚轮保留纵向滚动。开启减少动态效果时直接显示目标作品。聚焦画廊后左右键循环切换，Home 与 End 跳至首尾，Enter 打开当前作品。Tab 可依次聚焦画作，Enter 或空格打开详情。
 - [作品目录](../src/components/studio/StudioIndex.tsx) 从同一组作品数据生成缩略索引。按 Esc 返回目录按钮。选中作品时先关闭目录，再将焦点交给对应封面并打开详情。关闭详情应能直接看见这件作品。
-- [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。宽度不超过 860 px 时将左图右文改为上图下文。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
+- [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。桌面将封面画作和标题固定在左页，阅读进度显示在工具栏下。宽度不超过 860 px 或视口高度不小于宽度时改为上图下文。悬停或键盘聚焦博客的两篇选读会触发落雨或签名。减少动态效果时保留静态封面。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
 - [双语展签](../src/data/studioStories.ts) 由项目 ID 关联展厅英文引言 `introduction`、双语图注、问题、实现思路与使用体验。未配置展签的项目回退到原描述。项目语言沿用来信或上一次选择，详情翻页保持语言。
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
 - [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。画布与普通图片共用方形视窗，原点在其中心。[着色器](../src/components/studio/shaders.ts) 以纹理原始比例居中裁切，匹配 `object-fit: cover`。调整斜向过渡时，同步修改 CSS 遮罩角度（115° 或反向的 −65°）、边缘宽度与着色器的投影，检查切换到一半时两张图交接处的亮度。
@@ -99,17 +99,19 @@
 
 ### Skills 与全局星场
 
-星图以 11 类 AI 知识为主。八个固定标志和轮换位置从同一批 121 个条目中选择。手机每轮换六项，共 19 组。浏览完整索引时另可查阅 55 个工程工具。选择工程条目后，标题换为 Studio kit，分类栏切换到工程分组。按 All 可回到 AI 星图。
+[个人能力](../src/data/practice.ts)覆盖前端、后端、智能体、FDE、AI 工具、计算机基础、语言和金融学。每个方向有独立的中英文介绍、分项、可选作品和技术引用。修改内容时请区分项目事实、个人背景与工作思路。语言分组按本人提供的信息列出三门较熟悉的语言和四门基础语言，不推断等级或证书。
 
-[三条阅读路线](../src/features/skills/atlasPaths.ts)各有六站，依次讲解检索应用、训练模型、部署智能体。[阅读控件](../src/components/skills/AtlasReader.tsx)显示进度、前后站与中英文标题。手动选择路线外的相关词条时退出路线。校验每条路线的起点、终点、中英文切换与退出后的焦点。
+星图同时呈现 55 项工程技术和 121 项 AI 知识。桌面有八个固定图标和 26 个移动位置。手机每轮更换六项，共 28 组。技术条目提供中英文说明和相关项。作品入口由项目元数据的技术名称匹配生成。点选能力说明或总览底部的作品时，先记录触发按钮和滚动位置，关闭后回到原处。
 
-[天球仪](../public/assets/imgs/atlas-globe.webp)为本章单独生成的插画，导出为 800 × 800 WebP。底层视频负责光晕，表盘沿用开场金色刻度。替换图片时保留深蓝球面和透明过渡边缘的视觉效果，并检查边缘在横屏、竖屏、暂停状态下是否露出方形底色。
+从 Skill index 可进入[三条阅读路线](../src/features/skills/atlasPaths.ts)各有六站，依次讲解检索应用、训练模型、部署智能体。[阅读控件](../src/components/skills/AtlasReader.tsx)显示进度、前后站与中英文标题。手动选择路线外的相关词条时退出路线。校验每条路线的起点、终点、中英文切换与退出后的焦点。
+
+星球使用原有的 [WebM 动画](../public/videos/skills-bg.webm)。查看技术时，星球和关联技术一起移动到正文左侧。检查播放、暂停、离开视口和减少动态效果，确认星球仍与刻度对齐。
 
 [SkillsSection](../src/components/sections/SkillsSection.tsx) 管理分类、悬停和聚焦。[分类栏](../src/components/skills/OrbitNavigation.tsx)支持左右键、Home 和 End，切换后自动将当前分类移入可视区域。Esc 优先关闭索引，回到星图后依次关闭详情、退出分类。
 
 [桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
-[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。切换 All、AI、Engineering 时核对总数 176、121、55。输入「反向传播」并按 Enter，确认详情用中文显示，再沿相关条目进入 PyTorch。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
+[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。在 All 下检索 Codex、CC、agy 和「日语」，确认会打开对应的能力分项。切换 All、AI、Engineering 时核对技术条目 176、121、55。点击分类标题可进入该组的轨道，Overview 返回能力总览。输入「反向传播」并按 Enter，确认详情用中文显示，再沿相关条目进入 PyTorch。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
 
 [行星背景](../src/components/skills/SkillsAtmosphere.tsx)在页面隐藏、离开视口、打开索引或手动暂停时停止播放。减少动态效果或视频失败时展示 [WebP 静帧](../public/videos/skills-still.webp)，来自原片约 2.25 秒。替换视频后同步更新静帧。[样式](../src/components/skills/observatory.css)的 `--canvas-height` 同时控制加载占位、星盘和实际轨道。
 
@@ -154,7 +156,7 @@
 
 ### 更新技能或图标
 
-[AI 知识](../src/data/aiAtlas.ts)为 11 类 × 11 项，[工程工具](../src/data/skills.ts)为 5 类 × 11 项。AI 部分收录学习笔记，项目实际使用的技术由 Studio 的项目数据决定。英文正文写在 `insight`，中文名与说明写在 `note.label` 和 `note.zh`。每项设置三个不同的关联 ID，常见缩写可加入 `note.aliases`。改动名称、ID 或数量前，核对[标准名称与验证规则](../src/features/skills/validateSkills.ts)、轨道位置、移动端位置、关联 ID、两个验证脚本和[轨道测试](../src/features/skills/livingOrbitEngine.test.ts)。更新 AI 说明时同步核对两种语言。
+[AI 知识](../src/data/aiAtlas.ts)为 11 类 × 11 项，[工程工具](../src/data/skills.ts)为 5 类 × 11 项。AI 部分收录学习笔记，项目实际使用的技术由 Studio 的项目数据决定。工程工具的中文说明写在 `insightZh`。英文正文写在 `insight`，中文名与说明写在 `note.label` 和 `note.zh`。每项设置三个不同的关联 ID，常见缩写可加入 `note.aliases`。改动名称、ID 或数量前，核对[标准名称与验证规则](../src/features/skills/validateSkills.ts)、轨道位置、移动端位置、关联 ID、两个验证脚本和[轨道测试](../src/features/skills/livingOrbitEngine.test.ts)。更新 AI 说明时同步核对两种语言。
 
 [SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 480 px 内、点击 Skills 导航或选择作品里的技术链接时动态导入 LivingOrbitStage。加载期间按屏宽预留轨道高度。请求失败时保留技术名称列表并允许重新加载页面，避免浏览器沿用失败的模块缓存。生产预览时分别测试正常开场、跳过、直接跳转和拦截轨道脚本四条路径。
 

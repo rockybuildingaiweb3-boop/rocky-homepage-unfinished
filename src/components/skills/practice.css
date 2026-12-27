@@ -1,0 +1,266 @@
+/* The sky stays in place while the writing moves into the negative space. */
+#skills {
+  --folio: 'Garden Cormorant', var(--title-font);
+  --hairline: 1px solid #d8bf934a;
+  --copy: #ece6ef;
+}
+#skills .profile-locale {
+  font: 14px/1.2 var(--body-font);
+  letter-spacing: .06em;
+  min-width: 42px;
+  min-height: 44px;
+}
+#skills .profile-locale:hover { color: var(--brass); }
+#skills .orbit-heading h2 { font-size: clamp(60px, min(6.9vw,10.5svh),118px); }
+#skills .orbit-rail button { font-size: clamp(12px, .92vw, 16px); min-height: 48px; letter-spacing: .11em; }
+#skills .orbit-rail { gap: 27px; }
+#skills .orbit-actions { gap: clamp(16px,2vw,36px); }
+#skills .atlas-entries .index-filter {
+  color: var(--brass);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  min-height: 36px;
+}
+#skills .index-filter span { font-size: 17px; }
+#skills .atlas-entries .index-filter:hover { color: white; background: none; }
+#skills .orbit-mark-name { font-size: clamp(11px,.8vw,15px); }
+#skills[data-practice=true] .orbit-nebula { opacity: .58; }
+#skills[data-practice=true] .orbit-film { opacity: .61; }
+#skills[data-practice=true] .orbit-instrument { opacity: .6; }
+#skills[data-practice=true] .orbit-sky { transform: scale(.85); }
+#skills[data-practice=true] .orbit-caption { gap: 5vw; }
+#skills[data-practice=true] .orbit-caption button { letter-spacing: .1em; }
+.practice-spread {
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 37%) minmax(0, 38%);
+  justify-content: space-between;
+  width: min(calc(100% - var(--edge)*2), 1740px);
+  min-height: var(--canvas-height);
+  padding: 25px 0;
+  margin: auto;
+  scroll-margin-top: 90px;
+}
+.practice-no, .work-reference small, .practice-line > button span, .practice-line small {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 400 11px/1.3 var(--font-mono);
+  color: var(--brass);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.practice-no i { height: 1px; width: 60px; background: currentColor; }
+.practice-text h3 {
+  font: 400 clamp(50px,5.6vw,96px)/.96 var(--folio);
+  letter-spacing: -.045em;
+  margin: 18px 0;
+  text-wrap: balance;
+}
+[data-kind=delivery] .practice-text h3 { font-size: clamp(42px,4.8vw,88px); }
+.practice-text p, .practice-note p {
+  max-width: 43ch;
+  text-wrap: pretty;
+  color: var(--copy);
+  font: 400 clamp(16px,1.22vw,21px)/1.64 var(--body-font);
+}
+.practice-note p { font-size: clamp(15px,1.07vw,19px); color: #e8e1ee; }
+.practice-line { border-top: var(--hairline); }
+.practice-line:last-child { border-bottom: var(--hairline); }
+.practice-line > button {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px,1.3vw,28px);
+  width: 100%;
+  text-align: left;
+  min-height: clamp(54px,7.4svh,88px);
+  font: 400 clamp(24px,2.35vw,42px)/1.06 var(--folio);
+  transition: color .3s, padding .5s var(--ease);
+}
+.practice-line > button:is(:hover,[aria-pressed=true]) { color: #f9dbac; padding-left: .3em; }
+.practice-line > button i { margin-left: auto; font: 18px/1 Georgia,serif; color: var(--brass); }
+.practice-note { padding: 0 4% 15px calc(16px + clamp(12px,1.3vw,28px)); }
+.practice-note button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 14px/1.25 var(--body-font);
+  min-height: 44px;
+  margin: 4px 15px -4px 0;
+}
+.practice-note button:hover { color: var(--brass); text-decoration: underline; text-underline-offset: 5px; }
+.practice-line small { margin-left: auto; letter-spacing: .04em; font-size: 11px; }
+[data-languages=true] .practice-line > button { min-height: clamp(44px,6svh,70px); font-size: clamp(22px,1.95vw,33px); }
+[data-languages=true] button i { margin-left: 0; }
+.practice-spread:lang(zh-CN) :is(h3,.practice-line > button) { font-family: 'Songti SC',SimSun,serif; letter-spacing: .03em; line-height: 1.35; }
+.practice-spread:lang(zh-CN) h3 { font-size: clamp(36px,4vw,74px); }
+.practice-spread:lang(zh-CN) .practice-line > button { font-size: clamp(18px,1.5vw,28px); }
+.practice-spread:lang(zh-CN) p { line-height: 1.8; }
+.work-reference {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 18px;
+  font: italic 400 clamp(22px,2vw,36px)/1.05 var(--folio);
+  text-align: left;
+  margin-top: 24px;
+}
+.work-reference img { width: clamp(64px,6.2vw,112px); height: auto; mix-blend-mode: lighten; transition: transform .65s var(--ease); }
+.work-reference:hover img { transform: scale(1.13) rotate(-4deg); }
+.work-reference small { margin-bottom: 5px; }
+.work-reference > svg { color: var(--brass); transition: translate .4s; font: 21px/1 var(--body-font); }
+.work-reference:hover > svg { translate: 5px -5px; }
+.orbit-desktop[data-reading]::before {
+  content: '';
+  position: absolute;
+  inset: 0 -5%;
+  pointer-events: none;
+  background: linear-gradient(to var(--side,right), transparent 20%,#060619e0 60%, #060619);
+  mask-image: linear-gradient(transparent,#000 8% 93%, transparent);
+}
+.orbit-desktop { position: relative; }
+
+.orbit-insight .work-reference { margin: 0 0 12px; }
+.orbit-insight .work-reference img { width: 72px; }
+.orbit-insight .work-reference span:nth-child(2) { font-size: clamp(21px,1.84vw,28px); }
+.orbit-insight h3 {
+  font-size: clamp(46px,5.4vw,92px);
+  letter-spacing: -.038em;
+  margin: 4px 0;
+}
+.orbit-insight p { font-size: clamp(16px,1.28vw,21px); text-wrap: pretty; }
+.orbit-insight .orbit-round { border: none; }
+.orbit-insight header { letter-spacing: .1em; }
+.orbit-insight .orbit-links button { min-height: 42px; }
+.orbit-insight .orbit-links h4 { font-size: 11px; }
+.orbit-insight .atlas-language span { font-size: 13px; letter-spacing: .06em; }
+#skills .orbit-insight .atlas-language button { min-height: 38px; min-width: 36px; }
+#skills .orbit-insight { user-select: text; }
+#skills .orbit-desktop[data-reading] [data-orbit-skill][aria-pressed=false]:not([data-satellite=true]) { visibility: hidden !important; }
+@media(min-width:768px) {
+  #skills[data-focused=true] { --canvas-height: clamp(570px, 63svh, 850px); }
+  #skills[data-focused=true] .orbit-exhibit { scroll-margin-top: 92px; }
+  .orbit-desktop[data-reading] .orbit-insight::before { content: none; }
+  .orbit-desktop[data-reading] .orbit-insight::after { left: 0; }
+  #skills .orbit-sky { transition: translate .7s var(--ease), transform .7s var(--ease); }
+  #skills .orbit-sky[data-level="3"] .orbit-film { opacity: .58; }
+  #skills .orbit-sky[data-level="3"] .orbit-instrument { opacity: .58; }
+  #skills .orbit-insight { max-height: calc(var(--canvas-height) - 40px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #d9c5a57a transparent; }
+  .orbit-desktop[data-reading] [data-satellite=true] .orbit-mark-name { max-width: min(14vw, 148px); text-wrap: balance; }
+  #skills .orbit-insight .orbit-round:focus-visible { outline-offset: -3px; }
+  .reading-track { animation: practice-read .65s var(--ease); }
+}
+@media(max-width:1100px) {
+  .practice-spread { grid-template-columns: 41% 43%; }
+  .practice-text h3 { font-size: clamp(42px,5.5vw,64px); }
+  .practice-text p { font-size: 16px; }
+  #skills[data-practice=true] .orbit-sky { transform: scale(.65); }
+  .orbit-insight header { letter-spacing: .04em; font-size: 10px; }
+  .orbit-insight .orbit-links > div { gap: 0 12px; }
+  .orbit-insight .orbit-links button { font-size: 14px; }
+  .orbit-insight h3 { font-size: clamp(34px,5vw,57px); }
+}
+@media(max-width:767px) {
+  #skills .orbit-heading h2 { font-size: clamp(29px,8.4vw,60px); letter-spacing: -.04em; }
+  #skills .orbit-heading p { font-size: 9px; gap: 6px; letter-spacing: .055em; }
+  #skills .orbit-actions { gap: 3px; padding: 0; }
+  #skills .orbit-actions button { width: 39px; height: 42px; min-width: 39px; }
+  #skills .orbit-heading { width: 90%; align-items: end; }
+  #skills .orbit-rail { gap: 22px; }
+  #skills[data-practice=true] .orbit-sky { transform: translateY(-22%) scale(.75); opacity: .4; }
+  .practice-spread { grid-template-columns: 100%; gap: 22px; align-content: center; }
+  .practice-text h3, [data-kind=delivery] .practice-text h3 { font-size: clamp(40px,11vw,62px); margin-block: 12px; }
+  .practice-no { font-size: 10px; }
+  .practice-spread .work-reference { margin-top: 12px; }
+  .practice-note p { font-size: 15px; }
+  .practice-line > button { min-height: 54px; }
+  .practice-line button span { font-size: 10px; }
+  .orbit-mobile-sheet { padding: 22px 3vw; }
+  #skills .orbit-insight { padding-inline: 0; }
+  .orbit-insight::before { inset: -30%; background: radial-gradient(ellipse closest-side,#0b081ff0 42%,#09071cf0 70%,transparent); }
+  .orbit-insight h3 { font-size: clamp(36px,10.6vw,60px); }
+  .orbit-insight h3 #orbit-name[data-long=true] { font-size: min(.76em,8.5vw); }
+  .orbit-insight .orbit-links button { min-height: 44px; }
+  .orbit-insight .work-reference { gap: 12px; }
+  .orbit-insight .work-reference img { width: 60px; }
+  .orbit-insight .work-reference small { font-size: 10px; }
+  #skills .atlas-collections { gap: 11px; }
+  .atlas-collections small { font-size: 10px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .practice-text, .practice-note, .practice-line { animation: practice-read .55s var(--ease) backwards; }
+  .practice-line:nth-child(2) { animation-delay: .045s; }
+  .practice-line:nth-child(3) { animation-delay: .09s; }
+  .practice-line:nth-child(n+4) { animation-delay: .14s; }
+  @keyframes practice-read { from { transform: translateY(15px); opacity: 0; } }
+}
+/* Keep the chapter's sky continuous at both edges when the focus shifts. */
+#skills .orbit-nebula { mask-image: linear-gradient(90deg, transparent,#000 15% 80%,transparent); }
+@media(min-width:768px) {
+  #skills .orbit-sky[data-level="3"] :is(.orbit-instrument,.orbit-film,.orbit-resonance) {
+    translate: max(-22vw,-432px) 3%;
+  }
+  #skills .orbit-sky > * { transition: opacity .7s, translate .7s var(--ease), transform .8s var(--ease); }
+}
+.work-trail:not([hidden]) { display: flex; gap: clamp(22px,3.5vw,84px); align-items: center; }
+#skills .work-trail button {
+  color: var(--ivory);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: italic 400 clamp(20px,1.68vw,32px)/1.1 var(--folio);
+  text-transform: none;
+}
+.work-trail img {
+  height: clamp(41px,5svh,64px);
+  width: auto;
+  transition: transform .5s var(--ease);
+  mix-blend-mode: lighten;
+}
+#skills .work-trail button:hover { color: var(--brass); }
+#skills .work-trail button:hover img { transform: translateY(-4px) rotate(-4deg); }
+#skills .atlas-page .atlas-paths { gap: 3%; min-height: 62px; margin-top: 8px; border-block: var(--hairline); }
+#skills .atlas-page .atlas-paths span { font: 11px/1.4 var(--font-mono); color: var(--brass); text-transform: uppercase; letter-spacing: .08em; }
+#skills .atlas-page .atlas-paths button { font-size: clamp(16px,1.7vw,25px); }
+@media(max-width:1240px) {
+  #skills[data-index-filter=false] .orbit-rail { gap: 10px; }
+  #skills[data-index-filter=false] .orbit-rail button { font-size: 11px; letter-spacing: .06em; }
+}
+@media(max-width:990px) {
+  .work-trail span { display: none; }
+  #skills .work-trail button { font-size: 18px; }
+  #skills[data-index-filter=false] .orbit-rail { gap: 8px; padding-inline: var(--edge); }
+}
+@media(max-width:767px) {
+  #skills { --canvas-height: clamp(400px, calc(100svh - 392px),590px); --caption-height: 78px; }
+  #skills[data-index-filter=false] .orbit-rail {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 0;
+    padding-bottom: 8px;
+    background: none;
+    mask-image: none;
+  }
+  #skills[data-index-filter=false] .orbit-rail button {
+    min-height: 38px;
+    border-bottom: 1px solid #ebd2ac35;
+    font-size: clamp(10px,2.9vw,14px);
+    letter-spacing: .07em;
+  }
+  #skills[data-index-filter=false] .orbit-rail button span { display: none; }
+  #skills .work-trail { justify-content: space-between; width: 100%; gap: 4px; }
+  #skills .work-trail button { flex-direction: column; gap: 2px; font-size: min(4.25vw,22px); }
+  .work-trail img { height: min(40px,9.8vw); }
+  #skills .atlas-page .atlas-paths button { font-size: min(4.25vw,21px); }
+  #skills .atlas-page .atlas-paths { gap: 0; }
+}
+@media(max-width:370px) {
+  #skills .orbit-heading h2 { font-size: 8vw; }
+  #skills .orbit-actions button { min-width: 36px; width: 36px; height: 38px; }
+  #skills .orbit-heading p { font-size: 8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #skills .orbit-sky > *, #skills .reading-track, #skills .orbit-sky { transition: none; animation: none; }
+}

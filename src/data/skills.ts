@@ -18,6 +18,7 @@ export interface SkillItem {
   categoryNumber: string;
   brandColor: string;
   insight: string;
+  insightZh?: string;
   tier: SkillTier;
   note?: { label: string; zh: string; related: string[]; aliases?: string };
 }
@@ -62,7 +63,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#3178C6",
-    insight: "A project can have a cover without a reading list. TypeScript makes that difference explicit, so the gallery knows when it can offer essays.",
+    insight: "Model a journal with optional readings and a gallery work without them. The type tells the reader when to display an essay list.",
+    insightZh: "用类型区分附带选读文章的博客与普通画廊作品，阅读器就知道何时显示文章列表。",
     tier: "core",
   },
   {
@@ -71,7 +73,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#F7DF1E",
-    insight: "Beyond syntax, mastering V8's hidden classes and the event loop queue separates surface scripting from high-performance systems engineering.",
+    insight: "A swipe starts as a pointer gesture. Distinguishing a horizontal drag from vertical scrolling keeps the gallery usable on a phone.",
+    insightZh: "滑动从一次触摸开始。区分横向拖动和纵向滚动，手机上才能顺畅地翻阅画廊。",
     tier: "professional",
   },
   {
@@ -80,7 +83,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#61DAFB",
-    insight: "Pick a technology here. Its title, description and connections all change together because React renders them from a single selection.",
+    insight: "One selection drives the artwork, caption and related links. Returning from Skills restores the passage you were reading in Studio.",
+    insightZh: "一次选择同时更新画面、说明和关联链接。从技能页返回时，画廊会恢复刚才的阅读位置。",
     tier: "core",
   },
   {
@@ -89,7 +93,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#000000",
-    insight: "Streaming server components and granular edge revalidation allow complex web applications to deliver native-feeling instantaneous loads.",
+    insight: "A portfolio can publish a static case study and load its interactive demo separately. Choose the rendering boundary per page.",
+    insightZh: "案例页可以静态发布，交互演示单独加载。按页面决定渲染边界。",
     tier: "core",
   },
   {
@@ -98,7 +103,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#FF3E00",
-    insight: "Compiling reactivity directly into vanilla DOM mutations at build time eliminates virtual DOM reconciliation overhead entirely.",
+    insight: "A small interactive chart can keep its data, derived values and SVG marks together in one component.",
+    insightZh: "一张交互图表的数据、派生数值和图形标记可以放在同一个组件里。",
     tier: "ecosystem",
   },
   {
@@ -107,7 +113,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#06B6D4",
-    insight: "A button needs a comfortable touch target and a visible focus ring. Tailwind makes those details easy to repeat across an interface.",
+    insight: "Shared spacing rules keep an essay, its translation and a narrow mobile layout on the same grid.",
+    insightZh: "共享间距规则，让随笔、译文和手机窄屏版本沿用同一套版面网格。",
     tier: "professional",
   },
   {
@@ -116,7 +123,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#0055FF",
-    insight: "Declarative physics springs provide interfaces with tactile weight and physical momentum that static transitions can never simulate.",
+    insight: "Let a departing work finish its exit while the next work comes into focus. A reduced-motion setting skips the travel.",
+    insightZh: "当前作品退场时，下一件作品进入焦点。减少动态效果时直接切换。",
     tier: "professional",
   },
   {
@@ -125,7 +133,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#88CE02",
-    insight: "When orchestrating multi-timeline complex kinetic sequences or SVG morphs, GSAP remains the undisputed high-precision standard.",
+    insight: "Put the drawing of a signature, the fade of a light and the first title on one timeline so their timing can be tuned together.",
+    insightZh: "把签名书写、光线渐隐和标题出场放在同一条时间线上，统一调整节奏。",
     tier: "professional",
   },
   {
@@ -134,7 +143,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#E34F26",
-    insight: "Semantic document structuring and native canvas/audio primitives provide the foundational substrate upon which all modern client runtime logic rests.",
+    insight: "A native dialog gives a project its own focus boundary. Closing it should put the keyboard back on the trigger.",
+    insightZh: "原生对话框为作品划定焦点范围，关闭时键盘焦点应回到触发按钮。",
     tier: "ecosystem",
   },
   {
@@ -143,7 +153,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#646CFF",
-    insight: "Native ESM hot-reloading coupled with Rollup-driven bundling turned developer feedback loops instantaneous.",
+    insight: "The orbital renderer loads as a separate module. Check the production output to see which files the visitor needs at entry.",
+    insightZh: "轨道渲染器单独加载。检查生产构建的产物，确认访客首屏需要哪些文件。",
     tier: "professional",
   },
   {
@@ -152,7 +163,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "frontend",
     categoryNumber: "01",
     brandColor: "#FF5722",
-    insight: "State machines embedded directly in runtime vector animations let designers and engineers share interactive kinetic logic without translation loss.",
+    insight: "A small state machine can give a control distinct idle, hover and pressed poses while keeping transitions in the artwork.",
+    insightZh: "用状态机描述控件的静止、悬停和按下姿态，在动画文件内处理衔接。",
     tier: "ecosystem",
   },
   {
@@ -161,7 +173,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#049EF4",
-    insight: "A sound can become a field of light. In Three.js, a single change in volume can move thousands of points through a scene.",
+    insight: "Neural Synthesizer turns a changing sound into a spatial scene. Camera distance, depth and particle scale work together to convey volume.",
+    insightZh: "Neural Synthesizer 把声音变化转为空间场景，通过镜头距离、景深和粒子尺度共同表现体积。",
     tier: "core",
   },
   {
@@ -170,7 +183,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#990000",
-    insight: "Writing direct vertex and fragment raster pipelines exposes the raw parallel throughput of modern hardware shaders.",
+    insight: "Send star positions to the GPU together, then update the time and camera without rebuilding the entire sky on every frame.",
+    insightZh: "把星体位置一起交给图形处理器，每帧只更新时钟和镜头，避免重建整片天空。",
     tier: "core",
   },
   {
@@ -179,7 +193,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#5586A4",
-    insight: "Custom shader mathematics empower us to synthesize procedural textures, chromatic aberrations, and dimensional lighting in a single draw pass.",
+    insight: "A shader can use a star’s distance and a time offset to give each point a slightly different rhythm.",
+    insightZh: "在着色器中结合星体距离与时间偏移，让每颗星拥有不同的闪烁节奏。",
     tier: "professional",
   },
   {
@@ -188,7 +203,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#005A9C",
-    insight: "Low-level compute shaders and explicit memory buffers enable browser-native desktop-class compute passes previously confined to native engines.",
+    insight: "A compute pass can update particle velocities before the render pass draws their new positions. Check device support first.",
+    insightZh: "先检查设备支持情况，再通过计算阶段更新粒子速度，由渲染阶段绘制新位置。",
     tier: "professional",
   },
   {
@@ -197,7 +213,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#14B8A6",
-    insight: "Declarative Three.js component lifecycles allow complex 3D scenes to participate naturally in React's reactive state tree.",
+    insight: "Describe a scene with React components and keep fast frame updates close to the objects they move.",
+    insightZh: "用 React 组件描述场景，把高频帧更新留在对应物体附近。",
     tier: "professional",
   },
   {
@@ -206,7 +223,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#E87D0D",
-    insight: "Precision parametric subdivision, UV unwrapping, and non-destructive modifier stacks are essential for generating optimized runtime 3D assets.",
+    insight: "A web model needs a readable silhouette at its final display size. Check that before adding fine surface detail.",
+    insightZh: "网页模型先要在最终显示尺寸下看清轮廓，再添加细微的表面纹理。",
     tier: "professional",
   },
   {
@@ -215,7 +233,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#F43F5E",
-    insight: "Rapid collaborative 3D scene construction and interactive physics prototyping make spatial concepts instantly testable in browser runtimes.",
+    insight: "A quick spatial prototype helps compare camera positions and hover behaviour before writing the final renderer.",
+    insightZh: "空间原型可以在编写渲染器之前比较不同镜头和悬停方式。",
     tier: "ecosystem",
   },
   {
@@ -224,7 +243,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#FF6F00",
-    insight: "Geometric mesh compression reduces multi-megabyte 3D models down to lightweight binary streams for rapid web transmission.",
+    insight: "Compare the smaller geometry transfer with the time a phone spends decoding the mesh before its first frame.",
+    insightZh: "权衡几何压缩省下的传输时间和手机渲染首帧前解码网格的耗时。",
     tier: "ecosystem",
   },
   {
@@ -233,7 +253,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#F97316",
-    insight: "When DOM overhead becomes a bottleneck for thousands of dynamic particles or graphs, the 2D immediate-mode canvas delivers raw 60fps throughput.",
+    insight: "A simple 2D starfield keeps the page readable when a device cannot create a WebGL context.",
+    insightZh: "设备无法创建 WebGL 上下文时，二维星场可以保留页面的基本氛围和可读性。",
     tier: "ecosystem",
   },
   {
@@ -242,7 +263,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#BB464B",
-    insight: "Enterprise-grade physics engines, PBR materials, and robust CAD loading pipelines make Babylon a powerhouse for industrial spatial computing.",
+    insight: "Inspect the scene hierarchy, material settings and light directions together to isolate a rendering problem.",
+    insightZh: "同时检查场景层级、材质设置和光源方向，定位渲染问题。",
     tier: "ecosystem",
   },
   {
@@ -251,7 +273,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "graphics",
     categoryNumber: "02",
     brandColor: "#FFFFFF",
-    insight: "Comprehensive cross-platform compilation and C# ECS architecture form the benchmark for full-scale interactive virtual worlds.",
+    insight: "An interactive scene needs an input model as well as artwork. Test the same interaction with a pointer and touch.",
+    insightZh: "交互场景要同时考虑画面和输入方式，用鼠标和触屏分别测试同一个动作。",
     tier: "professional",
   },
   {
@@ -260,7 +283,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#5FA04E",
-    insight: "While one request waits for a file, Node.js can respond to another. That matters when several listeners join a live session at once.",
+    insight: "A service can handle another request while it waits for a file. Isolate long computations so they leave the event loop responsive.",
+    insightZh: "等待文件时，服务仍能响应其他请求。把耗时计算隔离开，保持事件循环畅通。",
     tier: "core",
   },
   {
@@ -269,7 +293,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#000000",
-    insight: "Minimalist middleware chaining remains the most transparent, unopinionated mental model for building lightweight HTTP APIs.",
+    insight: "Keep request parsing, validation and error handling in separate middleware so a failure has an identifiable source.",
+    insightZh: "把请求解析、参数验证和异常处理分到不同的中间件，让错误来源清晰可查。",
     tier: "professional",
   },
   {
@@ -278,7 +303,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#009688",
-    insight: "Python type hints coupled with Starlette and Pydantic yield automatic OpenAPI documentation and blazing ASGI performance.",
+    insight: "Define the shape of a request and its response together. A typed example makes an API easier to try from a client.",
+    insightZh: "一起定义请求和响应的结构。带类型的示例方便客户端试用接口。",
     tier: "core",
   },
   {
@@ -287,7 +313,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#000000",
-    insight: "The microframework philosophy keeps architectural decisions flexible, serving as an ideal foundation for bespoke lightweight microservices.",
+    insight: "A small endpoint is enough to let another person test a Python prototype with their own input.",
+    insightZh: "一个轻量接口就能让别人用自己的输入试验 Python 原型。",
     tier: "ecosystem",
   },
   {
@@ -296,7 +323,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#6DB33F",
-    insight: "Inversion of control and enterprise dependency injection provide uncompromising stability for high-throughput distributed transaction systems.",
+    insight: "A service boundary is easier to test when business rules stay independent of the HTTP controller.",
+    insightZh: "让业务规则独立于请求控制器，有助于分别验证服务的各个边界。",
     tier: "ecosystem",
   },
   {
@@ -305,7 +333,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#2D3748",
-    insight: "Auto-generated type-safe queries eliminate ORM boilerplate and prevent schema drift from ever reaching production databases.",
+    insight: "Read a proposed migration before applying it. Check how existing records will receive a new required field.",
+    insightZh: "执行迁移前先读变更计划，确认旧记录如何补上新增的必填字段。",
     tier: "professional",
   },
   {
@@ -314,7 +343,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#C5F74F",
-    insight: "Zero-dependency SQL dialect mirroring lets you write SQL with TypeScript autocompletion while avoiding heavyweight ORM abstractions.",
+    insight: "Write a typed query and inspect its SQL to see exactly how a join changes the returned rows.",
+    insightZh: "编写带类型的查询并检查生成的 SQL，了解连接如何改变结果行。",
     tier: "professional",
   },
   {
@@ -323,7 +353,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#2596BE",
-    insight: "End-to-end type safety without code generation creates an airtight contract between server procedures and client hooks.",
+    insight: "A shared TypeScript contract brings a changed server response to the attention of the client during development.",
+    insightZh: "客户端与服务端共享类型约定，开发阶段就能发现响应结构的变化。",
     tier: "professional",
   },
   {
@@ -332,7 +363,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#E10098",
-    insight: "An overview might need only the names of the agents. Open one node and a GraphQL query can ask for its recent activity and connections.",
+    insight: "The overview needs the names of agents. Selecting an agent can request its task history and the next handoff.",
+    insightZh: "总览只需显示智能体名称。选中某个节点，再请求它的任务历史与下一次交接。",
     tier: "professional",
   },
   {
@@ -341,7 +373,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#E92063",
-    insight: "Strict runtime data parsing and schema validation ensure dynamic inputs conform to strict type contracts before hitting business logic.",
+    insight: "Validate the fields of a tool call before execution. A useful error identifies the field the model needs to change.",
+    insightZh: "执行工具前校验参数。清楚的错误信息能指出模型需要修改的具体字段。",
     tier: "professional",
   },
   {
@@ -350,7 +383,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "backend",
     categoryNumber: "03",
     brandColor: "#009639",
-    insight: "Asynchronous worker event loops deliver rock-solid reverse proxying, TLS termination, and static asset caching under extreme traffic spikes.",
+    insight: "Route static artwork and service requests separately so each can have its own cache policy.",
+    insightZh: "让静态图片与服务请求走不同的路径，分别设置缓存规则。",
     tier: "professional",
   },
   {
@@ -359,7 +393,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#4169E1",
-    insight: "ACID compliance, extensible index types, and mature jsonb query engines make Postgres the undeniable bedrock of relational architectures.",
+    insight: "A transaction can save a task and its first event together. If either write fails, neither should appear in the timeline.",
+    insightZh: "用事务同时保存任务和它的首个事件。任一写入失败，时间线上都不应出现残缺数据。",
     tier: "core",
   },
   {
@@ -368,7 +403,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#4479A1",
-    insight: "Battle-tested InnoDB storage engines and horizontal replication trees power some of the highest-throughput relational workloads on the web.",
+    insight: "Inspect the query plan before adding an index. The columns used for filtering and sorting determine which index helps.",
+    insightZh: "添加索引前检查查询计划，结合筛选与排序字段判断索引是否合适。",
     tier: "professional",
   },
   {
@@ -377,7 +413,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#3FCF8E",
-    insight: "Combining managed PostgreSQL with real-time change data capture and row-level security creates a powerful backend-as-a-service foundation.",
+    insight: "A shared table can serve several users. Test its access rules from two separate accounts before connecting the interface.",
+    insightZh: "多个用户可以共享一张表。接入界面前，用两个独立账户验证访问规则。",
     tier: "professional",
   },
   {
@@ -386,7 +423,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#DC382D",
-    insight: "In-memory data structures provide microsecond response times for distributed caching, session coordination, and atomic rate limiters.",
+    insight: "A cached result needs a lifetime. Decide how long a reader can tolerate a stale value and when to refresh it.",
+    insightZh: "缓存结果需要有效期。先考虑读者能接受多久的旧数据，再决定何时刷新。",
     tier: "core",
   },
   {
@@ -395,7 +433,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#FF6600",
-    insight: "Advanced Message Queuing Protocol routing exchanges guarantee reliable message delivery and backpressure across decoupled workers.",
+    insight: "A worker acknowledges a message after the work completes. A repeated delivery still needs a safe way to recognise the same task.",
+    insightZh: "工作进程在完成任务后确认消息。重复投递时，仍需识别同一个任务。",
     tier: "professional",
   },
   {
@@ -404,7 +443,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#37814A",
-    insight: "Distributed asynchronous job queues with broker-agnostic results backends enable Python backends to offload intensive tasks seamlessly.",
+    insight: "Move a slow report into a background job and expose its progress so the user can leave and come back.",
+    insightZh: "把耗时的报告放到后台生成并公开进度，用户离开后仍能回来查看。",
     tier: "ecosystem",
   },
   {
@@ -413,7 +453,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#231F20",
-    insight: "Distributed append-only commit logs handle multi-million event-per-second streaming pipelines with replayable consumer group semantics.",
+    insight: "An event log lets a consumer resume from a known position. The partition key determines which events keep their order together.",
+    insightZh: "事件日志让消费方从已知位置恢复读取。分区键决定哪些事件可以保留相对顺序。",
     tier: "professional",
   },
   {
@@ -422,7 +463,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#2496ED",
-    insight: "Immutable containerization guarantees that application runtime dependencies remain identical from local development through production clusters.",
+    insight: "A container image records dependencies and the startup command. Verify that it starts cleanly outside the development machine.",
+    insightZh: "容器镜像记录依赖与启动命令。离开开发机后再验证一次能否正常启动。",
     tier: "core",
   },
   {
@@ -431,7 +473,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#326CE5",
-    insight: "Declarative orchestration, automated reconciliation loops, and self-healing pods keep large-scale distributed architectures resilient.",
+    insight: "A readiness check controls when a new instance receives traffic. A rollout should leave enough healthy instances to serve requests.",
+    insightZh: "就绪检查决定新实例何时接收流量。滚动发布期间要保留足够的健康实例。",
     tier: "professional",
   },
   {
@@ -440,7 +483,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#FCC624",
-    insight: "POSIX systems programming, namespace cgroups, and kernel tuning are the indispensable foundations of modern cloud infrastructure.",
+    insight: "Follow the process, its open files and its logs to distinguish a missing resource from a slow operation.",
+    insightZh: "沿进程、打开的文件和日志排查，区分资源缺失与操作缓慢。",
     tier: "professional",
   },
   {
@@ -449,7 +493,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "data",
     categoryNumber: "04",
     brandColor: "#F05032",
-    insight: "Directed acyclic graph versioning enables collaborative parallel branches and deterministic cryptographic history audits.",
+    insight: "Keep a visual change and its tests in a reviewable commit. A focused history makes an unexpected change easier to trace.",
+    insightZh: "把视觉改动和对应测试放在同一笔清晰的提交里，便于追踪意外变化。",
     tier: "professional",
   },
   {
@@ -458,7 +503,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#AA6746",
-    insight: "A trading screen can show a quote. A Solidity contract defines which conditions must hold for the trade to go through.",
+    insight: "A trading interface shows a quote. A contract defines which conditions must still hold when the transaction runs.",
+    insightZh: "交易页面展示报价，合约规定执行时仍需满足的条件。",
     tier: "core",
   },
   {
@@ -467,7 +513,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#1E293B",
-    insight: "A balance starts as a value on a network. With viem, a TypeScript interface can read that value and format it in the units a visitor expects.",
+    insight: "Read the network value in its original units and apply display formatting at the edge of the interface.",
+    insightZh: "按原始单位读取网络数据，在界面显示时再进行格式化。",
     tier: "professional",
   },
   {
@@ -476,7 +523,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#1A1B1F",
-    insight: "Connecting a wallet, switching networks and waiting for confirmation are different moments. wagmi gives React a way to respond to each one.",
+    insight: "Connecting a wallet, switching networks and waiting for confirmation are distinct states in a trading interface.",
+    insightZh: "连接钱包、切换网络和等待确认是交易界面里三个不同的状态。",
     tier: "professional",
   },
   {
@@ -485,7 +533,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#2535A0",
-    insight: "Universal cryptographic utilities and BigNumber math simplify low-level ABI encoding and transaction signing.",
+    insight: "Use the contract interface to turn a returned value into a human-readable amount with the right unit.",
+    insightZh: "根据合约接口解析返回值，再按正确的单位显示金额。",
     tier: "professional",
   },
   {
@@ -494,7 +543,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#E27625",
-    insight: "Rust-native forge execution and fuzz testing written directly in Solidity allow lightning-fast smart contract testing without JavaScript glue.",
+    insight: "A local test can record the state before and after a contract operation and check the expected result.",
+    insightZh: "本地测试可以记录合约操作前后的状态，核对结果是否符合预期。",
     tier: "professional",
   },
   {
@@ -503,7 +553,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#3B82F6",
-    insight: "Embedded self-custodial key management and social authentication onboard mainstream users into decentralized apps without seed phrase friction.",
+    insight: "A sign-in flow should make the active account and the next confirmation easy to identify.",
+    insightZh: "登录流程要让人看清当前账户和下一步需要确认的操作。",
     tier: "ecosystem",
   },
   {
@@ -512,7 +563,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#627EEA",
-    insight: "Account abstraction unlocks programmable validation rules, paymasters for gas sponsorship, and seamless session keys.",
+    insight: "A smart account can package several actions together. Show the user each action before asking for confirmation.",
+    insightZh: "智能账户可以将多个操作组合起来。请求确认前，先让用户看清每个操作。",
     tier: "professional",
   },
   {
@@ -521,7 +573,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#6F4CFF",
-    insight: "Decentralized subgraphs index blockchain state into performant GraphQL endpoints for instantaneous dapp queries.",
+    insight: "A project history can be built from indexed events. Display how far the index has progressed so readers know its freshness.",
+    insightZh: "利用索引后的事件构建项目历史，显示索引进度，让读者知道数据更新到了哪里。",
     tier: "professional",
   },
   {
@@ -530,7 +583,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#65C2CB",
-    insight: "Content-addressed peer-to-peer storage ensures asset immutability and censorship-resistant file distribution across decentralized networks.",
+    insight: "A media reference can identify the content itself. Availability still depends on someone continuing to host it.",
+    insightZh: "媒体链接可以指向内容本身。内容能否持续访问，仍然取决于是否有人托管。",
     tier: "ecosystem",
   },
   {
@@ -539,7 +593,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#4B68AE",
-    insight: "EIP-4361 cryptographic message signing allows Ethereum addresses to establish stateful authenticated sessions without centralized passwords.",
+    insight: "Keep account sign-in visibly separate from any action that changes on-chain state.",
+    insightZh: "在界面上明确区分账户登录与改变链上状态的操作。",
     tier: "ecosystem",
   },
   {
@@ -548,7 +603,8 @@ export const ENGINEERING_TOOLS: SkillItem[] = [
     categoryId: "web3",
     categoryNumber: "05",
     brandColor: "#FFF130",
-    insight: "Local EVM node simulation, stack traces, and console.log debugging streamline smart contract development and deployment automation.",
+    insight: "A local network gives the interface a repeatable starting point for testing a transaction flow.",
+    insightZh: "本地网络为交易流程测试提供可以反复复现的初始状态。",
     tier: "ecosystem",
   },
 ];

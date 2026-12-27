@@ -1,0 +1,86 @@
+import { useContext, useLayoutEffect, useRef } from 'react';
+import { PRACTICE, type Practice } from '../../data/practice';
+import { SKILLS_DATA } from '../../data/skills';
+import { STUDIO_PROJECTS } from '../../data/studioProjects';
+import { studioStories } from '../../data/studioStories';
+import { AtlasReader } from './AtlasReader';
+import { TechLogo } from './TechLogo';
+import { projectStack } from '../../features/skills/projectStack';
+
+const number = (n: number) => String(n + 1).padStart(2, '0');
+const projectFor = new Map<string, string>();
+for (const project of STUDIO_PROJECTS) {
+  for (const { skillId } of projectStack(project.metadata?.stack ?? '')) {
+    if (skillId && !projectFor.has(skillId)) projectFor.set(skillId, project.id);
+  }
+}
+
+export function WorkReference({ id, skill }: { id?: string; skill?: string }) {
+  const reader = useContext(AtlasReader);
+  const project = STUDIO_PROJECTS.find(p => p.id === (id || (skill && projectFor.get(skill))));
+  if (!project || !reader?.openWork) return null;
+  return (
+    <button className="work-reference" type="button" onClick={() => reader.openWork?.(project.id)}>
+      <img width="68" height="68" src={studioStories[project.id].object.src} alt="" />
+      <span><small>{reader.chinese ? '查看作品' : 'View project'}</small>{project.title}</span>
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 21 21 3M6 3h15v15" stroke="currentColor" />
+      </svg>
+    </button>
+  );
+}
+
+interface SpreadProps {
+  area: Practice;
+  entry: number;
+  selectEntry: (index: number) => void;
+  selectSkill: (id: string) => void;
+}
+
+export function PracticeSpread({ area, entry, selectEntry, selectSkill }: SpreadProps) {
+  const zh = useContext(AtlasReader)?.chinese;
+  const current = area.entries[entry];
+  const languages = area.id === 'languages';
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const region = ref.current;
+    if (!region) return;
+    if (document.activeElement === document.body || document.activeElement?.closest('.orbit-browse')) {
+      region.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({ preventScroll: true });
+      if (region.getBoundingClientRect().top < 78) region.scrollIntoView({ block: 'start' });
+    }
+  }, [area]);
+  return (
+    <div ref={ref} className="practice-spread" data-kind={area.id} lang={zh ? 'zh-CN' : 'en'}>
+      <div className="practice-text">
+        <div className="practice-no"><i /> {number(PRACTICE.indexOf(area))} / {number(PRACTICE.length-1)}</div>
+        <h3>{zh ? area.cn : area.name}</h3>
+        <p>{zh ? area.introZh : area.intro}</p>
+        {area.project && <WorkReference id={area.project} />}
+      </div>
+      <div className="practice-list" data-languages={languages}>
+        {area.entries.map((item, i) => (
+          <div key={item.title} className="practice-line">
+            <button type="button" aria-pressed={i === entry} onClick={() => selectEntry(i)}>
+              <span>{number(i)}</span>
+              {zh ? item.cn : item.title}
+              {languages && <small>{i < 3 ? (zh ? '较熟悉' : 'Primary') : (zh ? '基础' : 'Basic')}</small>}
+              <i aria-hidden="true">{entry === i ? '✦' : '+'}</i>
+            </button>
+            {current === item && (
+              <div className="practice-note" key={item.title}>
+                <p>{zh ? item.zh : item.en}</p>
+                {item.skills.map(id => {
+                  const skill = SKILLS_DATA.find(s => s.id === id)!;
+                  return <button type="button" key={id} onClick={() => selectSkill(id)}>
+                    <TechLogo id={skill.id} name={skill.name} size={18} />{skill.name}
+                  </button>;
+                })}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -6,6 +6,7 @@ interface Reading {
   chinese: boolean;
   changeLanguage: (chinese: boolean) => void;
   path: AtlasPath | null;
+  openWork?: (id: string) => void;
   go: (step: number) => void;
 }
 export const AtlasReader = createContext<Reading | null>(null);

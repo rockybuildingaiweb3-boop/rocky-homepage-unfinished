@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
 import { studioStories } from '../../data/studioStories';
 import { BLOG_PAGES } from '../../data/site/blog';
 import { projectStack } from '../../features/skills/projectStack';
@@ -41,13 +42,44 @@ function ReadingLanguage({ language, onLanguage }: LanguageProps) {
   );
 }
 
+// The illustration responds to the essay under the pointer or keyboard.
+function JournalCover() {
+  return (
+    <div className="journal-weather" aria-hidden="true">
+      <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" className="evening-rain" fill="none" stroke="currentColor">
+        {[0, 1, 2].map(layer => (
+          <path key={layer} strokeWidth={.45 + layer * .16} d={Array.from({ length: 78 }, (_, i) => {
+            const x = (i * 157 + layer * 31) % 470;
+            const y = (i * i * 13 + i * 27 + 37 * layer) % 540 - 180;
+            return `M${x} ${y}l-3 ${10 + layer * 3}`;
+          }).join(' ')} />
+        ))}
+      </svg>
+      <svg className="journal-autograph" viewBox="0 0 1150 360" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round">
+        {SIGNATURE_STROKE_DEFS.map((stroke, i) =>
+          <path key={stroke.id} d={stroke.pathD} pathLength="1" style={{ transitionDelay: `${i * .066}s` }} />)}
+      </svg>
+    </div>
+  );
+}
+
 function Journal({ readings, language }: Pick<LanguageProps, 'language'> & { readings: NonNullable<StudioProject['readings']> }) {
   return (
     <div className="journal-sheet" lang={language}>
       <h3>{language === 'en' ? 'Selected essays' : '文章选读'}</h3>
-      {readings[language].map(({ title, href }) => (
+      {readings[language].map(({ title, href }, i) => (
         <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-          {title} <ExternalMark />
+          <svg className="essay-drawing" width="48" height="38" viewBox="0 0 48 38" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
+            {i === 0 ? (
+              <>
+                <path d="M5 18Q8 6 22 6Q36 6 40 18Q35 15 30 19Q23 15 16 19Q10 15 5 18ZM16 19Q16 10 22 6Q29 10 30 19M22 3V6M23 17V29Q23 36 29 32Q31 31 30 28" />
+                <path strokeDasharray="2 3" d="M5 5 1 14M13 1 10 7M36 1 34 7M43 5 40 13M8 22 4 30M18 21 12 35M37 21 32 32M44 18 39 30" />
+              </>
+            ) : (
+              <path d="M7 36Q15 24 37 7M13 29Q11 13 28 7L44 2L39 13L31 17H36Q27 26 13 29ZM9 32Q21 30 27 32T44 32" />
+            )}
+          </svg>
+          <span>{title}</span><ExternalMark />
         </a>
       ))}
     </div>
@@ -78,6 +110,7 @@ export function StudioDetails({ project, index, count, onClose, onSelect, onExpl
 
   useLayoutEffect(() => {
     setPreview(undefined);
+    dialogRef.current?.style.setProperty('--read', '0');
     if (contentRef.current) contentRef.current.scrollTop = bookmark?.scrollTop ?? 0;
     const origin = bookmark && contentRef.current?.querySelector<HTMLButtonElement>(`[data-tech="${bookmark.skillId}"]`);
     if (origin) {
@@ -94,7 +127,7 @@ export function StudioDetails({ project, index, count, onClose, onSelect, onExpl
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="project-spread">
         <header className="project-toolbar">
-          <span className="studio-kicker">Studio <span /> {number} / {String(count).padStart(2, '0')}</span>
+          <span className="studio-kicker">{zh ? '作品' : 'Studio'} <span /> {number} / {String(count).padStart(2, '0')}</span>
           {story && <ReadingLanguage language={locale} onLanguage={onLanguage} />}
           <button ref={closeRef} type="button" className="project-close" aria-label={zh ? '关闭作品详情' : 'Close project view'} onClick={onClose}>
             <span>{zh ? '关闭' : 'Close'}</span>
@@ -104,6 +137,11 @@ export function StudioDetails({ project, index, count, onClose, onSelect, onExpl
           </button>
         </header>
         <div className="project-scroll" ref={contentRef} tabIndex={0} aria-label={zh ? '项目介绍' : 'Project information'} role="region"
+          onScroll={event => {
+            const scroll = event.currentTarget;
+            const distance = scroll.scrollHeight - scroll.clientHeight;
+            dialogRef.current?.style.setProperty('--read', String(distance > 1 ? scroll.scrollTop / distance : 0));
+          }}
           onTouchStart={(event) => {
             const finger = event.touches[0];
             swipe.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null;
@@ -122,28 +160,27 @@ export function StudioDetails({ project, index, count, onClose, onSelect, onExpl
             <figure className="project-plate">
               <div className="project-art">
                 <StudioPlate project={project} eager light />
+                {project.readings && <JournalCover />}
                 <ProjectEngraving id={project.id} />
               </div>
-              {story && (
-                <figcaption>
-                  <span>{zh ? '图' : 'Fig.'} {number}</span>
-                  {story.caption}
-                </figcaption>
-              )}
+              <figcaption>
+                <p className="cover-imprint" lang="en">Rocky Babcock <i /> {project.year}</p>
+                <h2 id="project-heading" lang="en"><ProjectTitle text={project.title} /></h2>
+                {story && <p className="cover-caption">{story.caption}</p>}
+              </figcaption>
             </figure>
             <div className="project-copy">
-              <p className="studio-kicker">{project.year} {project.year && <span />} {zh?.category ?? project.category}</p>
-              <h2 id="project-heading" lang="en"><ProjectTitle text={project.title} /></h2>
+              <p className="studio-kicker">{zh?.category ?? project.category}</p>
               <p className="project-description">{story?.lead ?? project.details.description}</p>
               {project.readings && <Journal readings={project.readings} language={locale} />}
               {story && (
                 <div className="project-story">
                   <section>
-                    <h3>{zh ? '设计与技术' : 'The approach'}</h3>
+                    <h3><i aria-hidden="true">I.</i> {zh ? '设计与技术' : 'The approach'}</h3>
                     <p>{story.approach}</p>
                   </section>
                   <section>
-                    <h3>{zh ? '使用体验' : 'In use'}</h3>
+                    <h3><i aria-hidden="true">II.</i> {zh ? '使用体验' : 'In use'}</h3>
                     <p>{story.outcome}</p>
                   </section>
                 </div>

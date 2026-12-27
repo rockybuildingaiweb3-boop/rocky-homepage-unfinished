@@ -106,7 +106,7 @@ describe('Living Orbit 2.2 — Full-Screen Star Sea & Advanced Kinetic Sculpture
         p.desktopSize >= 76 && p.desktopSize <= 90,
         `Primary Featured Anchor ${p.skill.id} size ${p.desktopSize} outside 76-90px range`
       );
-      assert.ok(['openai', 'python', 'pytorch', 'huggingface'].includes(p.skill.id));
+      assert.ok(['openai', 'python', 'react', 'typescript'].includes(p.skill.id));
     }
 
     for (const s of secondaryAnchors) {
@@ -114,7 +114,7 @@ describe('Living Orbit 2.2 — Full-Screen Star Sea & Advanced Kinetic Sculpture
         s.desktopSize >= 56 && s.desktopSize <= 68,
         `Secondary Featured Anchor ${s.skill.id} size ${s.desktopSize} outside 56-68px range`
       );
-      assert.ok(['langgraph', 'embeddings', 'mcp', 'attention'].includes(s.skill.id));
+      assert.ok(['langgraph', 'postgresql', 'nodedotjs', 'threedotjs'].includes(s.skill.id));
     }
 
     const uniqueYs = new Set(FEATURED_ANCHOR_SPECS.map((a) => a.y));
@@ -212,11 +212,11 @@ describe('Living Orbit 2.2 — Full-Screen Star Sea & Advanced Kinetic Sculpture
       );
     }
 
-    assert.deepEqual(seenInAperture, new Set(SKILLS_DATA.filter(skill => skill.note).map(skill => skill.id)));
+    assert.deepEqual(seenInAperture, new Set(SKILLS_DATA.map(skill => skill.id)));
     assert.equal(
       seenInAperture.size,
-      121,
-      `Expected all 121 AI topics to cycle through the sculpture, saw ${seenInAperture.size}`
+      176,
+      `Expected all 176 entries to cycle through the sculpture, saw ${seenInAperture.size}`
     );
   });
 
@@ -659,6 +659,44 @@ describe('AI atlas reading paths', () => {
     for (const { steps } of ATLAS_PATHS) {
       assert.equal(new Set(steps).size, 6);
       for (const id of steps) assert.ok(SKILLS_DATA.find(s => s.id === id)?.note, id);
+    }
+  });
+});
+
+describe('Professional profile', () => {
+  it('connects eight bilingual areas to existing skills and portfolio works', async () => {
+    const { PRACTICE } = await import('../../data/practice');
+    assert.equal(new Set(PRACTICE.map(p => p.id)).size, 8);
+    for (const area of PRACTICE) {
+      assert.ok(!SKILL_CATEGORIES.some(c => c.id === area.id));
+      if (area.project) assert.ok(STUDIO_PROJECTS.some(p => p.id === area.project));
+      assert.ok(area.introZh && area.intro && area.entries.length > 0);
+      for (const entry of area.entries) {
+        assert.ok(entry.title && entry.cn && entry.en && entry.zh);
+        for (const id of entry.skills) assert.ok(SKILLS_DATA.some(s => s.id === id), id);
+      }
+    }
+    for (const skill of SKILLS_DATA) assert.ok(skill.insightZh || skill.note?.zh, skill.name);
+  });
+
+  it('can reach tools, FDE and the seven languages through the index', async () => {
+    const { searchPractice } = await import('../../data/practice');
+    for (const [name, expected] of [[' CC ', 'Claude Code'], ['agy','Google Antigravity'], ['Codex', 'Codex'], ['日语','日本語']]) {
+      assert.deepEqual(searchPractice(name).map(s => s.entry.title), [expected]);
+    }
+    assert.equal(searchPractice('FDE')[0].practice.id, 'delivery');
+    assert.equal(searchPractice('Languages').length, 7);
+    assert.equal(searchPractice('金融学')[0].practice.id, 'finance');
+  });
+
+  it('keeps every highlighted connection on the illustrated half of a reading spread', async () => {
+    const { computeReadingOrbit } = await import('./livingOrbitEngine');
+    for (const skill of SKILLS_DATA) {
+      const network = computeReadingOrbit(skill.id);
+      assert.deepEqual([...network.keys()], [skill.id,...getRelatedSkillIds(skill.id).slice(0,5)]);
+      for (const pt of network.values()) {
+        assert.ok(pt.x > 7 && pt.x < 44 && pt.y > 12 && pt.y < 84);
+      }
     }
   });
 });

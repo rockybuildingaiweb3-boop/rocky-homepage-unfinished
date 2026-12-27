@@ -8,7 +8,7 @@ import {
   depthToZPx,
   evaluateOrbitAtArcLength,
   evaluateSculptureTrajectory,
-  computeFocusedNetworkPositions,
+  computeReadingOrbit,
   buildTrajectorySvgPath,
   getRelatedSkillIds,
 } from '../../features/skills/livingOrbitEngine';
@@ -23,6 +23,7 @@ import {
 } from './SkillFocusCard';
 import { MobileLivingOrbit } from './MobileLivingOrbit';
 export { SkillIndex } from './SkillIndex';
+export { PracticeSpread } from './PracticeSpread';
 
 export interface LivingOrbitStageProps {
   backToProject?: React.ReactNode;
@@ -253,28 +254,9 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
       };
     }
 
-    const currentSnapshot = new Map<string, { x: number; y: number; isVisible: boolean }>();
-    LIVING_ORBIT_PARTICLES.forEach((p, idx) => {
-      if (selectedCategoryId) {
-        const isInCat = p.skill.categoryId === selectedCategoryId;
-        currentSnapshot.set(p.skill.id, {
-          x: isInCat ? p.categoryFormationPos.x : p.recessedPos.x,
-          y: isInCat ? p.categoryFormationPos.y : p.recessedPos.y,
-          isVisible: isInCat,
-        });
-      } else {
-        const st = animStatesRef.current[idx];
-        if (st) {
-          currentSnapshot.set(p.skill.id, {
-            x: st.x,
-            y: st.y,
-            isVisible: st.opacity > 0.25,
-          });
-        }
-      }
-    });
-
-    const netMap = computeFocusedNetworkPositions(focusedSkillId, currentSnapshot, stageSize.width);
+    // Reserve a hemisphere for the text. A fixed reading origin prevents the
+    // illustration swapping sides when a reader follows a neighbouring topic.
+    const netMap = computeReadingOrbit(focusedSkillId);
     const selectedPos = netMap.get(focusedSkillId) ?? { x: 50, y: 50 };
     const relPositions: { x: number; y: number }[] = [];
     const relIds = getRelatedSkillIds(focusedSkillId).slice(0, 5);
@@ -288,14 +270,19 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
       stageHeight: stageSize.height,
       selectedPos,
       relatedPositions: relPositions,
+      panelWidth: Math.min(620, Math.floor(stageSize.width * .445)),
       panelHeight: measuredPanelHeight,
     });
+
+    placement.left = Math.round(stageSize.width * .966 - placement.width);
+    placement.top = Math.max(18, (stageSize.height - measuredPanelHeight) / 2);
+    placement.anchorSide = 'right';
 
     return {
       focusedNetworkMap: netMap,
       dossierPlacement: placement,
     };
-  }, [focusedSkillId, selectedCategoryId, stageSize, measuredPanelHeight]);
+  }, [focusedSkillId, stageSize, measuredPanelHeight]);
 
   // Measure rendered editorial block height on discrete skill selection changes
   useEffect(() => {
@@ -996,7 +983,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
   const endY = dossierPlacement ? dossierPlacement.top * 620 / stageSize.height : 0;
 
   return (
-    <div className="orbit-desktop">
+    <div className="orbit-desktop" data-reading={dossierPlacement?.anchorSide}>
       {/* ─── 2. EXPANSIVE 2.5D ORBITAL KINETIC SCULPTURE STAGE ─── */}
       <div
         ref={stageRef}
@@ -1141,6 +1128,13 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
           )}
 
           {anchor && (
+            <g key={'track-' + focusedSkillId} fill="none" stroke="#f9d8a5" strokeWidth=".9" className="reading-track">
+              <ellipse cx="260" cy="297.6" rx="180" ry="197" opacity=".43" />
+              <ellipse cx="260" cy="297.6" rx="189" ry="207" opacity=".64" strokeDasharray="1 7" />
+              <ellipse cx="260" cy="297.6" rx="222" ry="79" opacity=".38" transform="rotate(-29 260 297.6)" />
+            </g>
+          )}
+          {anchor && (
             <g key={focusedSkillId} className="orbit-leader">
               <path d={`M${anchor.x * 10} ${anchor.y * 6.2} Q${(anchor.x * 10 + endX) / 2} ${endY} ${endX} ${endY}`}
                 pathLength={1} fill="none" stroke="currentColor" />
@@ -1214,7 +1208,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
 
         {/* Floating tools and concepts in True 2.5D Perspective Space */}
         {LIVING_ORBIT_PARTICLES.map((particle, idx) => {
-          const { skill, tier, isFeaturedAnchor, anchorTier, desktopSize } = particle;
+          const { skill, isFeaturedAnchor, anchorTier, desktopSize } = particle;
           const isPrimaryAnchor = anchorTier === 'primary';
           const isFocused = focusedSkillId === skill.id;
           const isHovered = hoveredSkillId === skill.id;
@@ -1222,7 +1216,6 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
           const isSelectedCatMember =
             Boolean(selectedCategoryId) && skill.categoryId === selectedCategoryId;
 
-          if (!skill.note && !isSelectedCatMember && !isRelated && !isFocused) return null;
           // Restrained label discipline:
           // - In default ALL view, only the 8 Featured Technology Anchors (4 Primary + 4 Secondary) display quiet captions
           // - Moving orbit technologies reveal labels only on hover, focus, related highlight, or category filter
@@ -1251,7 +1244,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                 buttonRefs.current[idx] = el;
               }}
               type="button"
-              aria-label={`${skill.name} (${tier} tier)`}
+              aria-label={`Inspect ${skill.name}`}
               aria-pressed={isFocused}
               data-orbit-skill={skill.id}
               data-satellite={Boolean(focusedSkillId && isRelated)}

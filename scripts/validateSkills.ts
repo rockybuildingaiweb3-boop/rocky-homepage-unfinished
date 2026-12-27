@@ -93,9 +93,9 @@ for (let t = 0; t <= 240; t += 4) {
     spatialErrors.push(`Moving visible count ${movingVisible} outside 24-28 range at t=${t}`);
   }
 }
-if (seenInOrbitCycle.size !== 121) {
+if (seenInOrbitCycle.size !== 176) {
   spatialErrors.push(
-    `Living Orbit cycled ${seenInOrbitCycle.size}/121 topics across t=0..240s (expected all 121).`
+    `Living Orbit cycled ${seenInOrbitCycle.size}/176 topics across t=0..240s (expected all 176).`
   );
 }
 
@@ -187,7 +187,7 @@ console.log(
     (s) => `${s.id}[cap=${s.visibleCapacity}, pass=${s.targetPassDurationSec}s]`
   ).join(', ')}`
 );
-console.log(`Cycled in Aperture:     ${seenInOrbitCycle.size} / 121 (26 moving + 8 anchors = 34 visible)`);
+console.log(`Cycled in Aperture:     ${seenInOrbitCycle.size} / 176 (26 moving + 8 anchors = 34 visible)`);
 console.log(
   `Mode A (Normal):        ${cov1440.totalStars} stars (tiny=${cov1440.layerCounts.tiny}, medium=${cov1440.layerCounts.medium}, bright=${cov1440.layerCounts.bright}, accent=${cov1440.layerCounts.accent})`
 );

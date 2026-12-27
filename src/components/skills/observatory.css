@@ -10,7 +10,7 @@
   isolation: isolate;
   padding-block: clamp(90px, 11.6svh, 137px) var(--gutter);
   color: var(--ivory);
-  background: radial-gradient(ellipse 74% 58% at 50% 55%, #0c1525cc, transparent);
+  background: radial-gradient(ellipse 74% 58% at 50% 55%, #130b24b0, transparent);
 }
 #skills button { cursor: pointer; scroll-margin-top: 98px; }
 #skills button:disabled { opacity: .5; cursor: wait; }
@@ -158,7 +158,7 @@
 .orbit-nebula {
   width: 108%;
   height: 150%;
-  background: radial-gradient(ellipse closest-side at 48% 48%, #4259777d, #1c243c66 48%, transparent);
+  background: radial-gradient(ellipse closest-side at 48% 48%, #55209da1, #34145c66 48%, transparent);
   transform: translate(calc(var(--dx) * .15), calc(var(--dy) * .15));
 }
 .orbit-nebula::before {
@@ -168,7 +168,7 @@
   background: var(--milky-way) center 32% / cover no-repeat;
   mask-image: linear-gradient(transparent 5%, black 32%, #0008 70%, transparent 88%);
   mix-blend-mode: screen;
-  opacity: .31;
+  opacity: .38;
 }
 .orbit-resonance {
   width: min(105vw, 1060px);
@@ -177,65 +177,28 @@
   opacity: .16;
   transform: translate(calc(var(--dx) * .25), calc(var(--dy) * .25));
 }
-.orbit-sky[data-hovered=true] .orbit-resonance { opacity: .15; }
+.orbit-sky[data-hovered=true] .orbit-resonance { opacity: .26; }
 .orbit-sky .orbit-film {
   max-width: none;
   width: auto;
   height: 122%;
-  opacity: .18;
-  filter: grayscale(.93) sepia(.32);
+  opacity: .79;
   mix-blend-mode: screen;
   mask-image: radial-gradient(ellipse 41% 43%, black 14%, #0009 41%, transparent 88%);
   transform: translate(calc(var(--dx) * .35), calc(var(--dy) * .35 - 3%));
 }
-.atlas-globe {
-  height: min(46%, 22vw);
-  width: auto;
-  mix-blend-mode: lighten;
-  transform: translate(var(--dx), calc(var(--dy) - 9%));
-  z-index: 1;
-}
-/* Darken only the disk behind the brass meridian. Keep the sky visible through its outer ring. */
-.orbit-sky::before {
-  content: '';
-  position: absolute;
-  height: min(46%, 22vw);
-  aspect-ratio: 1;
-  z-index: 1;
-  background: radial-gradient(closest-side, #01010a 73%, #03050dc9 80%, transparent 87%);
-  transform: translate(var(--dx), calc(var(--dy) - 9%));
-  transition: opacity .7s, transform .8s var(--ease);
-}
-.orbit-sky[data-level="3"]::before { opacity: 0; }
-.orbit-sky[data-level="3"] .atlas-globe { opacity: .15; }
-.orbit-sky[data-level="2"]::before,
-.orbit-sky[data-level="2"] .atlas-globe { transform: translate(var(--dx), calc(var(--dy) - 9%)) scale(.87); }
-.orbit-sky::after {
-  content: '';
-  position: absolute;
-  width: min(10%, 10vw);
-  aspect-ratio: 1;
-  background: radial-gradient(closest-side,#fff6d680,#ffe0a51f 21%,transparent 68%);
-  transform: translate(var(--dx), calc(var(--dy) - var(--canvas-height) * .075));
-  z-index: 2;
-}
-#skills[data-paused=false] .orbit-sky:not([data-level="3"])::after {
-  animation: atlas-star 5.2s ease-in-out infinite alternate;
-}
-@keyframes atlas-star { from { opacity: .18; scale: .55; } to { opacity: .9; scale: 1.16; } }
-.orbit-sky[data-level="3"]::after { opacity: 0; }
 .orbit-instrument {
-  height: min(61%, 29vw);
+  height: 46%;
   aspect-ratio: 1;
   color: #ffdfa3;
-  opacity: .46;
+  opacity: .76;
   transform: translate(var(--dx), calc(var(--dy) - 7%));
 }
 .orbit-instrument .dial-engraving { stroke-width: 1.15; }
 .orbit-sky[data-level="2"] .orbit-instrument { transform: translate(var(--dx), calc(var(--dy) - 7%)) scale(1.09); }
 .orbit-sky[data-level="3"] .orbit-film { opacity: .21; }
 .orbit-sky[data-level="3"] .orbit-instrument {
-  opacity: .15;
+  opacity: .26;
   transform: translate(var(--dx), calc(var(--dy) - 7%)) scale(1.23);
 }
 .orbit-sky[data-level="3"] .orbit-resonance { opacity: .12; }
@@ -317,26 +280,17 @@
 .orbit-insight {
   position: relative;
   isolation: isolate;
-  padding: 12px clamp(16px,1.6vw,28px) 16px;
-  border: 1px solid #edcd986b;
-  border-top-color: #ebc084;
+  padding: 8px clamp(14px, 2.2vw, 34px) 12px;
   scroll-margin-top: 96px;
-  background: radial-gradient(ellipse at 0 0, #26354ade, transparent 75%), #080f1bf7;
-  box-shadow: 0 20px 65px #04011180, inset 0 0 0 4px #0e091d, inset 0 0 0 5px #edcd981f;
+  border-top: 1px solid #eacd9766;
 }
 .orbit-insight::before {
-  --corner: linear-gradient(#f1d09a, #f1d09a);
-  position: absolute;
   content: '';
-  inset: -1px;
-  background:
-    var(--corner) top left, var(--corner) top right,
-    var(--corner) bottom left, var(--corner) bottom right,
-    var(--corner) top left, var(--corner) top right,
-    var(--corner) bottom left, var(--corner) bottom right;
-  background-size: 17px 1px,17px 1px,17px 1px,17px 1px,1px 17px,1px 17px,1px 17px,1px 17px;
-  background-repeat: no-repeat;
+  position: absolute;
+  z-index: -1;
   pointer-events: none;
+  inset: -17% -25%;
+  background: radial-gradient(ellipse closest-side,#09091bfa 30%,#09091be3 65%,transparent 100%);
 }
 .orbit-return {
   display: block;
@@ -360,8 +314,6 @@
   color: var(--ivory);
   overflow-wrap: anywhere;
 }
-.orbit-tier { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 11px; }
-.orbit-tier::before { content: ''; width: 24px; height: 2px; background: var(--brand); }
 .orbit-insight p { margin: 10px 0 16px; font: 400 16px/1.52 var(--body-font); color: #f4eefb; }
 .orbit-links { border-top: 1px solid #ebd2ac40; padding-top: 12px; }
 .orbit-links h4 { font-size: 10px; color: #d4b990; }
@@ -566,7 +518,6 @@
   .atlas-entries button { font-size: 14px; gap: 9px; }
 }
 @media (max-width: 767px) {
-  .atlas-globe, .orbit-sky::before { height: min(32%, 36vw); }
   .atlas-collections { gap: 14px; font-size: 14px; }
   .atlas-paths { width: 100%; gap: 3px; justify-content: space-between; }
   .atlas-paths span { display: none; }
