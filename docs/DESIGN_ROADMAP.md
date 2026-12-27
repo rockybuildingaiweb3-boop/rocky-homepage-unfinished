@@ -49,7 +49,7 @@
 | --- | --- |
 | [Rocky Blog](../src/data/studioProjects.ts) 已接入 [imrocky.cv](https://imrocky.cv/)，「下雨的周六下午」和「欢迎使用 Rocky Blog」均提供中英文直达链接 | 更换选读时核对正文、语言与信件邀请。独立保留 GitHub 源码入口 |
 | Aether Protocol、Neural Synthesizer、Sovereign Nexus、Veritas Zero 的五个原入口均指向同一个账号。现已分别合并并标为 GitHub profile | 核验项目状态和各自的演示或仓库地址。如为概念探索，确认后明确标注 |
-| [页脚](../src/components/layout/Footer.tsx) 已收起未核实的社交入口与平台首页，保留博客、GitHub 个人页和本站源码 | 新增社交平台时先确认账号归属。移动菜单、明信片与页脚共用邮箱 |
+| [页脚](../src/components/layout/SocialColophon.tsx) 用湖面的玫瑰纸船收尾。两组星座对应十个社交入口，箭头指向个人主页，地球指向平台首页。Fin. 可重播开场 | 在[社交配置](../src/data/site/social.ts)补全个人链接并核对旧版 X 账号。移动菜单、明信片与页脚共用邮箱 |
 | 首页已改用 “Get in touch”，[站点数据](../src/data/site/siteData.ts) 为 `TBD`，页脚显示一般联系邀请，未声明档期 | 宣布档期前统一管理可接洽状态、时间与显示文字 |
 
 以上是对仓库配置的核对。项目归属、真实档期和第三方目标的可访问性仍需发布前确认。

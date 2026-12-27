@@ -1,4 +1,4 @@
-import { GITHUB_PROFILE } from '../../data/site/siteData';
+import { socialDestination } from '../../data/site/social';
 
 export type SignatureAnimPhase = 'idle' | 'arriving' | 'drawing' | 'bloom' | 'resting';
 
@@ -77,7 +77,7 @@ export const FOOTER_PLATFORM_BRANDS: Record<string, FooterPlatformBrandSpec> = {
   GitHub: {
     id: 'github',
     name: 'GitHub',
-    link: GITHUB_PROFILE,
+    link: socialDestination('github').href,
     accentTextClass: 'group-hover:text-slate-100',
     underlineGradient: 'linear-gradient(90deg, #94a3b8 0%, #f8fafc 100%)',
     iconGlowColor: '#e2e8f0',
@@ -85,7 +85,7 @@ export const FOOTER_PLATFORM_BRANDS: Record<string, FooterPlatformBrandSpec> = {
   'Twitter / X': {
     id: 'twitter',
     name: 'Twitter / X',
-    link: 'https://x.com/RockyBabcock',
+    link: socialDestination('twitter').href,
     accentTextClass: 'group-hover:text-sky-200',
     underlineGradient: 'linear-gradient(90deg, #38bdf8 0%, #bae6fd 100%)',
     iconGlowColor: '#7dd3fc',
@@ -93,7 +93,7 @@ export const FOOTER_PLATFORM_BRANDS: Record<string, FooterPlatformBrandSpec> = {
   Discord: {
     id: 'discord',
     name: 'Discord',
-    link: 'https://discord.com',
+    link: socialDestination('discord').href,
     accentTextClass: 'group-hover:text-indigo-200',
     underlineGradient: 'linear-gradient(90deg, #6366f1 0%, #a5b4fc 100%)',
     iconGlowColor: '#818cf8',
@@ -101,7 +101,7 @@ export const FOOTER_PLATFORM_BRANDS: Record<string, FooterPlatformBrandSpec> = {
   YouTube: {
     id: 'youtube',
     name: 'YouTube',
-    link: 'https://youtube.com',
+    link: socialDestination('youtube').href,
     accentTextClass: 'group-hover:text-rose-200',
     underlineGradient: 'linear-gradient(90deg, #e11d48 0%, #fda4af 100%)',
     iconGlowColor: '#fb7185',
@@ -109,7 +109,7 @@ export const FOOTER_PLATFORM_BRANDS: Record<string, FooterPlatformBrandSpec> = {
   LinkedIn: {
     id: 'linkedin',
     name: 'LinkedIn',
-    link: 'https://linkedin.com',
+    link: socialDestination('linkedin').href,
     accentTextClass: 'group-hover:text-cyan-200',
     underlineGradient: 'linear-gradient(90deg, #0284c7 0%, #67e8f9 100%)',
     iconGlowColor: '#38bdf8',
@@ -117,7 +117,7 @@ export const FOOTER_PLATFORM_BRANDS: Record<string, FooterPlatformBrandSpec> = {
   Instagram: {
     id: 'instagram',
     name: 'Instagram',
-    link: 'https://instagram.com',
+    link: socialDestination('instagram').href,
     accentTextClass: 'group-hover:text-pink-200',
     underlineGradient: 'linear-gradient(90deg, #f472b6 0%, #fb923c 100%)',
     iconGlowColor: '#f472b6',
@@ -125,7 +125,7 @@ export const FOOTER_PLATFORM_BRANDS: Record<string, FooterPlatformBrandSpec> = {
   'Spotify Sound': {
     id: 'spotify',
     name: 'Spotify Sound',
-    link: 'https://open.spotify.com',
+    link: socialDestination('spotify').href,
     accentTextClass: 'group-hover:text-emerald-200',
     underlineGradient: 'linear-gradient(90deg, #10b981 0%, #6ee7b7 100%)',
     iconGlowColor: '#34d399',
@@ -133,7 +133,7 @@ export const FOOTER_PLATFORM_BRANDS: Record<string, FooterPlatformBrandSpec> = {
   Telegram: {
     id: 'telegram',
     name: 'Telegram',
-    link: 'https://t.me',
+    link: socialDestination('telegram').href,
     accentTextClass: 'group-hover:text-blue-200',
     underlineGradient: 'linear-gradient(90deg, #3b82f6 0%, #93c5fd 100%)',
     iconGlowColor: '#60a5fa',

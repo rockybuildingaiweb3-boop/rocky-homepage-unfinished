@@ -6,5 +6,7 @@ export const chapters = [
 ] as const;
 
 export function chapterFromHash(hash: string) {
+  // A shareable stop within Contact, separate from the four chapter numbers.
+  if (hash === '#elsewhere') return 'elsewhere';
   return chapters.find(chapter => hash === '#' + chapter.id)?.id;
 }

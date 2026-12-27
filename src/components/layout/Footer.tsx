@@ -2,35 +2,35 @@ import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import { memo } from 'react';
 import { ChapterArc } from '../ceremony/ChapterArc';
 import { MoonlitSky } from '../ceremony/MoonlitSky';
-import { RxGithubLogo, RxReader, RxCode } from 'react-icons/rx';
 import type { SiteData } from '../../types';
-import { GITHUB_PROFILE, SITE_REPOSITORY } from '../../data/site/siteData';
-import { BLOG_PAGES, BLOG_URL } from '../../data/site/blog';
+import { SITE_REPOSITORY } from '../../data/site/siteData';
+import { BLOG_PAGES } from '../../data/site/blog';
 import { letters } from '../../data/site/correspondence';
 import { BackToTopButton } from './BackToTopButton';
 import { ContactAddress } from './ContactAddress';
-import { FooterSignature } from './FooterSignature';
+import { SocialColophon } from './SocialColophon';
 import { Observatory } from './Observatory';
 import { Postcard } from './Postcard';
 import './contact.css';
 
 interface FooterProps {
   siteData?: SiteData | null;
+  onReplay?: () => void;
   onNavigateRoute?: (path: string) => void;
 }
 
-export const FOOTER_DATA = [
-  {
-    title: 'Elsewhere',
-    data: [
-      { name: 'Rocky Blog', icon: RxReader, link: BLOG_URL },
-      { name: 'GitHub', icon: RxGithubLogo, link: GITHUB_PROFILE },
-      { name: 'Site source', icon: RxCode, link: SITE_REPOSITORY },
-    ],
-  },
-];
+function CreditLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer">
+      {label}
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M2 14L14 2M2 2H14V14" />
+      </svg>
+    </a>
+  );
+}
 
-export const Footer = memo(function Footer({ siteData, onNavigateRoute }: FooterProps) {
+export const Footer = memo(function Footer({ siteData, onNavigateRoute, onReplay }: FooterProps) {
   const [language, setLanguage] = useReadingLanguage();
   const t = letters[language];
   const zh = language === 'zh-CN';
@@ -54,6 +54,7 @@ export const Footer = memo(function Footer({ siteData, onNavigateRoute }: Footer
           <Postcard language={language} switchLanguage={switchLanguage} />
         </section>
       </div>
+      <SocialColophon chinese={zh} />
       <div className="contact-index">
         <div className="contact-brand">
           <a href="#home" aria-label="Rocky Babcock Portfolio Home" onClick={event => {
@@ -64,20 +65,20 @@ export const Footer = memo(function Footer({ siteData, onNavigateRoute }: Footer
           }}>
             <span className="rb-monogram" aria-hidden="true" />
           </a>
-          <span>© {new Date().getFullYear()} Rocky Babcock</span>
+          <span>© {new Date().getFullYear()} <span lang="en">Rocky Babcock</span></span>
         </div>
         <nav aria-label={zh ? '博客与代码' : 'Writing and code'} className="contact-links">
-          {FOOTER_DATA.flatMap(group => group.data.map(({ name, link }) => (
-            <a key={link} href={link === BLOG_URL ? BLOG_PAGES[language] : link} target="_blank" rel="noreferrer">
-              {link === SITE_REPOSITORY ? t.source : name}
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M2 14L14 2M2 2H14V14" />
-              </svg>
-            </a>
-          )))}
+          <CreditLink href={BLOG_PAGES[language]} label="Rocky Blog" />
+          {onReplay && <button className="endpaper-replay" type="button" onClick={onReplay}
+            aria-label={zh ? '重播开场' : 'Replay opening'} title={zh ? '重播开场' : 'Replay opening'}>
+            <span lang="en">Fin.</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" stroke="currentColor" fill="none">
+              <path d="M2 9A8 8 0 1 1 4 15M2 3V9H8" strokeWidth="1.3" />
+            </svg>
+          </button>}
+          <CreditLink href={SITE_REPOSITORY} label={t.source} />
         </nav>
         <div className="contact-end">
-          <FooterSignature />
           <BackToTopButton label={t.back} />
         </div>
       </div>

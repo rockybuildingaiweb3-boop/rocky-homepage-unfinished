@@ -144,7 +144,7 @@
   text-wrap: balance;
   min-width: 0;
 }
-.contact-address a::after, .contact-links a::after {
+.contact-address a::after {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
@@ -155,7 +155,7 @@
   box-shadow: 0 0 9px #ffc67985;
   transition: transform .75s var(--silk);
 }
-.contact-address a:is(:hover,:focus-visible)::after, .contact-links a:is(:hover,:focus-visible)::after { transform: scaleX(1); }
+.contact-address a:is(:hover,:focus-visible)::after { transform: scaleX(1); }
 .contact-address button span { display: none; }
 .contact-address a::selection, .postcard textarea::selection { background: #9d465b; color: white; }
 .contact-address button {
@@ -188,59 +188,16 @@
 .write-card:is(:hover,:focus-visible) { color: var(--ivory); }
 .write-card:is(:hover,:focus-visible) svg:first-child { transform: translateY(-4px) rotate(-13deg); }
 .write-card:is(:hover,:focus-visible) svg:last-child { transform: translateX(9px); }
-.contact-index {
-  position: relative;
-  margin: 0 var(--margin);
-  padding-block: clamp(26px,4.25svh,62px) max(clamp(26px,4.25svh,62px), env(safe-area-inset-bottom));
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 22px;
-  color: #ead8bb;
-}
-.contact-index::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg,#be985e33,#edcd9899,#be985e33);
-}
-.contact-brand { font-size: clamp(10px,.73vw,13px); color: #dcd2ce; letter-spacing: .1em; }
-.contact-brand a { display: grid; place-items: center; min-height: 44px; color: var(--gold); }
-.contact-brand .rb-monogram { width: clamp(46px,3.9vw,76px); }
-.contact-links, .contact-links a, .contact-end { display: flex; align-items: center; }
-.contact-links { gap: clamp(21px,3vw,65px); }
-.contact-links a {
-  position: relative;
-  gap: 8px;
-  font: 400 clamp(20px,1.58vw,30px)/1 var(--face);
-  min-height: 44px;
-  color: var(--ivory);
-}
-.contact-links svg { color: var(--gold); transition: transform .5s var(--silk); }
-.contact-links a:is(:hover,:focus-visible) svg { transform: translate(2px,-2px); }
-.contact-end { gap: 3.2vw; }
-.seal-writing { width: clamp(140px,14.4vw,255px); transform: rotate(-5deg); }
-.seal-writing #signature { overflow: visible; }
-button.top-control { flex-shrink: 0; font-size: 10px; letter-spacing: .1em; }
 .top-compass g, .compass-needle { transition: transform .4s var(--silk); }
 .top-control:is(:hover,:focus-visible) .compass-needle { transform: translateY(-3px); }
 .top-control:is(:hover,:focus-visible) { color: var(--ivory); }
 @media (max-width: 1180px) {
   #contact { --margin: 5vw; }
-  .contact-index { gap: 12px; }
-  .contact-links { gap: 24px; }
-  .contact-end { gap: 2vw; }
-  .top-control span { display: none; }
   .contact-address { gap: 6px; }
   .contact-invitation { width: 52vw; }
   .contact-address a { font-size: max(24px,2.8vw); }
 }
 @media (max-width: 920px) {
-  .contact-brand > span { max-width: 110px; }
-  .contact-brand { gap: 10px; }
-  .contact-links { gap: 15px; }
-  .contact-links a { font-size: 18px; gap: 5px; }
   .contact-note { width: min(40vw,37ch); }
   .contact-kicker { gap: 11px; }
 }
@@ -271,25 +228,9 @@ button.top-control { flex-shrink: 0; font-size: 10px; letter-spacing: .1em; }
     left: auto;
     mask-image: linear-gradient(transparent 1%,#0009 15%,black 23%,black 87%,transparent 99%);
   }
-  .contact-index { display: grid; grid-template-columns: 1fr auto; padding-top: 14px; gap: 18px 6px; }
-  .contact-links { grid-column: 1/-1; grid-row: 1; justify-content: space-around; gap: 8px; }
-  .contact-links a { font-size: clamp(17px,4.8vw,23px); }
-  .contact-links svg { width: 10px; }
-  .contact-end { gap: 5vw; }
-  .seal-writing { width: min(31vw,199px); }
-  .contact-brand .rb-monogram { width: 40px; }
-  .contact-brand { font-size: 10px; letter-spacing: .06em; }
   .top-compass { width: 46px; height: 46px; }
-  .contact-brand > span { max-width: none; }
-}
-@media (max-width: 520px) {
-  .contact-brand > span { max-width: 92px; }
 }
 @media (max-width: 365px) {
-  .contact-brand .rb-monogram { width: 34px; }
-  .contact-links a { font-size: 16px; }
-  .contact-links svg { width: 9px; }
-  .contact-end { gap: 4vw; }
   .contact-kicker { gap: 10px; font-size: 10px; }
   .contact-kicker i { width: 34px; }
 }

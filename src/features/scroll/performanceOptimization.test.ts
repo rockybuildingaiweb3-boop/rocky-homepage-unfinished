@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { social, socialDestination, socialGroups } from '../../data/site/social';
 import { chapters, chapterFromHash } from '../../data/site/chapters';
 import { letters, draftLink, NOTE_LIMIT } from '../../data/site/correspondence';
 import { CONTACT_EMAIL, GITHUB_PROFILE, SITE_REPOSITORY } from '../../data/site/siteData';
@@ -190,9 +191,10 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
     assert.equal(computeHeroParallaxMetrics(NaN, 0).sunsetProgress, 0);
   });
 
-  it('only skips the prelude for exact chapter destinations', () => {
+  it('accepts exact chapter and footer destinations without adding a fifth chapter', () => {
     assert.deepEqual(chapters.map(item => chapterFromHash('#' + item.id)), ['home','studio','skills','contact']);
-    for (const hash of ['', '#', '#missing', 'skills', '#skills-more', '#contact?x']) {
+    assert.equal(chapterFromHash('#elsewhere'), 'elsewhere');
+    for (const hash of ['', '#', '#missing', 'skills', '#skills-more', '#contact?x', '#elsewhere-more']) {
       assert.equal(chapterFromHash(hash), undefined);
     }
   });
@@ -743,6 +745,21 @@ describe('Contact and postcard', () => {
     assert.equal(empty.searchParams.has('body'), false);
     assert.doesNotThrow(() => draftLink('en', 1, '\uD83D'));
     assert.ok(draftLink('zh-CN', 0, '文'.repeat(NOTE_LIMIT)).length < 1900);
+  });
+
+  it('pairs ten distinct social destinations with the stars and labels account links separately', () => {
+    const ids = socialGroups.flatMap(group => [...group.ids]);
+    assert.deepEqual(socialGroups.map(group => group.ids.length), [5, 5]);
+    assert.deepEqual([...ids].sort(), Object.keys(social).sort());
+    assert.equal(new Set(ids.map(id => socialDestination(id).href)).size, ids.length);
+    for (const id of ids) {
+      const { profile, home } = social[id];
+      const { href, isProfile } = socialDestination(id);
+      assert.equal(new URL(href).protocol, 'https:');
+      assert.equal(isProfile, href !== home);
+      assert.equal(href, profile || home);
+    }
+    assert.equal(socialDestination('github').href, GITHUB_PROFILE);
   });
 
   it('links to the same GitHub account in the gallery and the colophon', () => {

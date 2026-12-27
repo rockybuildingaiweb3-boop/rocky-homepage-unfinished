@@ -40,7 +40,7 @@
 
 [阅读语言](../src/hooks/useReadingLanguage.tsx)在目录、来信、画廊与详情、Skills 和 Contact 间共享。默认英文，在同一标签页的 `sessionStorage` 中用 `rb_reading_language` 记住选择，禁用存储时仍可在当前页面切换。目录的阅读选项控制双语内容，项目专名和主导航保留英文。回归路径为中文来信 → 博客 → 技术展签 → 返回作品 → 切为英文 → 关闭详情 → 写明信片，确认语言、焦点与草稿均符合预期。
 
-首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。右击或长按目录里的画可以复制章节链接。带这些确切锚点的链接直接进入对应章节，不改写开场偏好。无效锚点走正常入场流程。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 在布局变化后重测各章边界，滚动帧只按当前偏移换算各章可见范围，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
+首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应联系区。联系区内的 `#elsewhere` 可直接打开社交栏，导航仍高亮 Contact。右击或长按目录里的画可以复制章节链接。带这些确切锚点的链接直接进入对应章节，不改写开场偏好。无效锚点走正常入场流程。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 在布局变化后重测各章边界，滚动帧只按当前偏移换算各章可见范围，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
 进入 Studio 时按区块位置减去 [studio.css](../src/components/studio/studio.css) 中的 `scroll-margin-top` 计算滚动落点，导航高为 76 px，768–1119 px 宽度下为 70 px，更窄时为 64 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
 
@@ -135,6 +135,14 @@
 
 [明信片](../src/components/layout/Postcard.tsx)使用原生 dialog，正文上限 180 个 UTF-16 码元。[中英文主题](../src/data/site/correspondence.ts)预先定义。正文换行转为 CRLF，主题和正文分别编码后交给 mailto。网站不提供代发接口，也不将正文写入本地存储。关闭和切换语言均保留当前草稿，重新加载后清空。复查时粘贴中文、换行、空格、加号和 &，检查邮件链接，不必发送。没有默认邮件应用时，可分别复制正文和收件地址。拒绝剪贴板权限后，仍可手动复制选中的内容。
 
+### 页脚与社交入口
+
+[社交栏](../src/components/layout/SocialColophon.tsx) 直接读取 [social.ts](../src/data/site/social.ts)。GitHub 沿用全站配置，X 沿用旧版 RockyBabcock。其余条目的 `profile` 留空时，地球图标和读屏文字都说明链接前往平台首页。确认个人主页后只需填写完整的 HTTPS 地址，图标会自动切换为箭头。博客跟随当前阅读语言。Fin. 重播开场，指南针只返回首页。
+
+[纸船与玫瑰](../public/assets/imgs/last-voyage.webp) 为本站生成的原创插画。[湖面星图](../src/components/layout/Voyage.tsx) 的灯光、星位和波纹与插画共用 2022 × 778 坐标。左右各五颗星，从左栏到右栏依次对应 `socialGroups` 的两组链接。改变数量时同步调整星图与测试。距视口 560 px 时才请求底图，离屏或后台时暂停波光。底图失败时链接、签名和图例仍可用。
+
+回归时直接打开 `/#elsewhere`，依次用鼠标与 Tab 访问十个平台，核对亮星和目标地址。手机上检查双列不横滚，减少动态效果时保留静态连线。用 Fin. 重播后跳过，检查焦点回到花园的重播按钮。
+
 <a id="content"></a>
 
 ## 内容维护
@@ -143,7 +151,7 @@
 | --- | --- | --- |
 | 标题、简介与分享信息 | [index.html](../index.html)、[metadata.json](../metadata.json) | HTML 含浏览器标题、描述、Open Graph、Twitter 卡片。同步检查开场的[身份文字](../src/components/ceremony/CeremonyIdentity.tsx)和首页职业表述 |
 | 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。缺省或 `TBD` 显示一般联系文案，其他非空值显示项目合作邀请。首页统一使用 “Get in touch” 跳到页脚，不显示年份 |
-| 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 在 [siteData.ts](../src/data/site/siteData.ts) 修改 `CONTACT_EMAIL`、`GITHUB_PROFILE` 或 `SITE_REPOSITORY`。页脚通过 `FOOTER_DATA` 渲染已确认的入口，博客按所选语言切换。旧版平台样式仅作兼容保留 |
+| 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[社交配置](../src/data/site/social.ts) | 在 [siteData.ts](../src/data/site/siteData.ts) 修改 `CONTACT_EMAIL`、`GITHUB_PROFILE` 或 `SITE_REPOSITORY`。其他平台在 `social.ts` 中修改 `profile`。博客按所选语言切换 |
 | 花园来信 | [中英文文案和作品 ID](../src/data/site/gardenLetter.ts)、[信笺样式](../src/components/sections/garden-letter.css) | 更换文章时核对两篇文章的标题和顺序、语言及来信中的介绍。修改后复测 320 × 568 的翻阅入口与切换语言前后的纸张高度 |
 | 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。标题下方显示年份和摘要，详情读取 `category`、`year`、`roles`、`metadata.stack`、`links` 以及可选的双语 `readings` |
 | 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |
