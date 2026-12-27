@@ -23,6 +23,7 @@ import {
   DossierPlacementResult,
 } from './SkillFocusCard';
 import { MobileLivingOrbit } from './MobileLivingOrbit';
+export { TechLogo };
 export { SkillIndex } from './SkillIndex';
 export { PracticeSpread } from './PracticeSpread';
 

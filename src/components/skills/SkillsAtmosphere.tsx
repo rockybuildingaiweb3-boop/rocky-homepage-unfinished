@@ -87,7 +87,7 @@ export const SkillsAtmosphere: React.FC<SkillsAtmosphereProps> = memo(({
         {still ? (
           <img className="orbit-film" src="/videos/skills-still.webp" alt="" loading="lazy" />
         ) : (
-          <video ref={videoRef} className="orbit-film" preload="metadata" playsInline loop muted
+          <video ref={videoRef} className="orbit-film" preload="none" poster={active ? '/videos/skills-still.webp' : undefined} playsInline loop muted
             src="/videos/skills-bg.webm" onError={() => setFilmFailed(true)} />
         )}
         <div className="orbit-instrument"><CelestialDial /></div>

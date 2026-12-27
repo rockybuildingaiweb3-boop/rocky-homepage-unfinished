@@ -5,20 +5,22 @@ import type { StudioProject } from '../../types';
 interface PlateProps {
   project: StudioProject;
   imageRef?: Ref<HTMLImageElement>;
+  ready?: boolean;
   eager?: boolean;
   light?: boolean;
   objectSrc?: string;
 }
 
 // Keep the existing JPGs available if a painting can't load.
-export function StudioPlate({ project, eager, imageRef, light, objectSrc }: PlateProps) {
+export function StudioPlate({ project, ready = true, eager, imageRef, light, objectSrc }: PlateProps) {
   const [failed, setFailed] = useState(false);
   return (
     <>
       <picture>
-        {!failed && project.imageWebp && <source srcSet={objectSrc ?? project.imageWebp} type="image/webp" />}
+        {ready && !failed && project.imageWebp && <source srcSet={objectSrc ?? project.imageWebp} type="image/webp" />}
         <img
-          ref={imageRef} src={project.image} alt="" width={objectSrc ? 1254 : project.imageWidth} height={objectSrc ? 1254 : project.imageHeight}
+          ref={imageRef} src={ready ? project.image : undefined} alt="" width={objectSrc ? 1254 : project.imageWidth} height={objectSrc ? 1254 : project.imageHeight}
+          fetchPriority={eager ? 'auto' : 'low'}
           loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false}
           onError={() => setFailed(true)}
         />

@@ -7,6 +7,7 @@ function stackMarkUrl(key: string): string {
   const cached = markUrls.get(key);
   if (cached) return cached;
   const svg = catalog[key as keyof typeof catalog].svg.dark;
+  if (svg.startsWith('/assets/')) return svg;
   const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   markUrls.set(key, url);
   return url;
@@ -208,6 +209,7 @@ export const TechLogo: React.FC<TechLogoProps> = memo(({
       >
         <img
           src={stackMarkUrl(resolved.key)}
+          loading="lazy"
           alt={displayName}
           className="w-full h-full object-contain pointer-events-none"
           decoding="async"

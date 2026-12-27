@@ -144,7 +144,9 @@ export class StudioImageMesh {
     this.updateLayoutCache(initialTrackX, viewportWidth);
     this.scene.add(this.mesh);
 
-    const textureUrl = this.element.currentSrc || this.element.src;
+    // The preload observer may fire before the responsive image has decoded.
+    const source = this.element.closest('picture')?.querySelector('source');
+    const textureUrl = this.element.currentSrc || source?.srcset || this.element.src;
     const loader = new THREE.TextureLoader();
     this.texture = loader.load(
       textureUrl,

@@ -4,9 +4,10 @@ import { AI_TOPICS } from '../../data/aiAtlas';
 import { ENGINEERING_TOOLS, SKILLS_DATA } from '../../data/skills';
 import { searchIndex, type Collection } from '../../features/skills/skillIndex';
 import { CelestialDial } from '../ceremony/CelestialDial';
-import { TechLogo } from './TechLogo';
+import type { TechLogo } from './TechLogo';
 
 interface SkillIndexProps {
+  Logo?: typeof TechLogo;
   useChinese: boolean;
   onFollow: (path: AtlasPath) => void;
   onFilter: (id: string) => void;
@@ -15,7 +16,7 @@ interface SkillIndexProps {
   onClose: () => void;
 }
 
-export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, useChinese }: SkillIndexProps) {
+export function SkillIndex({ Logo, onSelect, onClose, onPractice, onFilter, onFollow, useChinese }: SkillIndexProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -23,6 +24,7 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
   const [collection, setCollection] = useState<Collection>('all');
   const chinese = useChinese;
   const { groups, matches, count, elsewhere } = searchIndex(query, collection);
+  const single = count === 1 && query.trim().length > 0;
   const select = (id: string) => onSelect(id, chinese);
   const recover = () => {
     if (elsewhere) setCollection('all');
@@ -110,8 +112,13 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
           {matches.length > 0 && <section>
             <h4>{chinese ? '能力档案' : 'In practice'}</h4>
             <div>{matches.map(({ practice, entry, index }) => (
-              <button type="button" key={practice.id + index} onClick={() => onPractice(practice.id, index, chinese)}>
-                {chinese ? entry.cn : entry.title}
+              <button type="button" key={practice.id + index} onClick={() => onPractice(practice.id, index, chinese)}
+                className={single ? 'atlas-result' : undefined}>
+                {single ? <>
+                  <strong>{chinese ? entry.cn : entry.title}</strong>
+                  <span>{chinese ? entry.zh : entry.en}</span>
+                  <small>{chinese ? practice.cn : practice.name} ↗</small>
+                </> : (chinese ? entry.cn : entry.title)}
               </button>
             ))}</div>
           </section>}
@@ -121,9 +128,22 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
                 {chinese ? category.zh : category.title} <span aria-hidden="true">→</span>
               </button></h4>
               <div>
-                {skills.map(skill => (
+                {skills.map(skill => single ? (
+                  <button type="button" className="atlas-result" key={skill.id} onClick={() => select(skill.id)}>
+                    <strong>
+                      {chinese && skill.note ? skill.note.label : skill.name}
+                      {chinese && skill.note && <em lang="en">{skill.name}</em>}
+                    </strong>
+                    <span>{chinese ? skill.note?.zh ?? skill.insightZh ?? skill.insight : skill.insight}</span>
+                    <small>{chinese ? '查看技能' : 'Explore skill'} ↗</small>
+                    <i className="atlas-medallion" aria-hidden="true">
+                      <CelestialDial />
+                      {Logo && <Logo id={skill.id} name={skill.name} size={52} />}
+                    </i>
+                  </button>
+                ) : (
                   <button key={skill.id} type="button" aria-label={chinese && skill.note ? skill.note.label + ' · ' + skill.name : skill.name} onClick={() => select(skill.id)}>
-                    <TechLogo id={skill.id} name={skill.name} size={20} />
+                    {Logo ? <Logo id={skill.id} name={skill.name} size={20} /> : <i className="mark-space" aria-hidden="true" />}
                     {chinese && skill.note ? skill.note.label : skill.name}
                   </button>
                 ))}

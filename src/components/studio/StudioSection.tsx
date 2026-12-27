@@ -69,6 +69,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const [isHolding, setIsHolding] = useState<boolean>(false);
   const isDraggingRef = useRef<boolean>(false);
 
+  const [nearby, setNearby] = useState(false);
   const [isRevealed, setIsRevealed] = useState<boolean>(false);
   const { prefersReducedMotion: isReducedMotion, hasCoarsePointer } = useDeviceCapabilities();
   const [page, setPage] = useState(0);
@@ -608,12 +609,13 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       ([entry]) => {
         if (entry.isIntersecting) {
           preloadObserver.disconnect();
-          initEffects();
+          setNearby(true);
         }
       },
-      { rootMargin: '400px 0px', threshold: 0 }
+      { rootMargin: '130px 0px 550px 0px', threshold: 0 }
     );
-    preloadObserver.observe(sectionEl);
+    if (nearby) initEffects();
+    else preloadObserver.observe(sectionEl);
 
     // Native non-passive wheel listener so Shift+Wheel & horizontal trackpad swipes
     // move Studio horizontally while calling preventDefault(), whereas normal vertical
@@ -675,7 +677,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         rendererRef.current = null;
       }
     };
-  }, [goToPage, isReducedMotion, nearest, paint, stopMotion, updatePage, updateTrackBoundsCache]);
+  }, [goToPage, isReducedMotion, nearest, nearby, paint, stopMotion, updatePage, updateTrackBoundsCache]);
 
   const featured = projects[page];
   if (!featured) return null;
@@ -746,7 +748,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
                   chinese={chinese}
                   project={item}
                   featured={page === index}
-                  eager={index < 2 || isRevealed}
+                  eager={nearby && (isRevealed || index < 2)}
+                  ready={nearby}
                   trackLight={!isReducedMotion && !hasCoarsePointer && !isHolding && currentActive < 0}
                   index={index}
                   onFocusItem={revealItem}
@@ -773,7 +776,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
             {projects.map((project, index) => (
               <button key={project.id} type="button" aria-label={(chinese ? '展示 ' : 'Show ') + project.title}
                 aria-current={index === page ? 'true' : undefined} onClick={() => goToPage(index)}>
-                <StudioPlate project={project} objectSrc={studioStories[project.id]?.object.src} eager={isRevealed} />
+                <StudioPlate project={project} objectSrc={studioStories[project.id]?.object.src} ready={nearby} eager={nearby && isRevealed} />
                 <span aria-hidden="true">{project.title}</span>
               </button>
             ))}

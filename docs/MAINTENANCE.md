@@ -120,6 +120,10 @@
 
 [桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
+展厅进入预取区（向下 550 px、向上 130 px）再装载画作。技能页的作品入口与能力档案使用单独的 [224 px 缩略图](../public/assets/imgs/studio/thumbs)，替换纸艺图后用 `node --import tsx scripts/studioThumbs.ts` 生成，并用同一命令加 `--check` 校验。展厅、放大镜与纹理沿用原图。
+
+索引先于图形模块可用。生产构建把超过 32,768 字符的深色 SVG 单独输出为带内容指纹的资源。改图标后阻断 LivingOrbitStage 脚本，确认检索、唯一结果、打开说明及能力档案仍可用。再延迟放行脚本，核对中文输入焦点、查询词和选中项不丢失。
+
 [技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。如果当前分类没有结果，索引会同时检查其他分类与能力档案。按 Enter 或点击提示可保留原词并显示全部匹配，无任何结果时可直接清空重试。输入法选字时保留原生按键。在 All 下检索 Codex、CC、agy 和「日语」，确认会打开对应的能力分项。切换 All、AI、Engineering 时核对技术条目 176、121、55。点击分类标题可进入该组的轨道，Overview 返回能力总览。在中英文两种界面分别输入「反向传播」并按 Enter，确认详情沿用界面语言，再沿相关条目进入 PyTorch。检索语言不改变阅读偏好。分类由条目的集合字段决定，与翻译是否存在无关。中文输入法选字时按 Esc 不应退出索引，结束输入后按 Esc 关闭并归还焦点。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
 
 [行星背景](../src/components/skills/SkillsAtmosphere.tsx)在页面隐藏、离开视口、打开索引或手动暂停时停止播放。减少动态效果或视频失败时展示 [WebP 静帧](../public/videos/skills-still.webp)，来自原片约 2.25 秒。替换视频后同步更新静帧。[样式](../src/components/skills/observatory.css)的 `--canvas-height` 同时控制加载占位、星盘和实际轨道。

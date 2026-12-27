@@ -133,3 +133,7 @@ export const studioStories: Record<string, BilingualStory> = {
     },
   },
 };
+
+export function studioThumbnail(artwork: PaperObject) {
+  return artwork.src.replace('/studio/', '/studio/thumbs/');
+}

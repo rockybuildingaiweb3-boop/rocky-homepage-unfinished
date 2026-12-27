@@ -2,9 +2,9 @@ import { useContext, useLayoutEffect, useRef } from 'react';
 import { PRACTICE, type Practice } from '../../data/practice';
 import { SKILLS_DATA } from '../../data/skills';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
-import { studioStories } from '../../data/studioStories';
+import { studioStories, studioThumbnail } from '../../data/studioStories';
 import { AtlasReader } from './AtlasReader';
-import { TechLogo } from './TechLogo';
+import type { TechLogo } from './TechLogo';
 import { projectStack } from '../../features/skills/projectStack';
 
 const number = (n: number) => String(n + 1).padStart(2, '0');
@@ -21,7 +21,8 @@ export function WorkReference({ id, skill }: { id?: string; skill?: string }) {
   if (!project || !reader?.openWork) return null;
   return (
     <button className="work-reference" type="button" onClick={() => reader.openWork?.(project.id)}>
-      <img width="68" height="68" src={studioStories[project.id].object.src} alt="" />
+      <img width="68" height="68" src={studioThumbnail(studioStories[project.id].object)}
+                    onError={event => { if (event.currentTarget.src.includes('/thumbs/')) event.currentTarget.src = studioStories[project.id].object.src; }} alt="" />
       <span><small>{reader.chinese ? '查看作品' : 'View project'}</small>{project.title}</span>
       <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M3 21 21 3M6 3h15v15" stroke="currentColor" />
@@ -31,13 +32,14 @@ export function WorkReference({ id, skill }: { id?: string; skill?: string }) {
 }
 
 interface SpreadProps {
+  Logo?: typeof TechLogo;
   area: Practice;
   entry: number;
   selectEntry: (index: number) => void;
   selectSkill: (id: string) => void;
 }
 
-export function PracticeSpread({ area, entry, selectEntry, selectSkill }: SpreadProps) {
+export function PracticeSpread({ Logo, area, entry, selectEntry, selectSkill }: SpreadProps) {
   const zh = useContext(AtlasReader)?.chinese;
   const current = area.entries[entry];
   const languages = area.id === 'languages';
@@ -73,7 +75,7 @@ export function PracticeSpread({ area, entry, selectEntry, selectSkill }: Spread
                 {item.skills.map(id => {
                   const skill = SKILLS_DATA.find(s => s.id === id)!;
                   return <button type="button" key={id} onClick={() => selectSkill(id)}>
-                    <TechLogo id={skill.id} name={skill.name} size={18} />{zh && skill.note ? skill.note.label : skill.name}
+                    {Logo && <Logo id={skill.id} name={skill.name} size={18} />}{zh && skill.note ? skill.note.label : skill.name}
                   </button>;
                 })}
               </div>
