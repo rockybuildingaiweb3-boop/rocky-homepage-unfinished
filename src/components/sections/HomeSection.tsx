@@ -1,3 +1,4 @@
+import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import './garden.css';
 import { GardenLetter } from './GardenLetter';
@@ -57,6 +58,8 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   moonlit = false,
   onToggleMoonlight,
 }) => {
+  const [language] = useReadingLanguage();
+  const zh = language === 'zh-CN';
   const sectionRef = useRef<HTMLElement>(null);
   const bgLayerRef = useRef<HTMLDivElement>(null);
   const bgPictureRef = useRef<HTMLDivElement>(null);
@@ -454,7 +457,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       style={{
         backgroundColor: '#ebe8e1',
       }}
-      aria-label="Hero section — Rocky Babcock"
+      aria-label={zh ? 'Rocky Babcock 的花园' : 'Hero section — Rocky Babcock'}
     >
       {/* Distant Layer: Original Watercolor Tulip Garden Artwork + Subtle Pointer Depth */}
       <div
@@ -583,7 +586,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
             </h1>
           </div>
           <p className="garden-profession">
-            <span>Creative technologist</span> <em>&amp;</em> <span>Frontend developer</span>
+            <span>{zh ? '创意技术' : 'Creative technologist'}</span> <em>&amp;</em> <span>{zh ? '前端开发' : 'Frontend developer'}</span>
           </p>
           <svg viewBox="-74 -10 148 20" className="garden-ornament" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth=".85">
             <path d="M-74 0H-21Q-12 0-9-4L-5 0L-9 4Q-12 0-21 0M74 0H21Q12 0 9-4L5 0L9 4Q12 0 21 0" />
@@ -591,7 +594,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
           </svg>
           <div className="garden-motto">
             <p lang="zh-Hans"><span>写有呼吸的代码，造看得见光的界面。</span></p>
-            <p>Code with breath <span aria-hidden="true">·</span> Interfaces that see light</p>
+            <p lang="en">Code with breath <span aria-hidden="true">·</span> Interfaces that see light</p>
           </div>
           <div className="garden-action">
             <button
@@ -599,11 +602,11 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
               type="button"
               onClick={navigateToStudioWithCeremony}
               className="garden-enter clickable"
-              aria-label="Enter the Studio"
+              aria-label={zh ? '进入展厅' : 'Enter the Studio'}
             >
               <span className="garden-inlay" aria-hidden="true" />
               <span className="garden-label">
-                <span>Enter the Studio</span>
+                <span>{zh ? '进入展厅' : 'Enter the Studio'}</span>
                 <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true">
                   <path d="M1 10H38M29 3Q32 9 39 10Q32 11 29 17" stroke="currentColor" strokeWidth="1.25" fill="none" />
                   <path d="M0 10L6 7L11 10L6 13Z" fill="currentColor" />
@@ -614,23 +617,23 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         </div>
         <div className="garden-controls">
           {onReplay && (
-            <button type="button" id="replay-intro" onClick={onReplay} aria-label="Replay intro">
+            <button type="button" id="replay-intro" onClick={onReplay}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" />
               </svg>
-              <span>Replay intro</span>
+              <span>{zh ? '重播开场' : 'Replay intro'}</span>
             </button>
           )}
-          <button type="button" className="garden-scroll" onClick={handleScrollCueClick} aria-label="Scroll down to explore Studio">
-            <span>Scroll to explore</span>
+          <button type="button" className="garden-scroll" onClick={handleScrollCueClick} aria-label={zh ? '向下浏览作品' : 'Scroll down to explore Studio'}>
+            <span>{zh ? '向下探索' : 'Scroll to explore'}</span>
             <svg viewBox="0 0 18 52" width="18" height="52" aria-hidden="true">
               <path d="M9 0V28L16 38L9 48L2 38L9 28" stroke="currentColor" fill="none" />
               <path d="M9 29Q9 37 14 38Q9 39 9 47Q9 39 4 38Q9 37 9 29Z" fill="currentColor" />
               <circle cx="9" cy="51" r="1" fill="currentColor" />
             </svg>
           </button>
-          <button type="button" className="garden-contact" onClick={() => onNavigate?.('contact')} aria-label="Contact Rocky for collaboration">
-            <span>Get in touch</span>
+          <button type="button" className="garden-contact" onClick={() => onNavigate?.('contact')} aria-label={zh ? '联系 Rocky 洽谈合作' : 'Contact Rocky for collaboration'}>
+            <span>{zh ? '联系我' : 'Get in touch'}</span>
             <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true">
               <path d="M2 14 14 2M3 2h11v11" />
             </svg>
@@ -644,8 +647,8 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         <defs><path id="garden-arc" d="M4 17 Q200 62 396 17" /></defs>
         <path d="M8 25 Q200 70 392 25" stroke="currentColor" opacity=".5" strokeWidth=".7" />
         <text fill="currentColor" textAnchor="middle">
-          <textPath href="#garden-arc" startOffset="26%">I · THE GARDEN</textPath>
-          <textPath href="#garden-arc" startOffset="78%">II · THE GALLERY</textPath>
+          <textPath href="#garden-arc" startOffset="26%">{zh ? '暮色入湖' : 'LAST LIGHT'}</textPath>
+          <textPath href="#garden-arc" startOffset="78%">{zh ? '初星升起' : 'FIRST STAR'}</textPath>
         </text>
         <path d="M200 14Q201 31 211 32Q201 33 200 48Q199 33 189 32Q199 31 200 14Z" fill="currentColor" />
       </svg>

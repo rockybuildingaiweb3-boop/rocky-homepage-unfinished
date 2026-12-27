@@ -1,3 +1,4 @@
+import { AI_CATEGORIES } from '../../data/aiAtlas';
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 
 const shortNames: Record<string, string> = {
@@ -6,6 +7,7 @@ const shortNames: Record<string, string> = {
 
 export const disciplines = SKILL_CATEGORIES.map(category => ({
   ...category,
+  collection: AI_CATEGORIES.some(group => group.id === category.id) ? 'ai' : 'engineering',
   label: category.label ?? shortNames[category.id] ?? category.title,
 }));
 
@@ -24,7 +26,7 @@ export function searchSkills(query: string, collection: Collection = 'all') {
   const key = normalize(query);
   if (query.trim() && !key) return [];
   return entries.filter(({ category }) => collection === 'all' ||
-    (collection === 'ai') === Boolean(category.zh)).map(({ category, skills }) => ({
+    collection === category.collection).map(({ category, skills }) => ({
     category,
     skills: !key || [category.title, category.label, category.zh].some(label => label && normalize(label).includes(key))
       ? skills

@@ -1,6 +1,5 @@
 import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import { memo } from 'react';
-import { ChapterArc } from '../ceremony/ChapterArc';
 import { MoonlitSky } from '../ceremony/MoonlitSky';
 import type { SiteData } from '../../types';
 import { SITE_REPOSITORY } from '../../data/site/siteData';
@@ -42,7 +41,6 @@ export const Footer = memo(function Footer({ siteData, onNavigateRoute, onReplay
       <MoonlitSky light="dusk" />
       <div className="contact-letter">
         <Observatory />
-        <ChapterArc chapter="contact" />
         <section className="contact-invitation" aria-labelledby="contact-heading">
           <div className="contact-kicker">
             <span>04</span><i aria-hidden="true" />{t.section}
@@ -57,7 +55,7 @@ export const Footer = memo(function Footer({ siteData, onNavigateRoute, onReplay
       <SocialColophon chinese={zh} />
       <div className="contact-index">
         <div className="contact-brand">
-          <a href="#home" aria-label="Rocky Babcock Portfolio Home" onClick={event => {
+          <a href="#home" aria-label={zh ? '回到 Rocky Babcock 首页' : 'Rocky Babcock Portfolio Home'} onClick={event => {
             if (onNavigateRoute) {
               event.preventDefault();
               onNavigateRoute('/');
@@ -68,7 +66,7 @@ export const Footer = memo(function Footer({ siteData, onNavigateRoute, onReplay
           <span>© {new Date().getFullYear()} <span lang="en">Rocky Babcock</span></span>
         </div>
         <nav aria-label={zh ? '博客与代码' : 'Writing and code'} className="contact-links">
-          <CreditLink href={BLOG_PAGES[language]} label="Rocky Blog" />
+          <CreditLink href={BLOG_PAGES[language]} label={zh ? 'Rocky 博客' : 'Rocky Blog'} />
           {onReplay && <button className="endpaper-replay" type="button" onClick={onReplay}
             aria-label={zh ? '重播开场' : 'Replay opening'} title={zh ? '重播开场' : 'Replay opening'}>
             <span lang="en">Fin.</span>

@@ -2,17 +2,17 @@ import type { SkillCategory, SkillItem } from './skills';
 
 // Each entry is a technical field note, not a claim about a project or proficiency.
 export const AI_CATEGORIES: SkillCategory[] = [
-  {"id": "science", "number": "01", "title": "Python & data", "label": "Data lab", "zh": "数据分析", "subtitle": "From a raw table to a reproducible experiment"},
-  {"id": "learning", "number": "02", "title": "Machine learning", "label": "Learning", "zh": "机器学习", "subtitle": "How a model learns and where it fails"},
-  {"id": "transformers", "number": "03", "title": "Transformer internals", "label": "Networks", "zh": "模型架构", "subtitle": "What happens between tokens and probabilities"},
-  {"id": "models", "number": "04", "title": "Models & SDKs", "label": "Models", "zh": "模型与接口", "subtitle": "Choosing a model for a particular task"},
-  {"id": "generation", "number": "05", "title": "Prompting & generation", "label": "Prompts", "zh": "提示与生成", "subtitle": "From instructions to a usable response"},
-  {"id": "agents", "number": "06", "title": "Agent frameworks", "label": "Agents", "zh": "智能体框架", "subtitle": "How models work with tools and people"},
-  {"id": "retrieval", "number": "07", "title": "Retrieval & grounding", "label": "Retrieval", "zh": "检索增强", "subtitle": "How a question finds its sources"},
-  {"id": "rag", "number": "08", "title": "Vector stores & monitoring", "label": "Stores", "zh": "向量库与监测", "subtitle": "Where evidence lives and how systems are observed"},
-  {"id": "training", "number": "09", "title": "Training & adaptation", "label": "Training", "zh": "训练与微调", "subtitle": "Which weights change, and why"},
-  {"id": "evaluation", "number": "10", "title": "Evaluation & quality", "label": "Evaluation", "zh": "效果评估", "subtitle": "Turning real failures into repeatable tests"},
-  {"id": "serving", "number": "11", "title": "Inference & serving", "label": "Serving", "zh": "推理部署", "subtitle": "The cost and latency of one answer"},
+  {"id": "science", "subtitleZh": "从一张原始数据表到可复现的实验", "number": "01", "title": "Python & data", "label": "Data lab", "zh": "数据分析", "subtitle": "From a raw table to a reproducible experiment"},
+  {"id": "learning", "subtitleZh": "模型怎样学习，又会在哪些地方出错", "number": "02", "title": "Machine learning", "label": "Learning", "zh": "机器学习", "subtitle": "How a model learns and where it fails"},
+  {"id": "transformers", "subtitleZh": "从输入词元到预测概率，中间发生了什么", "number": "03", "title": "Transformer internals", "label": "Networks", "zh": "模型架构", "subtitle": "What happens between tokens and probabilities"},
+  {"id": "models", "subtitleZh": "根据任务选择合适的模型和接口", "number": "04", "title": "Models & SDKs", "label": "Models", "zh": "模型与接口", "subtitle": "Choosing a model for a particular task"},
+  {"id": "generation", "subtitleZh": "怎样从一条指令得到可用的回答", "number": "05", "title": "Prompting & generation", "label": "Prompts", "zh": "提示与生成", "subtitle": "From instructions to a usable response"},
+  {"id": "agents", "subtitleZh": "让模型使用工具，与人协作", "number": "06", "title": "Agent frameworks", "label": "Agents", "zh": "智能体框架", "subtitle": "How models work with tools and people"},
+  {"id": "retrieval", "subtitleZh": "如何为一个问题找到可靠的出处", "number": "07", "title": "Retrieval & grounding", "label": "Retrieval", "zh": "检索增强", "subtitle": "How a question finds its sources"},
+  {"id": "rag", "subtitleZh": "存储证据，追踪每次检索的结果", "number": "08", "title": "Vector stores & monitoring", "label": "Stores", "zh": "向量库与监测", "subtitle": "Where evidence lives and how systems are observed"},
+  {"id": "training", "subtitleZh": "哪些权重在改变，为什么", "number": "09", "title": "Training & adaptation", "label": "Training", "zh": "训练与微调", "subtitle": "Which weights change, and why"},
+  {"id": "evaluation", "subtitleZh": "把真实的失败案例变成可重复的测试", "number": "10", "title": "Evaluation & quality", "label": "Evaluation", "zh": "效果评估", "subtitle": "Turning real failures into repeatable tests"},
+  {"id": "serving", "subtitleZh": "一次回答需要多长时间，成本有多高", "number": "11", "title": "Inference & serving", "label": "Serving", "zh": "推理部署", "subtitle": "The cost and latency of one answer"},
 ];
 
 export const AI_TOPICS: SkillItem[] = [

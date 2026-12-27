@@ -382,12 +382,6 @@
 }
 .garden-controls::before { left: 170px; }
 .garden-controls::after { right: 170px; }
-#root:has(#home:hover) [data-cursor-layer] > div { scale: .36; filter: sepia(.85); }
-#root:has(#home:hover) [data-cursor-layer=aura] { opacity: .32; }
-#root:has(#home:hover) [data-cursor-layer=core] > div {
-  outline: 1.5px solid #946630;
-  box-shadow: 0 0 9px 4px #ebbb74 !important;
-}
 @keyframes garden-cue { 50% { transform: translateY(5px); } }
 /* Each part settles once. The words lift under a moving wash of light. */
 @media (prefers-reduced-motion: no-preference) {
@@ -531,3 +525,13 @@ body:has(.garden-letter[open]) #home * {
   .garden-ornament { display: none; }
   .garden-motto { margin-top: 5px; }
 }
+
+#home:lang(zh) :is(.garden-caption,.garden-label,.garden-controls button,.garden-profession) {
+  font-family: var(--song-face);
+  font-style: normal;
+  letter-spacing: .17em;
+}
+#home:lang(zh) .garden-caption { font-size: clamp(14px,1.17vw,22px); }
+#home:lang(zh) .garden-label { font-size: clamp(15px,1.14vw,21px); }
+#home:lang(zh) .garden-profession { font-size: clamp(13px,1vw,20px); }
+#home:lang(zh) .garden-controls button { font-size: clamp(12px,.9vw,16px); }

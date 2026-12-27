@@ -1,3 +1,4 @@
+import { ReadingLanguageProvider } from './hooks/useReadingLanguage';
 import { GlobalShell } from './components/layout';
 import { HomePage } from './pages/HomePage';
 import { useDeviceCapabilities } from './hooks/useDeviceCapabilities';
@@ -20,6 +21,6 @@ function PortfolioApp() {
 }
 
 export default function App() {
-  return <PortfolioApp />;
+  return <ReadingLanguageProvider><PortfolioApp /></ReadingLanguageProvider>;
 }
 

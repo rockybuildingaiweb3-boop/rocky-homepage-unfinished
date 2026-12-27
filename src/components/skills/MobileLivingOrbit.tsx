@@ -1,3 +1,4 @@
+import { AtlasReader } from './AtlasReader';
 import React, { useState, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SKILLS_DATA, SkillItem } from '../../data/skills';
@@ -82,6 +83,7 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
   onSelectSkill,
   onClearSkillFocus,
 }) => {
+  const chinese = React.useContext(AtlasReader)?.chinese;
   const [waveIndex, setWaveIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();
   const [keyboardActive, setKeyboardActive] = useState(false);
@@ -169,7 +171,7 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
           const isPrimary = anchorTier === 'primary';
           const zPx = isPrimary ? 28 : showLabel ? 14 : -36;
           return (
-            <button key={skill.id} type="button" aria-label={`Inspect ${skill.name}`}
+            <button key={skill.id} type="button" aria-label={chinese ? `查看 ${skill.note?.label ?? skill.name}` : `Inspect ${skill.name}`}
               onClick={e => { e.stopPropagation(); onSelectSkill(skill.id); }}
               data-orbit-skill={skill.id} data-featured={showLabel}
               data-bezel={Boolean(anchorTier)} data-anchor-tier={anchorTier ?? undefined}
@@ -184,7 +186,7 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
               }}>
                 <TechLogo id={skill.id} name={skill.name} size={size} />
               </span>
-              {showLabel && <span className="orbit-label">{skill.name}</span>}
+              {showLabel && <span className="orbit-label">{chinese && skill.note ? skill.note.label : skill.name}</span>}
             </button>
           );
         })}

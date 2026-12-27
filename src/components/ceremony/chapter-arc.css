@@ -1,25 +1,6 @@
-.chapter-arc {
-  position: absolute;
-  inset-inline: 0;
-  pointer-events: none;
-  height: clamp(72px, 10svh, 102px);
-  color: #edcd98;
-  display: grid;
-  place-items: center;
-  view-timeline-name: --passage;
-}
-.arc-orbit { top: 0; }
-.arc-contact { top: 3px; height: clamp(64px, 9svh, 92px); }
-.chapter-arc::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 48% 48% at 50% 50%, #9966d340, transparent);
-}
-.arc-contact::before { background: radial-gradient(ellipse 50% 47% at 50%, #c26a7140, transparent); }
 .arc-threads, .arc-moon { position: absolute; width: 100%; height: 100%; }
 .arc-threads {
-  mask-image: linear-gradient(90deg, transparent 3%, black 29%, #0007 42%, transparent 49% 51%, #0007 58%, black 71%, transparent 97%);
+  mask-image: linear-gradient(90deg, transparent 19%, black 37%, #0005 45%, transparent 49% 51%, #0005 55%, black 63%, transparent 81%);
 }
 .arc-threads path { vector-effect: non-scaling-stroke; }
 .arc-moon { height: 92%; max-width: 64vw; }
@@ -38,14 +19,16 @@
     .chapter-arc > .arc-moon { animation: moon-rise linear both; }
     .chapter-arc .arc-scale { animation: moon-turn linear both; }
     .chapter-arc .arc-glint { animation: arc-trace linear both; }
-    .chapter-arc::before { animation: arc-light linear both; }
+    .passage-land > div { animation: passage-depth linear both; }
+    .arc-sail { animation: passage-cross linear both; }
+    .arc-wake { animation: wake-trace linear both; }
     .chapter-arc .arc-shadow { animation: moon-phase linear both; }
     .chapter-arc .waning { animation-direction: reverse; }
     .chapter-arc .arc-satellite { animation: satellite-turn linear both; }
     .chapter-arc .arc-wing { animation: feather-lift linear both; }
     .chapter-arc .arc-flap { animation: letter-fold linear both; }
     .chapter-arc .arc-jewel { animation: stamp-seal linear both; }
-    .chapter-arc :is(.arc-moon,.arc-scale,.arc-glint,.arc-shadow,.arc-jewel,.arc-satellite,.arc-wing,.arc-flap), .chapter-arc::before {
+    .chapter-arc :is(.arc-moon,.arc-scale,.arc-glint,.arc-shadow,.arc-jewel,.arc-satellite,.arc-wing,.arc-flap,.arc-sail,.arc-wake), .passage-land > div {
       animation-timeline: --passage;
       animation-range: cover 5% cover 93%;
     }
@@ -75,17 +58,140 @@
   0%, 37% { transform: scale(1.55); opacity: 0; }
   47%, 100% { transform: scale(1); opacity: 1; }
 }
-@keyframes arc-trace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -.49; } }
+@keyframes arc-trace { from { stroke-dashoffset: -.1; } to { stroke-dashoffset: -.88; } }
 @keyframes moon-turn { from { transform: rotate(-52deg); } to { transform: rotate(52deg); } }
 @keyframes moon-rise {
   0%, 100% { opacity: 0; transform: scale(.76); }
   36%, 64% { opacity: 1; transform: scale(1); }
 }
-@keyframes arc-light {
-  0%, 100% { opacity: .25; transform: scaleX(.48); }
-  50% { opacity: 1; transform: scaleX(1); }
+.passage {
+  --height: clamp(190px,18vw,368px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: var(--height);
+  color: #ffe0a9;
+  view-timeline-name: --passage;
+}
+.passage-studio { --cut: 0%; background: linear-gradient(#030014, transparent 35%); }
+.passage-skills { --cut: 50%; margin-bottom: clamp(-87px,-8svh,-50px); }
+.passage-contact { --cut: 100%; margin-bottom: -56px; }
+/* One shared triptych. A soft vignette hides the joins above and below each
+   third, including when the background is centred on a narrow portrait crop. */
+.passage-land {
+  position: absolute;
+  inset: -21% 0;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent 2%,black 40% 63%,transparent 99%);
+}
+.passage-land > div {
+  position: absolute;
+  inset: -12% 0;
+  background-image: url('/assets/imgs/passages.webp');
+  background-size: max(100%,calc(var(--height) * 6)) 300%;
+  background-position: center var(--cut);
+  opacity: .82;
+}
+.passage-studio .passage-land { inset-block: -30% -15%; }
+.passage-studio .passage-land > div { background-position: center 1%; }
+#home[data-moonlit=true] + .passage .passage-land > div { filter: hue-rotate(-55deg) saturate(.78); }
+.passage-land::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #060716cf, #07071968 19%, transparent 40% 60%, #07071968 81%, #060716cf);
+}
+.chapter-arc {
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  height: clamp(76px,7vw,138px);
+  filter: drop-shadow(0 2px 4px #050512aa);
+}
+.arc-studio { top: 72%; translate: 0 -50%; height: clamp(72px,6vw,118px); }
+.arc-skills { top: 41%; translate: 0 -50%; }
+.arc-wake { opacity: .68; }
+.passage-ends {
+  position: relative;
+  display: flex;
+  width: min(86vw,1720px);
+  justify-content: space-between;
+  align-items: center;
+  color: #fff6e3;
+}
+.passage-ends a {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(12px,1.25vw,24px);
+  font: italic 400 clamp(23px,2.05vw,40px)/1.2 "Garden Cormorant",var(--title-font);
+  text-shadow: 0 2px 5px #050516,0 0 14px #050516;
+}
+.passage-ends:lang(zh) a { font: 400 clamp(17px,1.38vw,28px)/1.5 var(--song-face); letter-spacing: .14em; }
+.passage-plate { font: 500 clamp(11px,.86vw,15px)/1 var(--font-mono); letter-spacing: .1em; color: #f4d4a6; align-self: center; }
+.passage-back { flex-direction: row-reverse; }
+.passage-back svg { rotate: 180deg; }
+.passage-ends a:focus-visible { outline: 1px solid #ffe1ab; outline-offset: 5px; }
+.passage-ends a:is(:hover,:focus-visible) { color: #ffda97; }
+@media (prefers-reduced-motion:no-preference) {
+  .passage-ends a, .passage-ends svg { transition: color .4s,transform .6s cubic-bezier(.16,1,.3,1); }
+  .passage-ends a:is(:hover,:focus-visible) svg { transform: translateX(7px); }
 }
 @media (max-width: 767px) {
-  .arc-orbit { height: 68px; top: 3px; }
-  .arc-contact { height: 76px; top: 9px; }
+  .passage { --height: clamp(172px,42vw,215px); }
+  .passage-studio { margin-bottom: -6px; }
+  .passage-contact { margin-bottom: -66px; }
+  .chapter-arc { height: 70px; top: 42%; translate: 0 -50%; }
+  .arc-studio { height: 60px; top: 66%; }
+  .arc-threads { mask-image: linear-gradient(90deg,transparent,black 24%,transparent 43% 57%,black 76%,transparent); }
+  .passage-ends { width: 89vw; align-self: end; margin-bottom: 6px; }
+  .passage-studio .passage-ends { align-self: start; margin: 10px 0 0; }
+  .passage-ends a { font-size: clamp(16px,5vw,23px); gap: 7px; }
+  .passage-ends:lang(zh) a { font-size: 15px; letter-spacing: .08em; }
+  .passage-plate { font-size: 10px; }
+  .passage-ends svg { width: 18px; }
+}
+@media (max-width:359px) {
+  .passage-ends a { gap: 4px; }
+  .passage-ends svg { width: 12px; }
+}
+@keyframes passage-depth { from { transform: translateY(-6%) scale(1.04); } to { transform: translateY(6%); } }
+@keyframes passage-cross {
+  0% { transform: translate(-92px, -6px) rotate(-6deg); }
+  43% { transform: translate(-12px, 2px) rotate(2deg); }
+  59% { transform: translate(12px, 0) rotate(-2deg); }
+  100% { transform: translate(92px, -6px) rotate(5deg); }
+}
+@keyframes wake-trace { to { stroke-dashoffset: -78; } }
+
+.passage { z-index: 11; pointer-events: none; }
+.passage-ends a { pointer-events: auto; }
+
+/* The softly curved edge follows the direction of a long jump. The scroll
+   itself remains native for the journey between two neighbouring sections. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-crossing] [data-cursor-layer] { visibility: hidden; }
+  :root[data-crossing]::view-transition { pointer-events: none; }
+  :root[data-crossing]::view-transition-old(root) {
+    animation: folio-darken .64s ease-out both;
+    mix-blend-mode: normal;
+  }
+  :root[data-crossing]::view-transition-new(root) {
+    animation: folio-unfold .68s cubic-bezier(.48,.08,.16,1) both;
+    mix-blend-mode: normal;
+  }
+  :root[data-crossing=back]::view-transition-new(root) { animation-name: folio-return; }
+}
+@keyframes folio-darken { to { filter: brightness(.42) saturate(.68); } }
+@keyframes folio-unfold {
+  from { clip-path: ellipse(96% 0% at 50% 100%); }
+  to { clip-path: ellipse(115% 120% at 50% 100%); }
+}
+@keyframes folio-return {
+  from { clip-path: ellipse(96% 0% at 50% 0%); }
+  to { clip-path: ellipse(115% 120% at 50% 0%); }
 }

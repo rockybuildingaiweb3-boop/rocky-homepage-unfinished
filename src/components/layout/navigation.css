@@ -188,18 +188,6 @@
 }
 .folio-progress > div:last-child::after { content: ''; position: absolute; inset: 1px; background: currentColor; rotate: 45deg; }
 
-/* Keep the point precise over small lettering and the audio scrubber. */
-#root:has(.folio-nav:hover) [data-cursor-layer] > div { scale: .32; filter: sepia(.8); }
-#root:has(.folio-nav:hover) [data-cursor-layer=aura] { opacity: .17; }
-#root:has(.folio-nav:hover) [data-cursor-layer^=trail] { opacity: .16; }
-#root:has(.folio-nav:hover) [data-cursor-layer=core] > div {
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  background-image: linear-gradient(#fff4d4, #d7a356);
-  filter: none;
-}
-#root:has(.folio-nav[data-light=true]:hover) [data-cursor-layer=core] > div {
-  background-image: linear-gradient(#b85845, #882341);
-}
 
 @media (min-width: 768px) and (max-width: 1119px) {
   .folio-nav { --nav-inset: 3.4vw; height: 70px; }
@@ -265,4 +253,54 @@
 @media (forced-colors: active) {
   .folio-nav, .folio-drawer { background: Canvas; color: CanvasText; }
   .folio-links button[aria-current], .folio-door[aria-current] { text-decoration: underline; }
+}
+
+/* Both editions use the same baseline and the same target on the globe. */
+.folio-edition {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  margin-left: clamp(12px,1.6vw,32px);
+  font: 500 13px/1 var(--font-mono);
+  letter-spacing: .07em;
+}
+.folio-edition:lang(zh) { font: 500 14px/1 var(--song-face); }
+.folio-edition svg { color: var(--foil); }
+.folio-edition:is(:hover,:focus-visible) { color: var(--ruby); }
+:root { --song-face: 'Songti SC','Noto Serif CJK SC',STSong,SimSun,serif; }
+.folio-nav:lang(zh) :is(.folio-links button,.folio-menu,.folio-external.folio-blog,.music-toggle,.folio-index em) {
+  font: 500 clamp(15px,1.22vw,22px)/1.4 var(--song-face);
+  letter-spacing: .11em;
+}
+.folio-drawer:lang(zh) .folio-title { font: 400 clamp(28px,min(3.5vw,5.2dvh),68px)/1.3 var(--song-face); letter-spacing: .12em; }
+.folio-nav:lang(zh) .music-sheet { letter-spacing: .08em; font-size: 13px; }
+.folio-nav:lang(zh) .music-piece p { font-size: 13px; letter-spacing: .12em; }
+@media (min-width: 768px) and (max-width: 960px) {
+  .folio-edition { margin-left: 10px; }
+  .folio-nav:lang(zh) .folio-links { gap: 2vw; }
+}
+@media (max-width: 767px) {
+  .folio-edition { margin: 0 5px 0 0; min-width: 44px; }
+  .folio-drawer:lang(zh) .folio-title { font-size: min(8vw,4.5dvh); }
+  .folio-index em { font-size: 17px; }
+}
+@media (max-width: 410px) {
+  .folio-edition svg { display: none; }
+  .folio-edition { margin-right: 0; }
+  .folio-nav { --nav-inset: 14px; }
+  .folio-index { margin-left: 7px; gap: 6px; }
+  .folio-index i { width: 12px; }
+}
+@media (max-width: 360px) {
+  .folio-index i { display: none; }
+  .folio-brand { width: 42px; }
+  .folio-actions .music { margin-right: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folio-edition .edition-star { transition: transform 1s var(--silk); }
+  .folio-edition:is(:hover,:focus-visible) .edition-star { transform: rotate(180deg); }
+  .folio-edition span { animation: folio-rise .45s var(--silk); }
 }

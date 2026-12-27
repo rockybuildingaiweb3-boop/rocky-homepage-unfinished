@@ -16,10 +16,6 @@
 #skills button:disabled { opacity: .5; cursor: wait; }
 #skills button:focus-visible { outline: 2px solid #ffdb9f; outline-offset: 3px; }
 #skills em { color: #f8ddb1; font-style: italic; }
-/* Retain the comet's motion while leaving the small labels visible under the pointer. */
-#root:has(#skills:hover) [data-cursor-layer] > div { scale: .4; }
-#root:has(#skills:hover) [data-cursor-layer=aura] { opacity: .55; }
-#root:has(#skills:hover) [data-cursor-layer=core] > div { filter: sepia(.6); }
 .orbit-heading, .orbit-actions, .orbit-insight header, .atlas-page header, .atlas-field {
   display: flex;
   align-items: center;
@@ -543,4 +539,17 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #skills *, #skills *::before, #skills *::after { transition: none; animation: none; }
+}
+
+#skills:lang(zh) :is(.orbit-heading h2,.atlas-index h3,.orbit-caption,.orbit-rail button,.atlas-entries button) {
+  font-family: var(--song-face);
+}
+#skills:lang(zh) .orbit-heading h2 { font-size: clamp(40px,5.25vw,94px); line-height: 1.24; letter-spacing: .045em; }
+#skills:lang(zh) em { font-style: normal; }
+#skills:lang(zh) :is(.orbit-mark-name,.orbit-label) { letter-spacing: .05em; }
+#skills:lang(zh) .orbit-rail button { font-size: clamp(13px,1vw,17px); letter-spacing: .065em; }
+#skills:lang(zh) .work-trail button { font-family: "Garden Cormorant",var(--title-font); }
+@media (max-width:767px) {
+  #skills:lang(zh) .orbit-heading h2 { font-size: clamp(25px,7vw,43px); }
+  #skills:lang(zh) .orbit-rail button { font-size: clamp(11px,3vw,15px); letter-spacing: .03em; }
 }

@@ -6,7 +6,8 @@ export interface SkillCategory {
   title: string;
   subtitle: string;
   label?: string;
-  zh?: string;
+  zh: string;
+  subtitleZh: string;
 }
 
 export type SkillTier = 'core' | 'professional' | 'ecosystem';
@@ -26,30 +27,35 @@ export interface SkillItem {
 export const ENGINEERING_CATEGORIES: SkillCategory[] = [
   {
     "id": "frontend",
+    "zh": "前端工程与交互", "subtitleZh": "界面架构、响应式系统与交互动效",
     "number": "01",
     "title": "Core Frontend & Interaction",
     "subtitle": "Interface Architecture, Reactive Systems & Kinetic Motion"
   },
   {
     "id": "graphics",
+    "zh": "图形与三维", "subtitleZh": "空间计算、着色器与硬件渲染",
     "number": "02",
     "title": "3D & Graphics",
     "subtitle": "Spatial Computing, Procedural Shaders & Hardware Rendering"
   },
   {
     "id": "backend",
+    "zh": "后端与接口", "subtitleZh": "分布式服务、类型安全与接口可靠性",
     "number": "03",
     "title": "Backend & API Frameworks",
     "subtitle": "Distributed Services, Type-Safe Contracts & Resilient APIs"
   },
   {
     "id": "data",
+    "zh": "数据与存储", "subtitleZh": "关系型数据、消息队列与缓存",
     "number": "04",
     "title": "Data, Storage & Queues",
     "subtitle": "Relational Schemas, Streaming Logs & Ephemeral Caching"
   },
   {
     "id": "web3",
+    "zh": "去中心化应用", "subtitleZh": "以太坊虚拟机、账户抽象与密码学验证",
     "number": "05",
     "title": "Web3 & Decentralized",
     "subtitle": "EVM Bytecode, Account Abstraction & Cryptographic Verification"

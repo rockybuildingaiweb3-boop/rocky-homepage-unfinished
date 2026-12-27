@@ -5,8 +5,8 @@ import { disciplines } from '../../features/skills/skillIndex';
 function filtersFor(selected: string | null, chinese: boolean) {
   const discipline = disciplines.find(item => item.id === selected);
   const choices = discipline
-    ? disciplines.filter(item => Boolean(item.zh) === Boolean(discipline.zh))
-      .map(item => ({...item, label: chinese && item.zh ? item.zh : item.label}))
+    ? disciplines.filter(item => item.collection === discipline.collection)
+      .map(item => ({...item, label: chinese ? item.zh : item.label}))
     : PRACTICE.map((item, i) => ({ id: item.id, label: chinese ? item.cn : item.label, number: String(i+1).padStart(2,'0') }));
   return [{ id: null, number: '', label: chinese ? '总览' : 'Overview' }, ...choices];
 }

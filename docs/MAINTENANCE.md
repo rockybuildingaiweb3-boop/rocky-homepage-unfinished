@@ -38,9 +38,11 @@
 
 [展览目录](../src/components/layout/Contents.tsx)从[章节表](../src/data/site/chapters.ts)读取顺序、图像与双语题签。桌面点字标旁的 Index，手机点右上角菜单。首次打开时挂载四幅图，关闭时保留画面完成淡出。目录使用原生 `dialog`，打开后锁定底页并聚焦当前章。焦点在章节链接上时，用方向键循环，Enter 打开，数字 1–4 直达。Esc 或关闭按钮将焦点交还菜单按钮。横竖屏切换期间目录保持打开。用 320 × 568、667 × 375 和 1024 × 600 检查[排版](../src/components/layout/contents.css)及底栏。确认不打开目录时，首屏不会额外请求天文台图。
 
-[阅读语言](../src/hooks/useReadingLanguage.tsx)在目录、来信、画廊与详情、Skills 和 Contact 间共享。默认英文，在同一标签页的 `sessionStorage` 中用 `rb_reading_language` 记住选择，禁用存储时仍可在当前页面切换。目录的阅读选项控制双语内容，项目专名和主导航保留英文。回归路径为中文来信 → 博客 → 技术展签 → 返回作品 → 切为英文 → 关闭详情 → 写明信片，确认语言、焦点与草稿均符合预期。
+[阅读语言](../src/hooks/useReadingLanguage.tsx)由开场、主导航、目录、信件、音乐控制、作品、技能、联系与社交栏共用。桌面和手机都可以直接从导航切换中英文。同步检查页面标题、文档语言、辅助说明、光标提示及弹窗。保留姓名、项目专名与首页双语题句。
 
-首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应联系区。联系区内的 `#elsewhere` 可直接打开社交栏，导航仍高亮 Contact。右击或长按目录里的画可以复制章节链接。带这些确切锚点的链接直接进入对应章节，不改写开场偏好。无效锚点走正常入场流程。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 在布局变化后重测各章边界，滚动帧只按当前偏移换算各章可见范围，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
+[语言选择顺序](../src/data/site/reading.ts)为链接参数（`?lang=zh`、`?lang=zh-CN` 或 `?lang=en`）、`localStorage` 中的 `rb_reading_language`、旧版同名会话偏好、浏览器语言。中文浏览器初访显示简体中文，其他语言显示英文。打开指定语言的链接不覆盖原有偏好，主动切换才保存。存储受限时可在当前页面切换。回归时从英文偏好打开 `?lang=zh#studio`，读博客、打开技术展签、返回作品、写明信片，再切回英文，确认语言、焦点与草稿均符合预期。
+
+首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应联系区。联系区内的 `#elsewhere` 可直接打开社交栏，导航仍高亮 Contact。右击或长按目录里的画可以复制章节链接。带这些确切锚点的链接直接进入对应章节，不改写开场偏好。无效锚点走正常入场流程。[章节定位](../src/features/scroll/chapterTravel.ts)从实际位置扣除章节顶边距。距离小于 1.55 个视口时平滑滚动，远距离跳转使用可中断的弧形揭幕。深链、减少动态效果以及不支持远跳动画时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 在布局变化后重测各章边界，滚动帧只按当前偏移换算各章可见范围，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
 进入 Studio 时按区块位置减去 [studio.css](../src/components/studio/studio.css) 中的 `scroll-margin-top` 计算滚动落点，导航高为 76 px，768–1119 px 宽度下为 70 px，更窄时为 64 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
 
@@ -68,7 +70,11 @@
 
 首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 27% 保持文字清晰，底部操作在 38% 时隐去，54% 时隐藏前景。56% 至 70% 让幕间题签完整显现，92% 时退场。[日落图案](../src/components/sections/GardenHorizon.tsx)在 42% 至 86% 下沉，64% 时圆心接近地平线，93% 时完全隐去。位置与透明度都由同一帧的滚动距离决定。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
 
-[月相分隔线](../src/components/ceremony/ChapterArc.tsx)放在 Skills 与 Contact 现有的顶部留白中。两侧曲线可横向拉伸，中央月相使用独立坐标以保持正圆。Skills 用两层反向移动的遮片和花园的月面图表现月相，外侧的卫星沿斜轨转动。Contact 的羽翼展开后，信封在时间轴的 18% 至 39% 之间合拢，火漆在 47% 时落定。[滚动动画](../src/components/ceremony/chapter-arc.css)使用原生视图时间轴。保留 [HomePage](../src/pages/HomePage.tsx) 的 `overflow-x-clip`。换成 `hidden` 时，浏览器会把 main 视为滚动容器，导致页面滚动时光点停在原地。验证时把月相从视口下沿滚到中央、再往上滚，最后反向滚回。系统开启减少动态效果或浏览器不支持该特性时显示静态刻纹。
+[三幅过场](../src/components/ceremony/ChapterArc.tsx)位于 [HomePage](../src/pages/HomePage.tsx) 相邻章节之间。纸船渡过暮色湖面，行星弧光托起月相盘，信封在云海上合拢。三景共用一幅由 AI 生成并压缩的[纵向三联画](../public/assets/imgs/passages.webp)，替换时保持每景占画高三分之一。两端题签能进入前后章节，也可复制包含当前语言的链接。
+
+[滚动动画](../src/components/ceremony/chapter-arc.css)使用原生视图时间轴。保留 `overflow-x-clip`，改为 `hidden` 后 main 会被视作滚动容器，动画可能停在原地。验证时先顺向再反向滚过三幅画，核对船身、月影和火漆。减少动态效果或浏览器不支持时使用静态刻纹。
+
+[桌面光标](../src/features/cursor/CursorDot.tsx)保留系统指针，刻度环与两点微光在追上指针后停止逐帧更新。检查白昼与夜景的对比度，悬停作品封面与展厅空隙时分别提示查看与拖动。滚动、离开窗口、编辑文字或进入对话框时隐藏装饰。触屏、减少动态效果和强制颜色模式下保留原生操作。
 
 ### 背景音乐
 
@@ -113,7 +119,7 @@
 
 [桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
-[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。在 All 下检索 Codex、CC、agy 和「日语」，确认会打开对应的能力分项。切换 All、AI、Engineering 时核对技术条目 176、121、55。点击分类标题可进入该组的轨道，Overview 返回能力总览。输入「反向传播」并按 Enter，确认详情用中文显示，再沿相关条目进入 PyTorch。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
+[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。在 All 下检索 Codex、CC、agy 和「日语」，确认会打开对应的能力分项。切换 All、AI、Engineering 时核对技术条目 176、121、55。点击分类标题可进入该组的轨道，Overview 返回能力总览。在中英文两种界面分别输入「反向传播」并按 Enter，确认详情沿用界面语言，再沿相关条目进入 PyTorch。检索语言不改变阅读偏好。分类由条目的集合字段决定，与翻译是否存在无关。中文输入法选字时按 Esc 不应退出索引，结束输入后按 Esc 关闭并归还焦点。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
 
 [行星背景](../src/components/skills/SkillsAtmosphere.tsx)在页面隐藏、离开视口、打开索引或手动暂停时停止播放。减少动态效果或视频失败时展示 [WebP 静帧](../public/videos/skills-still.webp)，来自原片约 2.25 秒。替换视频后同步更新静帧。[样式](../src/components/skills/observatory.css)的 `--canvas-height` 同时控制加载占位、星盘和实际轨道。
 

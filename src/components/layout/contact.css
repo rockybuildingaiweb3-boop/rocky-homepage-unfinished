@@ -19,8 +19,6 @@
 #contact .sky-asterism { left: 73%; top: 33%; opacity: .5; }
 #contact :is(a,button) { cursor: pointer; }
 #contact :is(a,button):focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
-#root:has(#contact:hover) [data-cursor-layer] > div { scale: .4; filter: sepia(.65); }
-#root:has(#contact:hover) [data-cursor-layer=aura] { opacity: .45; }
 .contact-letter {
   position: relative;
   flex: 1;

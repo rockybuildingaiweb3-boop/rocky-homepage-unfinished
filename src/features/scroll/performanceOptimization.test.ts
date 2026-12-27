@@ -1,3 +1,4 @@
+import { readingHref, resolveLanguage } from '../../data/site/reading';
 import { describe, it } from 'node:test';
 import { social, socialDestination, socialGroups } from '../../data/site/social';
 import { chapters, chapterFromHash } from '../../data/site/chapters';
@@ -768,5 +769,29 @@ describe('Contact and postcard', () => {
     assert.ok(profiles.every(({ link }) => link === GITHUB_PROFILE));
     assert.equal(resolveFooterPlatformBrand('GitHub').link, GITHUB_PROFILE);
     assert.equal(SITE_REPOSITORY, GITHUB_PROFILE + '/rocky-homepage-unfinished');
+  });
+});
+
+describe('Reading editions', () => {
+  it('uses a link before saved preferences and falls back to the browser locale', () => {
+    assert.equal(resolveLanguage('zh', 'en', 'en-US'), 'zh-CN');
+    assert.equal(resolveLanguage('zh-CN', null, 'fr'), 'zh-CN');
+    assert.equal(resolveLanguage('en', 'zh-CN', 'zh-CN'), 'en');
+    assert.equal(resolveLanguage(null, 'en', 'zh-TW'), 'en');
+    assert.equal(resolveLanguage('xx', 'zh-CN', 'en'), 'zh-CN');
+    assert.equal(resolveLanguage(null, null, 'zh-Hans'), 'zh-CN');
+    assert.equal(resolveLanguage(null, null, 'zh'), 'zh-CN');
+    assert.equal(resolveLanguage('unknown', 'invalid', 'de'), 'en');
+  });
+  it('provides a bilingual deep link for each chapter without carrying tracking parameters', () => {
+    for (const chapter of chapters) {
+      assert.ok(chapter.cn && chapter.label && chapter.en && chapter.zh);
+      for (const locale of ['en', 'zh-CN'] as const) {
+        const url = new URL(readingHref(locale, chapter.id), 'https://example.com/?campaign=test#other');
+        assert.equal(chapterFromHash(url.hash), chapter.id);
+        assert.equal(resolveLanguage(url.searchParams.get('lang'), null, 'de'), locale);
+        assert.equal(url.searchParams.size, 1);
+      }
+    }
   });
 });

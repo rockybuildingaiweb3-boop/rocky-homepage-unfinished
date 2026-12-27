@@ -677,7 +677,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const digits = (value: number) => String(value).padStart(2, '0');
 
   return (
-    <section id="studio" ref={sectionRef} aria-label="Studio Showcase" data-work={featured.id}
+    <section id="studio" ref={sectionRef} aria-label={chinese ? '作品展厅' : 'Studio Showcase'} data-work={featured.id}
       data-revealed={isRevealed || isReducedMotion} onKeyDown={handleKeyDown}>
       <div className="gallery-room" aria-hidden="true">
         <div className="gallery-light" key={featured.id} />
@@ -734,6 +734,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
                   key={item.id}
                   ref={(el) => { itemRefs.current[index] = el; }}
                   imageRef={(el) => { imageRefs.current[index] = el; }}
+                  chinese={chinese}
                   project={item}
                   featured={page === index}
                   eager={index < 2 || isRevealed}
@@ -751,7 +752,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
           <StudioArrows language={language} subject="group" previous={() => goToPage(page - 1)} next={() => goToPage(page + 1)}
             atStart={pageCount < 2} atEnd={pageCount < 2} />
           <span role="status" aria-atomic="true" className="sr-only">
-            {featured.title}, {page + 1} of {pageCount}
+            {featured.title} · {chinese ? `第 ${page+1} 件，共 ${pageCount} 件` : `${page+1} of ${pageCount}`}
           </span>
           <p id="studio-hint" className="sr-only">
             {chinese ? '滑动、拖动或按方向键切换作品。按回车键查看详情。' : 'Swipe, drag or use the arrow keys to change works. Enter opens the project.'}

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-export const CeremonyIdentity = memo(function CeremonyIdentity() {
+export const CeremonyIdentity = memo(function CeremonyIdentity({ zh }: { zh: boolean }) {
   return (
     <>
       <div className="opening-dedication" aria-hidden="true">
@@ -22,8 +22,8 @@ export const CeremonyIdentity = memo(function CeremonyIdentity() {
         B 612
       </div>
       <p className="opening-identity">
-        <span className="sr-only">Rocky Babcock, creative technologist and frontend developer. </span>
-        One rose among a million stars.
+        <span className="sr-only">{zh ? 'Rocky Babcock，创意技术与前端开发。' : 'Rocky Babcock, creative technologist and frontend developer. '}</span>
+        {zh ? '万千星辰，一朵玫瑰。' : 'One rose among a million stars.'}
       </p>
     </>
   );

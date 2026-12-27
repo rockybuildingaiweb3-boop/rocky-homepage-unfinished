@@ -1,8 +1,12 @@
 import { memo } from 'react';
+import { chapters } from '../../data/site/chapters';
+import { readingHref } from '../../data/site/reading';
+import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import './chapter-arc.css';
 
 interface ChapterArcProps {
-  chapter: 'orbit' | 'contact';
+  chapter: 'studio' | 'skills' | 'contact';
+  navigate: (id: string) => void;
 }
 
 function LunarDial() {
@@ -81,25 +85,87 @@ function WingedLetter() {
   );
 }
 
-// Keep the central engraving round while the fine threads stretch with the viewport.
-export const ChapterArc = memo(function ChapterArc({ chapter }: ChapterArcProps) {
+function PaperBoat() {
+  return (
+    <g strokeWidth=".7" stroke="#fff0ce" strokeLinejoin="round">
+      <defs>
+        <linearGradient id="hull" x2=".8" y2="1">
+          <stop stopColor="#aa6638" /><stop offset=".6" stopColor="#ffe9b8" /><stop offset="1" stopColor="#c89466"/>
+        </linearGradient>
+        <linearGradient id="keel" x2="0" y2="1">
+          <stop stopColor="#fff6d4"/><stop offset="1" stopColor="#b66a39"/>
+        </linearGradient>
+        <g id="paper-ship">
+          <path d="M-42-9L0-2 42-9 28 12H-28Z" fill="#864229" />
+          <path d="M-25 5L2-23 24 6Z" fill="url(#hull)" />
+          <path d="M2-23L3 6 24 6Z" fill="#ffedc0" />
+          <path d="M-42-9L-28 12H8Z" fill="url(#keel)" />
+          <path d="M42-9L28 12H-28Z" fill="url(#hull)" />
+        </g>
+      </defs>
+      <g className="arc-sail">
+        <use href="#paper-ship" />
+        <use href="#paper-ship" opacity=".34" transform="translate(0 24) scale(1 -.62)"/>
+        <path d="M-65 14H62M-40 18H52M-30 23H41M-27 28H29M-34 33H19M-21 40H18" strokeDasharray="12 2 7 9 17 4" className="arc-wake" />
+      </g>
+    </g>
+  );
+}
+
+// All three passages run on the browser's scroll timeline. The chapter links
+// remain stationary so they can be used during a transition or with a keyboard.
+export const ChapterArc = memo(function ChapterArc({ chapter, navigate }: ChapterArcProps) {
+  const [language] = useReadingLanguage();
+  const zh = language === 'zh-CN';
+  const index = chapters.findIndex(item => item.id === chapter);
+  const shore = chapter === 'studio';
   const closing = chapter === 'contact';
   const thread = closing
-    ? 'M0 49 C213 124 317-19 500 50 S787-24 1000 51'
-    : 'M0 50 C200 112 284 4 500 50 S800-12 1000 50';
+    ? 'M0 61 C215 8 344 88 500 50 S779 88 1000 36'
+    : 'M0 88 Q500 -2 1000 88';
+
+  const scenes = zh
+    ? ['水彩花园', '夜间画廊', '技能星图', '湖畔天文台']
+    : ['The garden', 'The gallery', 'The atlas', 'The observatory'];
+
+  function link(i: number) {
+    const target = chapters[i];
+    const next = i === index;
+    return (
+      <a href={readingHref(language, target.id)} aria-label={scenes[i] + ' · ' + (zh ? target.cn : target.label)} className={next ? 'passage-next' : 'passage-back'}
+        onClick={e => {
+          if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          navigate(target.id);
+          document.querySelector<HTMLElement>(target.id === 'studio' ? '.studio-window' : '#' + target.id)
+            ?.focus({preventScroll: true});
+        }}>
+        <span className="passage-plate">0{i + 1}</span>
+        <span>{scenes[i]}</span>
+        <svg width="30" height="18" viewBox="0 0 30 18" stroke="currentColor" fill="none" aria-hidden="true">
+          <path d="M0 9H28M21 2L28 9L21 16" />
+        </svg>
+      </a>
+    );
+  }
+
   return (
-    <div className={`chapter-arc arc-${chapter}`} aria-hidden="true">
-      <svg className="arc-threads" viewBox="0 0 1000 100" preserveAspectRatio="none" fill="none" stroke="currentColor">
-        <path d={thread} opacity=".56" />
-        <path d={thread} strokeDasharray="1 4" transform="translate(0 6)" opacity=".64" />
-        <path d={thread} transform="translate(0 100) scale(1 -1)" opacity=".45" />
-        <path d={thread} className="arc-glint" pathLength="1" strokeWidth="1.6" />
-        <path d={thread} className="arc-glint" pathLength="1" strokeWidth="1.6" transform="translate(1000) scale(-1 1)" />
-        <path d="M0 50H1000" opacity=".38" />
-      </svg>
-      <svg className="arc-moon" viewBox="-140 -48 280 96" fill="none" stroke="currentColor">
-        {closing ? <WingedLetter /> : <LunarDial />}
-      </svg>
+    <div className={'passage passage-' + chapter}>
+      <div className="passage-land" aria-hidden="true"><div /></div>
+      <div className={'chapter-arc arc-' + chapter} aria-hidden="true">
+        {!shore && (
+          <svg className="arc-threads" viewBox="0 0 1000 100" preserveAspectRatio="none" fill="none" stroke="currentColor">
+            <path d={thread} opacity=".52" />
+            <path d={thread} strokeDasharray="1 5" transform="translate(0 6)" opacity=".7" />
+            {closing && <path d={thread} transform="translate(0 100) scale(1 -1)" opacity=".4" />}
+            <path d={thread} className="arc-glint" pathLength="1" strokeWidth="1.6" />
+          </svg>
+        )}
+        <svg className="arc-moon" viewBox="-140 -48 280 96" fill="none" stroke="currentColor">
+          {shore ? <PaperBoat /> : closing ? <WingedLetter /> : <LunarDial />}
+        </svg>
+      </div>
+      <div className="passage-ends">{link(index - 1)}{link(index)}</div>
     </div>
   );
 });

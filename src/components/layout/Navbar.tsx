@@ -7,7 +7,7 @@ import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import { BLOG_PAGES } from '../../data/site/blog';
 import { CONTACT_EMAIL, SITE_REPOSITORY } from '../../data/site/siteData';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
-import { MusicControl, musicAction } from './MusicControl';
+import { MusicControl, musicLabel } from './MusicControl';
 import { useBackgroundMusic } from '../../features/audio';
 import {
   computeNavbarBackdropState,
@@ -60,6 +60,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
   // Refs for accessible menu & focus management
   const drawerRef = useRef<HTMLDialogElement>(null);
   const [language, setLanguage] = useReadingLanguage();
+  const zh = language === 'zh-CN';
   const logoConvergeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Refs for scroll progress along the lower edge (zero React per-frame state)
@@ -223,7 +224,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
 
   useLayoutEffect(() => {
     syncSlidingIndicators();
-  }, [syncSlidingIndicators, useLightInk, isMobile]);
+  }, [syncSlidingIndicators, useLightInk, isMobile, language]);
 
   useEffect(() => {
     const cluster = navClusterRef.current;
@@ -271,10 +272,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
     return () => {
       drawer.close();
       // A rotation can move the trigger to the opposite side of the header.
-      if (document.activeElement === document.body) {
-        document.querySelector<HTMLButtonElement>('.folio-menu')?.focus({ preventScroll: true });
-      }
       [body.overflow, html.overflow] = saved;
+      document.querySelector<HTMLButtonElement>('.folio-menu')?.focus({ preventScroll: true });
     };
   }, [menuActive, visible]);
 
@@ -312,11 +311,25 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
   const showHoverPreview = Boolean(
     hoveredNavId && hoveredNavId !== normalizedActiveNavId && hoverIndicator.width > 0
   );
+  const edition = (
+    <button type="button" className="folio-edition" lang={zh ? 'en' : 'zh-CN'}
+      title={zh ? 'Switch to English' : '切换为中文'} aria-label={zh ? 'Switch to English' : '切换为中文'}
+      onClick={() => setLanguage(zh ? 'en' : 'zh-CN')}>
+      <svg viewBox="-15 -15 30 30" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.15">
+        <circle r="10" /><ellipse rx="4.7" ry="10" />
+        <path d="M-10 0H10M-8-6Q0-3 8-6M-8 6Q0 3 8 6" />
+        <g className="edition-star">
+          <path d="M10-15Q10-10 15-10Q10-10 10-5Q10-10 5-10Q10-10 10-15Z" fill="currentColor" />
+        </g>
+      </svg>
+      <span key={language}>{zh ? 'EN' : '中文'}</span>
+    </button>
+  );
   const menuButton = (
     <button type="button" className="folio-menu" onClick={() => setMenu('open')}
-      title="Table of contents" aria-label="Open Navigation Menu" aria-expanded={menuActive}
+      title={zh ? '展览目录' : 'Table of contents'} aria-label={zh ? '打开展览目录' : 'Open Navigation Menu'} aria-expanded={menuActive}
       aria-haspopup="dialog" aria-controls="mobile-navigation-drawer">
-      {!isMobile && <span>Index</span>}
+      {!isMobile && <span>{zh ? '目录' : 'Index'}</span>}
       <svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor">
         <path d="M1 7H29M1 17H19" strokeWidth="1.4" />
         <path d="M25 13Q25 17 29 17Q25 17 25 21Q25 17 21 17Q25 17 25 13Z" fill="currentColor" />
@@ -326,7 +339,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
   const brand = (
     <button type="button" className="folio-brand" onClick={handleLogoClick}
       onMouseEnter={handleLogoHover} onFocus={handleLogoHover}
-      data-logo-state={isLogoConverging ? 'converging' : 'idle'} aria-label="Scroll to home">
+      data-logo-state={isLogoConverging ? 'converging' : 'idle'} aria-label={zh ? '返回首页' : 'Scroll to home'}>
       <span className={`rb-monogram ${isLogoConverging ? 'rb-logo-converge' : ''}`} aria-hidden="true">
         {logoSweepCount > 0 && !prefersReducedMotion && <i key={logoSweepCount} className="rb-logo-sweep-beam" />}
       </span>
@@ -335,7 +348,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
 
   return (
     <>
-      <nav aria-label="Primary navigation" className="folio-nav" data-active-section={sectionTheme.id}
+      <nav aria-label={zh ? '主导航' : 'Primary navigation'} className="folio-nav" data-active-section={sectionTheme.id}
         data-light={useLightInk} data-scrolled={isScrolled} data-visible={visible} inert={!visible}>
         <div className="folio-identity">
           {brand}
@@ -344,21 +357,21 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
               <i />
               <span key={sectionTheme.id}>
                 <small>{sectionTheme.indexLabel}</small>
-                <em>{NAV_ITEMS.find(item => item.id === sectionTheme.id)?.label}</em>
+                <em>{NAV_ITEMS.find(item => item.id === sectionTheme.id)?.[zh ? 'cn' : 'label']}</em>
               </span>
             </div>
-          ) : menuButton}
+          ) : <>{menuButton}{edition}</>}
         </div>
 
         <div className="folio-links" ref={navClusterRef} onMouseLeave={() => setHoveredNavId(null)}>
-          {NAV_ITEMS.map(({ id, label }, i) => (
+          {NAV_ITEMS.map(({ id, label, cn }, i) => (
             <button key={id} type="button" ref={el => { navButtonRefs.current[id] = el; }}
               aria-current={normalizedActiveNavId === id ? 'location' : undefined}
               onMouseEnter={() => setHoveredNavId(id)}
               onFocus={() => setHoveredNavId(id)} onBlur={() => setHoveredNavId(null)}
               onClick={() => handleNavClick(id)}>
               <span aria-hidden="true">0{i + 1}</span>
-              {label}
+              {zh ? cn : label}
             </button>
           ))}
           <span className="folio-preview" data-testid="navbar-hover-preview" aria-hidden="true"
@@ -379,12 +392,13 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
 
         <div className="folio-actions">
           <a href={BLOG_PAGES[language]} target="_blank" rel="noreferrer" className="folio-external folio-blog">
-            Blog <OutwardArrow />
+            {zh ? '博客' : 'Blog'} <OutwardArrow />
           </a>
           <a href={SITE_REPOSITORY} target="_blank" rel="noreferrer" className="folio-external folio-github" aria-label="GitHub">
             <RxGithubLogo className="folio-github-icon" aria-hidden="true" />
             <span>GitHub</span><OutwardArrow />
           </a>
+          {isMobile && edition}
           <MusicControl music={music} light={useLightInk} available={visible && !menuActive} />
           {isMobile && menuButton}
         </div>
@@ -402,11 +416,11 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
         <div className="folio-sheet">
           <header>
             {brand}
-            <div className="folio-reading" role="group" aria-label="Reading language">
+            <div className="folio-reading" role="group" aria-label={zh ? '阅读语言' : 'Reading language'}>
               <button type="button" lang="en" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
               <button type="button" lang="zh-CN" aria-pressed={language === 'zh-CN'} onClick={() => setLanguage('zh-CN')}>中文</button>
             </div>
-            <button type="button" aria-label="Close Navigation Menu" onClick={() => setMenu('closed')}>
+            <button type="button" aria-label={zh ? '关闭展览目录' : 'Close Navigation Menu'} onClick={() => setMenu('closed')}>
               <svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor">
                 <path d="M2 2L22 22M22 2L2 22" strokeWidth="1.3" />
               </svg>
@@ -415,9 +429,9 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
           {menu !== 'unseen' && <Contents current={normalizedActiveNavId} navigate={handleNavClick} />}
           <footer>
             <div>
-              <a href={BLOG_PAGES[language]} target="_blank" rel="noreferrer">Blog <OutwardArrow /></a>
+              <a href={BLOG_PAGES[language]} target="_blank" rel="noreferrer">{zh ? '博客' : 'Blog'} <OutwardArrow /></a>
               <a href={SITE_REPOSITORY} target="_blank" rel="noreferrer">GitHub <OutwardArrow /></a>
-              <button type="button" onClick={music.toggleMute}>{musicAction[music.status]} music</button>
+              <button type="button" onClick={music.toggleMute}>{musicLabel(music.status, zh)}</button>
             </div>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </footer>

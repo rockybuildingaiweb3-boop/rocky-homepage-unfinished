@@ -1,3 +1,4 @@
+import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { GildedOrbit, PreludeSky } from '../ceremony/PreludeSky';
 import { CelestialDial } from '../ceremony/CelestialDial';
@@ -20,6 +21,8 @@ export const Loader: React.FC<LoaderProps> = ({
   onAwakenHero,
   onFinish,
 }) => {
+  const [language] = useReadingLanguage();
+  const zh = language === 'zh-CN';
   const [frame, setFrame] = useState(() => getOpeningFrame(0));
   const { phase, strokeProgress, convergenceProgress, displayProgress } = frame;
   const isExiting = phase === 'EXITING';
@@ -143,12 +146,12 @@ export const Loader: React.FC<LoaderProps> = ({
   }, [awaken, finish]);
 
   return (
-    <div id="cinematic-loader" data-phase={phase} role="region" aria-label="Opening ceremony"
+    <div id="cinematic-loader" data-phase={phase} role="region" aria-label={zh ? '开场' : 'Opening ceremony'}
       style={{ '--handoff': `${HANDOFF_MS}ms` } as React.CSSProperties}>
       <PreludeSky />
       <div className="opening-mark" aria-hidden="true"><span className="rb-monogram" /></div>
       <button type="button" className="opening-skip" onClick={() => finish(true)} aria-keyshortcuts="Escape">
-        Skip intro
+        {zh ? '跳过开场' : 'Skip intro'}
         <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true">
           <path d="M0 6h32m-6-5 6 5-6 5" stroke="currentColor" fill="none" />
         </svg>
@@ -165,9 +168,9 @@ export const Loader: React.FC<LoaderProps> = ({
       <div className="opening-stage" ref={signatureRef}>
         <CeremonySignature progress={strokeProgress} />
       </div>
-      <CeremonyIdentity />
+      <CeremonyIdentity zh={zh} />
       {phase === 'CONVERGENCE' && <InkReflection progress={convergenceProgress} />}
-      <CeremonyProgress displayProgress={displayProgress} phase={phase} />
+      <CeremonyProgress zh={zh} displayProgress={displayProgress} phase={phase} />
     </div>
   );
 };

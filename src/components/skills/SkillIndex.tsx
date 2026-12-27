@@ -22,7 +22,7 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [collection, setCollection] = useState<Collection>('all');
-  const chinese = useChinese || /[\p{Script=Han}]/u.test(query);
+  const chinese = useChinese;
   const matches = collection === 'all' && query.trim() ? searchPractice(query) : [];
   const groups = searchSkills(query, collection);
   const select = (id: string) => onSelect(id, chinese);
@@ -47,20 +47,25 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
         <div className="atlas-seal"><CelestialDial /></div>
         <header>
           <h3 id="atlas-title">{chinese ? '技能索引' : <>Skill <em>index</em></>}</h3>
-          <button type="button" className="orbit-round" aria-label="Close technology index" onClick={onClose}>
+          <button type="button" className="orbit-round" aria-label={chinese ? '关闭技能索引' : 'Close technology index'} onClick={onClose}>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M3 17 17 3" /></svg>
           </button>
         </header>
         <div className="atlas-field">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
-          <input ref={input} aria-label="Search technologies or disciplines" type="search" value={query}
-            placeholder="Search skills · 中文 / EN" autoComplete="off" spellCheck={false}
+          <input ref={input} aria-label={chinese ? '搜索技术或专业方向' : 'Search technologies or disciplines'} type="search" value={query}
+            placeholder={chinese ? '搜索技能或方向，如「智能体」' : 'Search skills or disciplines'} autoComplete="off" spellCheck={false}
             onChange={event => {
               setQuery(event.currentTarget.value);
               if (list.current) list.current.scrollTop = 0;
             }}
             onKeyDown={event => {
               if (event.nativeEvent.isComposing) return;
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                onClose();
+                return;
+              }
               if (event.key === 'Enter' && count === 1) {
                 // Consume Enter before selection moves focus to the detail's close button.
                 event.preventDefault();
@@ -72,7 +77,7 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
                 list.current?.querySelector<HTMLButtonElement>('section > div button')?.focus();
               }
             }} />
-          <span role="status">{count} <span className="sr-only">entries</span></span>
+          <span role="status">{count} <span className="sr-only">{chinese ? '项结果' : 'entries'}</span></span>
         </div>
         <div className="atlas-collections">
           {([['all', 'All', SKILLS_DATA.length], ['ai', 'AI', AI_TOPICS.length],
@@ -84,7 +89,7 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
         </div>
         <div ref={list} className="atlas-entries">
           {collection === 'all' && !query && (
-            <nav className="atlas-paths" aria-label="Guided paths">
+            <nav className="atlas-paths" aria-label={chinese ? '实践路线' : 'Guided paths'}>
               <span>{chinese ? '实践路线' : 'Guided paths'}</span>
               {ATLAS_PATHS.map((route, i) => (
                 <button key={route.title} type="button" onClick={() => onFollow(route)}>
@@ -103,9 +108,9 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
             ))}</div>
           </section>}
           {groups.map(({ category, skills }) => (
-            <section key={category.id} aria-label={category.title}>
+            <section key={category.id} aria-label={chinese ? category.zh : category.title}>
               <h4><button className="index-filter" type="button" onClick={() => onFilter(category.id)}>
-                {chinese && category.zh ? category.zh : category.title} <span aria-hidden="true">→</span>
+                {chinese ? category.zh : category.title} <span aria-hidden="true">→</span>
               </button></h4>
               <div>
                 {skills.map(skill => (

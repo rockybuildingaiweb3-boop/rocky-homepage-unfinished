@@ -7,7 +7,6 @@ import type { AtlasPath } from '../../features/skills/atlasPaths';
 import { AtlasReader } from '../skills/AtlasReader';
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 import type { ProjectVisit } from '../../features/skills/projectStack';
-import { ChapterArc } from '../ceremony/ChapterArc';
 import { SkillsAtmosphere } from '../skills/SkillsAtmosphere';
 import { OrbitNavigation } from '../skills/OrbitNavigation';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
@@ -194,8 +193,8 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
     <section
       ref={sectionRef}
       id="skills" tabIndex={-1}
-      className="relative flex flex-col items-center justify-center w-full mt-6 sm:mt-10 z-10 overflow-clip"
-      aria-label="Skills and practice"
+      className="relative flex flex-col items-center justify-center w-full z-10 overflow-clip"
+      lang={language} aria-label={chinese ? '专业技能与实践' : 'Skills and practice'}
       data-practice={showPractice}
       data-index-filter={Boolean(category)}
       data-paused={still || !active}
@@ -210,7 +209,6 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
         interactionLevel={interactionLevel}
       />
 
-      <ChapterArc chapter="orbit" />
       <header className="orbit-heading">
         <div lang={language}>
           <p>03 <span aria-hidden="true" /> {chinese ? '能力档案' : 'Profile'}</p>
@@ -220,7 +218,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
           <button className="profile-locale" type="button" aria-label={chinese ? 'Read in English' : '切换为中文'}
             onClick={() => setChinese(!chinese)}>{chinese ? 'EN' : '中文'}</button>
           <button type="button" ref={indexButton} className="orbit-browse"
-            aria-haspopup="dialog" aria-label="Search technology index"
+            aria-haspopup="dialog" aria-label={chinese ? '搜索技能索引' : 'Search technology index'}
             disabled={!stage} onClick={() => setIndexOpen(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
@@ -229,8 +227,8 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
           </button>
           {!prefersReducedMotion && (
             <button type="button" className="orbit-round" onClick={() => setPaused(prev => !prev)}
-              aria-label={paused ? 'Resume orbital motion' : 'Pause orbital motion'}
-              title={paused ? 'Resume motion' : 'Pause motion'}>
+              aria-label={chinese ? (paused ? '恢复星图转动' : '暂停星图转动') : paused ? 'Resume orbital motion' : 'Pause orbital motion'}
+              title={chinese ? (paused ? '恢复转动' : '暂停转动') : paused ? 'Resume motion' : 'Pause motion'}>
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path d={paused ? 'M6 3 16 10 6 17Z' : 'M7 4V16 M13 4V16'} />
               </svg>
@@ -295,10 +293,10 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
             {failed ? (
               <>
                 {backToProject}
-                <p role="status">The interactive orbit could not load.</p>
+                <p role="status">{chinese ? '技能星图暂时无法加载。' : 'The interactive orbit could not load.'}</p>
                 {/* A failed dynamic import can stay cached until a full reload. */}
                 <button type="button" className="cursor-pointer underline underline-offset-4" onClick={() => window.location.reload()}>
-                  Reload page
+                  {chinese ? '重新加载' : 'Reload page'}
                 </button>
                 <p className="max-w-4xl max-h-72 overflow-auto text-sm leading-relaxed text-white/80">
                   {SKILLS_DATA.filter(skill => !category || category.id === skill.categoryId)
@@ -307,7 +305,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
               </>
             ) : (
               <span role="status" className="font-mono text-sm text-white/75">
-                Loading the orbit…
+                {chinese ? '正在展开技能星图…' : 'Loading the orbit…'}
               </span>
             )}
           </div>
@@ -325,12 +323,12 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
             </>
           ) : category ? (
             <>
-              <span>{category.title}</span>
-              <span>{category.subtitle}</span>
+              <span>{chinese ? category.zh : category.title}</span>
+              <span>{chinese ? category.subtitleZh : category.subtitle}</span>
               <button type="button" onClick={() => handleSelectCategory(null)}>← {chinese ? '总览' : 'Overview'}</button>
             </>
           ) : failed ? (
-            <span>Browse by discipline</span>
+            <span>{chinese ? '按专业方向浏览' : 'Browse by discipline'}</span>
           ) : (
             <nav className="work-trail" aria-label={chinese ? '代表作品' : 'Selected work'} hidden={Boolean(focusedSkillId)}>
               <span>{chinese ? '代表作品' : 'Selected work'}</span>

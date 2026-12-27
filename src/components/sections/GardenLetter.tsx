@@ -44,9 +44,10 @@ function Envelope() {
 
 // A gilt frontispiece printed over the same night sky as the opening.
 const Frontispiece = memo(function Frontispiece() {
+  const [language] = useReadingLanguage();
   return (
     <div className="letter-cover" aria-hidden="true">
-      <span>Vol. I</span>
+      <span>{language === 'en' ? 'Vol. I' : '卷一'}</span>
       <svg viewBox="-170 -190 340 380" fill="none" stroke="currentColor" strokeWidth=".8">
         <defs>
           <path id="letter-orbit" d="M-122 0A122 122 0 0 1 122 0" />
@@ -62,7 +63,7 @@ const Frontispiece = memo(function Frontispiece() {
           ))}
         </g>
         <text fill="currentColor" textAnchor="middle" stroke="none">
-          <textPath href="#letter-orbit" startOffset="50%">LIVING DIGITAL MUSEUM</textPath>
+          <textPath href="#letter-orbit" startOffset="50%">{language === 'en' ? 'LIVING DIGITAL MUSEUM' : '数字艺术馆'}</textPath>
         </text>
         <path d="M0-181V-158M0 158V181M-116 80A141 141 0 0 0 116 80M-121 42A128 128 0 0 0 121 42" />
         <ellipse rx="178" ry="52" transform="rotate(-32)" opacity=".68" />
@@ -97,12 +98,12 @@ function Letter({ origin, onDismiss, onReadJournal }: LetterProps & { origin: st
         <Frontispiece />
         <article className="letter-page" lang={language}>
           <header>
-            <button type="button" aria-label="Close letter" className="letter-close" onClick={onDismiss}>
+            <button type="button" aria-label={language === 'en' ? 'Close letter' : '收起信件'} className="letter-close" onClick={onDismiss}>
               <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M2 2l16 16M18 2 2 18" stroke="currentColor" />
               </svg>
             </button>
-            <div role="group" aria-label="Letter language">
+            <div role="group" aria-label={language === 'en' ? 'Letter language' : '信件语言'}>
               {locales.map(locale => (
                 <button type="button" key={locale} lang={locale} aria-pressed={language === locale}
                   onClick={() => setLanguage(locale)}>{locale === 'en' ? 'EN' : '中文'}</button>
@@ -160,10 +161,11 @@ function Letter({ origin, onDismiss, onReadJournal }: LetterProps & { origin: st
 }
 
 export const GardenLetter = memo(function GardenLetter({ onReadJournal }: LetterProps) {
+  const [language] = useReadingLanguage();
   const [origin, setOrigin] = useState<string | null>(null);
   return (
     <>
-      <button type="button" className="garden-keepsake letter-trigger" aria-label="Open a letter from Rocky"
+      <button type="button" className="garden-keepsake letter-trigger" aria-label={language === 'en' ? 'Open a letter from Rocky' : '打开 Rocky 的来信'}
         aria-haspopup="dialog" aria-expanded={!!origin} onClick={event => {
           event.currentTarget.focus({ preventScroll: true });
           const { x, y, width, height } = event.currentTarget.getBoundingClientRect();
@@ -171,7 +173,7 @@ export const GardenLetter = memo(function GardenLetter({ onReadJournal }: Letter
           setOrigin(`calc(50% + ${x + width / 2 - innerWidth / 2}px) calc(50% + ${y + height / 2 - innerHeight / 2}px)`);
         }}>
         <Envelope />
-        <span className="garden-caption">A letter</span>
+        <span className="garden-caption">{language === 'en' ? 'A letter' : '一封信'}</span>
       </button>
       {origin && createPortal(
         <Letter origin={origin} onDismiss={() => setOrigin(null)} onReadJournal={onReadJournal} />,

@@ -16,11 +16,6 @@ interface SkillFocusCardProps {
   isMobileLayout?: boolean;
 }
 
-const CATEGORY_CN: Record<string, string> = {
-  frontend: '前端工程与交互', graphics: '图形与三维', backend: '后端与接口',
-  data: '数据与基础设施', web3: 'Web3 与去中心化应用',
-};
-
 export interface DossierStageRect {
   left: number;
   top: number;
@@ -314,9 +309,9 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
         transition={{ duration: .35, ease: [0.16, 1, 0.3, 1] }}
         style={{ width: widthPx, '--brand': skill.brandColor } as React.CSSProperties}>
         <header>
-          {backToProject ?? <span>{skill.categoryNumber} &nbsp;/&nbsp; {translated ? category?.zh ?? CATEGORY_CN[skill.categoryId] : category?.title}</span>}
+          {backToProject ?? <span>{skill.categoryNumber} &nbsp;/&nbsp; {translated ? category?.zh : category?.title}</span>}
           <button ref={close} type="button" className="orbit-round" onClick={onClose}
-            aria-label={translated ? '关闭技能说明' : 'Close technology insight'} title="Close (Esc)">
+            aria-label={translated ? '关闭技能说明' : 'Close technology insight'} title={translated ? '关闭 (Esc)' : 'Close (Esc)'}>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M3 17 17 3" /></svg>
           </button>
         </header>
@@ -330,8 +325,8 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
         </h3>
         {reader && translation && (
           <div className="atlas-language">
-            <span lang="zh-CN">{skill.note?.label ?? CATEGORY_CN[skill.categoryId]}</span>
-            <button type="button" aria-pressed={!translated} onClick={() => reader.changeLanguage(false)}>EN</button>
+            <span>{translated ? skill.note?.label ?? category?.zh : category?.label ?? category?.title}</span>
+            <button type="button" lang="en" aria-pressed={!translated} onClick={() => reader.changeLanguage(false)}>EN</button>
             <button type="button" lang="zh-CN" aria-pressed={translated} onClick={() => reader.changeLanguage(true)}>中文</button>
           </div>
         )}
@@ -344,7 +339,7 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
             <div>
               {related.map(rel => (
                 <button key={rel.id} type="button" onClick={() => onSelectSkill(rel.id)}
-                  aria-label={translated && rel.note ? `查看关联词条 ${rel.note.label}` : `Inspect related technology ${rel.name}`}>
+                  aria-label={translated ? `查看关联词条 ${rel.note?.label ?? rel.name}` : `Inspect related technology ${rel.name}`}>
                   <TechLogo id={rel.id} name={rel.name} size={16} />
                   {translated && rel.note ? rel.note.label : rel.name}
                 </button>

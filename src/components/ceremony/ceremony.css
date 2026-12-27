@@ -379,3 +379,8 @@
     transition: none !important;
   }
 }
+
+.opening-identity:lang(zh) { font-family: var(--song-face); font-style: normal; letter-spacing: .16em; }
+.opening-skip:lang(zh), .opening-progress:lang(zh) { font-size: clamp(12px,.86vw,16px); }
+.opening-progress:lang(zh) span:first-child { min-width: 8ch; }
+.opening-progress:lang(zh) .opening-track { max-width: 34vw; }

@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import { readingHref } from '../../data/site/reading';
 import { chapters } from '../../data/site/chapters';
 import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import './contents.css';
@@ -56,9 +57,9 @@ export function Contents({ current, navigate }: { current: string; navigate: (id
         <i aria-hidden="true" />
       </h2>
       <ol onKeyDown={navigateDirectory}>
-        {chapters.map(({ id, label, art, en, zh }, index) => (
+        {chapters.map(({ id, label, cn, art, en, zh }, index) => (
           <li key={id} style={{ animationDelay: `${55 + index * 62}ms` }}>
-            <a className="folio-door" href={'#' + id} aria-keyshortcuts={String(index + 1)}
+            <a className="folio-door" href={readingHref(language, id)} aria-keyshortcuts={String(index + 1)}
               aria-current={current === id ? 'location' : undefined}
               onClick={event => {
                 if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -74,7 +75,7 @@ export function Contents({ current, navigate }: { current: string; navigate: (id
                 <Phase index={index} />
                 <span className="folio-numeral">0{index + 1}</span>
               </span>
-              <span className="folio-title">{label}</span>
+              <span className="folio-title">{language === 'en' ? label : cn}</span>
               <span className="folio-caption" lang={language}>{language === 'en' ? en : zh}</span>
               <svg className="folio-pointer" aria-hidden="true" width="40" height="18" viewBox="0 0 40 18" fill="none" stroke="currentColor">
                 <path d="M0 9H38 M30 2Q32 7 38 9Q32 11 30 16" />

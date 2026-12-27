@@ -5,6 +5,7 @@ import type { StudioProject } from '../../types';
 
 interface StudioItemProps {
   project: StudioProject;
+  chinese: boolean;
   index: number;
   featured: boolean;
   eager: boolean;
@@ -47,14 +48,14 @@ function useCoverLight(enabled: boolean) {
 }
 
 export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
-  ({ project, index, featured, eager, trackLight, onToggleActive, onFocusItem, imageRef }, ref) => (
+  ({ project, chinese, index, featured, eager, trackLight, onToggleActive, onFocusItem, imageRef }, ref) => (
     <li ref={ref} className="work" data-featured={featured} data-work={project.id}>
       <button
         type="button"
         className="work-cover"
         {...useCoverLight(trackLight)}
         aria-haspopup="dialog"
-        aria-label={`View ${project.title}`}
+        aria-label={chinese ? `查看 ${project.title}` : `View ${project.title}`}
         onClick={() => onToggleActive(index)}
         onFocus={(event) => {
           if (event.target.matches(':focus-visible')) onFocusItem(index);

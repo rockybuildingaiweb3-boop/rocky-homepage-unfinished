@@ -73,7 +73,7 @@ export function PracticeSpread({ area, entry, selectEntry, selectSkill }: Spread
                 {item.skills.map(id => {
                   const skill = SKILLS_DATA.find(s => s.id === id)!;
                   return <button type="button" key={id} onClick={() => selectSkill(id)}>
-                    <TechLogo id={skill.id} name={skill.name} size={18} />{skill.name}
+                    <TechLogo id={skill.id} name={skill.name} size={18} />{zh && skill.note ? skill.note.label : skill.name}
                   </button>;
                 })}
               </div>

@@ -700,3 +700,18 @@ describe('Professional profile', () => {
     }
   });
 });
+
+it('keeps engineering and AI topics separate when all categories have Chinese labels', () => {
+  const ai = searchSkills('', 'ai');
+  const engineering = searchSkills('', 'engineering');
+  assert.equal(ai.length, 11);
+  assert.equal(engineering.length, 5);
+  const groups = [...ai, ...engineering];
+  assert.equal(new Set(groups.flatMap(group => group.skills.map(item => item.id))).size, 176);
+  for (const { category } of groups) {
+    assert.ok(category.zh && category.subtitleZh);
+    assert.ok(searchSkills(category.zh).some(match => match.category.id === category.id));
+  }
+  assert.equal(searchSkills('后端与接口', 'engineering')[0].category.id, 'backend');
+  assert.equal(searchSkills('后端与接口', 'ai').length, 0);
+});

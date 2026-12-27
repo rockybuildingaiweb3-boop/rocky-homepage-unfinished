@@ -1,3 +1,4 @@
+import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import { memo, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { getReducedMotionPreference } from '../../hooks/useDeviceCapabilities';
@@ -11,6 +12,8 @@ interface GardenLightProps {
 }
 
 export const GardenLightSwitch = memo(function GardenLightSwitch({ moonlit, onToggle, onPrepare }: GardenLightProps) {
+  const [language] = useReadingLanguage();
+  const zh = language === 'zh-CN';
   const pending = useRef<ViewTransition | null>(null);
   useEffect(() => () => pending.current?.skipTransition(), []);
 
@@ -54,10 +57,10 @@ export const GardenLightSwitch = memo(function GardenLightSwitch({ moonlit, onTo
   return (
     <button type="button" className="garden-keepsake garden-switch" onClick={e => changeLight(e.currentTarget)}
       onPointerEnter={onPrepare} onFocus={onPrepare}
-      aria-label="Moonlight in the garden" aria-pressed={moonlit}
-      title={moonlit ? 'Return to daylight' : 'See the garden by moonlight'}>
+      aria-label={zh ? '花园月色' : 'Moonlight in the garden'} aria-pressed={moonlit}
+      title={zh ? (moonlit ? '回到日光下' : '欣赏月色') : moonlit ? 'Return to daylight' : 'See the garden by moonlight'}>
       {dial}
-      <span className="garden-caption" aria-hidden="true">{moonlit ? 'Daylight' : 'Moonlight'}</span>
+      <span className="garden-caption" aria-hidden="true">{zh ? (moonlit ? '日光' : '月色') : moonlit ? 'Daylight' : 'Moonlight'}</span>
     </button>
   );
 });

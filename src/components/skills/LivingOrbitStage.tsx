@@ -1,3 +1,4 @@
+import { AtlasReader } from './AtlasReader';
 import React, { memo, useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SKILLS_DATA } from '../../data/skills';
@@ -141,6 +142,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
   onHoverSkill,
   onLeaveSkill,
 }) => {
+  const chinese = React.useContext(AtlasReader)?.chinese;
   const isMobile = useIsMobile(768);
   const prefersReducedMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -1244,7 +1246,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
                 buttonRefs.current[idx] = el;
               }}
               type="button"
-              aria-label={`Inspect ${skill.name}`}
+              aria-label={chinese ? `查看 ${skill.note?.label ?? skill.name}` : `Inspect ${skill.name}`}
               aria-pressed={isFocused}
               data-orbit-skill={skill.id}
               data-satellite={Boolean(focusedSkillId && isRelated)}
@@ -1296,7 +1298,7 @@ export const LivingOrbitStage: React.FC<LivingOrbitStageProps> = memo(({
 
               {showLabel && !isFocused && (
                 <span className="orbit-mark-name" data-anchor={!selectedCategoryId && isFeaturedAnchor && !isRelated}>
-                  {skill.name}
+                  {chinese && skill.note ? skill.note.label : skill.name}
                 </span>
               )}
             </button>

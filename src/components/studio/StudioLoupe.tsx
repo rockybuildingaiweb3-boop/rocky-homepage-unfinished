@@ -73,7 +73,7 @@ export function StudioLoupe({ art, title, language }: LoupeProps) {
         <span>{zh ? (open ? '收起' : '看细节') : (open ? 'Close lens' : 'Look closer')}</span>
       </button>
       {open &&
-        <div className="loupe-plane" tabIndex={0} role="group" aria-label={art.alt}
+        <div className="loupe-plane" tabIndex={0} role="group" aria-label={zh ? art.altZh : art.alt}
           aria-describedby="lens-keys" onKeyDown={move} ref={surface}
           onPointerMove={locate} onPointerDown={locate}
           onBlur={event => {
