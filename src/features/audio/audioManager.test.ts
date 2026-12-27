@@ -17,6 +17,8 @@ function setup(t: TestContext) {
     ended = false;
     onended?: () => void;
     onpause?: () => void;
+    onwaiting?: () => void;
+    onplaying?: () => void;
     volume = 1;
     paused = true;
     currentTime = 0;
@@ -77,7 +79,7 @@ test('an obsolete play rejection cannot cancel a newer request', async t => {
   rejectFirst(new Error('cancelled'));
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(manager.getState().status, 'playing');
-  assert.equal(created(), 1);
+  assert.equal(created(), 2);
 });
 
 test('seek is bounded and only an active track resumes on return', async t => {
@@ -199,4 +201,71 @@ test('invalid saved IDs, invalid indexes and unavailable storage keep sound opt-
   other.toggleRepeat();
   assert.equal(created(), 0);
   assert.equal(other.getState().repeatOne, true);
+});
+
+test('system interruption persists silence across visibility changes and reloads', async t => {
+  const { manager, tab, tracks, saved } = setup(t);
+  manager.toggleMute();
+  await Promise.resolve();
+  tracks[0].paused = true;
+  tracks[0].onpause?.();
+  assert.equal(saved.get('rb_music_muted'), 'true');
+  tab.hidden = true;
+  manager.syncVisibility();
+  tab.hidden = false;
+  manager.syncVisibility();
+  new AudioManager().init();
+  await Promise.resolve();
+  assert.equal(tracks.length, 1);
+  assert.equal(manager.getState().status, 'paused');
+});
+
+test('one bounded wait survives repeated stalls, detaches the stream and retries at the cue', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { manager, tracks, onPlay } = setup(t);
+  onPlay(() => new Promise(() => {}));
+  manager.seek(19);
+  manager.toggleMute();
+  t.mock.timers.tick(2999);
+  assert.equal(manager.getState().slow, false);
+  tracks[0].onwaiting?.();
+  t.mock.timers.tick(1);
+  assert.equal(manager.getState().slow, true);
+  const late = tracks[0].onplaying;
+  t.mock.timers.tick(12000);
+  assert.equal(manager.getState().status, 'error');
+  assert.equal(tracks[0].src, '');
+  assert.equal(manager.getTime(), 19);
+  onPlay(() => Promise.resolve());
+  manager.toggleMute();
+  await Promise.resolve();
+  late?.();
+  assert.equal(tracks[1].currentTime, 19);
+  assert.equal(manager.getState().status, 'playing');
+  tracks[1].onwaiting?.();
+  t.mock.timers.tick(3100);
+  tracks[1].onplaying?.();
+  t.mock.timers.tick(16000);
+  assert.equal(manager.getState().status, 'playing');
+  assert.equal(manager.getState().slow, false);
+});
+
+test('cancel and change track clear both pending timers and release connections', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { manager, tracks, onPlay } = setup(t);
+  onPlay(() => new Promise(() => {}));
+  manager.toggleMute();
+  t.mock.timers.tick(4000);
+  manager.toggleMute();
+  assert.equal(tracks[0].src, '');
+  t.mock.timers.tick(16000);
+  assert.equal(manager.getState().status, 'paused');
+  assert.equal(manager.getState().slow, false);
+  manager.toggleMute();
+  onPlay(() => Promise.resolve());
+  manager.step(1);
+  await Promise.resolve();
+  t.mock.timers.tick(20000);
+  assert.equal(manager.getState().index, 1);
+  assert.equal(manager.getState().status, 'playing');
 });

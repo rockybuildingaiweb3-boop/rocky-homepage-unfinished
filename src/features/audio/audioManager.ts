@@ -8,6 +8,7 @@ const SESSION_VOLUME_KEY = 'rb_music_volume';
 type Listener = () => void;
 export interface AudioState {
   status: 'paused' | 'loading' | 'playing' | 'error';
+  slow: boolean;
   isMuted: boolean;
   volume: number;
   deviceVolume: boolean;
@@ -26,7 +27,9 @@ function remember(key: string, value: string | boolean | number) {
 
 export class AudioManager {
   private audio: HTMLAudioElement | null = null;
-  private state: AudioState = { status: 'paused', isMuted: true, volume: 35, deviceVolume: false, duration: 0, index: 0, repeatOne: false };
+  private state: AudioState = { status: 'paused', slow: false, isMuted: true, volume: 35, deviceVolume: false, duration: 0, index: 0, repeatOne: false };
+  private slowTimer?: ReturnType<typeof setTimeout>;
+  private expiryTimer?: ReturnType<typeof setTimeout>;
   private cue: number | null = null;
   private retire: (() => void) | null = null;
   private initialized = false;
@@ -81,6 +84,27 @@ export class AudioManager {
     }
   };
 
+  private clearWait() {
+    clearTimeout(this.slowTimer);
+    clearTimeout(this.expiryTimer);
+    this.slowTimer = this.expiryTimer = undefined;
+  }
+
+  // One deadline per uninterrupted wait. Repeated waiting events must
+  // neither extend it nor supersede a newer track.
+  private waitForPlayback() {
+    if (this.expiryTimer !== undefined) return;
+    this.update({ status: 'loading', slow: false, isMuted: false });
+    this.slowTimer = setTimeout(() => this.update({ slow: true }), 3000);
+    this.expiryTimer = setTimeout(() => this.fail(), 15000);
+  }
+
+  private interrupt() {
+    this.resumeOnReturn = false;
+    remember(SESSION_MUTE_KEY, true);
+    this.pause(true);
+  }
+
   private createAudio() {
     const audio = new Audio('/assets/audio/' + recordings[this.state.index].file);
     audio.loop = this.state.repeatOne;
@@ -98,12 +122,12 @@ export class AudioManager {
       if (audio === this.audio && !this.state.isMuted && !this.state.repeatOne) this.step(1);
     };
     audio.onwaiting = () => {
-      if (audio === this.audio && !this.state.isMuted) this.update({ status: 'loading' });
+      if (audio === this.audio && !audio.paused && !this.state.isMuted) this.waitForPlayback();
     };
     audio.onplaying = () => { if (audio === this.audio) this.started(); };
     audio.onpause = () => {
       // The browser emits pause *before* ended when the track finishes.
-      if (audio === this.audio && audio.paused && !audio.ended && !this.state.isMuted) this.pause(true);
+      if (audio === this.audio && audio.paused && !audio.ended && !this.state.isMuted) this.interrupt();
     };
     audio.onerror = () => {
       if (audio === this.audio && audio.error && !this.state.isMuted) this.fail();
@@ -114,6 +138,7 @@ export class AudioManager {
   // Start the next play() inside the click gesture. Keep at most one short
   // outgoing tail and release its network connection even on rapid skips.
   private release() {
+    this.clearWait();
     this.retire?.();
     const old = this.audio;
     if (!old) return;
@@ -184,7 +209,8 @@ export class AudioManager {
 
   private started() {
     if (this.audio?.paused || this.state.status !== 'loading') return;
-    this.update({ status: 'playing' });
+    this.clearWait();
+    this.update({ status: 'playing', slow: false });
     this.fadeTo(this.state.volume / 100, 850);
   }
 
@@ -193,7 +219,7 @@ export class AudioManager {
     cancelAnimationFrame(this.fadeFrame);
     const audio = this.audio ??= this.createAudio();
     if (audio.error) audio.load();
-    this.update({ status: 'loading', isMuted: false });
+    this.waitForPlayback();
     // A quick pause/retry can supersede play() before it settles.
     audio.play().then(() => {
       if (id !== this.request || audio.paused) return;
@@ -204,24 +230,32 @@ export class AudioManager {
     }).catch(error => {
       if (id !== this.request) return;
       // A restored tab may require a fresh gesture on the music control.
-      if (restoring && error?.name === 'NotAllowedError') this.pause(true);
+      if (restoring && error?.name === 'NotAllowedError') this.interrupt();
       else this.fail();
     });
   }
 
+  private discardStream() {
+    // Start the next request from a fresh resource, at the same cue.
+    this.cue = this.getTime();
+    this.release();
+    this.update({ duration: 0 });
+  }
+
   private fail() {
-    this.pause(true);
+    this.interrupt();
+    this.discardStream();
     this.update({ status: 'error' });
-    remember(SESSION_MUTE_KEY, true);
   }
 
   private pause(immediate: boolean) {
+    this.clearWait();
     this.retire?.();
     if (!this.audio) return;
     ++this.request;
     cancelAnimationFrame(this.fadeFrame);
     const fade = !immediate && this.state.status === 'playing';
-    if (!this.state.isMuted) this.update({ status: 'paused', isMuted: true });
+    if (!this.state.isMuted) this.update({ status: 'paused', slow: false, isMuted: true });
     if (fade) this.fadeTo(0, 320, () => this.audio?.pause());
     else {
       this.audio.pause();
@@ -234,7 +268,9 @@ export class AudioManager {
     if (this.state.isMuted) this.play();
     else {
       remember(SESSION_MUTE_KEY, true);
+      const loading = this.state.status === 'loading';
       this.pause(false);
+      if (loading) this.discardStream();
     }
   };
 

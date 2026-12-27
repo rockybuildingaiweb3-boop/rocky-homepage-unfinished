@@ -18,6 +18,11 @@ const captions = {
   paused: 'Paused', loading: 'Loading', playing: 'Now playing', error: 'Unable to play',
 };
 
+function playbackStatus(music: Music, zh: boolean) {
+  if (music.slow) return zh ? '缓冲中 · 可取消' : 'Buffering · Cancel';
+  return zh ? statusZh[music.status] : captions[music.status];
+}
+
 function timecode(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }
@@ -68,14 +73,16 @@ function Track({ track, duration, seek }: Pick<Music, 'duration' | 'seek'> & { t
           <path d={score} stroke="url(#music-ink)" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
         <i aria-hidden="true" style={{ left: `${position * 100}%` }} />
-        {preview !== undefined && <b aria-hidden="true" style={{ left: `${preview * 100}%` }}>{timecode(preview * limit)}</b>}
+        {preview !== undefined && <b aria-hidden="true" style={{ left: `clamp(22px, ${preview * 100}%, 100% - 22px)` }}>{timecode(preview * limit)}</b>}
         <input type="range" aria-label={zh ? '播放位置' : 'Track position'} aria-valuetext={timecode(elapsed) + ' / ' + timecode(limit)}
           min="0" max={Math.floor(limit)} step="1" value={Math.floor(elapsed)}
           onPointerMove={event => {
-            if (event.pointerType !== 'mouse') return;
+            if (event.pointerType === 'touch' && !event.buttons) return;
             const bounds = event.currentTarget.getBoundingClientRect();
             setPreview(Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)));
           }}
+          onPointerUp={event => { if (event.pointerType !== 'mouse') setPreview(undefined); }}
+          onPointerCancel={() => setPreview(undefined)}
           onPointerLeave={() => setPreview(undefined)}
           onChange={event => seek(event.currentTarget.valueAsNumber)} />
       </div>
@@ -104,7 +111,7 @@ function Player({ music, close }: { music: Music; close: () => void }) {
     <section className="music-sheet" id="music-sheet" data-piece={track.id} aria-label={zh ? '音乐播放器' : 'Music player'}>
       <div className="music-panorama" key={track.id} aria-hidden="true" />
       <header>
-        <span className="music-status">{zh ? statusZh[status] : captions[status]}</span>
+        <span className="music-status">{playbackStatus(music, zh)}</span>
         <button type="button" className="music-close" onClick={close} aria-label={zh ? '关闭音乐控制' : 'Close music controls'}>
           <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" aria-hidden="true">
             <path d="M1 1L13 13M1 13L13 1" />
@@ -123,7 +130,9 @@ function Player({ music, close }: { music: Music; close: () => void }) {
         {skip(-1)}
         <button type="button" className="music-play" onClick={toggleMute} aria-label={action + ' ' + titleFor(track, zh)} title={action}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-            <path d={music.isMuted ? 'M4 1L17 9L4 17Z' : status === 'loading' ? 'M3 3H15V15H3Z' : 'M3 2H7V16H3ZM11 2H15V16H11Z'} />
+            {status === 'error' ? (
+              <path fill="none" stroke="currentColor" strokeWidth="1.6" d="M15 8a6.2 6.2 0 1 0-.8 4M15 2v6H9" />
+            ) : <path d={music.isMuted ? 'M4 1L17 9L4 17Z' : status === 'loading' ? 'M3 3H15V15H3Z' : 'M3 2H7V16H3ZM11 2H15V16H11Z'} />}
           </svg>
         </button>
         {skip(1)}
@@ -213,7 +222,7 @@ export function MusicControl({ music, light, available }: ControlProps) {
         <span className="music-bars" aria-hidden="true"><i /><i /><i /><i /><i /></span>
         <span>{music.status === 'error' ? (zh ? '重试' : 'Retry') : (zh ? '音乐' : 'Audio')}</span>
       </button>
-      <span className="sr-only" role="status">{zh ? statusZh[music.status] : captions[music.status]} · {piece}</span>
+      <span className="sr-only" role="status">{playbackStatus(music, zh)} · {piece}</span>
       <button type="button" className="music-disclosure" ref={disclosure} aria-label={zh ? '音乐控制' : 'Music controls'}
         title={zh ? '音乐控制' : 'Music controls'} aria-expanded={open} aria-controls={open ? 'music-sheet' : undefined}
         onClick={() => setOpen(value => !value)}>
