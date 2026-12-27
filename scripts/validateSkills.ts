@@ -20,7 +20,7 @@ import {
   TOTAL_PERIPHERAL_STARFIELD_COUNT,
   evaluateStarfieldCoverage,
   evaluateSkillsPeripheralCoverage,
-} from '../src/components/ui/ParticleBackground';
+} from '../src/features/starfield/starfieldEngine';
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../src/data/skills';
 
 /**

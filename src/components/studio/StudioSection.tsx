@@ -7,7 +7,7 @@ import {
   useDeviceCapabilities,
   probeGpuCapabilities,
 } from '../../hooks/useDeviceCapabilities';
-import { StudioRenderer } from './StudioRenderer';
+import type { StudioRenderer } from './StudioRenderer';
 import { StudioLoupe } from './StudioLoupe';
 import { StudioIndex } from './StudioIndex';
 import { StudioArrows } from './StudioArrows';
@@ -582,8 +582,11 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         const gpu = await probeGpuCapabilities();
         if (isCancelled || !containerRef.current) return;
 
+        if (!gpu.canUseStudioWebGL) return;
+        const { StudioRenderer } = await import('./StudioRenderer');
+        if (isCancelled || !containerRef.current) return;
         const validImages = imageRefs.current.filter(Boolean) as HTMLImageElement[];
-        if (validImages.length > 0 && gpu.canUseStudioWebGL) {
+        if (validImages.length > 0) {
           rendererRef.current = new StudioRenderer(containerRef.current, validImages, {
             getTrackX: () => sliderState.current.currentPosition,
             onNeedsRender: () => wakeLoopRef.current(),

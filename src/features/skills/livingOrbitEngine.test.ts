@@ -32,7 +32,7 @@ import {
   evaluateSkillsPeripheralCoverage,
   computeSkillsRegionFromRect,
   computeStarVisibilityFactor,
-} from '../../components/ui/ParticleBackground';
+} from '../starfield/starfieldEngine';
 import {
   computeOrbitalDossierPlacement,
   DOSSIER_DESKTOP_WIDTH,

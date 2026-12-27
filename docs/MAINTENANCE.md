@@ -128,11 +128,11 @@
 | --- | --- |
 | ≥ 768 px | [LivingOrbitStage](../src/components/skills/LivingOrbitStage.tsx) 使用[轨道引擎](../src/features/skills/livingOrbitEngine.ts)的三条轨迹。All 模式有 8 个固定主次图标和 26 个移动位置，分类模式每组 11 个。可暂停轨道 |
 | < 768 px | [MobileLivingOrbit](../src/components/skills/MobileLivingOrbit.tsx) 单独排列 8 个固定图标和 6 个轮换图标。默认每 4.8 秒换一组，选中分类、键盘聚焦、查看详情、暂停、离屏或减少动态效果时停止轮换 |
-| 全局背景 | [ParticleBackground](../src/components/ui/ParticleBackground.tsx) 负责计算、WebGL、Canvas 2D 回退及页面可见性。普通模式 5,500 颗星，Skills 混合值达到 0.86 时切到外围 800 颗星。此判断独立于 Studio 的 GPU 分级 |
+| 全局背景 | [ParticleBackground](../src/components/ui/ParticleBackground.tsx) 管理 Canvas 2D、渲染器选择与页面可见性。普通模式 5,500 颗星，Skills 混合值达到 0.86 时切到外围 800 颗星。此判断独立于 Studio 的 GPU 分级 |
 
 在开发者工具中检查 `.particle-background` 的 `data-renderer`、`data-particle-mode`、`data-active-stars`、`data-motion-paused`。先停在首页，再把 Skills 移至视口中央，等过渡完成。导航高亮和星场切换依据不同，切换时刻可以有差异。
 
-[协作约定](../AGENT.md)中的星场计算拆分仍属计划。当前验证脚本与轨道测试直接从 `ParticleBackground.tsx` 引入部分计算，尚无独立的 `starfieldEngine.ts`。拆分时保留原导出并对比种子分布、遮罩、轨迹和两档绘制数量。
+[星场计算](../src/features/starfield/starfieldEngine.ts)只包含种子、分布、遮罩、覆盖率和轨迹。校验脚本和轨道测试直接导入计算模块，旧组件保留原导出。只有探测到 WebGL 的浏览器才加载[三维星场](../src/components/ui/WebGLField.tsx)及 Three.js。等待或加载失败时显示 2D 星场。展厅在接近视口、允许动效且 GPU 条件满足时再导入 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。校验时禁用 WebGL，确认首页没有请求这三个分包，再恢复 WebGL 比较两种路径。
 
 ### Contact 联系与签名
 
