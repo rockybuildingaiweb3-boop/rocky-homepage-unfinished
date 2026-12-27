@@ -1,18 +1,26 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { AudioManager } from './audioManager';
+import { recordings } from './recordings';
 
 function setup(t: TestContext) {
   const tab = { hidden: false };
   const saved = new Map<string, string>();
   let created = 0;
   let play = () => Promise.resolve();
+  const tracks: Track[] = [];
   class Track {
-    constructor() { ++created; }
+    constructor(public src: string) { ++created; tracks.push(this); }
+    removeAttribute() { this.src = ''; }
+    load() {}
+    loop = false;
+    ended = false;
+    onended?: () => void;
+    onpause?: () => void;
     volume = 1;
     paused = true;
     currentTime = 0;
-    duration = 304;
+    get duration() { return recordings.find(track => this.src.endsWith(track.file))?.seconds ?? 304; }
     ondurationchange?: () => void;
     play() {
       this.paused = false;
@@ -41,7 +49,7 @@ function setup(t: TestContext) {
     });
   }
   return {
-    manager: new AudioManager(), tab, saved, created: () => created,
+    manager: new AudioManager(), tab, saved, tracks, created: () => created,
     onPlay(handler: () => Promise<void>) { play = handler; },
   };
 }
@@ -113,4 +121,82 @@ test('blocked session playback stays paused and a failed explicit play can be re
   manager.toggleMute();
   await Promise.resolve();
   assert.equal(manager.getState().status, 'playing');
+});
+
+test('cuing and restoring a paused piece need no media request', async t => {
+  const { manager, saved, tracks, created } = setup(t);
+  saved.set('rb_music_track', 'boat');
+  saved.set('rb_music_repeat', 'true');
+  manager.init();
+  manager.seek(18);
+  assert.equal(manager.getTime(), 18);
+  assert.equal(manager.getState().index, 1);
+  assert.equal(created(), 0);
+  manager.toggleMute();
+  await Promise.resolve();
+  assert.equal(tracks[0].currentTime, 18);
+  assert.equal(tracks[0].loop, true);
+  assert.ok(tracks[0].src.endsWith('paper-boat.mp3'));
+  manager.toggleRepeat();
+  assert.equal(tracks[0].loop, false);
+  assert.equal(saved.get('rb_music_repeat'), 'false');
+});
+
+test('a native end follows the list even if pause arrives before ended', async t => {
+  const { manager, saved, tracks } = setup(t);
+  manager.select(2);
+  await Promise.resolve();
+  tracks[0].ended = tracks[0].paused = true;
+  tracks[0].onpause?.();
+  tracks[0].onended?.();
+  await Promise.resolve();
+  assert.equal(manager.getState().index, 0);
+  assert.equal(manager.getState().status, 'playing');
+  assert.equal(saved.get('rb_music_track'), 'moon');
+  assert.equal(tracks[0].src, '');
+  manager.step(-1);
+  await Promise.resolve();
+  assert.equal(manager.getState().index, 2);
+  manager.toggleRepeat();
+  tracks[2].onended?.();
+  assert.equal(manager.getState().index, 2);
+  assert.equal(tracks.length, 3);
+});
+
+test('rapid changes cannot let an old promise, clock or end event steal playback', async t => {
+  const { manager, onPlay, tracks } = setup(t);
+  let reject!: (reason: Error) => void;
+  onPlay(() => new Promise<void>((_, fail) => { reject = fail; }));
+  manager.toggleMute();
+  const stale = tracks[0].onended;
+  manager.seek(180);
+  onPlay(() => Promise.resolve());
+  manager.step(1);
+  manager.step(1);
+  reject(new Error('cancelled'));
+  stale?.();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(manager.getState().status, 'playing');
+  assert.equal(manager.getState().index, 2);
+  assert.equal(manager.getState().duration, 57);
+  assert.equal(manager.getTime(), 0);
+  assert.equal(tracks.filter(item => !item.paused).length, 1);
+  manager.select(2);
+  assert.equal(manager.getState().status, 'paused');
+});
+
+test('invalid saved IDs, invalid indexes and unavailable storage keep sound opt-in', t => {
+  const { manager, saved, created } = setup(t);
+  saved.set('rb_music_track', '../bad-path');
+  manager.init();
+  manager.select(-1);
+  manager.select(0.5);
+  assert.equal(manager.getState().index, 0);
+  assert.equal(created(), 0);
+  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, get() { throw Error('private'); } });
+  const other = new AudioManager();
+  other.init();
+  other.toggleRepeat();
+  assert.equal(created(), 0);
+  assert.equal(other.getState().repeatOne, true);
 });

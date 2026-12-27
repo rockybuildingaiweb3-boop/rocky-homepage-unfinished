@@ -15,5 +15,8 @@ export function useBackgroundMusic() {
     toggleMute: audioManager.toggleMute,
     setVolume: audioManager.setVolume,
     seek: audioManager.seek,
+    select: audioManager.select,
+    step: audioManager.step,
+    toggleRepeat: audioManager.toggleRepeat,
   };
 }

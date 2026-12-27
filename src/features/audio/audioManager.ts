@@ -1,4 +1,7 @@
-const AUDIO_SRC = '/assets/audio/Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.mp3';
+import { recordings } from './recordings';
+
+const TRACK_KEY = 'rb_music_track';
+const REPEAT_KEY = 'rb_music_repeat';
 const SESSION_MUTE_KEY = 'rb_music_muted';
 const SESSION_VOLUME_KEY = 'rb_music_volume';
 
@@ -9,9 +12,11 @@ export interface AudioState {
   volume: number;
   deviceVolume: boolean;
   duration: number;
+  index: number;
+  repeatOne: boolean;
 }
 
-function remember(key: string, value: boolean | number) {
+function remember(key: string, value: string | boolean | number) {
   try {
     sessionStorage.setItem(key, String(value));
   } catch {
@@ -21,7 +26,9 @@ function remember(key: string, value: boolean | number) {
 
 export class AudioManager {
   private audio: HTMLAudioElement | null = null;
-  private state: AudioState = { status: 'paused', isMuted: true, volume: 35, deviceVolume: false, duration: 0 };
+  private state: AudioState = { status: 'paused', isMuted: true, volume: 35, deviceVolume: false, duration: 0, index: 0, repeatOne: false };
+  private cue: number | null = null;
+  private retire: (() => void) | null = null;
   private initialized = false;
   private resumeOnReturn = false;
   private request = 0;
@@ -30,7 +37,8 @@ export class AudioManager {
   private clocks = new Set<Listener>();
 
   getState = () => this.state;
-  getTime = () => this.audio?.currentTime ?? 0;
+  getTime = () => this.cue ?? this.audio?.currentTime ?? 0;
+  private notifyTime = () => this.clocks.forEach(notify => notify());
 
   subscribe = (listener: Listener) => {
     this.listeners.add(listener);
@@ -51,6 +59,9 @@ export class AudioManager {
     if (this.initialized || typeof window === 'undefined') return;
     this.initialized = true;
     try {
+      const selected = sessionStorage.getItem(TRACK_KEY);
+      const index = recordings.findIndex(track => track.id === selected);
+      this.update({ index: Math.max(0, index), repeatOne: sessionStorage.getItem(REPEAT_KEY) === 'true' });
       const saved = Number(sessionStorage.getItem(SESSION_VOLUME_KEY));
       if (saved >= 1 && saved <= 100) this.update({ volume: saved });
       this.resumeOnReturn = sessionStorage.getItem(SESSION_MUTE_KEY) === 'false';
@@ -71,27 +82,87 @@ export class AudioManager {
   };
 
   private createAudio() {
-    const audio = new Audio(AUDIO_SRC);
-    audio.loop = true;
+    const audio = new Audio('/assets/audio/' + recordings[this.state.index].file);
+    audio.loop = this.state.repeatOne;
     // Some mobile browsers reserve volume for the hardware buttons.
     try { audio.volume = 0; } catch { /* Check the effective value below. */ }
     this.update({ deviceVolume: audio.volume !== 0 });
     audio.ondurationchange = () => {
-      this.update({ duration: Number.isFinite(audio.duration) ? audio.duration : 0 });
+      if (audio !== this.audio) return;
+      const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+      this.update({ duration });
+      if (duration && this.cue !== null) this.seek(this.cue);
     };
-    audio.ontimeupdate = () => this.clocks.forEach(notify => notify());
+    audio.ontimeupdate = this.notifyTime;
+    audio.onended = () => {
+      if (audio === this.audio && !this.state.isMuted && !this.state.repeatOne) this.step(1);
+    };
     audio.onwaiting = () => {
-      if (!this.state.isMuted) this.update({ status: 'loading' });
+      if (audio === this.audio && !this.state.isMuted) this.update({ status: 'loading' });
     };
-    audio.onplaying = () => this.started();
+    audio.onplaying = () => { if (audio === this.audio) this.started(); };
     audio.onpause = () => {
-      if (audio.paused && !this.state.isMuted) this.pause(true);
+      // The browser emits pause *before* ended when the track finishes.
+      if (audio === this.audio && audio.paused && !audio.ended && !this.state.isMuted) this.pause(true);
     };
     audio.onerror = () => {
-      if (audio.error && !this.state.isMuted) this.fail();
+      if (audio === this.audio && audio.error && !this.state.isMuted) this.fail();
     };
     return audio;
   }
+
+  // Start the next play() inside the click gesture. Keep at most one short
+  // outgoing tail and release its network connection even on rapid skips.
+  private release() {
+    this.retire?.();
+    const old = this.audio;
+    if (!old) return;
+    this.audio = null;
+    cancelAnimationFrame(this.fadeFrame);
+    old.onended = old.onpause = old.onplaying = old.onerror = old.ondurationchange = old.onwaiting = old.ontimeupdate = null;
+    let frame = 0;
+    const finish = () => {
+      cancelAnimationFrame(frame);
+      old.pause();
+      old.removeAttribute('src');
+      old.load();
+      this.retire = null;
+    };
+    if (this.state.deviceVolume || old.paused || !old.volume) return finish();
+    this.retire = finish;
+    const start = performance.now();
+    const initial = old.volume;
+    const tick = (now: number) => {
+      const fraction = Math.max(0, (now - start) / 280);
+      if (fraction >= 1) return finish();
+      old.volume = initial * (1 - fraction) ** 2;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  }
+
+  select = (index: number) => {
+    if (!Number.isInteger(index) || !recordings[index]) return;
+    if (index === this.state.index) return this.toggleMute();
+    ++this.request;
+    this.release();
+    this.cue = null;
+    this.update({ index, duration: 0 });
+    this.notifyTime();
+    remember(TRACK_KEY, recordings[index].id);
+    this.play();
+  };
+
+  step = (direction: 1 | -1) => {
+    this.select((this.state.index + direction + recordings.length) % recordings.length);
+  };
+
+  toggleRepeat = () => {
+    const repeatOne = !this.state.repeatOne;
+    this.update({ repeatOne });
+    remember(REPEAT_KEY, repeatOne);
+    if (this.audio) this.audio.loop = repeatOne;
+  };
 
   private fadeTo(target: number, duration: number, done?: () => void) {
     cancelAnimationFrame(this.fadeFrame);
@@ -145,6 +216,7 @@ export class AudioManager {
   }
 
   private pause(immediate: boolean) {
+    this.retire?.();
     if (!this.audio) return;
     ++this.request;
     cancelAnimationFrame(this.fadeFrame);
@@ -158,6 +230,7 @@ export class AudioManager {
   }
 
   toggleMute = () => {
+    this.resumeOnReturn = false;
     if (this.state.isMuted) this.play();
     else {
       remember(SESSION_MUTE_KEY, true);
@@ -174,9 +247,16 @@ export class AudioManager {
   };
 
   seek = (seconds: number) => {
-    if (!this.audio || !this.state.duration || !Number.isFinite(seconds)) return;
-    this.audio.currentTime = Math.max(0, Math.min(this.state.duration, seconds));
-    this.clocks.forEach(notify => notify());
+    if (!Number.isFinite(seconds)) return;
+    const limit = this.state.duration || recordings[this.state.index].seconds;
+    const time = Math.max(0, Math.min(limit, seconds));
+    if (this.audio && this.state.duration) {
+      this.cue = null;
+      this.audio.currentTime = time;
+    } else {
+      this.cue = time;
+    }
+    this.notifyTime();
   };
 }
 
