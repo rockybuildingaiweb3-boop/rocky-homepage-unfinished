@@ -1,3 +1,4 @@
+import { rememberPlace, restorePlace } from './readingPlace';
 import { readingHref, resolveLanguage } from '../../data/site/reading';
 import { describe, it } from 'node:test';
 import { social, socialDestination, socialGroups } from '../../data/site/social';
@@ -810,4 +811,37 @@ it('adds the chosen exhibit to the subject only, with an unchanged plain-text no
   const fields = new URL(draftLink('en', 2, note, 'Example\nBcc: name&cc=other')).searchParams;
   assert.deepEqual([...fields.keys()], ['subject', 'body']);
   assert.doesNotMatch(fields.get('subject')!, /[\r\n]/);
+});
+
+describe('Studio reading place', () => {
+  const original = { end: 960, stops: [{ section: 'lead', top: 240 }, { section: 'story', top: 720 }] };
+  const translation = { end: 500, stops: [{ section: 'lead', top: 180 }, { section: 'story', top: 420 }] };
+
+  it('preserves a point inside the same passage across translations', () => {
+    const place = rememberPlace(original, 480);
+    assert.equal(restorePlace(original, place), 480);
+    assert.equal(restorePlace(translation, place), 300);
+  });
+
+  it('keeps the start, the end and short spreads stable during reflow', () => {
+    for (const [y, target] of [[-20, 0], [960, 500], [980, 500]]) {
+      assert.equal(restorePlace(translation, rememberPlace(original, y)), target);
+    }
+    assert.equal(restorePlace({ end: 0, stops: [] }, rememberPlace(original, 750)), 0);
+    assert.equal(restorePlace(translation, rememberPlace({ end: 0, stops: [] }, 0)), 0);
+  });
+
+  it('keeps an explicit jump when two headings land at the bottom of a tall viewport', () => {
+    const essays = { section: 'lead', fraction: 0, total: 1 };
+    assert.equal(restorePlace({ ...original, end: 100 }, essays), 100);
+    assert.equal(restorePlace(translation, essays), 180);
+  });
+
+  it('handles columns sharing a line and falls back if a passage is missing', () => {
+    const columns = { end: 960, stops: [...original.stops, { section: 'outcome', top: 720 }] };
+    const place = rememberPlace(columns, 780);
+    assert.equal(place.section, 'story');
+    assert.equal(restorePlace(columns, place), 780);
+    assert.equal(restorePlace({ end: 480, stops: [] }, place), 390);
+  });
 });

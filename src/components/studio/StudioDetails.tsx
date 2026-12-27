@@ -1,3 +1,6 @@
+import type { ReadingPlace } from '../../features/scroll/readingPlace';
+import { ReadingIndex } from './ReadingIndex';
+import { useReadingPlace } from './useReadingPlace';
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { audioManager } from '../../features/audio';
 import { recordings } from '../../features/audio/recordings';
@@ -18,7 +21,7 @@ interface LanguageProps {
 interface StudioDetailsProps extends LanguageProps {
   onExplore?: (skillId: string, scrollTop: number) => void;
   bookmark?: { skillId: string; scrollTop: number };
-  positions: Map<string, number>;
+  positions: Map<string, ReadingPlace>;
   project: StudioProject;
   index: number;
   count: number;
@@ -68,8 +71,8 @@ function JournalCover() {
 
 function Journal({ readings, language }: Pick<LanguageProps, 'language'> & { readings: NonNullable<StudioProject['readings']> }) {
   return (
-    <div className="journal-sheet" lang={language}>
-      <h3>{language === 'en' ? 'Selected essays' : '文章选读'}</h3>
+    <div className="journal-sheet" lang={language} data-passage="essays" tabIndex={-1} role="group" aria-labelledby="essay-heading">
+      <h3 id="essay-heading">{language === 'en' ? 'Selected essays' : '文章选读'}</h3>
       {readings[language].map(({ title, href }, i) => (
         <a key={href} href={href} target="_blank" rel="noopener noreferrer">
           <svg className="essay-drawing" width="48" height="38" viewBox="0 0 48 38" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
@@ -135,12 +138,16 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
     };
   }, []);
 
+  const { record, current, jump } = useReadingPlace(contentRef, project.id, locale, positions, bookmark);
+  const sections: [string, string][] = [
+    ['cover', zh ? '封面与引言' : 'Cover & introduction'],
+  ];
+  if (project.readings) sections.push(['essays', zh ? '文章选读' : 'Selected essays']);
+  if (story) sections.push(['approach', zh ? '设计与技术' : 'The approach'], ['outcome', zh ? '使用体验' : 'In use']);
+  sections.push(['credits', zh ? '角色、技术与链接' : 'Role, stack & links']);
+
   useLayoutEffect(() => {
     setPreview(undefined);
-    const scroll = contentRef.current!;
-    const distance = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
-    scroll.scrollTop = bookmark?.scrollTop ?? (positions.get(project.id) ?? 0) * distance;
-    dialogRef.current?.style.setProperty('--read', String(distance ? scroll.scrollTop / distance : 0));
     const origin = bookmark && contentRef.current?.querySelector<HTMLButtonElement>(`[data-tech="${bookmark.skillId}"]`);
     if (origin) {
       origin.focus({ preventScroll: true });
@@ -156,7 +163,8 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="project-spread">
         <header className="project-toolbar">
-          <span className="studio-kicker" data-number={number}>{zh ? '作品' : 'Studio'} <span /> {number} / {String(count).padStart(2, '0')}</span>
+          <ReadingIndex key={project.id} title={project.title} number={number} count={count} chinese={!!zh}
+            items={sections} current={current} jump={jump} />
           <ReadingMusic language={locale} />
           {story && <ReadingLanguage language={locale} onLanguage={onLanguage} />}
           <button ref={closeRef} type="button" className="project-close" aria-label={zh ? '关闭作品详情' : 'Close project view'} onClick={onClose}>
@@ -167,13 +175,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
           </button>
         </header>
         <div className="project-scroll" ref={contentRef} tabIndex={0} aria-label={zh ? '项目介绍' : 'Project information'} role="region"
-          onScroll={event => {
-            const scroll = event.currentTarget;
-            const distance = scroll.scrollHeight - scroll.clientHeight;
-            const amount = distance > 1 ? Math.min(1, Math.max(0, scroll.scrollTop / distance)) : 0;
-            positions.set(project.id, amount);
-            dialogRef.current?.style.setProperty('--read', String(amount));
-          }}
+          onScroll={record}
           onTouchStart={(event) => {
             const finger = event.touches[0];
             swipe.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null;
@@ -189,7 +191,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
           }}
         >
           <article key={project.id} className="project-page">
-            <figure className="project-plate">
+            <figure className="project-plate" data-passage="cover" tabIndex={-1} aria-labelledby="project-heading">
               <div className="project-art">
                 <StudioPlate project={project} eager light />
                 {project.readings && <JournalCover />}
@@ -207,17 +209,17 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
               {project.readings && <Journal readings={project.readings} language={locale} />}
               {story && (
                 <div className="project-story">
-                  <section>
-                    <h3><i aria-hidden="true">I.</i> {zh ? '设计与技术' : 'The approach'}</h3>
+                  <section tabIndex={-1} data-passage="approach" aria-labelledby="approach-heading">
+                    <h3 id="approach-heading"><i aria-hidden="true">I.</i> {zh ? '设计与技术' : 'The approach'}</h3>
                     <p>{story.approach}</p>
                   </section>
-                  <section>
-                    <h3><i aria-hidden="true">II.</i> {zh ? '使用体验' : 'In use'}</h3>
+                  <section tabIndex={-1} data-passage="outcome" aria-labelledby="outcome-heading">
+                    <h3 id="outcome-heading"><i aria-hidden="true">II.</i> {zh ? '使用体验' : 'In use'}</h3>
                     <p>{story.outcome}</p>
                   </section>
                 </div>
               )}
-              <dl>
+              <dl data-passage="credits" tabIndex={-1} aria-label={zh ? '角色与技术' : 'Role and stack'}>
                 <div><dt>{zh ? '角色' : 'Role'}</dt><dd>{zh?.roles ?? project.roles.join(' · ')}</dd></div>
                 {project.metadata?.stack && (
                   <div>

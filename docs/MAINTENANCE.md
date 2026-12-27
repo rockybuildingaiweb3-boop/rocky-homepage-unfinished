@@ -91,11 +91,12 @@
 - 背景沿用与 Skills 共用的全站星空。半透明墨色和水彩银河压低文字后的亮度。主图和缩略图以 lighten 混合暗底，弧线置于主图后。画外的反光按作品换色，滚动时间线让纸艺主图在进入视口时靠近。
 - 画廊用 `.studio-track` 的宽度作步长。`galleryPose` 将位置、透明度、缩放和斜向遮罩的进度同步交给 HTML 和 WebGL。方向键和画外翻页按钮按 `galleryGlide` 的 760 ms 曲线切换，拖动与横向滚轮可从当前位置接管。指针松开后就近停靠。Shift 加滚轮切换作品，普通滚轮保留纵向滚动。开启减少动态效果时直接显示目标作品。聚焦画廊后左右键循环切换，Home 与 End 跳至首尾，Enter 打开当前作品。Tab 可依次聚焦画作，Enter 或空格打开详情。
 - [作品目录](../src/components/studio/StudioIndex.tsx) 从同一组作品数据生成缩略索引。按 Esc 返回目录按钮。选中作品时先关闭目录，再将焦点交给对应封面并打开详情。关闭详情应能直接看见这件作品。
-- [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。在同一页面内记住每件作品的滚动比例。点播过音乐时工具栏显示唱片，直接暂停或继续。静音初访不显示。首次从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。桌面将封面画作和标题固定在左页，阅读进度显示在工具栏下。宽度不超过 860 px 或视口高度不小于宽度时改为上图下文。悬停或键盘聚焦博客的两篇选读会触发落雨或签名。减少动态效果时保留静态封面。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
+- [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。在同一页面按作品记住段落和段内比例。点播过音乐时工具栏显示唱片，直接暂停或继续。静音初访不显示。首次从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。桌面将封面画作和标题固定在左页，阅读进度显示在工具栏下。宽度不超过 860 px 或视口高度不小于宽度时改为上图下文。悬停或键盘聚焦博客的两篇选读会触发落雨或签名。减少动态效果时保留静态封面。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
 - [双语展签](../src/data/studioStories.ts) 由项目 ID 关联展厅英文引言 `introduction`、双语图注、问题、实现思路与使用体验。中文展厅使用同一篇展签的 `summary` 与 `lead`。未配置展签的项目回退到原描述。项目语言沿用来信或上一次选择，详情翻页保持语言。
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
-- [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。画布与普通图片共用方形视窗，原点在其中心。[着色器](../src/components/studio/shaders.ts) 以纹理原始比例居中裁切，匹配 `object-fit: cover`。调整斜向过渡时，同步修改 CSS 遮罩角度（115° 或反向的 −65°）、边缘宽度与着色器的投影，检查切换到一半时两张图交接处的亮度。
+- [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 按 `currentSrc`、画作的单个 WebP 来源、`src` 的顺序选择纹理，成功后隐藏对应 DOM 图片。画布与普通图片共用方形视窗，原点在其中心。[着色器](../src/components/studio/shaders.ts) 以纹理原始比例居中裁切，匹配 `object-fit: cover`。调整斜向过渡时，同步修改 CSS 遮罩角度（115° 或反向的 −65°）、边缘宽度与着色器的投影，检查切换到一半时两张图交接处的亮度。
 
+- [目录织带](../src/components/studio/ReadingIndex.tsx)使用原生按钮与导航。新段落的 `data-passage`、目标标题及目录需一起更新。切换中英文、横竖屏和前后页，复核同一段落。使用 [readingPlace](../src/features/scroll/readingPlace.ts) 记段内位置，明确选中的目录项即使落在滚动末尾也单独保存。打开目录后按 End → Enter 检查技术栈，按 Esc 退回作品。另测打开目录后按 Esc，应回到织带，再按一次退出详情。
 - [放大镜](../src/components/studio/StudioLoupe.tsx) 在同一方形区域内按百分比定位。镜框直径占主图的 32%，镜内图片宽度为镜框的 625%，对应两倍放大。打开后用方向键移动、Esc 关闭，触屏拖动仅移动镜头。更换作品会重置镜头。
 
 [作品图案](../src/components/studio/ProjectEngraving.tsx) 和[描光动画](../src/components/studio/engraving.css) 用于详情页。展厅只在鼠标悬停时显示轻微玻璃反光。进入时测量一次按钮尺寸，后续用相对按钮的指针坐标更新 CSS 变量。图片与玻璃保持 `pointer-events: none`。拖动、触摸和减少动态效果时停用追光。没有对应线稿的作品仍显示原图。

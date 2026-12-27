@@ -1,3 +1,4 @@
+import type { ReadingPlace } from '../../features/scroll/readingPlace';
 import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import React, { memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
@@ -57,7 +58,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   // Reading positions only live as long as this page. Never store browsing
   // history in storage or send it with a link.
-  const readingPositions = useRef(new Map<string, number>());
+  const readingPositions = useRef(new Map<string, ReadingPlace>());
   const [currentActive, setCurrentActive] = useState<number>(-1);
   const [bookmark, setBookmark] = useState<{ skillId: string; scrollTop: number }>();
   const [language, setLanguage] = useReadingLanguage();
