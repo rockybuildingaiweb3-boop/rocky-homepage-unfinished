@@ -375,3 +375,37 @@ html:has(.studio-directory[open]) { overflow: hidden; }
   20%,75% { opacity: .58; }
   100% { transform: translate(-34px,140px); opacity: 0; }
 }
+
+/* A miniature pressing in the folio toolbar, only after a listening choice. */
+.reading-music {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  color: var(--wine);
+  min-height: 44px;
+  min-width: 44px;
+  margin-inline: auto;
+  font: italic 19px/1 var(--display);
+  text-transform: none;
+  white-space: nowrap;
+}
+.reading-music:lang(zh) { font: 15px/1.3 var(--song-face); letter-spacing: .14em; }
+.reading-music:hover { color: var(--ink); }
+.project-toolbar .reading-music + .reading-language { margin-left: 0; }
+@media (max-width: 1370px) { .reading-music span { display: none; } }
+@media (max-width: 540px) {
+  .project-toolbar:has(.reading-music) .studio-kicker span { display: none; }
+  .project-toolbar:has(.reading-music) { gap: 1px; }
+}
+@media (max-width: 370px) {
+  .project-toolbar:has(.reading-music) .studio-kicker { font-size: 0; gap: 0; }
+  .project-toolbar:has(.reading-music) .studio-kicker::after {
+    content: attr(data-number);
+    font: 13px var(--font-mono);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reading-music[data-playing=true] .reading-groove { animation: reading-groove 7s linear infinite; }
+}
+@keyframes reading-groove { to { stroke-dashoffset: -72.26; } }

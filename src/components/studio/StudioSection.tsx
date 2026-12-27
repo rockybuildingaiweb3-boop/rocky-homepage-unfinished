@@ -53,6 +53,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const imageRefs = useRef<(HTMLImageElement | null)[]>([]);
 
+  // Reading positions only live as long as this page. Never store browsing
+  // history in storage or send it with a link.
+  const readingPositions = useRef(new Map<string, number>());
   const [currentActive, setCurrentActive] = useState<number>(-1);
   const [bookmark, setBookmark] = useState<{ skillId: string; scrollTop: number }>();
   const [language, setLanguage] = useReadingLanguage();
@@ -775,7 +778,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         </div>
       </div>
       {projects[currentActive] && (
-        <StudioDetails project={projects[currentActive]} index={currentActive} count={projects.length}
+        <StudioDetails positions={readingPositions.current} project={projects[currentActive]} index={currentActive} count={projects.length}
           language={language} onLanguage={setLanguage}
           onExplore={onExplore ? exploreSkill : undefined} bookmark={bookmark}
           onClose={handleCloseDetails} onSelect={openProject} />

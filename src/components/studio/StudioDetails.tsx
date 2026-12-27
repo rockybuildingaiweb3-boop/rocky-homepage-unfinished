@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { audioManager } from '../../features/audio';
+import { recordings } from '../../features/audio/recordings';
 import { SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
 import { studioStories } from '../../data/studioStories';
 import { BLOG_PAGES } from '../../data/site/blog';
@@ -16,6 +18,7 @@ interface LanguageProps {
 interface StudioDetailsProps extends LanguageProps {
   onExplore?: (skillId: string, scrollTop: number) => void;
   bookmark?: { skillId: string; scrollTop: number };
+  positions: Map<string, number>;
   project: StudioProject;
   index: number;
   count: number;
@@ -86,7 +89,31 @@ function Journal({ readings, language }: Pick<LanguageProps, 'language'> & { rea
   );
 }
 
-export function StudioDetails({ project, index, count, onClose, onSelect, onExplore, bookmark, language: locale, onLanguage }: StudioDetailsProps) {
+// A modal takes the top bar out of the tab order. Keep one quiet control
+// within reach, without opening another player or subscribing to its clock.
+function ReadingMusic({ language }: Pick<LanguageProps, 'language'>) {
+  const { index, status, duration, isMuted } = useSyncExternalStore(audioManager.subscribe, audioManager.getState);
+  if (status === 'paused' && !duration) return null;
+  const zh = language === 'zh-CN';
+  const track = recordings[index];
+  const name = zh ? track.zh : track.title;
+  const label = (zh
+    ? { playing: '暂停', paused: '继续播放', loading: '取消加载', error: '重试' }
+    : { playing: 'Pause', paused: 'Resume', loading: 'Cancel', error: 'Retry' })[status] + ' ' + name;
+  return (
+    <button type="button" className="reading-music" aria-label={label} title={label}
+      data-playing={status === 'playing'} onClick={audioManager.toggleMute}>
+      <svg width="28" height="28" viewBox="-16 -16 32 32" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle r="13" /><circle r="10" opacity=".4" />
+        <circle className="reading-groove" r="11.5" strokeDasharray="2 11 5 18.13" />
+        <path fill="currentColor" stroke="none" d={isMuted ? 'M-3-5L5 0L-3 5Z' : status === 'loading' ? 'M-4-4H4V4H-4Z' : 'M-4-5H-1V5H-4ZM1-5H4V5H1Z'} />
+      </svg>
+      <span>{name}</span>
+    </button>
+  );
+}
+
+export function StudioDetails({ project, positions, index, count, onClose, onSelect, onExplore, bookmark, language: locale, onLanguage }: StudioDetailsProps) {
   const [preview, setPreview] = useState<string>();
   const story = studioStories[project.id]?.[locale];
   const zh = locale === 'zh-CN' ? studioStories[project.id]?.['zh-CN'] : undefined;
@@ -110,8 +137,10 @@ export function StudioDetails({ project, index, count, onClose, onSelect, onExpl
 
   useLayoutEffect(() => {
     setPreview(undefined);
-    dialogRef.current?.style.setProperty('--read', '0');
-    if (contentRef.current) contentRef.current.scrollTop = bookmark?.scrollTop ?? 0;
+    const scroll = contentRef.current!;
+    const distance = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
+    scroll.scrollTop = bookmark?.scrollTop ?? (positions.get(project.id) ?? 0) * distance;
+    dialogRef.current?.style.setProperty('--read', String(distance ? scroll.scrollTop / distance : 0));
     const origin = bookmark && contentRef.current?.querySelector<HTMLButtonElement>(`[data-tech="${bookmark.skillId}"]`);
     if (origin) {
       origin.focus({ preventScroll: true });
@@ -119,7 +148,7 @@ export function StudioDetails({ project, index, count, onClose, onSelect, onExpl
     } else if (document.activeElement === document.body || document.activeElement === dialogRef.current) {
       closeRef.current?.focus({ preventScroll: true });
     }
-  }, [project.id, bookmark]);
+  }, [project.id, bookmark, positions]);
 
   return (
     <dialog ref={dialogRef} className="project-dialog" data-work={project.id} lang={locale} aria-labelledby="project-heading"
@@ -127,7 +156,8 @@ export function StudioDetails({ project, index, count, onClose, onSelect, onExpl
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="project-spread">
         <header className="project-toolbar">
-          <span className="studio-kicker">{zh ? '作品' : 'Studio'} <span /> {number} / {String(count).padStart(2, '0')}</span>
+          <span className="studio-kicker" data-number={number}>{zh ? '作品' : 'Studio'} <span /> {number} / {String(count).padStart(2, '0')}</span>
+          <ReadingMusic language={locale} />
           {story && <ReadingLanguage language={locale} onLanguage={onLanguage} />}
           <button ref={closeRef} type="button" className="project-close" aria-label={zh ? '关闭作品详情' : 'Close project view'} onClick={onClose}>
             <span>{zh ? '关闭' : 'Close'}</span>
@@ -140,7 +170,9 @@ export function StudioDetails({ project, index, count, onClose, onSelect, onExpl
           onScroll={event => {
             const scroll = event.currentTarget;
             const distance = scroll.scrollHeight - scroll.clientHeight;
-            dialogRef.current?.style.setProperty('--read', String(distance > 1 ? scroll.scrollTop / distance : 0));
+            const amount = distance > 1 ? Math.min(1, Math.max(0, scroll.scrollTop / distance)) : 0;
+            positions.set(project.id, amount);
+            dialogRef.current?.style.setProperty('--read', String(amount));
           }}
           onTouchStart={(event) => {
             const finger = event.touches[0];
