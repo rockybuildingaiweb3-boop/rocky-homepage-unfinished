@@ -553,3 +553,23 @@
   #skills:lang(zh) .orbit-heading h2 { font-size: clamp(25px,7vw,43px); }
   #skills:lang(zh) .orbit-rail button { font-size: clamp(11px,3vw,15px); letter-spacing: .03em; }
 }
+
+.atlas-empty {
+  display: grid;
+  justify-items: center;
+  padding: clamp(16px,6vh,74px) 12px 16px;
+  text-align: center;
+  color: #ffe8b8;
+}
+.atlas-entries .atlas-empty p {
+  padding: 16px 0 8px;
+  font: 400 clamp(23px,3vw,34px)/1.25 var(--title-font);
+  color: var(--ivory);
+}
+.atlas-entries .atlas-empty:lang(zh) p { font: 20px/1.6 var(--song-face); }
+.atlas-entries .atlas-empty button {
+  justify-content: center;
+  color: #f5d49b;
+  border-bottom: 1px solid #e3bc796b;
+}
+.atlas-empty button span { font-family: var(--font-mono); }

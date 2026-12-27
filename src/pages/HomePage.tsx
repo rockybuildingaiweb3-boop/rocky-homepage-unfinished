@@ -21,6 +21,7 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
   const readJournal = useCallback((language: 'en' | 'zh-CN') => studio.current?.openJournal(language), []);
   const readWork = useCallback((id: string, chinese: boolean) =>
     studio.current?.openWork(id, chinese ? 'zh-CN' : 'en'), []);
+  const [lastWork, setLastWork] = useState<string>();
   const [visit, setVisit] = useState<ProjectVisit | null>(null);
   const [skillsRequested, setSkillsRequested] = useState(false);
   const { activeSection } = useScrollSpy({
@@ -69,11 +70,11 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
       <HomeSection moonlit={moonlit} onToggleMoonlight={toggleMoonlight}
         onReadJournal={readJournal} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
       <ChapterArc chapter="studio" navigate={handleNavigate} />
-      <StudioSection ref={studio} onExplore={exploreProjectSkill} />
+      <StudioSection ref={studio} onRead={setLastWork} onExplore={exploreProjectSkill} />
       <ChapterArc chapter="skills" navigate={handleNavigate} />
       <SkillsSection onReadWork={readWork} requested={skillsRequested} visit={visit} onEndVisit={endVisit} />
       <ChapterArc chapter="contact" navigate={handleNavigate} />
-      <Footer siteData={siteData} onReplay={onReplay} />
+      <Footer lastWork={lastWork} siteData={siteData} onReplay={onReplay} />
     </main>
   );
 };

@@ -40,11 +40,13 @@ interface StudioSectionProps {
   ref?: React.Ref<StudioHandle>;
   onExplore?: (visit: ProjectVisit) => void;
   projects?: StudioProject[];
+  onRead?: (title: string) => void;
 }
 
 export const StudioSection: React.FC<StudioSectionProps> = memo(({
   ref,
   projects = STUDIO_PROJECTS,
+  onRead,
   onExplore,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -202,7 +204,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       (trigger ?? itemRefs.current[index]?.querySelector('button'))?.focus({ preventScroll: true });
     }
     setCurrentActive(index);
-  }, [projects, revealItem]);
+    onRead?.(projects[index].title);
+  }, [projects, revealItem, onRead]);
 
   const handleCloseDetails = useCallback(() => {
     revealItem(originRef.current);

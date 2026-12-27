@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
 import { projectStack } from './projectStack';
 import { orbitGraduations } from './orbitGraduations';
-import { searchSkills } from './skillIndex';
+import { searchIndex, searchSkills } from './skillIndex';
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 import {
   LIVING_ORBIT_PARTICLES,
@@ -714,4 +714,17 @@ it('keeps engineering and AI topics separate when all categories have Chinese la
   }
   assert.equal(searchSkills('后端与接口', 'engineering')[0].category.id, 'backend');
   assert.equal(searchSkills('后端与接口', 'ai').length, 0);
+});
+
+it('offers a way out of empty filters without changing what the visitor typed', () => {
+  for (const query of ['后端与接口', 'Claude Code', '日语']) {
+    const filtered = searchIndex(query, 'ai');
+    const all = searchIndex(query, 'all');
+    assert.ok(all.count > 0);
+    assert.equal(filtered.count, 0);
+    assert.equal(filtered.elsewhere, all.count);
+    assert.equal(all.elsewhere, 0);
+  }
+  assert.equal(searchIndex('notinthefolio999', 'engineering').elsewhere, 0);
+  assert.equal(searchIndex(' ', 'all').count, 176);
 });

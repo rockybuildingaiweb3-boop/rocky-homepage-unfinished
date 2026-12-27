@@ -14,6 +14,7 @@ import './contact.css';
 
 interface FooterProps {
   siteData?: SiteData | null;
+  lastWork?: string;
   onReplay?: () => void;
   onNavigateRoute?: (path: string) => void;
 }
@@ -29,7 +30,7 @@ function CreditLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-export const Footer = memo(function Footer({ siteData, onNavigateRoute, onReplay }: FooterProps) {
+export const Footer = memo(function Footer({ siteData, lastWork, onNavigateRoute, onReplay }: FooterProps) {
   const [language, setLanguage] = useReadingLanguage();
   const t = letters[language];
   const zh = language === 'zh-CN';
@@ -49,7 +50,7 @@ export const Footer = memo(function Footer({ siteData, onNavigateRoute, onReplay
           <h2 id="contact-heading">{zh ? <>写封<em>信吧</em></> : <>get in <em>touch</em></>}</h2>
           <p className="contact-note">{available ? t.available : t.invitation}</p>
           <ContactAddress language={language} />
-          <Postcard language={language} switchLanguage={switchLanguage} />
+          <Postcard lastWork={lastWork} language={language} switchLanguage={switchLanguage} />
         </section>
       </div>
       <SocialColophon chinese={zh} />

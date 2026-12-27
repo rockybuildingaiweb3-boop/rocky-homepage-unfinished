@@ -1,9 +1,8 @@
 import { ATLAS_PATHS, type AtlasPath } from '../../features/skills/atlasPaths';
-import { searchPractice } from '../../data/practice';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { AI_TOPICS } from '../../data/aiAtlas';
 import { ENGINEERING_TOOLS, SKILLS_DATA } from '../../data/skills';
-import { searchSkills, type Collection } from '../../features/skills/skillIndex';
+import { searchIndex, type Collection } from '../../features/skills/skillIndex';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import { TechLogo } from './TechLogo';
 
@@ -23,10 +22,14 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
   const [query, setQuery] = useState('');
   const [collection, setCollection] = useState<Collection>('all');
   const chinese = useChinese;
-  const matches = collection === 'all' && query.trim() ? searchPractice(query) : [];
-  const groups = searchSkills(query, collection);
+  const { groups, matches, count, elsewhere } = searchIndex(query, collection);
   const select = (id: string) => onSelect(id, chinese);
-  const count = groups.reduce((sum, group) => sum + group.skills.length, matches.length);
+  const recover = () => {
+    if (elsewhere) setCollection('all');
+    else setQuery('');
+    if (list.current) list.current.scrollTop = 0;
+    input.current?.focus({ preventScroll: true });
+  };
 
   useLayoutEffect(() => {
     const element = dialog.current!;
@@ -66,6 +69,11 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
                 onClose();
                 return;
               }
+              if (!count && event.key === 'Enter') {
+                event.preventDefault();
+                recover();
+                return;
+              }
               if (event.key === 'Enter' && count === 1) {
                 // Consume Enter before selection moves focus to the detail's close button.
                 event.preventDefault();
@@ -74,7 +82,7 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
               }
               if (event.key === 'ArrowDown') {
                 event.preventDefault();
-                list.current?.querySelector<HTMLButtonElement>('section > div button')?.focus();
+                list.current?.querySelector<HTMLButtonElement>('section > div button, .atlas-empty button')?.focus();
               }
             }} />
           <span role="status">{count} <span className="sr-only">{chinese ? '项结果' : 'entries'}</span></span>
@@ -122,7 +130,22 @@ export function SkillIndex({ onSelect, onClose, onPractice, onFilter, onFollow, 
               </div>
             </section>
           ))}
-          {!count && <p>{chinese ? '没有匹配结果。试试「注意力」，或切换到全部条目。' : 'No matches. Try a different collection or a term like PyTorch.'}</p>}
+          {!count && (
+            <div className="atlas-empty">
+              <svg width="106" height="54" viewBox="0 0 106 54" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M2 39L24 22L51 32L69 7L102 20" strokeDasharray="2 3" />
+                <circle cx="24" cy="22" r="3" /><circle cx="69" cy="7" r="4" />
+                <path d="M51 17Q52 31 62 32Q52 33 51 47Q50 33 40 32Q50 31 51 17Z" fill="currentColor" />
+              </svg>
+              <p role="status">{elsewhere
+                ? (chinese ? `其他分类中有 ${elsewhere} 项匹配` : `${elsewhere} ${elsewhere === 1 ? 'match' : 'matches'} in other collections`)
+                : (chinese ? '没有找到匹配的条目' : 'No matching entries')}</p>
+              <button type="button" onClick={recover}>
+                {elsewhere ? (chinese ? '查看全部匹配项' : 'Show all matches') : (chinese ? '清空搜索' : 'Clear search')}
+                <span aria-hidden="true">↵</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </dialog>

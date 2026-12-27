@@ -6,6 +6,7 @@ import { ObservatoryEngraving } from './ObservatoryEngraving';
 import './postcard.css';
 
 interface PostcardProps {
+  lastWork?: string;
   language: LetterLocale;
   switchLanguage: () => void;
 }
@@ -30,9 +31,13 @@ function Postmark() {
   );
 }
 
-export function Postcard({ language, switchLanguage }: PostcardProps) {
+export function Postcard({ lastWork, language, switchLanguage }: PostcardProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  // Only a visitor's explicit selection can add a title. Opening another
+  // work must not silently change a draft already in progress.
+  const [reference, setReference] = useState<string>();
+  const work = reference ?? lastWork;
   const [topic, setTopic] = useState(2);
   const [message, setMessage] = useState('');
   const [feedback, setFeedback] = useState<'noteCopied' | 'selectNote' | null>(null);
@@ -65,7 +70,7 @@ export function Postcard({ language, switchLanguage }: PostcardProps) {
           <path d="M4 42Q18 29 35 12M11 35Q8 21 22 12Q23 15 21 19L26 10Q35 6 44 5Q42 15 38 20L29 23L36 22Q26 33 11 35Z" />
           <path d="M14 31Q14 23 18 18M16 29Q23 28 29 24M25 20L29 11M29 17L39 13M10 42H39" />
         </svg>
-        <span>{message ? t.resume : t.write}</span>
+        <span>{message || reference ? t.resume : t.write}</span>
         <svg width="42" height="16" viewBox="0 0 42 16" fill="none" stroke="currentColor" aria-hidden="true">
           <path d="M1 8H39M32 1L39 8L32 15" />
         </svg>
@@ -100,6 +105,20 @@ export function Postcard({ language, switchLanguage }: PostcardProps) {
                   <button type="button" key={i} aria-pressed={i === topic} onClick={() => setTopic(i)}>{label}</button>
                 ))}
               </fieldset>
+              {work && (
+                <button type="button" className="card-reference" aria-pressed={Boolean(reference)}
+                  onClick={() => setReference(reference ? undefined : work)}>
+                  <svg width="19" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.3"
+                    strokeLinecap="round" fill="none" aria-hidden="true">
+                    <path d="M14 9L7 16A4 4 0 0 1 1.5 10.2L9.5 2.2A5 5 0 0 1 16.7 9.4L8 18" />
+                    <path d="M13.7 9.2L8 14.8A2.1 2.1 0 0 1 5 11.8L12 4.8" />
+                  </svg>
+                  <span>{zh ? '主题中提及' : 'Include in subject'} <em lang="en">{work}</em></span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d={reference ? 'M2 8L6 12L14 3' : 'M2 8H14M8 2V14'} />
+                  </svg>
+                </button>
+              )}
               <textarea ref={field} value={message} placeholder={t.examples[topic]} aria-label={t.message}
                 maxLength={NOTE_LIMIT} rows={4} autoComplete="off"
                 onChange={event => { setMessage(event.target.value); setFeedback(null); }} />
@@ -112,7 +131,7 @@ export function Postcard({ language, switchLanguage }: PostcardProps) {
           </div>
           <div className="card-actions">
             <p id="postcard-handoff">{t.handoff}</p>
-            <a href={draftLink(language, topic, message)}>
+            <a href={draftLink(language, topic, message, reference)}>
               {t.open}
               <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
                 <path d="M2 14L14 2M3 2H14V13" />

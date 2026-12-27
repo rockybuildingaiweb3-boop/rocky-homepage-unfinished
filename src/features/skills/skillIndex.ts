@@ -1,3 +1,4 @@
+import { searchPractice } from '../../data/practice';
 import { AI_CATEGORIES } from '../../data/aiAtlas';
 import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 
@@ -33,4 +34,15 @@ export function searchSkills(query: string, collection: Collection = 'all') {
       : skills.filter(skill => [skill.name, skill.id, skill.note?.label, skill.note?.aliases]
         .some(term => term && normalize(term).includes(key))),
   })).filter(group => group.skills.length > 0);
+}
+
+// An empty filtered sheet can be a detour, not a dead end. Only look
+// outside the collection when the current search found nothing.
+export function searchIndex(query: string, collection: Collection) {
+  const groups = searchSkills(query, collection);
+  const matches = collection === 'all' && query.trim() ? searchPractice(query) : [];
+  const count = groups.reduce((sum, group) => sum + group.skills.length, matches.length);
+  const elsewhere = count || collection === 'all' ? 0 :
+    searchSkills(query).reduce((sum, group) => sum + group.skills.length, searchPractice(query).length);
+  return { groups, matches, count, elsewhere };
 }

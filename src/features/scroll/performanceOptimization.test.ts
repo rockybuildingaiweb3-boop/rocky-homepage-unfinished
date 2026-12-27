@@ -795,3 +795,19 @@ describe('Reading editions', () => {
     }
   });
 });
+
+it('adds the chosen exhibit to the subject only, with an unchanged plain-text note', () => {
+  const note = 'Hello & 你好';
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const regular = new URL(draftLink(locale, 1, note));
+    assert.equal(regular.searchParams.get('subject'), letters[locale].subjects[1]);
+    for (const { title } of STUDIO_PROJECTS) {
+      const link = new URL(draftLink(locale, 1, note, title));
+      assert.equal(link.searchParams.get('subject'), letters[locale].subjects[1] + ' · ' + title);
+      assert.equal(link.searchParams.get('body'), note);
+    }
+  }
+  const fields = new URL(draftLink('en', 2, note, 'Example\nBcc: name&cc=other')).searchParams;
+  assert.deepEqual([...fields.keys()], ['subject', 'body']);
+  assert.doesNotMatch(fields.get('subject')!, /[\r\n]/);
+});

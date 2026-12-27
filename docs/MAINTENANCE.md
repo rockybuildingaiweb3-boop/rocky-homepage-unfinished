@@ -120,7 +120,7 @@
 
 [桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
-[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。在 All 下检索 Codex、CC、agy 和「日语」，确认会打开对应的能力分项。切换 All、AI、Engineering 时核对技术条目 176、121、55。点击分类标题可进入该组的轨道，Overview 返回能力总览。在中英文两种界面分别输入「反向传播」并按 Enter，确认详情沿用界面语言，再沿相关条目进入 PyTorch。检索语言不改变阅读偏好。分类由条目的集合字段决定，与翻译是否存在无关。中文输入法选字时按 Esc 不应退出索引，结束输入后按 Esc 关闭并归还焦点。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
+[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。如果当前分类没有结果，索引会同时检查其他分类与能力档案。按 Enter 或点击提示可保留原词并显示全部匹配，无任何结果时可直接清空重试。输入法选字时保留原生按键。在 All 下检索 Codex、CC、agy 和「日语」，确认会打开对应的能力分项。切换 All、AI、Engineering 时核对技术条目 176、121、55。点击分类标题可进入该组的轨道，Overview 返回能力总览。在中英文两种界面分别输入「反向传播」并按 Enter，确认详情沿用界面语言，再沿相关条目进入 PyTorch。检索语言不改变阅读偏好。分类由条目的集合字段决定，与翻译是否存在无关。中文输入法选字时按 Esc 不应退出索引，结束输入后按 Esc 关闭并归还焦点。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
 
 [行星背景](../src/components/skills/SkillsAtmosphere.tsx)在页面隐藏、离开视口、打开索引或手动暂停时停止播放。减少动态效果或视频失败时展示 [WebP 静帧](../public/videos/skills-still.webp)，来自原片约 2.25 秒。替换视频后同步更新静帧。[样式](../src/components/skills/observatory.css)的 `--canvas-height` 同时控制加载占位、星盘和实际轨道。
 
@@ -140,7 +140,7 @@
 
 [联系页](../src/components/layout/Footer.tsx)距离视口 500 px 时，[湖畔天文台](../src/components/layout/Observatory.tsx)请求 [1774 × 887 原创生成画](../public/assets/imgs/observatory.webp)。更换底图时同步调整 SVG 窗光、水面反光和星点。画面离开视口或标签页隐藏时停止循环。禁用动画时保留静态构图和[完整签名](../src/components/layout/FooterSignature.tsx)。检查返回顶部时，键盘焦点应落回 Home。滚轮、按键或触摸中断返回时不移动焦点。
 
-[明信片](../src/components/layout/Postcard.tsx)使用原生 dialog，正文上限 180 个 UTF-16 码元。[中英文主题](../src/data/site/correspondence.ts)预先定义。正文换行转为 CRLF，主题和正文分别编码后交给 mailto。网站不提供代发接口，也不将正文写入本地存储。关闭和切换语言均保留当前草稿，重新加载后清空。复查时粘贴中文、换行、空格、加号和 &，检查邮件链接，不必发送。没有默认邮件应用时，可分别复制正文和收件地址。拒绝剪贴板权限后，仍可手动复制选中的内容。
+[明信片](../src/components/layout/Postcard.tsx)使用原生 dialog，正文上限 180 个 UTF-16 码元。[中英文主题](../src/data/site/correspondence.ts)预先定义。打开过作品详情后，明信片会提示最近阅读的作品名。仅在访客选择回形针时才追加到邮件主题，浏览其他作品不替换已选的题名，取消后恢复原主题。题名、草稿、阅读位置均只存在当前页面的内存中。正文换行转为 CRLF，主题和正文分别编码后交给 mailto。网站不提供代发接口，也不将正文写入本地存储。关闭和切换语言均保留当前草稿，重新加载后清空。复查时粘贴中文、换行、空格、加号和 &，检查邮件链接，不必发送。没有默认邮件应用时，可分别复制正文和收件地址。拒绝剪贴板权限后，仍可手动复制选中的内容。
 
 ### 页脚与社交入口
 

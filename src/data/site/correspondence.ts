@@ -33,12 +33,13 @@ export const letters = {
 export type LetterLocale = keyof typeof letters;
 export const NOTE_LIMIT = 180;
 
-// Only a fixed subject and an encoded plain-text body go to the visitor's mail client.
-export function draftLink(language: LetterLocale, topic: number, message: string) {
+// Keep the optional exhibit title out of the note. Strip header line breaks before encoding.
+export function draftLink(language: LetterLocale, topic: number, message: string, work?: string) {
   const subject = letters[language].subjects[topic] ?? letters[language].subjects[2];
   const body = message.trim().replace(/\r\n?|\n/g, '\r\n');
   // URLSearchParams handles pasted unpaired surrogates. Mail clients need %20 for spaces.
-  const fields = new URLSearchParams({ subject });
+  const title = work?.replace(/[\r\n]+/g, ' ').trim();
+  const fields = new URLSearchParams({ subject: title ? subject + ' · ' + title : subject });
   if (body) fields.set('body', body);
   return `mailto:${CONTACT_EMAIL}?${fields.toString().replace(/\+/g, '%20')}`;
 }

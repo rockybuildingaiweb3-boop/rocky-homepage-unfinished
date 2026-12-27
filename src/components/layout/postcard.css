@@ -239,3 +239,29 @@ dialog.postcard {
   .card-sheet header { padding-bottom: 0; }
   .card-controls small { font-size: 10px; }
 }
+
+.card-reference {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 9px;
+  min-height: 44px;
+  padding-block: 6px;
+  border-block: 1px solid var(--line);
+  color: #694738;
+  font: 14px/1.4 var(--body-font);
+  text-align: left;
+}
+.card-reference svg { flex-shrink: 0; }
+.card-reference svg:last-child { margin-left: auto; }
+.card-reference em { margin-left: 4px; font: italic 21px/1.15 var(--face); }
+.card-reference:is(:hover,[aria-pressed=true]) { color: var(--press); }
+.card-reference[aria-pressed=true] {
+  background: linear-gradient(90deg,transparent, #aa754b1c 25% 75%,transparent);
+  border-bottom-color: var(--press);
+}
+.card-reference + textarea { margin-top: 8px; }
+@media (max-width: 400px) {
+  .card-reference { font-size: 13px; gap: 5px; }
+  .card-reference em { font-size: 18px; }
+}
