@@ -1,11 +1,12 @@
-import { memo, useState } from 'react';
+import { useReadingLanguage } from '../../hooks/useReadingLanguage';
+import { memo } from 'react';
 import { ChapterArc } from '../ceremony/ChapterArc';
 import { MoonlitSky } from '../ceremony/MoonlitSky';
 import { RxGithubLogo, RxReader, RxCode } from 'react-icons/rx';
 import type { SiteData } from '../../types';
 import { GITHUB_PROFILE, SITE_REPOSITORY } from '../../data/site/siteData';
 import { BLOG_PAGES, BLOG_URL } from '../../data/site/blog';
-import { letters, type LetterLocale } from '../../data/site/correspondence';
+import { letters } from '../../data/site/correspondence';
 import { BackToTopButton } from './BackToTopButton';
 import { ContactAddress } from './ContactAddress';
 import { FooterSignature } from './FooterSignature';
@@ -30,14 +31,14 @@ export const FOOTER_DATA = [
 ];
 
 export const Footer = memo(function Footer({ siteData, onNavigateRoute }: FooterProps) {
-  const [language, setLanguage] = useState<LetterLocale>('en');
+  const [language, setLanguage] = useReadingLanguage();
   const t = letters[language];
   const zh = language === 'zh-CN';
   const switchLanguage = () => setLanguage(zh ? 'en' : 'zh-CN');
   const available = siteData?.availablity_date && siteData.availablity_date !== 'TBD';
 
   return (
-    <footer id="contact" aria-label={zh ? '联系与页脚' : 'Footer & Contact'} lang={language}>
+    <footer id="contact" tabIndex={-1} aria-label={zh ? '联系与页脚' : 'Footer & Contact'} lang={language}>
       <MoonlitSky light="dusk" />
       <div className="contact-letter">
         <Observatory />

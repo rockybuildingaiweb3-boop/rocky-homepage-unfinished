@@ -1,3 +1,4 @@
+import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import React, { memo, useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { PRACTICE } from '../../data/practice';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
@@ -60,7 +61,9 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   const { sectionRef, stage, failed } = useOrbitStage(requested);
   const { prefersReducedMotion } = useDeviceCapabilities();
   const [active, setActive] = useState(false);
-  const [chinese, setChinese] = useState(false);
+  const [language, setLanguage] = useReadingLanguage();
+  const chinese = language === 'zh-CN';
+  const setChinese = (enabled: boolean) => setLanguage(enabled ? 'zh-CN' : 'en');
   const [path, setPath] = useState<AtlasPath | null>(null);
   const [paused, setPaused] = useState(false);
   const [indexOpen, setIndexOpen] = useState(false);
@@ -190,7 +193,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   return (
     <section
       ref={sectionRef}
-      id="skills"
+      id="skills" tabIndex={-1}
       className="relative flex flex-col items-center justify-center w-full mt-6 sm:mt-10 z-10 overflow-clip"
       aria-label="Skills and practice"
       data-practice={showPractice}
@@ -209,8 +212,8 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
 
       <ChapterArc chapter="orbit" />
       <header className="orbit-heading">
-        <div>
-          <p>Rocky Babcock <span aria-hidden="true" /> {chinese ? '能力档案' : 'Profile'}</p>
+        <div lang={language}>
+          <p>03 <span aria-hidden="true" /> {chinese ? '能力档案' : 'Profile'}</p>
           <h2>{chinese ? <>专业<em>技能</em></> : <>Skills <em>&amp; practice</em></>}</h2>
         </div>
         <div className="orbit-actions">

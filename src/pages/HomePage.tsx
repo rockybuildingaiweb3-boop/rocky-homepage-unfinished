@@ -1,4 +1,6 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { ReadingLanguageProvider } from '../hooks/useReadingLanguage';
+import { chapters, chapterFromHash } from '../data/site/chapters';
 import { Navbar, Footer } from '../components/layout';
 import { HomeSection, StudioSection, SkillsSection, type StudioHandle } from '../components/sections';
 import { useScrollSpy } from '../features/scroll';
@@ -22,11 +24,11 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
   const [visit, setVisit] = useState<ProjectVisit | null>(null);
   const [skillsRequested, setSkillsRequested] = useState(false);
   const { activeSection } = useScrollSpy({
-    sectionIds: ['home', 'studio', 'skills', 'contact'],
+    sectionIds: chapters.map(chapter => chapter.id),
   });
 
-  const handleNavigate = useCallback((target: string) => {
-    const behavior: ScrollBehavior = getReducedMotionPreference() ? 'instant' : 'smooth';
+  const handleNavigate = useCallback((target: string, immediate = false) => {
+    const behavior: ScrollBehavior = immediate || getReducedMotionPreference() ? 'instant' : 'smooth';
 
     if (target === 'home') {
       window.scrollTo({ top: 0, behavior });
@@ -46,6 +48,12 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
     element.scrollIntoView({ behavior });
   }, []);
 
+  // A shared link can arrive before React has mounted the browser's fragment target.
+  useLayoutEffect(() => {
+    const target = chapterFromHash(window.location.hash);
+    if (target) handleNavigate(target, true);
+  }, [handleNavigate]);
+
   const exploreProjectSkill = useCallback((entry: ProjectVisit) => {
     setVisit(entry);
     setSkillsRequested(true);
@@ -56,14 +64,16 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
 
   return (
     // Clip stray horizontal art without creating a scroll container for the chapter timelines.
-    <main className="relative z-10 w-full overflow-x-clip">
-      <Navbar moonlit={moonlit} onNavigate={handleNavigate} activeSection={activeSection} visible={isHeroAwake} />
-      <HomeSection moonlit={moonlit} onToggleMoonlight={toggleMoonlight}
-        onReadJournal={readJournal} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
-      <StudioSection ref={studio} onExplore={exploreProjectSkill} />
-      <SkillsSection onReadWork={readWork} requested={skillsRequested} visit={visit} onEndVisit={endVisit} />
-      <Footer siteData={siteData} />
-    </main>
+    <ReadingLanguageProvider>
+      <main className="relative z-10 w-full overflow-x-clip">
+        <Navbar moonlit={moonlit} onNavigate={handleNavigate} activeSection={activeSection} visible={isHeroAwake} />
+        <HomeSection moonlit={moonlit} onToggleMoonlight={toggleMoonlight}
+          onReadJournal={readJournal} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
+        <StudioSection ref={studio} onExplore={exploreProjectSkill} />
+        <SkillsSection onReadWork={readWork} requested={skillsRequested} visit={visit} onEndVisit={endVisit} />
+        <Footer siteData={siteData} />
+      </main>
+    </ReadingLanguageProvider>
   );
 };
 

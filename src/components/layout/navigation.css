@@ -12,7 +12,7 @@
   z-index: 110;
   inset: 0 0 auto;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   column-gap: clamp(22px, 2.7vw, 42px);
   align-items: center;
   height: 76px;
@@ -35,8 +35,8 @@
   /* Switch pigment and type in the same frame at the day/night threshold. */
   transition: backdrop-filter .36s ease;
 }
-/* Carry the title's letterforms through the garden navigation. */
-.folio-nav[data-active-section=home] {
+/* Keep the chapter names on one baseline as the ink changes. */
+.folio-nav, .folio-drawer {
   --title-font: "Garden Cormorant", "Playfair Display", Georgia, serif;
 }
 .folio-nav[data-active-section=home][data-light=true] {
@@ -45,7 +45,6 @@
   --rb-star: #864759;
   color: #30242a;
 }
-.folio-nav[data-active-section=home] .folio-links button { letter-spacing: .02em; }
 .folio-nav[data-light=false]::before { background: linear-gradient(#08061894, transparent); }
 .folio-nav[data-scrolled=true]::before { backdrop-filter: blur(19px); background: #090616e3; }
 .folio-nav[data-light=true][data-scrolled=true]::before { background: #fffaefeb; }
@@ -99,7 +98,7 @@
   align-items: center;
   padding: 0 6px;
   gap: 8px;
-  letter-spacing: .006em;
+  letter-spacing: .02em;
 }
 .folio-links button span {
   color: var(--foil);
@@ -154,7 +153,22 @@
 .folio-actions .music { margin-left: clamp(14px, 1.75vw, 32px); }
 .folio-actions .music-bars { color: var(--foil); }
 .folio-actions .music-bars i { width: 1.5px; }
-.folio-menu { display: none; }
+.folio-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 44px;
+  font: 400 20px/1 var(--title-font);
+}
+.folio-menu:hover { color: var(--ruby); }
+@media (min-width: 768px) {
+  .folio-menu { margin-left: 1.45vw; }
+  .folio-menu::before { content: ''; height: 17px; width: 1px; background: currentColor; opacity: .32; }
+  .folio-menu svg { width: 23px; color: var(--foil); }
+}
+@media (min-width: 768px) and (max-width: 960px) {
+  .folio-menu span { display: none; }
+}
 .folio-progress {
   position: absolute;
   inset: auto 0 0;
@@ -187,17 +201,11 @@
   background-image: linear-gradient(#b85845, #882341);
 }
 
-/* On the title page, give the name all the space. The running title reappears
-   beside the monogram as the reader passes into the dark chapters. */
-@media (min-width: 768px) {
-  .folio-nav:is([data-scrolled=false],[data-light=true]) .folio-index { display: none; }
-}
-@media (min-width: 768px) and (max-width: 1199px) {
-  .folio-index { display: none; }
-}
 @media (min-width: 768px) and (max-width: 1119px) {
   .folio-nav { --nav-inset: 3.4vw; height: 70px; }
   .folio-brand { width: 54px; }
+}
+@media (min-width: 768px) and (max-width: 1299px) {
   .folio-links { gap: clamp(14px, 2vw, 24px); font-size: 21px; }
   .folio-links button { gap: 5px; padding-inline: 3px; }
   .folio-links button span { font-size: 10px; }
@@ -205,11 +213,17 @@
   .folio-actions .music-toggle { width: 44px; }
   .folio-actions .music::before { margin-right: 4px; }
 }
-@media (min-width: 768px) and (max-width: 900px) {
+@media (min-width: 768px) and (max-width: 995px) {
   .folio-github { min-width: 44px; justify-content: center; }
   .folio-github .folio-github-icon { display: block; }
   .folio-github span, .folio-github svg:last-child { display: none; }
   .folio-actions .music { margin-left: 8px; }
+}
+@media (min-width: 768px) and (max-width: 879px) {
+  .folio-links button span { display: none; }
+  .folio-links { gap: 1.65vw; }
+  .folio-blog { margin-right: 4px; }
+  .folio-actions .music { margin-left: 0; }
 }
 @media (max-width: 767px) {
   .folio-nav, .folio-drawer { --nav-inset: 20px; }
@@ -221,7 +235,7 @@
   .folio-index em { font-size: 19px; }
   .folio-brand { width: 49px; }
   .folio-actions .music { margin-inline: 0 6px; }
-  .folio-menu, .folio-sheet header button:last-child {
+  .folio-menu {
     display: grid;
     place-items: center;
     width: 44px;
@@ -236,111 +250,12 @@
   .folio-index em { font-size: 17px; }
 }
 
-/* The small-screen contents page shares the night sky with the colophon. */
-.folio-drawer {
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: #060416;
-  overscroll-behavior: contain;
-  overflow: auto;
-}
-.folio-drawer::backdrop { background: #060416cf; }
-.folio-sheet {
-  min-height: 100%;
-  padding: 0 var(--nav-inset) max(24px, env(safe-area-inset-bottom));
-  background: linear-gradient(170deg,#07051ca3,#09061ac9 36%,#080518f7 88%), var(--milky-way) 58% top / auto 84% no-repeat;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.folio-sheet header, .folio-sheet footer div, .folio-heading, .folio-directory button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.folio-sheet header { height: 64px; }
-.folio-sheet footer, .folio-directory { padding-inline: 2.4vw; }
-.folio-heading {
-  height: clamp(56px, 11dvh, 116px);
-  color: var(--foil);
-  font: 11px/1.4 var(--font-mono);
-  letter-spacing: .24em;
-  text-transform: uppercase;
-  gap: 14px;
-}
-.folio-heading::after { content: ''; height: 1px; flex: 1; background: linear-gradient(90deg,#f8d59594, transparent); }
-.folio-luna { height: 92%; width: 41%; order: 1; }
-.folio-directory ol { list-style: none; }
-.folio-directory li { border-bottom: 1px solid #ebcc992f; }
-.folio-directory button {
-  width: 100%;
-  min-height: clamp(60px, 11dvh, 130px);
-  font: 400 clamp(40px, min(14.8vw, 7.8dvh), 80px)/1 var(--title-font);
-  letter-spacing: -.025em;
-}
-.folio-directory button[aria-current] { color: #ffdda4; font-style: italic; }
-.folio-directory button span {
-  font: 12px/1 var(--font-mono);
-  letter-spacing: .08em;
-  color: var(--foil);
-  margin-right: clamp(18px, 6vw, 40px);
-}
-.folio-directory button svg { margin-left: auto; width: 32px; color: var(--foil); }
-.folio-directory button[aria-current] svg { width: 22px; transform: rotate(90deg); }
-.folio-sheet footer div {
-  flex-wrap: wrap;
-  column-gap: 10px;
-  font: 12px/1.45 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: .13em;
-  color: var(--foil);
-}
-@media (max-width: 365px), (max-height: 490px) {
-  .folio-sheet footer div { font-size: 11px; letter-spacing: .06em; }
-}
-.folio-sheet footer div button { letter-spacing: inherit; text-transform: inherit; }
-.folio-sheet footer :is(a,button) { min-height: 44px; align-content: center; }
-.folio-sheet footer > a { display: block; font: 17px/1.4 var(--body-font); overflow-wrap: anywhere; }
-@media (max-width: 365px) {
-  .folio-sheet footer > a { font-size: 15px; }
-}
-@media (min-width: 568px) and (max-width: 767px) and (max-height: 490px) {
-  .folio-sheet {
-    display: grid;
-    grid-template-columns: 46% 1fr;
-    grid-template-rows: 56px 1fr auto;
-    column-gap: 5vw;
-    padding-bottom: max(15px, env(safe-area-inset-bottom));
-    background-size: cover, cover;
-  }
-  .folio-sheet header { grid-column: 1 / -1; height: 56px; }
-  .folio-directory { display: contents; }
-  .folio-heading { align-self: center; height: 85px; }
-  .folio-directory ol { grid-column: 2; grid-row: 2 / 4; align-self: center; }
-  .folio-directory button { font-size: clamp(32px, 10dvh, 42px); min-height: max(44px, 15dvh); }
-  .folio-directory button span { margin-right: 16px; }
-  .folio-sheet footer { grid-column: 1; padding: 0; }
-  .folio-sheet footer > a { font-size: 14px; }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .folio-drawer, .folio-drawer::backdrop {
-    opacity: 0;
-    transition: opacity .22s, display .22s allow-discrete, overlay .22s allow-discrete;
-  }
-  .folio-drawer[open], .folio-drawer[open]::backdrop { opacity: 1; }
-  .folio-drawer:not([open]) { pointer-events: none; }
-  .folio-drawer[open] .folio-luna { animation: folio-orbit 1.15s var(--silk); }
-  .folio-index span, .folio-drawer[open] .folio-sheet, .folio-drawer[open] li {
-    animation: folio-rise .58s var(--silk) both;
-  }
+  .folio-index span { animation: folio-rise .58s var(--silk) both; }
+  .folio-menu svg path:first-child { transition: transform .55s var(--silk); }
+  .folio-menu:hover svg path:first-child { transform: translateX(3px); }
   .folio-marker[data-studio=true]::after { animation: studio-spark 2.6s ease-in-out infinite; }
 }
-@keyframes folio-orbit { from { opacity: 0; transform: rotate(-15deg); } }
 @keyframes studio-spark { 50% { box-shadow: 0 0 10px 1px #eec885; } }
 @keyframes folio-rise { from { opacity: 0; translate: 0 9px; } }
 @media (prefers-reduced-motion: reduce) {
@@ -349,5 +264,5 @@
 }
 @media (forced-colors: active) {
   .folio-nav, .folio-drawer { background: Canvas; color: CanvasText; }
-  .folio-links button[aria-current], .folio-directory button[aria-current] { text-decoration: underline; }
+  .folio-links button[aria-current], .folio-door[aria-current] { text-decoration: underline; }
 }

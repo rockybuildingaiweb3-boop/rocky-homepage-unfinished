@@ -4,11 +4,13 @@ import type { PaperObject } from '../../data/studioStories';
 interface LoupeProps {
   art: PaperObject;
   title: string;
+  language?: 'en' | 'zh-CN';
 }
 
 // The lens and the background use the same fractional coordinates.
 // The selected point stays at the optical centre through any resize.
-export function StudioLoupe({ art, title }: LoupeProps) {
+export function StudioLoupe({ art, title, language }: LoupeProps) {
+  const zh = language === 'zh-CN';
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const control = useRef<HTMLButtonElement>(null);
@@ -61,14 +63,14 @@ export function StudioLoupe({ art, title }: LoupeProps) {
   return (
     <>
       <button className="loupe-toggle" ref={control} type="button" aria-pressed={open}
-        aria-label={open ? 'Close magnifier' : 'Magnify ' + title}
+        aria-label={zh ? (open ? '关闭放大镜' : '放大 ' + title) : (open ? 'Close magnifier' : 'Magnify ' + title)}
         onClick={() => setOpen(!open)}>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
           <circle cx="10" cy="10" r="8" />
           <path d="m16 16 6 6M6 10h8" />
           {!open && <path d="M10 6v8" />}
         </svg>
-        <span>{open ? 'Close lens' : 'Look closer'}</span>
+        <span>{zh ? (open ? '收起' : '看细节') : (open ? 'Close lens' : 'Look closer')}</span>
       </button>
       {open &&
         <div className="loupe-plane" tabIndex={0} role="group" aria-label={art.alt}
@@ -77,7 +79,9 @@ export function StudioLoupe({ art, title }: LoupeProps) {
           onBlur={event => {
             if (event.relatedTarget && event.relatedTarget !== control.current) setOpen(false);
           }}>
-          <span id="lens-keys" className="sr-only">Move with the arrow keys or drag. Escape closes the magnifier.</span>
+          <span id="lens-keys" className="sr-only">
+            {zh ? '用方向键或拖动来移动镜头。按 Esc 关闭放大镜。' : 'Move with the arrow keys or drag. Escape closes the magnifier.'}
+          </span>
           <span className="loupe-glass">
             <img src={art.src} draggable={false} alt="" onError={() => setFailed(true)} />
           </span>

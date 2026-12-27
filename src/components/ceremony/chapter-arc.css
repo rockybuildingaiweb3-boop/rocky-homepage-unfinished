@@ -23,11 +23,13 @@
 }
 .arc-threads path { vector-effect: non-scaling-stroke; }
 .arc-moon { height: 92%; max-width: 64vw; }
-.arc-contact .arc-moon { height: 77%; }
+.arc-contact .arc-moon { height: 100%; }
+.arc-satellite { transform: rotate(-24deg); }
+.arc-flap { transform-origin: 0 -17px; }
 .arc-scale { opacity: .82; }
 .arc-glint { stroke: #fff1c8; stroke-dasharray: .065 1; stroke-dashoffset: -.3; filter: drop-shadow(0 0 3px #f4c480); }
 .arc-disc { filter: drop-shadow(0 0 7px #ffd597ad); }
-.arc-shadow { transform: translateX(-35px); }
+.arc-shadow { transform: translateX(-41px); }
 .arc-jewel { filter: drop-shadow(0 0 6px #f95381b3); }
 /* Reverses with native scrolling. Browsers without view timelines keep the
    fully drawn engraving and don't need a scroll event fallback. */
@@ -39,22 +41,41 @@
     .chapter-arc::before { animation: arc-light linear both; }
     .chapter-arc .arc-shadow { animation: moon-phase linear both; }
     .chapter-arc .waning { animation-direction: reverse; }
-    .chapter-arc .arc-jewel { animation: jewel-turn linear both; }
-    .chapter-arc :is(.arc-moon,.arc-scale,.arc-glint,.arc-shadow,.arc-jewel), .chapter-arc::before {
+    .chapter-arc .arc-satellite { animation: satellite-turn linear both; }
+    .chapter-arc .arc-wing { animation: feather-lift linear both; }
+    .chapter-arc .arc-flap { animation: letter-fold linear both; }
+    .chapter-arc .arc-jewel { animation: stamp-seal linear both; }
+    .chapter-arc :is(.arc-moon,.arc-scale,.arc-glint,.arc-shadow,.arc-jewel,.arc-satellite,.arc-wing,.arc-flap), .chapter-arc::before {
       animation-timeline: --passage;
       animation-range: cover 5% cover 93%;
+    }
+    /* Put the next chapter on the page before its controls reach the reader. */
+    .orbit-heading, .contact-invitation {
+      animation: chapter-arrival linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
     }
   }
 }
 @keyframes moon-phase {
   0%, 10% { transform: translateX(-3px); }
-  47%, 100% { transform: translateX(-35px); }
+  47%, 100% { transform: translateX(-41px); }
 }
-@keyframes jewel-turn {
-  0%, 100% { transform: scaleX(.08); }
-  45%, 55% { transform: scaleX(1); }
+@keyframes chapter-arrival { from { translate: 0 16px; opacity: .62; } }
+@keyframes satellite-turn { from { transform: rotate(-55deg); } to { transform: rotate(20deg); } }
+@keyframes feather-lift {
+  0%, 100% { transform: scaleX(.55) rotate(9deg); opacity: 0; }
+  42%, 58% { transform: scaleX(1) rotate(-4deg); opacity: 1; }
 }
-@keyframes arc-trace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -.935; } }
+@keyframes letter-fold {
+  0%, 18% { transform: scaleY(-.92); }
+  39%, 100% { transform: scaleY(1); }
+}
+@keyframes stamp-seal {
+  0%, 37% { transform: scale(1.55); opacity: 0; }
+  47%, 100% { transform: scale(1); opacity: 1; }
+}
+@keyframes arc-trace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -.49; } }
 @keyframes moon-turn { from { transform: rotate(-52deg); } to { transform: rotate(52deg); } }
 @keyframes moon-rise {
   0%, 100% { opacity: 0; transform: scale(.76); }

@@ -88,6 +88,22 @@ export interface SectionObservationSnapshot {
   bottom: number;
 }
 
+export type SectionBounds = Pick<SectionObservationSnapshot, 'id' | 'top' | 'bottom'>;
+
+// All sections must be compared at the same scroll offset, including on reverse scroll.
+export function sectionAtScroll(
+  bounds: SectionBounds, scrollY: number, viewportHeight: number,
+): SectionObservationSnapshot {
+  const top = bounds.top - scrollY;
+  const bottom = bounds.bottom - scrollY;
+  const visible = Math.max(0, Math.min(bottom, viewportHeight) - Math.max(0, top));
+  return {
+    id: bounds.id, top, bottom,
+    isIntersecting: visible > 0,
+    intersectionRatio: bottom > top ? visible / (bottom - top) : 0,
+  };
+}
+
 export interface ActiveSectionResolveInput {
   sectionIds: readonly string[];
   snapshots: readonly SectionObservationSnapshot[];
@@ -98,7 +114,7 @@ export interface ActiveSectionResolveInput {
 }
 
 /**
- * Pure active-section resolver used with IntersectionObserver snapshots and boundary checks.
+ * Resolve a viewport snapshot, with explicit start and end stops.
  */
 export function resolveActiveSection({
   sectionIds,

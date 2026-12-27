@@ -1,3 +1,4 @@
+import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import React, { memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
 import { studioStories } from '../../data/studioStories';
@@ -54,7 +55,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   const [currentActive, setCurrentActive] = useState<number>(-1);
   const [bookmark, setBookmark] = useState<{ skillId: string; scrollTop: number }>();
-  const [language, setLanguage] = useState<'en' | 'zh-CN'>('en');
+  const [language, setLanguage] = useReadingLanguage();
   const originRef = useRef(0);
   const skillOrigin = useRef<{ top: number; trigger: Element | null } | null>(null);
   const currentActiveRef = useRef<number>(-1);
@@ -669,7 +670,10 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   const featured = projects[page];
   if (!featured) return null;
-  const object = studioStories[featured.id]?.object;
+  const story = studioStories[featured.id];
+  const object = story?.object;
+  const chinese = language === 'zh-CN';
+  const translation = chinese ? story?.['zh-CN'] : undefined;
   const digits = (value: number) => String(value).padStart(2, '0');
 
   return (
@@ -678,25 +682,27 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       <div className="gallery-room" aria-hidden="true">
         <div className="gallery-light" key={featured.id} />
       </div>
-      <div className="studio-stage">
+      <div className="studio-stage" lang={language}>
         <header className="studio-head">
-          <h2 className="studio-kicker">Studio <span /> <em>Selected works</em></h2>
-          <StudioIndex projects={projects} onSelect={openProject} />
+          <h2 className="studio-kicker">02 <span aria-hidden="true" /> <em>{chinese ? '作品展厅' : 'Selected works'}</em></h2>
+          <StudioIndex language={language} projects={projects} onSelect={openProject} />
         </header>
         <div className="work-caption">
           <div key={featured.id} className="work-text">
-            <h3 className="work-title"><ProjectTitle text={featured.title} /></h3>
+            <h3 lang="en" className="work-title"><ProjectTitle text={featured.title} /></h3>
             <p className="work-label">
-              {featured.details.summary || featured.category}
+              {translation?.summary || featured.details.summary || featured.category}
               {featured.year && <time>{featured.year}</time>}
             </p>
             <p className="studio-introduction">
-              {studioStories[featured.id]?.introduction ?? featured.details.description}
+              {translation?.lead ?? story?.introduction ?? featured.details.description}
             </p>
           </div>
           <button type="button" className="work-inspect" aria-haspopup="dialog"
             onClick={event => openProject(page, event.currentTarget)}>
-            {featured.readings ? 'Read the journal' : 'View project'}
+            {chinese
+              ? (featured.readings ? '阅读博客' : '查看作品')
+              : (featured.readings ? 'Read the journal' : 'View project')}
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
               <path d="M1 15 14 2M3 2h11v11" />
             </svg>
@@ -707,8 +713,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
           <div
             ref={containerRef}
             role="region"
-            aria-label="Selected works"
-            aria-roledescription="carousel"
+            aria-label={chinese ? '作品展厅' : 'Selected works'}
+            aria-roledescription={chinese ? '轮播' : 'carousel'}
             aria-describedby="studio-hint"
             tabIndex={0}
             onMouseDown={(event) => { if (event.button === 0) handleDragStart(event.clientX); }}
@@ -739,21 +745,23 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
               ))}
             </ul>
           </div>
-          {object && <StudioLoupe key={object.src} art={object} title={featured.title} />}
+          {object && <StudioLoupe language={language} key={object.src} art={object} title={featured.title} />}
         </div>
         <div className="studio-foot">
-          <StudioArrows subject="group" previous={() => goToPage(page - 1)} next={() => goToPage(page + 1)}
+          <StudioArrows language={language} subject="group" previous={() => goToPage(page - 1)} next={() => goToPage(page + 1)}
             atStart={pageCount < 2} atEnd={pageCount < 2} />
           <span role="status" aria-atomic="true" className="sr-only">
             {featured.title}, {page + 1} of {pageCount}
           </span>
-          <p id="studio-hint" className="sr-only">Swipe, drag or use the arrow keys to change works. Enter opens the project.</p>
+          <p id="studio-hint" className="sr-only">
+            {chinese ? '滑动、拖动或按方向键切换作品。按回车键查看详情。' : 'Swipe, drag or use the arrow keys to change works. Enter opens the project.'}
+          </p>
           <div aria-hidden="true" className="studio-folio-no">
             <span>{digits(page + 1)}</span><i />{digits(pageCount)}
           </div>
-          <div className="studio-scale" role="group" aria-label="Spotlight a work">
+          <div className="studio-scale" role="group" aria-label={chinese ? '选择作品' : 'Spotlight a work'}>
             {projects.map((project, index) => (
-              <button key={project.id} type="button" aria-label={`Show ${project.title}`}
+              <button key={project.id} type="button" aria-label={(chinese ? '展示 ' : 'Show ') + project.title}
                 aria-current={index === page ? 'true' : undefined} onClick={() => goToPage(index)}>
                 <StudioPlate project={project} objectSrc={studioStories[project.id]?.object.src} eager={isRevealed} />
                 <span aria-hidden="true">{project.title}</span>

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, RefObject } from 'react';
 import {
   resolveActiveSection,
-  type SectionObservationSnapshot,
+  sectionAtScroll,
+  type SectionBounds,
 } from './heroParallax';
 
 export interface UseScrollSpyOptions {
@@ -16,7 +17,7 @@ export interface UseScrollSpyResult {
 }
 
 /**
- * Hook to spy the active navigation section using IntersectionObserver.
+ * Measure sections on layout changes only. Intersection thresholds can miss the activation line.
  * Avoids storing per-frame scrollY in React state so scrolling never re-renders the whole page.
  */
 export function useScrollSpy({
@@ -33,105 +34,61 @@ export function useScrollSpy({
   useEffect(() => {
     if (typeof window === 'undefined' || sectionIds.length === 0) return;
 
-    const snapshots = new Map<string, SectionObservationSnapshot>();
-    const elements: Array<{ id: string; el: HTMLElement }> = [];
+    const container = scrollContainerRef?.current;
+    const target = container ?? window;
+    const elements = sectionIds.map(id => document.getElementById(id))
+      .filter((element): element is HTMLElement => element !== null);
+    if (!elements.length) return;
 
-    for (const id of sectionIds) {
-      const el = document.getElementById(id);
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        snapshots.set(id, {
-          id,
-          isIntersecting: false,
-          intersectionRatio: 0,
-          top: rect.top,
-          bottom: rect.bottom,
-        });
-        elements.push({ id, el });
-      }
-    }
+    const offset = () => container?.scrollTop ?? window.scrollY;
+    let bounds: SectionBounds[] = [];
+    let frame: number | null = null;
 
-    if (elements.length === 0) return;
-
-    const commitActiveSection = () => {
-      const container = scrollContainerRef?.current;
-      const scrollY =
-        (container ? container.scrollTop : undefined) ??
-        window.scrollY ??
-        document.documentElement.scrollTop ??
-        0;
-      const viewportHeight = container ? container.clientHeight : window.innerHeight || 900;
-      const documentHeight = container
-        ? container.scrollHeight
-        : document.documentElement.scrollHeight;
-
-      const orderedSnapshots: SectionObservationSnapshot[] = [];
-      for (const id of sectionIds) {
-        const snap = snapshots.get(id);
-        if (snap) orderedSnapshots.push(snap);
-      }
-
+    function update() {
+      frame = null;
+      const scrollY = offset();
+      const viewportHeight = container?.clientHeight ?? window.innerHeight;
       const next = resolveActiveSection({
         sectionIds,
-        snapshots: orderedSnapshots,
-        scrollY,
-        viewportHeight,
-        documentHeight,
-        offsetRatio,
+        snapshots: bounds.map(section => sectionAtScroll(section, scrollY, viewportHeight)),
+        scrollY, viewportHeight, offsetRatio,
+        documentHeight: (container ?? document.documentElement).scrollHeight,
       });
-
       if (next !== activeSectionRef.current) {
         activeSectionRef.current = next;
         setActiveSection(next);
       }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id;
-          if (!id) continue;
-          snapshots.set(id, {
-            id,
-            isIntersecting: entry.isIntersecting,
-            intersectionRatio: entry.intersectionRatio,
-            top: entry.boundingClientRect.top,
-            bottom: entry.boundingClientRect.bottom,
-          });
-        }
-        commitActiveSection();
-      },
-      {
-        root: scrollContainerRef?.current ?? null,
-        rootMargin: '-12% 0px -22% 0px',
-        threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
-      }
-    );
-
-    for (const { el } of elements) {
-      observer.observe(el);
     }
 
-    // Lightweight boundary check (top/bottom of page) without per-frame React state updates
-    let boundaryRafId: number | null = null;
-    const handleBoundaryScroll = () => {
-      if (boundaryRafId !== null) return;
-      boundaryRafId = requestAnimationFrame(() => {
-        boundaryRafId = null;
-        commitActiveSection();
-      });
-    };
+    function schedule() {
+      if (frame === null) frame = requestAnimationFrame(update);
+    }
 
-    const scrollTarget: EventTarget = scrollContainerRef?.current ?? window;
-    scrollTarget.addEventListener('scroll', handleBoundaryScroll, { passive: true });
-    window.addEventListener('resize', handleBoundaryScroll, { passive: true });
-    commitActiveSection();
+    function measure() {
+      const origin = container ? container.getBoundingClientRect().top + container.clientTop : 0;
+      const delta = offset() - origin;
+      bounds = elements.map(element => {
+        const rect = element.getBoundingClientRect();
+        return { id: element.id, top: rect.top + delta, bottom: rect.bottom + delta };
+      });
+      schedule();
+    }
+
+    // Also fires when the opening reveals the page, web fonts settle or a reader changes language.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    elements.forEach(element => observer?.observe(element));
+    if (container) observer?.observe(container);
+    target.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', measure);
+    window.addEventListener('pageshow', measure);
+    measure();
 
     return () => {
-      observer.disconnect();
-      scrollTarget.removeEventListener('scroll', handleBoundaryScroll);
-      window.removeEventListener('resize', handleBoundaryScroll);
-      if (boundaryRafId !== null) cancelAnimationFrame(boundaryRafId);
+      observer?.disconnect();
+      target.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('pageshow', measure);
+      if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [sectionIdsKey, scrollContainerRef, offsetRatio]);
 

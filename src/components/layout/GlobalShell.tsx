@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { chapterFromHash } from '../../data/site/chapters';
 import { Loader } from './Loader';
 import { ParticleBackground } from '../ui';
 import { CursorDot } from '../../features/cursor';
@@ -16,6 +17,7 @@ interface GlobalShellProps {
 
 function initialOpening(): Opening {
   if (typeof window === 'undefined') return 'playing';
+  if (chapterFromHash(window.location.hash)) return 'done';
   if (new URLSearchParams(window.location.search).get('autostart') === '1') return 'done';
   try {
     return sessionStorage.getItem(SKIP_KEY) === '1' ? 'done' : 'playing';

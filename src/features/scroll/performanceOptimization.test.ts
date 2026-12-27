@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { chapters, chapterFromHash } from '../../data/site/chapters';
 import { letters, draftLink, NOTE_LIMIT } from '../../data/site/correspondence';
 import { CONTACT_EMAIL, GITHUB_PROFILE, SITE_REPOSITORY } from '../../data/site/siteData';
 import { reflectionAt } from '../opening/reflection';
@@ -12,6 +13,7 @@ import {
   computeHeroParallaxMetrics,
   computeMagneticCtaOffset,
   resolveActiveSection,
+  sectionAtScroll,
 } from './heroParallax';
 import {
   computeMeshCenterOffsetX,
@@ -188,7 +190,33 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
     assert.equal(computeHeroParallaxMetrics(NaN, 0).sunsetProgress, 0);
   });
 
-  it('resolves active navigation section from IntersectionObserver snapshots & scroll boundaries', () => {
+  it('only skips the prelude for exact chapter destinations', () => {
+    assert.deepEqual(chapters.map(item => chapterFromHash('#' + item.id)), ['home','studio','skills','contact']);
+    for (const hash of ['', '#', '#missing', 'skills', '#skills-more', '#contact?x']) {
+      assert.equal(chapterFromHash(hash), undefined);
+    }
+  });
+
+  it('crosses the chapter line in either direction even within a single visibility threshold', () => {
+    const sections = [
+      { id: 'studio', top: 1000, bottom: 1800 },
+      { id: 'skills', top: 1800, bottom: 2920 },
+    ];
+    function active(scrollY: number) {
+      return resolveActiveSection({
+        sectionIds: sections.map(section => section.id),
+        snapshots: sections.map(section => sectionAtScroll(section, scrollY, 800)),
+        viewportHeight: 800, documentHeight: 4000, scrollY,
+      });
+    }
+    assert.deepEqual([1599,1601,1599].map(active), ['studio', 'skills', 'studio']);
+    const hidden = sectionAtScroll({ id: 'home', top: 0, bottom: 0 }, 0, 800);
+    assert.equal(hidden.isIntersecting, false);
+    assert.equal(hidden.intersectionRatio, 0);
+    assert.equal(sectionAtScroll(sections[0], 1600, 800).intersectionRatio, .25);
+  });
+
+  it('resolves active navigation section from snapshots and scroll boundaries', () => {
     const sectionIds = ['home', 'studio', 'skills', 'contact'] as const;
     const baseSnapshots = [
       { id: 'home', isIntersecting: false, intersectionRatio: 0, top: -900, bottom: 0 },

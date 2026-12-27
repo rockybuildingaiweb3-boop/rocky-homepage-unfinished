@@ -95,7 +95,16 @@
   gap: 14px;
   color: var(--brass);
 }
-.studio-kicker span { width: 56px; height: 1px; flex: none; background: currentColor; opacity: .55; }
+.studio-kicker span { position: relative; width: 52px; height: 1px; flex: none; background: #efcf99a0; }
+.studio-kicker span::after {
+  content: '';
+  position: absolute;
+  inset: -2px auto auto calc(50% - 2px);
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  rotate: 45deg;
+}
 .studio-head .studio-kicker { letter-spacing: .24em; }
 .studio-head em {
   color: #e3deda;
@@ -387,7 +396,8 @@
 }
 @media (max-height:535px) and (orientation: landscape), (min-width:561px) and (max-width:770px) and (orientation:landscape) {
   #studio { --card: min(44vw,54svh); }
-  .work-label, .studio-introduction, .studio-head .studio-kicker :is(span,em) { display: none; }
+  .work-label, .studio-introduction, .studio-head .studio-kicker span { display: none; }
+  .studio-head .studio-kicker { font-size: 0; gap: 0; }
   .work-title { --title: min(27cqw,14svh); }
   .studio-stage { width: min(88vw,172svh); }
   .studio-folio-no i, .loupe-toggle span { display: none; }
@@ -477,3 +487,16 @@
 }
 #root:has(#studio:hover) [data-cursor-layer] > div { scale: .32; filter: sepia(.7); }
 #root:has(#studio:hover) [data-cursor-layer=aura] { opacity: .4; }
+
+/* The translated lead is also the opening question in the open catalogue. */
+.studio-stage:lang(zh) .studio-introduction {
+  font: 400 clamp(16px, min(1.45vw, 2.25svh), 26px)/1.65 "Songti SC", SimSun, serif;
+  letter-spacing: .045em;
+  max-width: min(100%, 21em);
+  line-break: strict;
+}
+.studio-stage:lang(zh) :is(.studio-kicker em,.studio-directory h2 em,.loupe-toggle span) {
+  font-style: normal;
+}
+.studio-stage:lang(zh) .studio-kicker em { font-size: clamp(17px,1.35vw,24px); letter-spacing: .14em; }
+.studio-stage:lang(zh) :is(.work-inspect,.studio-index-trigger,.work-label) { font-size: clamp(12px,.95vw,15px); }

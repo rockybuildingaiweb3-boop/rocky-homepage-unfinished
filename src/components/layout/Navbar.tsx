@@ -1,7 +1,10 @@
 import React, { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RxGithubLogo } from 'react-icons/rx';
 import './navigation.css';
-import { BLOG_URL } from '../../data/site/blog';
+import { Contents } from './Contents';
+import { chapters as NAV_ITEMS } from '../../data/site/chapters';
+import { useReadingLanguage } from '../../hooks/useReadingLanguage';
+import { BLOG_PAGES } from '../../data/site/blog';
 import { CONTACT_EMAIL, SITE_REPOSITORY } from '../../data/site/siteData';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
 import { MusicControl, musicAction } from './MusicControl';
@@ -22,13 +25,6 @@ interface NavbarProps {
   moonlit?: boolean;
 }
 
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home' },
-  { id: 'studio', label: 'Studio' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'contact', label: 'Contact' },
-] as const;
-
 function OutwardArrow() {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor">
@@ -40,7 +36,9 @@ function OutwardArrow() {
 type NavItemId = (typeof NAV_ITEMS)[number]['id'];
 
 export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection = 'home', visible = true, moonlit = false }) => {
-  const [mobileMenuActive, setMobileMenuActive] = useState(false);
+  // Defer the illustrations until the first visit and retain them through the exit fade.
+  const [menu, setMenu] = useState<'unseen' | 'open' | 'closed'>('unseen');
+  const menuActive = menu === 'open';
   const [hoveredNavId, setHoveredNavId] = useState<NavItemId | null>(null);
   const [logoSweepCount, setLogoSweepCount] = useState(0);
   const [isLogoConverging, setIsLogoConverging] = useState(false);
@@ -60,8 +58,8 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
   );
 
   // Refs for accessible menu & focus management
-  const mobileDrawerRef = useRef<HTMLDialogElement>(null);
-  const firstMobileNavRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDialogElement>(null);
+  const [language, setLanguage] = useReadingLanguage();
   const logoConvergeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Refs for scroll progress along the lower edge (zero React per-frame state)
@@ -75,7 +73,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
 
   // A direct jump to the night chapters changes the ink before the next scroll event.
   const useLightInk =
-    !moonlit && activeSection === 'home' && backdropState.isLightHeroBackdrop && !mobileMenuActive;
+    !moonlit && activeSection === 'home' && backdropState.isLightHeroBackdrop && !menuActive;
   const isScrolled = backdropState.isScrolled || activeSection !== 'home';
   const sectionTheme = resolveNavbarSectionTheme(activeSection, useLightInk);
   const normalizedActiveNavId = sectionTheme.id;
@@ -258,10 +256,10 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
 
   // A native modal keeps the page below the contents out of the focus order.
   useLayoutEffect(() => {
-    const drawer = mobileDrawerRef.current;
-    if (!drawer || !mobileMenuActive) return;
-    if (!isMobile || !visible) {
-      setMobileMenuActive(false);
+    const drawer = drawerRef.current;
+    if (!drawer || !menuActive) return;
+    if (!visible) {
+      setMenu('closed');
       return;
     }
     const body = document.body.style;
@@ -269,17 +267,27 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
     const saved = [body.overflow, html.overflow];
     body.overflow = html.overflow = 'hidden';
     drawer.showModal();
-    firstMobileNavRef.current?.focus({ preventScroll: true });
+    drawer.querySelector<HTMLAnchorElement>('.folio-door[aria-current]')?.focus({ preventScroll: true });
     return () => {
       drawer.close();
+      // A rotation can move the trigger to the opposite side of the header.
+      if (document.activeElement === document.body) {
+        document.querySelector<HTMLButtonElement>('.folio-menu')?.focus({ preventScroll: true });
+      }
       [body.overflow, html.overflow] = saved;
     };
-  }, [mobileMenuActive, isMobile, visible]);
+  }, [menuActive, visible]);
 
   const handleNavClick = useCallback((targetId: string) => {
-    if (mobileDrawerRef.current?.open) {
-      mobileDrawerRef.current.close();
-      setMobileMenuActive(false);
+    if (drawerRef.current?.open) {
+      setMenu('closed');
+      // Allow the dialog to release the scroll lock and restore its trigger first.
+      requestAnimationFrame(() => {
+        onNavigate(targetId);
+        const selector = targetId === 'studio' ? '.studio-window' : '#' + targetId;
+        document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+      });
+      return;
     }
     onNavigate(targetId);
   }, [onNavigate]);
@@ -304,6 +312,17 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
   const showHoverPreview = Boolean(
     hoveredNavId && hoveredNavId !== normalizedActiveNavId && hoverIndicator.width > 0
   );
+  const menuButton = (
+    <button type="button" className="folio-menu" onClick={() => setMenu('open')}
+      title="Table of contents" aria-label="Open Navigation Menu" aria-expanded={menuActive}
+      aria-haspopup="dialog" aria-controls="mobile-navigation-drawer">
+      {!isMobile && <span>Index</span>}
+      <svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor">
+        <path d="M1 7H29M1 17H19" strokeWidth="1.4" />
+        <path d="M25 13Q25 17 29 17Q25 17 25 21Q25 17 21 17Q25 17 25 13Z" fill="currentColor" />
+      </svg>
+    </button>
+  );
   const brand = (
     <button type="button" className="folio-brand" onClick={handleLogoClick}
       onMouseEnter={handleLogoHover} onFocus={handleLogoHover}
@@ -320,15 +339,15 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
         data-light={useLightInk} data-scrolled={isScrolled} data-visible={visible} inert={!visible}>
         <div className="folio-identity">
           {brand}
-          <div data-testid="navbar-section-index" className="folio-index" aria-hidden="true">
-            <i />
-            {isMobile ? (
+          {isMobile ? (
+            <div data-testid="navbar-section-index" className="folio-index" aria-hidden="true">
+              <i />
               <span key={sectionTheme.id}>
                 <small>{sectionTheme.indexLabel}</small>
                 <em>{NAV_ITEMS.find(item => item.id === sectionTheme.id)?.label}</em>
               </span>
-            ) : <em>Rocky Babcock</em>}
-          </div>
+            </div>
+          ) : menuButton}
         </div>
 
         <div className="folio-links" ref={navClusterRef} onMouseLeave={() => setHoveredNavId(null)}>
@@ -359,22 +378,15 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
         </div>
 
         <div className="folio-actions">
-          <a href={BLOG_URL} target="_blank" rel="noreferrer" className="folio-external folio-blog">
+          <a href={BLOG_PAGES[language]} target="_blank" rel="noreferrer" className="folio-external folio-blog">
             Blog <OutwardArrow />
           </a>
           <a href={SITE_REPOSITORY} target="_blank" rel="noreferrer" className="folio-external folio-github" aria-label="GitHub">
             <RxGithubLogo className="folio-github-icon" aria-hidden="true" />
             <span>GitHub</span><OutwardArrow />
           </a>
-          <MusicControl music={music} light={useLightInk} available={visible && !mobileMenuActive} />
-          <button type="button" className="folio-menu" onClick={() => setMobileMenuActive(true)}
-            aria-label="Open Navigation Menu" aria-expanded={mobileMenuActive}
-            aria-haspopup="dialog" aria-controls="mobile-navigation-drawer">
-            <svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24" fill="none" stroke="currentColor">
-              <path d="M1 7H29M1 17H19" strokeWidth="1.4" />
-              <path d="M25 13Q25 17 29 17Q25 17 25 21Q25 17 21 17Q25 17 25 13Z" fill="currentColor" />
-            </svg>
-          </button>
+          <MusicControl music={music} light={useLightInk} available={visible && !menuActive} />
+          {isMobile && menuButton}
         </div>
 
         <div className="folio-progress" ref={progressContainerRef}
@@ -384,50 +396,26 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
         </div>
       </nav>
 
-      <dialog id="mobile-navigation-drawer" className="folio-drawer" ref={mobileDrawerRef}
-        aria-label="Mobile navigation menu" data-nav-mode={mobileMenuActive ? 'open' : 'closed'}
-        onCancel={event => { event.preventDefault(); setMobileMenuActive(false); }}>
+      <dialog id="mobile-navigation-drawer" className="folio-drawer" ref={drawerRef}
+        aria-labelledby="directory-heading" data-nav-mode={menuActive ? 'open' : 'closed'}
+        onCancel={event => { event.preventDefault(); setMenu('closed'); }}>
         <div className="folio-sheet">
           <header>
             {brand}
-            <button type="button" aria-label="Close Navigation Menu" onClick={() => setMobileMenuActive(false)}>
+            <div className="folio-reading" role="group" aria-label="Reading language">
+              <button type="button" lang="en" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
+              <button type="button" lang="zh-CN" aria-pressed={language === 'zh-CN'} onClick={() => setLanguage('zh-CN')}>中文</button>
+            </div>
+            <button type="button" aria-label="Close Navigation Menu" onClick={() => setMenu('closed')}>
               <svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor">
                 <path d="M2 2L22 22M22 2L2 22" strokeWidth="1.3" />
               </svg>
             </button>
           </header>
-          <div className="folio-directory">
-            <div className="folio-heading">
-              <span>Contents</span>
-              <svg className="folio-luna" aria-hidden="true" viewBox="0 0 180 96" fill="none" stroke="currentColor">
-                <g transform="translate(90 48) rotate(-17)">
-                  <ellipse rx="82" ry="23" strokeWidth=".7" />
-                  <ellipse rx="72" ry="32" strokeWidth=".5" strokeDasharray="1 3" />
-                  <circle cx="-64" cy="14" r="2" fill="currentColor" />
-                  <circle cx="78" cy="-7" r="2" fill="currentColor" />
-                </g>
-                <circle cx="90" cy="48" r="32" strokeDasharray="1 3" opacity=".6" />
-                <path d="M90 25A23 23 0 1 0 112 55A19 19 0 0 1 90 25Z" fill="#fff2cf" />
-                <path d="M104 20Q105 34 115 35Q105 36 104 49Q103 36 93 35Q103 34 104 20Z" fill="currentColor" />
-              </svg>
-            </div>
-            <ol>
-              {NAV_ITEMS.map(({ id, label }, index) => (
-                <li key={id} style={{ animationDelay: `${60 + index * 50}ms` }}>
-                  <button type="button" ref={index === 0 ? firstMobileNavRef : undefined}
-                    onClick={() => handleNavClick(id)} aria-current={normalizedActiveNavId === id ? 'location' : undefined}>
-                    <span aria-hidden="true">0{index + 1}</span>{label}
-                    <svg aria-hidden="true" width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="currentColor">
-                      <path d="M1 8H34M27 1L34 8L27 15" />
-                    </svg>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </div>
+          {menu !== 'unseen' && <Contents current={normalizedActiveNavId} navigate={handleNavClick} />}
           <footer>
             <div>
-              <a href={BLOG_URL} target="_blank" rel="noreferrer">Blog <OutwardArrow /></a>
+              <a href={BLOG_PAGES[language]} target="_blank" rel="noreferrer">Blog <OutwardArrow /></a>
               <a href={SITE_REPOSITORY} target="_blank" rel="noreferrer">GitHub <OutwardArrow /></a>
               <button type="button" onClick={music.toggleMute}>{musicAction[music.status]} music</button>
             </div>

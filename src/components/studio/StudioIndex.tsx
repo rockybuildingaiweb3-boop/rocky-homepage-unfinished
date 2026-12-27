@@ -4,10 +4,12 @@ import { ProjectTitle, StudioPlate } from './StudioPlate';
 
 interface IndexProps {
   projects: StudioProject[];
+  language?: 'en' | 'zh-CN';
   onSelect: (index: number) => void;
 }
 
-export function StudioIndex({ projects, onSelect }: IndexProps) {
+export function StudioIndex({ projects, onSelect, language }: IndexProps) {
+  const zh = language === 'zh-CN';
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -16,15 +18,15 @@ export function StudioIndex({ projects, onSelect }: IndexProps) {
         <svg width="21" height="16" viewBox="0 0 21 16" fill="none" stroke="currentColor" aria-hidden="true">
           <path d="M0 2h2m4 0h15M0 8h2m4 0h15M0 14h2m4 0h15" />
         </svg>
-        Project index
+        {zh ? '作品目录' : 'Project index'}
       </button>
       <dialog ref={dialog} aria-labelledby="studio-directory-heading" className="studio-directory"
         onKeyDown={event => event.stopPropagation()}
         onClick={event => { if (event.currentTarget === event.target) dialog.current?.close(); }}>
         <div>
           <header>
-            <h2 id="studio-directory-heading">Project <em>Index</em></h2>
-            <button type="button" className="project-close" aria-label="Close project index"
+            <h2 id="studio-directory-heading">{zh ? <>作品<em>目录</em></> : <>Project <em>Index</em></>}</h2>
+            <button type="button" className="project-close" aria-label={zh ? '关闭作品目录' : 'Close project index'}
               onClick={() => dialog.current?.close()}>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
                 <path d="M2 2l16 16M2 18 18 2" />
@@ -40,7 +42,7 @@ export function StudioIndex({ projects, onSelect }: IndexProps) {
                 }}>
                   <span>{String(index + 1).padStart(2, '0')}</span>
                   <StudioPlate project={project} />
-                  <span><ProjectTitle text={project.title} /></span>
+                  <span lang="en"><ProjectTitle text={project.title} /></span>
                   <span>{project.year}</span>
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true">
                     <path d="M1 17 17 1M3 1h14v14" />

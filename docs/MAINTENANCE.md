@@ -20,7 +20,7 @@
 - 新会话从 `/` 进入会走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 0.9 秒后结束。
 - 开场结束（含超时）、点 **Skip intro** 或按 Esc 时，在 `sessionStorage` 写入 `rb_skip_intro=1`。同标签页刷新直接进入首页。**Replay intro** 单次重播，不清除偏好。存储不可用时仍可跳过与重播。
 - `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载与首页入场仍会运行。
-- [导航](../src/components/layout/Navbar.tsx)和移动菜单共用[播放状态](../src/features/audio/useBackgroundMusic.ts)。新会话不会请求 MP3。跳过开场、展开面板、点击导航和按键都不会自动开启音乐。
+- [导航](../src/components/layout/Navbar.tsx)和全屏目录共用[播放状态](../src/features/audio/useBackgroundMusic.ts)。新会话不会请求 MP3。跳过开场、展开面板、点击导航和按键都不会自动开启音乐。
 
 签名收笔时，[InkReflection](../src/components/ceremony/InkReflection.tsx) 读取最后一段笔迹的末点和 `.rose-dew` 的中心。窗口变化时重新测量，[弧线](../src/features/opening/reflection.ts) 在两点间插值。水珠中心位于原照片的 (525, 1028)，替换照片后要同步修改锚点的百分比。备用 PNG 没有对应水珠，回退时省略这段反光。
 
@@ -34,11 +34,13 @@
 
 [RB 矢量字标](../public/assets/imgs/rb-monogram.svg)在[浏览器标签](../index.html)独立显示。导航和页脚用[同一轮廓](../src/index.css)作蒙版，从各自的背景色与文字色取色。改文件名时同步更新这两处和[预加载列表](../src/hooks/usePreloadAssets.ts)。调整轮廓时核对 1060 × 794 的宽高比及四芒星中心（横向约 87%，纵向约 10%）。
 
-[导航](../src/components/layout/Navbar.tsx)在字体切换和窗口缩放后重新测量四个按钮，按实际边界移动菱形标记。用键盘或指针预览其他章节时，`aria-current` 仍标识当前章节。滚入暗色章节后，宽度达到 1200 px 时在字标旁显示作者姓名。检查 768、1120 和 1200 px 两侧的[响应式布局](../src/components/layout/navigation.css)，确认目录仍与视口中心对齐，左右控件有独立的点按区域。
+[导航](../src/components/layout/Navbar.tsx)在字体切换和窗口缩放后重新测量四个按钮，按实际边界移动菱形标记。用键盘或指针预览其他章节时，`aria-current` 仍标识当前章节。字标旁的 Index 在窄屏只显示图案。检查 768、880、996、1120 和 1300 px 两侧的[响应式布局](../src/components/layout/navigation.css)，确认目录仍与视口中心对齐，左右控件有独立的点按区域。
 
-小于 768 px 时使用原生 `dialog` 展开目录，焦点进入 Home。Esc 或关闭按钮将焦点交还菜单按钮。目录打开期间锁定页面滚动，关闭或切换到平板布局后恢复。短横屏采用两栏。音乐选择与桌面同步。
+[展览目录](../src/components/layout/Contents.tsx)从[章节表](../src/data/site/chapters.ts)读取顺序、图像与双语题签。桌面点字标旁的 Index，手机点右上角菜单。首次打开时挂载四幅图，关闭时保留画面完成淡出。目录使用原生 `dialog`，打开后锁定底页并聚焦当前章。焦点在章节链接上时，用方向键循环，Enter 打开，数字 1–4 直达。Esc 或关闭按钮将焦点交还菜单按钮。横竖屏切换期间目录保持打开。用 320 × 568、667 × 375 和 1024 × 600 检查[排版](../src/components/layout/contents.css)及底栏。确认不打开目录时，首屏不会额外请求天文台图。
 
-首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 采集区块位置，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
+[阅读语言](../src/hooks/useReadingLanguage.tsx)在目录、来信、画廊与详情、Skills 和 Contact 间共享。默认英文，在同一标签页的 `sessionStorage` 中用 `rb_reading_language` 记住选择，禁用存储时仍可在当前页面切换。目录的阅读选项控制双语内容，项目专名和主导航保留英文。回归路径为中文来信 → 博客 → 技术展签 → 返回作品 → 切为英文 → 关闭详情 → 写明信片，确认语言、焦点与草稿均符合预期。
+
+首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应页脚。右击或长按目录里的画可以复制章节链接。带这些确切锚点的链接直接进入对应章节，不改写开场偏好。无效锚点走正常入场流程。HomePage 使用 `scrollTo` 或 `scrollIntoView`，减少动态效果时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 在布局变化后重测各章边界，滚动帧只按当前偏移换算各章可见范围，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
 进入 Studio 时按区块位置减去 [studio.css](../src/components/studio/studio.css) 中的 `scroll-margin-top` 计算滚动落点，导航高为 76 px，768–1119 px 宽度下为 70 px，更窄时为 64 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
 
@@ -66,7 +68,7 @@
 
 首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 27% 保持文字清晰，底部操作在 38% 时隐去，54% 时隐藏前景。56% 至 70% 让幕间题签完整显现，92% 时退场。[日落图案](../src/components/sections/GardenHorizon.tsx)在 42% 至 86% 下沉，64% 时圆心接近地平线，93% 时完全隐去。位置与透明度都由同一帧的滚动距离决定。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
 
-[月相分隔线](../src/components/ceremony/ChapterArc.tsx)放在 Skills 与 Contact 现有的顶部留白中。两侧曲线可横向拉伸，中央月相使用独立坐标以保持正圆。Skills 用两个反向移动的遮片表现月相，Contact 让宝石的正面随滚动展开。[滚动动画](../src/components/ceremony/chapter-arc.css)使用原生视图时间轴。保留 [HomePage](../src/pages/HomePage.tsx) 的 `overflow-x-clip`。换成 `hidden` 时，浏览器会把 main 视为滚动容器，导致页面滚动时光点停在原地。验证时把月相从视口下沿滚到中央、再往上滚，最后反向滚回。系统开启减少动态效果或浏览器不支持该特性时显示静态刻纹。
+[月相分隔线](../src/components/ceremony/ChapterArc.tsx)放在 Skills 与 Contact 现有的顶部留白中。两侧曲线可横向拉伸，中央月相使用独立坐标以保持正圆。Skills 用两层反向移动的遮片和花园的月面图表现月相，外侧的卫星沿斜轨转动。Contact 的羽翼展开后，信封在时间轴的 18% 至 39% 之间合拢，火漆在 47% 时落定。[滚动动画](../src/components/ceremony/chapter-arc.css)使用原生视图时间轴。保留 [HomePage](../src/pages/HomePage.tsx) 的 `overflow-x-clip`。换成 `hidden` 时，浏览器会把 main 视为滚动容器，导致页面滚动时光点停在原地。验证时把月相从视口下沿滚到中央、再往上滚，最后反向滚回。系统开启减少动态效果或浏览器不支持该特性时显示静态刻纹。
 
 ### 背景音乐
 
@@ -83,7 +85,7 @@
 - 画廊用 `.studio-track` 的宽度作步长。`galleryPose` 将位置、透明度、缩放和斜向遮罩的进度同步交给 HTML 和 WebGL。方向键和画外翻页按钮按 `galleryGlide` 的 760 ms 曲线切换，拖动与横向滚轮可从当前位置接管。指针松开后就近停靠。Shift 加滚轮切换作品，普通滚轮保留纵向滚动。开启减少动态效果时直接显示目标作品。聚焦画廊后左右键循环切换，Home 与 End 跳至首尾，Enter 打开当前作品。Tab 可依次聚焦画作，Enter 或空格打开详情。
 - [作品目录](../src/components/studio/StudioIndex.tsx) 从同一组作品数据生成缩略索引。按 Esc 返回目录按钮。选中作品时先关闭目录，再将焦点交给对应封面并打开详情。关闭详情应能直接看见这件作品。
 - [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。桌面将封面画作和标题固定在左页，阅读进度显示在工具栏下。宽度不超过 860 px 或视口高度不小于宽度时改为上图下文。悬停或键盘聚焦博客的两篇选读会触发落雨或签名。减少动态效果时保留静态封面。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
-- [双语展签](../src/data/studioStories.ts) 由项目 ID 关联展厅英文引言 `introduction`、双语图注、问题、实现思路与使用体验。未配置展签的项目回退到原描述。项目语言沿用来信或上一次选择，详情翻页保持语言。
+- [双语展签](../src/data/studioStories.ts) 由项目 ID 关联展厅英文引言 `introduction`、双语图注、问题、实现思路与使用体验。中文展厅使用同一篇展签的 `summary` 与 `lead`。未配置展签的项目回退到原描述。项目语言沿用来信或上一次选择，详情翻页保持语言。
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
 - [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 使用图片的 `currentSrc` 或 `src` 加载纹理，成功后隐藏对应 DOM 图片。画布与普通图片共用方形视窗，原点在其中心。[着色器](../src/components/studio/shaders.ts) 以纹理原始比例居中裁切，匹配 `object-fit: cover`。调整斜向过渡时，同步修改 CSS 遮罩角度（115° 或反向的 −65°）、边缘宽度与着色器的投影，检查切换到一半时两张图交接处的亮度。
 
@@ -153,7 +155,7 @@
 2. 在 [studioStories.ts](../src/data/studioStories.ts) 填写 `object.src`、`object.alt` 和 `object.focus`。焦点是相对左上角的横纵百分比，建议放在纸张切面、折角或金线处。[画册光线](../src/components/studio/PlateLight.tsx) 按 250 × 335 的画面描绘高光路径。替换图片后复核路径与星芒，在 `studio.css` 的 `data-work` 规则维护环境光与印刷色。
 3. 在 `STUDIO_PROJECTS` 使用唯一且稳定的 `id`，填写中短标题、分类、摘要、描述、角色、图片 URL 和宽高。图片路径从 `/assets/imgs/studio/` 开始。前两项图片主动加载，其余可延迟加载。展厅入场后请求全部画作，避免直接跳到末项时留白。
 4. 每个链接的文字应准确说明目标。暂无公开地址可省略 `links`，缺少专属链接的四个项目目前只标注 GitHub 个人页。补充演示或源码时分别检查目标页面。
-5. [博客配置](../src/data/site/blog.ts) 统一维护 [Rocky Blog](https://imrocky.cv/) 的主域和语言路径。导航指向主站，作品页与信末按语言打开 `/` 或 `/en/`。修改 `readings` 时，同步[信件正文](../src/data/site/gardenLetter.ts)与目录。验证两篇文章的四个链接都能打开，并逐篇检查正文语言。部分 `/en/post/` 页面仅切换了导航语言。源码入口单独保留。
+5. [博客配置](../src/data/site/blog.ts) 统一维护 [Rocky Blog](https://imrocky.cv/) 的主域和语言路径。导航、展览目录、作品页、页脚与信末按阅读语言打开 `/` 或 `/en/`。修改 `readings` 时，同步[信件正文](../src/data/site/gardenLetter.ts)与目录。验证两篇文章的四个链接都能打开，并逐篇检查正文语言。部分 `/en/post/` 页面仅切换了导航语言。源码入口单独保留。
 6. 用小屏和桌面分别打开首尾项目，检查长标题、关闭按钮、链接是否在裁切区域内。自动测试不核验项目内容或外链归属。
 
 ### 更新技能或图标

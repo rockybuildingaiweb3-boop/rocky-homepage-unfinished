@@ -1,3 +1,4 @@
+import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BLOG_PAGES } from '../../data/site/blog';
@@ -79,7 +80,7 @@ const Frontispiece = memo(function Frontispiece() {
 
 function Letter({ origin, onDismiss, onReadJournal }: LetterProps & { origin: string; onDismiss: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [language, setLanguage] = useState<Locale>('en');
+  const [language, setLanguage] = useReadingLanguage();
   const locales = ['en', 'zh-CN'] as const;
 
   useLayoutEffect(() => {
