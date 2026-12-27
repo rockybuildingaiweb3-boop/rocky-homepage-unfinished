@@ -1,13 +1,13 @@
 import { memo, useState } from 'react';
 import { RxLinkedinLogo } from 'react-icons/rx';
-import { SiBilibili, SiDiscord, SiGithub, SiInstagram, SiSpotify, SiTelegram, SiX, SiXiaohongshu, SiYoutube } from 'react-icons/si';
+import { SiDiscord, SiGithub, SiInstagram, SiReddit, SiSpotify, SiStackoverflow, SiTelegram, SiX, SiYoutube } from 'react-icons/si';
 import { social, socialDestination, socialGroups, type Platform } from '../../data/site/social';
 import { Voyage } from './Voyage';
 import './colophon.css';
 
 const marks = {
-  github: SiGithub, twitter: SiX, linkedin: RxLinkedinLogo, discord: SiDiscord, telegram: SiTelegram,
-  instagram: SiInstagram, youtube: SiYoutube, bilibili: SiBilibili, rednote: SiXiaohongshu, spotify: SiSpotify,
+  github: SiGithub, stackoverflow: SiStackoverflow, linkedin: RxLinkedinLogo, reddit: SiReddit, discord: SiDiscord,
+  twitter: SiX, telegram: SiTelegram, instagram: SiInstagram, youtube: SiYoutube, spotify: SiSpotify,
 };
 
 function DestinationMark({ profile }: { profile: boolean }) {
@@ -47,7 +47,6 @@ export const SocialColophon = memo(function SocialColophon({ chinese }: { chines
   function link(id: Platform, index: number) {
     const Icon = marks[id];
     const { href, isProfile } = socialDestination(id);
-    const name = chinese && id === 'rednote' ? '小红书' : social[id].name;
     const destination = isProfile ? profileLabel : platformLabel;
     return (
       <li key={id}>
@@ -56,7 +55,7 @@ export const SocialColophon = memo(function SocialColophon({ chinese }: { chines
           onPointerLeave={() => setHover(-1)}
           onFocus={() => setFocus(index)} onBlur={() => setFocus(-1)}>
           <Icon className="social-mark" aria-hidden="true" />
-          <span lang={id === 'rednote' && chinese ? 'zh-CN' : 'en'}>{name}</span>
+          <span lang="en">{social[id].name}</span>
           <span className="sr-only"> · {destination}</span>
           <DestinationMark profile={isProfile} />
         </a>

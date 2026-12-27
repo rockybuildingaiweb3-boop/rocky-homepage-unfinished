@@ -129,7 +129,7 @@
 }
 .social-column a[data-lit=true]::after, .contact-links a:is(:hover,:focus-visible)::after { transform: scaleX(1); }
 .social-column a[data-lit=true] { color: #ffdfad; }
-.social-column a span:lang(zh):not(.sr-only) { font: 400 .78em/1.3 var(--song); letter-spacing: .08em; }
+.social-column [data-platform="stackoverflow"] span[lang] { font-size: min(1em, 2.73vw); }
 .social-mark { color: #edd4ac; width: .64em; height: .64em; flex: none; }
 .social-column a[data-lit=true] .social-mark { color: #fff5dd; }
 .social-destination { color: #d5bb97; opacity: .82; margin-left: auto; }
@@ -220,6 +220,7 @@ button.top-control { font-size: clamp(10px,.72vw,13px); letter-spacing: .12em; }
   .social-column h3 { font-size: clamp(10px,2.55vw,14px); margin: 13px 0 9px; }
   .social-column h3:lang(zh) { font-size: clamp(12px,3.4vw,16px); }
   .social-column a { font-size: clamp(21px,5.25vw,31px); min-height: max(46px,9vw); gap: 10px; }
+  .social-column [data-platform="stackoverflow"] span[lang] { font-size: min(1em, 4.65vw); }
   .social-mark { width: .7em; height: .7em; }
   .social-destination { width: 13px; height: 13px; }
   .social-key { padding-block: 18px 24px; font-size: clamp(10px,2vw,12px); }

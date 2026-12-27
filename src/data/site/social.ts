@@ -5,21 +5,21 @@ import { GITHUB_PROFILE } from './siteData';
 export const social = {
   github:    { name: 'GitHub',    profile: GITHUB_PROFILE,             home: 'https://github.com/' },
   twitter:   { name: 'X / Twitter', profile: 'https://x.com/RockyBabcock', home: 'https://x.com/' },
+  stackoverflow: { name: 'Stack Overflow', profile: '', home: 'https://stackoverflow.com/' },
   linkedin:  { name: 'LinkedIn',  profile: '', home: 'https://linkedin.com/' },
+  reddit:    { name: 'Reddit',    profile: '', home: 'https://www.reddit.com/' },
   discord:   { name: 'Discord',   profile: '', home: 'https://discord.com/' },
   telegram:  { name: 'Telegram',  profile: '', home: 'https://t.me/' },
   instagram: { name: 'Instagram', profile: '', home: 'https://instagram.com/' },
   youtube:   { name: 'YouTube',   profile: '', home: 'https://youtube.com/' },
-  bilibili:  { name: 'Bilibili',  profile: '', home: 'https://www.bilibili.com/' },
-  rednote:   { name: 'RedNote',   profile: '', home: 'https://www.xiaohongshu.com/' },
   spotify:   { name: 'Spotify',   profile: '', home: 'https://open.spotify.com/' },
 } as const;
 
 export type Platform = keyof typeof social;
 
 export const socialGroups = [
-  { en: 'Community', zh: '开发与社区', ids: ['github', 'twitter', 'linkedin', 'discord', 'telegram'] },
-  { en: 'Social & audio', zh: '影像与声音', ids: ['instagram', 'youtube', 'bilibili', 'rednote', 'spotify'] },
+  { en: 'Community', zh: '开发与社区', ids: ['github', 'stackoverflow', 'linkedin', 'reddit', 'discord'] },
+  { en: 'Social & audio', zh: '社交与影音', ids: ['twitter', 'telegram', 'instagram', 'youtube', 'spotify'] },
 ] as const satisfies readonly { en: string; zh: string; ids: readonly Platform[] }[];
 
 export function socialDestination(id: Platform) {
