@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { letters, type LetterLocale } from '../../data/site/correspondence';
 import { CONTACT_EMAIL } from '../../data/site/siteData';
 
-export function ContactAddress() {
+export function ContactAddress({ language = 'en' }: { language?: LetterLocale }) {
+  const t = letters[language];
   const address = useRef<HTMLAnchorElement>(null);
   const [feedback, setFeedback] = useState<'idle' | 'copied' | 'manual'>('idle');
   const timer = useRef<number | undefined>(undefined);
@@ -30,18 +32,18 @@ export function ContactAddress() {
   return (
     <div className="contact-address">
       <a ref={address} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-      <button type="button" onClick={copyAddress} title="Copy email address" aria-label="Copy email address">
+      <button type="button" onClick={copyAddress} title={t.copy} aria-label={language === 'en' ? 'Copy email address' : t.copy}>
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">
           {feedback === 'copied' ? <path d="m4 12 5 5L20 6" /> : (
             <><rect x="8" y="8" width="13" height="13" rx="1" /><path d="M16 6V3H3V16H6" /></>
           )}
         </svg>
-        <span>Copy email</span>
+        <span>{t.copy}</span>
       </button>
       <span role="status">
-        {feedback === 'copied' && 'Email copied'}
-        {feedback === 'manual' && 'Copy the address manually'}
+        {feedback === 'copied' && t.copied}
+        {feedback === 'manual' && t.manual}
       </span>
     </div>
   );

@@ -1,4 +1,6 @@
 import { describe, it } from 'node:test';
+import { letters, draftLink, NOTE_LIMIT } from '../../data/site/correspondence';
+import { CONTACT_EMAIL, GITHUB_PROFILE, SITE_REPOSITORY } from '../../data/site/siteData';
 import { reflectionAt } from '../opening/reflection';
 import { getOpeningFrame } from '../opening/timeline';
 import { gardenLetter, LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
@@ -686,5 +688,40 @@ describe('Studio exhibition', () => {
         assert.ok(copy.lead && copy.approach && copy.outcome && copy.caption);
       }
     }
+  });
+});
+
+describe('Contact and postcard', () => {
+  it('uses a single recipient and preserves line breaks and punctuation in both languages', () => {
+    for (const locale of ['en', 'zh-CN'] as const) {
+      letters[locale].topics.forEach((_, index) => {
+        const note = '你好 + hello?\nR&D #42\r\n100% ☕';
+        const url = new URL(draftLink(locale, index, note));
+        assert.equal(url.protocol, 'mailto:');
+        assert.equal(url.pathname, CONTACT_EMAIL);
+        assert.equal(url.searchParams.get('subject'), letters[locale].subjects[index]);
+        assert.equal(url.searchParams.get('body'), '你好 + hello?\r\nR&D #42\r\n100% ☕');
+        assert.ok(!url.search.includes('+'));
+        assert.equal(url.hash, '');
+      });
+    }
+  });
+
+  it('keeps pasted query parameters and header-like lines inside the body', () => {
+    const url = new URL(draftLink('en', 0, 'hello&bcc=example\rCc: another\n?subject=new'));
+    assert.deepEqual([...url.searchParams.keys()], ['subject', 'body']);
+    assert.equal(url.searchParams.get('body'), 'hello&bcc=example\r\nCc: another\r\n?subject=new');
+    const empty = new URL(draftLink('zh-CN', 2, '  '));
+    assert.equal(empty.searchParams.has('body'), false);
+    assert.doesNotThrow(() => draftLink('en', 1, '\uD83D'));
+    assert.ok(draftLink('zh-CN', 0, '文'.repeat(NOTE_LIMIT)).length < 1900);
+  });
+
+  it('links to the same GitHub account in the gallery and the colophon', () => {
+    const profiles = STUDIO_PROJECTS.flatMap(work => work.links ?? []).filter(link => link.text === 'GitHub profile');
+    assert.ok(profiles.length);
+    assert.ok(profiles.every(({ link }) => link === GITHUB_PROFILE));
+    assert.equal(resolveFooterPlatformBrand('GitHub').link, GITHUB_PROFILE);
+    assert.equal(SITE_REPOSITORY, GITHUB_PROFILE + '/rocky-homepage-unfinished');
   });
 });

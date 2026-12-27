@@ -1,3 +1,5 @@
+import { GITHUB_PROFILE } from '../../data/site/siteData';
+
 export type SignatureAnimPhase = 'idle' | 'arriving' | 'drawing' | 'bloom' | 'resting';
 
 export interface SignatureStrokeSpec {
@@ -75,7 +77,7 @@ export const FOOTER_PLATFORM_BRANDS: Record<string, FooterPlatformBrandSpec> = {
   GitHub: {
     id: 'github',
     name: 'GitHub',
-    link: 'https://github.com/RockyBabcock',
+    link: GITHUB_PROFILE,
     accentTextClass: 'group-hover:text-slate-100',
     underlineGradient: 'linear-gradient(90deg, #94a3b8 0%, #f8fafc 100%)',
     iconGlowColor: '#e2e8f0',

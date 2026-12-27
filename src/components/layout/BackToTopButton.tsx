@@ -9,13 +9,18 @@ import {
 
 export interface BackToTopButtonProps {
   className?: string;
+  label?: string;
 }
 
 const SVG_SIZE = 56;
 const SVG_CENTER = SVG_SIZE / 2;
 const RETURN_SCROLL_DURATION_MS = 820;
 
-export const BackToTopButton: React.FC<BackToTopButtonProps> = memo(({ className = '' }) => {
+function focusHome() {
+  document.getElementById('home')?.focus({ preventScroll: true });
+}
+
+export const BackToTopButton: React.FC<BackToTopButtonProps> = memo(({ className = '', label }) => {
   const [isReturning, setIsReturning] = useState(false);
 
   const ringGroupRef = useRef<SVGGElement>(null);
@@ -124,6 +129,7 @@ export const BackToTopButton: React.FC<BackToTopButtonProps> = memo(({ className
       cancelReturnAnimation();
       window.scrollTo({ top: 0, behavior: 'instant' });
       paintRing(0, false);
+      focusHome();
       return;
     }
 
@@ -141,9 +147,13 @@ export const BackToTopButton: React.FC<BackToTopButtonProps> = memo(({ className
     const abortOnUserInput = () => {
       cancelReturnAnimation();
     };
+    window.addEventListener('keydown', abortOnUserInput);
+    window.addEventListener('pointerdown', abortOnUserInput);
     window.addEventListener('wheel', abortOnUserInput, { passive: true });
     window.addEventListener('touchstart', abortOnUserInput, { passive: true });
     abortListenersCleanupRef.current = () => {
+      window.removeEventListener('keydown', abortOnUserInput);
+      window.removeEventListener('pointerdown', abortOnUserInput);
       window.removeEventListener('wheel', abortOnUserInput);
       window.removeEventListener('touchstart', abortOnUserInput);
     };
@@ -175,6 +185,7 @@ export const BackToTopButton: React.FC<BackToTopButtonProps> = memo(({ className
         isReturningRef.current = false;
         setIsReturning(false);
         paintRing(0, false);
+        focusHome();
       }
     };
 
@@ -189,91 +200,34 @@ export const BackToTopButton: React.FC<BackToTopButtonProps> = memo(({ className
       onClick={handleBackToTopClick}
       data-testid="footer-back-to-top"
       data-returning={isReturning ? 'true' : 'false'}
-      aria-label="Back to top — return smoothly to Hero"
-      title="Back to Top"
-      className={`group relative inline-flex items-center justify-center w-14 h-14 rounded-full bg-transparent border-none p-0 cursor-pointer clickable select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/80 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-95 ${className}`}
+      aria-label={label || "Back to top — return smoothly to Hero"}
+      title={label || "Back to Top"}
+      className={`top-control clickable ${className}`}
     >
-      {/* Outer micro scroll-progress ring SVG */}
-      <svg
-        width={SVG_SIZE}
-        height={SVG_SIZE}
-        viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full -rotate-90 overflow-visible"
-      >
+      {label && <span>{label}</span>}
+      <svg className="top-compass" viewBox="0 0 56 56" width={SVG_SIZE} height={SVG_SIZE} aria-hidden="true" fill="none">
         <defs>
-          <linearGradient id="back-to-top-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#c084fc" />
-            <stop offset="55%" stopColor="#e9d5ff" />
-            <stop offset="100%" stopColor="#93c5fd" />
+          <linearGradient id="back-to-top-ring-grad" x2=".82" y2="1">
+            <stop stopColor="#fff5cf" />
+            <stop offset=".4" stopColor="#ac7d4c" />
+            <stop offset=".8" stopColor="#ffd598" />
+            <stop offset="1" stopColor="#fff5cf" />
           </linearGradient>
         </defs>
-        <g
-          ref={ringGroupRef}
-          style={{
-            transformOrigin: `${SVG_CENTER}px ${SVG_CENTER}px`,
-            transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
-          }}
-        >
-          {/* Base hairline circular track */}
-          <circle
-            ref={trackCircleRef}
-            cx={SVG_CENTER}
-            cy={SVG_CENTER}
-            r={BACK_TO_TOP_RING_RADIUS}
-            fill="none"
-            stroke="rgba(255, 255, 255, 0.2)"
-            strokeWidth={1}
-          />
-          {/* Dynamic progress stroke that winds forward on scroll & collapses in reverse on return */}
-          <circle
-            ref={progressCircleRef}
-            data-testid="back-to-top-ring-stroke"
-            cx={SVG_CENTER}
-            cy={SVG_CENTER}
-            r={BACK_TO_TOP_RING_RADIUS}
-            fill="none"
-            stroke="url(#back-to-top-ring-grad)"
-            strokeWidth={1.6}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={circumference}
-            className="transition-[stroke-width] duration-200 group-hover:[stroke-width:2]"
-          />
+        <g transform="rotate(-90 28 28)">
+          <g ref={ringGroupRef} style={{ transformOrigin: `${SVG_CENTER}px ${SVG_CENTER}px` }}>
+            <circle ref={trackCircleRef} cx={SVG_CENTER} cy={SVG_CENTER} r={BACK_TO_TOP_RING_RADIUS} stroke="currentColor" />
+            <circle ref={progressCircleRef} data-testid="back-to-top-ring-stroke"
+              cx={SVG_CENTER} cy={SVG_CENTER} r={BACK_TO_TOP_RING_RADIUS}
+              stroke="url(#back-to-top-ring-grad)" strokeWidth="1.2" strokeLinecap="round"
+              strokeDasharray={circumference} strokeDashoffset={circumference} />
+          </g>
         </g>
+        <circle cx="28" cy="28" r="20" stroke="currentColor" opacity=".72"
+          strokeDasharray=".22 .78" pathLength="60" strokeWidth="2.8" />
+        <path fill="currentColor" d="M28 0Q28 4 32 4Q28 4 28 8Q28 4 24 4Q28 4 28 0M28 48L30 52L28 56L26 52Z" />
+        <path className="compass-needle" d="M28 39V17M21 25L28 17L35 25" stroke="currentColor" strokeWidth="1.3" />
       </svg>
-
-      {/* Inner circular framed dial */}
-      <span
-        aria-hidden="true"
-        className={`relative flex items-center justify-center w-10 h-10 rounded-full border transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          isReturning
-            ? 'border-purple-300/60 bg-purple-500/15 shadow-[0_0_20px_rgba(192,132,252,0.4)]'
-            : 'border-white/20 bg-white/[0.03] group-hover:border-purple-300/55 group-hover:bg-purple-400/[0.09] group-hover:shadow-[0_0_16px_rgba(192,132,252,0.28)]'
-        }`}
-      >
-        {/* Crisp internal upward arrow that rises gracefully on hover */}
-        <svg
-          width="14"
-          height="16"
-          viewBox="0 0 14 16"
-          fill="none"
-          aria-hidden="true"
-          className={`transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            isReturning
-              ? '-translate-y-1 text-white drop-shadow-[0_0_8px_rgba(233,213,255,0.9)]'
-              : 'text-white/75 group-hover:-translate-y-1 group-hover:text-white'
-          }`}
-        >
-          <path
-            d="M7 13.5V2.5M7 2.5L2.5 7M7 2.5L11.5 7"
-            stroke="currentColor"
-            strokeWidth="1.45"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
     </button>
   );
 });

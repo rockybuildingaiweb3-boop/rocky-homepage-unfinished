@@ -2,7 +2,7 @@ import React, { memo, useCallback, useEffect, useLayoutEffect, useRef, useState 
 import { RxGithubLogo } from 'react-icons/rx';
 import './navigation.css';
 import { BLOG_URL } from '../../data/site/blog';
-import { CONTACT_EMAIL } from '../../data/site/siteData';
+import { CONTACT_EMAIL, SITE_REPOSITORY } from '../../data/site/siteData';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
 import { MusicControl, musicAction } from './MusicControl';
 import { useBackgroundMusic } from '../../features/audio';
@@ -28,8 +28,6 @@ const NAV_ITEMS = [
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
 ] as const;
-
-const REPOSITORY = 'https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished';
 
 function OutwardArrow() {
   return (
@@ -364,7 +362,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
           <a href={BLOG_URL} target="_blank" rel="noreferrer" className="folio-external folio-blog">
             Blog <OutwardArrow />
           </a>
-          <a href={REPOSITORY} target="_blank" rel="noreferrer" className="folio-external folio-github" aria-label="GitHub">
+          <a href={SITE_REPOSITORY} target="_blank" rel="noreferrer" className="folio-external folio-github" aria-label="GitHub">
             <RxGithubLogo className="folio-github-icon" aria-hidden="true" />
             <span>GitHub</span><OutwardArrow />
           </a>
@@ -430,7 +428,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
           <footer>
             <div>
               <a href={BLOG_URL} target="_blank" rel="noreferrer">Blog <OutwardArrow /></a>
-              <a href={REPOSITORY} target="_blank" rel="noreferrer">GitHub <OutwardArrow /></a>
+              <a href={SITE_REPOSITORY} target="_blank" rel="noreferrer">GitHub <OutwardArrow /></a>
               <button type="button" onClick={music.toggleMute}>{musicAction[music.status]} music</button>
             </div>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>

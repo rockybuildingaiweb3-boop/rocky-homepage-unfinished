@@ -28,7 +28,7 @@
 
 ## 页面与交互
 
-[水彩银河](../public/assets/imgs/milky-way.webp)通过 [`--milky-way`](../src/index.css) 在各章节复用，不加入开场的阻塞预载。[MoonlitSky](../src/components/ceremony/MoonlitSky.tsx) 处理页脚的月相与星座。[PreludeSky](../src/components/ceremony/PreludeSky.tsx) 在开场单独绘制星点和金尘轨道。[画廊](../src/components/studio/studio.css)和[技能星图](../src/components/skills/observatory.css)只叠加淡色背景，保留原有粒子渲染与交互。
+[水彩银河](../public/assets/imgs/milky-way.webp)通过 [`--milky-way`](../src/index.css) 在各章节复用，不加入开场的阻塞预载。[MoonlitSky](../src/components/ceremony/MoonlitSky.tsx) 在联系页提供星云底色与图片加载失败时的星座。[PreludeSky](../src/components/ceremony/PreludeSky.tsx) 在开场单独绘制星点和金尘轨道。[画廊](../src/components/studio/studio.css)和[技能星图](../src/components/skills/observatory.css)只叠加淡色背景，保留原有粒子渲染与交互。
 
 ### 导航和滚动
 
@@ -42,7 +42,7 @@
 
 进入 Studio 时按区块位置减去 [studio.css](../src/components/studio/studio.css) 中的 `scroll-margin-top` 计算滚动落点，导航高为 76 px，768–1119 px 宽度下为 70 px，更窄时为 64 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
 
-[GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、细边框、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起侧线。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和页脚印章共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
+[GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、细边框、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起侧线。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和明信片邮戳共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
 
 首页的湖畔郁金香有三张独立的水彩画稿。文件位于[图片目录](../public/assets/imgs)。画稿和月面均为此版首页生成，已转为 WebP。
 
@@ -127,9 +127,11 @@
 
 ### Contact 联系与签名
 
-移动菜单和[页脚邮箱](../src/components/layout/ContactAddress.tsx)共用 [`CONTACT_EMAIL`](../src/data/site/siteData.ts)。地址链接打开邮件应用，独立按钮写入剪贴板。浏览器拒绝写入或不支持时，页面选中邮箱并用 `role="status"` 提示手动复制。检查手机布局时禁用外部字体，确认 320 px 宽度仍能读完地址并点到下方的复制按钮。
+移动菜单和[页脚邮箱](../src/components/layout/ContactAddress.tsx)共用 [`CONTACT_EMAIL`](../src/data/site/siteData.ts)。地址链接打开邮件应用，独立按钮写入剪贴板。浏览器拒绝写入或不支持时，页面选中邮箱并用 `role="status"` 提示手动复制。检查手机布局时禁用外部字体，确认 320 px 宽度仍能读完地址并点到旁边的复制按钮。
 
-[页脚](../src/components/layout/Footer.tsx)进入视口时绘制四笔签名。开启减少动态效果时直接显示完整印章。检查[印章与邮箱的布局](../src/components/layout/contact.css)时，分别用键盘访问邮箱、复制按钮、社交链接和返顶按钮，确保焦点可见。
+[联系页](../src/components/layout/Footer.tsx)距离视口 500 px 时，[湖畔天文台](../src/components/layout/Observatory.tsx)请求 [1774 × 887 原创生成画](../public/assets/imgs/observatory.webp)。更换底图时同步调整 SVG 窗光、水面反光和星点。画面离开视口或标签页隐藏时停止循环。禁用动画时保留静态构图和[完整签名](../src/components/layout/FooterSignature.tsx)。检查返回顶部时，键盘焦点应落回 Home。滚轮、按键或触摸中断返回时不移动焦点。
+
+[明信片](../src/components/layout/Postcard.tsx)使用原生 dialog，正文上限 180 个 UTF-16 码元。[中英文主题](../src/data/site/correspondence.ts)预先定义。正文换行转为 CRLF，主题和正文分别编码后交给 mailto。网站不提供代发接口，也不将正文写入本地存储。关闭和切换语言均保留当前草稿，重新加载后清空。复查时粘贴中文、换行、空格、加号和 &，检查邮件链接，不必发送。没有默认邮件应用时，可分别复制正文和收件地址。拒绝剪贴板权限后，仍可手动复制选中的内容。
 
 <a id="content"></a>
 
@@ -139,7 +141,7 @@
 | --- | --- | --- |
 | 标题、简介与分享信息 | [index.html](../index.html)、[metadata.json](../metadata.json) | HTML 含浏览器标题、描述、Open Graph、Twitter 卡片。同步检查开场的[身份文字](../src/components/ceremony/CeremonyIdentity.tsx)和首页职业表述 |
 | 合作状态 | [siteData.ts](../src/data/site/siteData.ts)、[Footer](../src/components/layout/Footer.tsx)、[HomeSection](../src/components/sections/HomeSection.tsx) | 保留现有字段拼写 `availablity_date`。缺省或 `TBD` 显示一般联系文案，其他非空值显示项目合作邀请。首页统一使用 “Get in touch” 跳到页脚，不显示年份 |
-| 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 在 [siteData.ts](../src/data/site/siteData.ts) 修改 `CONTACT_EMAIL`。实际社交链接由 `FOOTER_DATA` 渲染，品牌映射也存有 URL。仓库入口与个人资料入口用途不同 |
+| 邮箱、社交与仓库 | [Navbar](../src/components/layout/Navbar.tsx)、[Footer](../src/components/layout/Footer.tsx)、[footerSignatureLogic.ts](../src/components/layout/footerSignatureLogic.ts) | 在 [siteData.ts](../src/data/site/siteData.ts) 修改 `CONTACT_EMAIL`、`GITHUB_PROFILE` 或 `SITE_REPOSITORY`。页脚通过 `FOOTER_DATA` 渲染已确认的入口，博客按所选语言切换。旧版平台样式仅作兼容保留 |
 | 花园来信 | [中英文文案和作品 ID](../src/data/site/gardenLetter.ts)、[信笺样式](../src/components/sections/garden-letter.css) | 更换文章时核对两篇文章的标题和顺序、语言及来信中的介绍。修改后复测 320 × 568 的翻阅入口与切换语言前后的纸张高度 |
 | 作品 | [studioProjects.ts](../src/data/studioProjects.ts)、[类型](../src/types.ts)、[详情](../src/components/studio/StudioDetails.tsx) | 数组顺序决定编号。标题下方显示年份和摘要，详情读取 `category`、`year`、`roles`、`metadata.stack`、`links` 以及可选的双语 `readings` |
 | 技能 | [skills.ts](../src/data/skills.ts)、[关联数据](../src/features/skills/skillRelationships.ts)、[图标表](../src/components/skills/iconResolver.ts) | [聚焦卡片](../src/components/skills/SkillFocusCard.tsx) 读取 `insight`。ID 还关联类别、图标、相邻技能和重点位置 |

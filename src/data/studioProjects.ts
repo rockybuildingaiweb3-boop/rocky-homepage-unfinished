@@ -1,7 +1,7 @@
 import type { StudioProject } from '../types';
 import { BLOG_PAGES, BLOG_URL } from './site/blog';
+import { GITHUB_PROFILE as profile } from './site/siteData';
 
-const profile = 'https://github.com/rockybuildingaiweb3-boop';
 const journal = `${profile}/RockyBlogForHomepage`;
 const profileLink = { type: 'github', text: 'GitHub profile', link: profile };
 
