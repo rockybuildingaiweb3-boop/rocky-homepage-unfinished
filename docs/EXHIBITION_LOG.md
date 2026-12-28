@@ -160,7 +160,13 @@
 - 生产构建、本地 Chromium、外部字体阻断、Canvas 路径。中文触屏模拟 390 × 844 和英文桌面 1440 × 900 各完成两遍。最后一次录屏分别采得 389 和 150 帧，按 18 个节点和返回前后连续帧复看。录制开销会影响采样，帧数不能用来判断流畅度。
 - 恢复 React 焦点当刻，纸张与技术段落不透明度都为 1。签名、三个章节过场、检索 Linux、带作品的明信片、社交栏和回顶可连走。两端未出现页面横向溢出、脚本异常、站内 4xx/5xx 或 MP3 请求。只验证草稿和邮件链接，未发送邮件。
 - 冻结安装、类型检查、两组内容校验、74 项测试、构建与新增的 `bun run check:delivery` 均通过。tsx 命令行受限，沿用[维护指南的等效入口](MAINTENANCE.md)。入口 gzip 185.55 kB，星图 140.61 kB，Three 189.76 kB。入口和 Three 的原始体积仍触发 500 kB 警告，保留警告。真实移动系统中断及不同 GPU 的掉帧尚未验收。
-- 05–08 按轮保留四次可回退的提交，合并为一次生产发布。下一次开工补录 08 的提交地址、Vercel 状态与线上抽查结果。生产发布和本地通过分开记录。
+- 05–08 按轮保留四次可回退的提交，合并为一次生产发布。生产发布和本地通过分开记录。
+
+### 05–08 · 正式站核验
+
+[本次代码](https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished/commit/444db2bdd0e1784a48d78b23e78e26e61c86e30b)已进入 main，Vercel 回报成功。[四轮改动](https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished/compare/ab0a860b76a40e41f2ffde63dcff058ef293713d...444db2bdd0e1784a48d78b23e78e26e61c86e30b)可逐轮核对。
+
+在 [正式站中文展厅](https://rocky-homepage-unfinished-lovat.vercel.app/?lang=zh#studio) 的 Chrome 浏览器中，打开 Rocky Blog，确认五项目录。选择“角色、技术与链接”，焦点到达“角色与技术”。切换英文，工具栏和技术标签变为 Contents 和 Explore React in Skills。切回中文，进入 React，点击“返回 Rocky Blog”，焦点落回“前往技能星图查看 React”。此前的弱网数据来自本地对照，未当作正式站测速。
 
 ## 第三册 · 更早看清，更容易回到原处
 
@@ -177,6 +183,6 @@
 
 ### 09 记录起点
 
-- 发布提交、Vercel 状态、线上中英文入口和首次访问的网络条件
+- 继承上面的 08 线上记录，先确认代码基线是否变化，再记录本次网络、设备、缓存与字体条件
 - 输入框、文字可读、标志可见三个时刻的原始样本，缓存与字体状态，最慢请求的原因
 - 方案前后截图、原始与压缩字节、回退方式、剩余问题和 10 的首个动作
