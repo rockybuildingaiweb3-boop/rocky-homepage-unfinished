@@ -310,16 +310,16 @@ html:has(.studio-directory[open]) { overflow: hidden; }
   .project-copy .project-links a { font-size: 20px; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .studio-directory[open], .project-dialog[open] { animation: folio-arrive .5s var(--ease) both; }
-  .project-plate img { animation: print-develop 1.25s var(--ease) both; }
-  .project-plate figcaption, .project-copy > * { animation: folio-print .72s var(--ease) both; }
-  .project-copy .project-description { animation-delay: .06s; }
-  .project-copy .journal-sheet, .project-copy .project-story, .project-plate figcaption { animation-delay: .13s; }
-  .project-copy dl,.project-copy .project-links { animation-delay: .2s; }
+  .studio-directory[open], .project-dialog[open][data-returning=false] { animation: folio-arrive .5s var(--ease) both; }
+  .project-dialog[data-returning=false] .project-plate img { animation: print-develop 1.25s var(--ease) both; }
+  .project-dialog:where([data-returning=false]) :where(.project-plate figcaption,.project-copy > *) { animation: folio-print .56s var(--ease) both; }
+  .project-copy .project-description { animation-delay: .03s; }
+  .project-copy .journal-sheet, .project-copy .project-story, .project-plate figcaption { animation-delay: .07s; }
+  .project-copy dl,.project-copy .project-links { animation-delay: .11s; }
 }
 @keyframes folio-arrive { from { opacity: 0; transform: translateY(14px) scale(.987); } }
 @keyframes print-develop { from { opacity: .25; scale: 1.08; } }
-@keyframes folio-print { from { opacity: 0; transform: translateY(14px); } }
+@keyframes folio-print { from { opacity: .58; transform: translateY(9px); } }
 
 /* Two article-specific cues. The titles remain ordinary links on touch. */
 .journal-weather, .evening-rain {
@@ -493,3 +493,13 @@ html:has(.studio-directory[open]) { overflow: hidden; }
   from { box-shadow: -10px 0 var(--paper), -12px 0 var(--wine); }
   to { box-shadow: -10px 0 var(--paper), -12px 0 transparent; }
 }
+
+/* On return the spread is already open. Only the word we left takes ink. */
+.project-stack button[data-origin]:focus {
+  background: linear-gradient(var(--wine),var(--wine)) left calc(50% + .82em) / 100% 1px no-repeat;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-stack button[data-origin]:focus { animation: find-word .54s var(--ease) both; }
+}
+@keyframes find-word { from { background-size: 0 1px; } }

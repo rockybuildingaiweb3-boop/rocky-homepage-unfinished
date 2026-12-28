@@ -188,6 +188,13 @@
 
 <a id="release"></a>
 
+## 资源与整段回放
+
+- [生产产物检查](../scripts/checkDelivery.mjs)只读 `dist`，在一次干净的构建后运行。阈值使用十进制 kB。入口脚本限 550 / 192，技能舞台 450 / 150，Three 模块 750 / 195，斜线两边为原始与 gzip 体积。Linux 原图逐字节核对并检查是否被重复打包。五张作品缩略图各限 18 kB。图片更新后另跑 `node --import tsx scripts/studioThumbs.ts --check`。更换分包方式时先记录相同功能的合计体积，再调整检查。
+- 慢网对照用全新会话，390 × 844、DPR 2、150 ms、下行 187500 B/s、上行 93750 B/s。两版使用相同的 gzip 配置并记录外部字体与缓存状态。按导航起点分别计时片头可跳过、主页可操作、技能输入框挂载、唯一结果可读、标志解码。直达 `/?lang=zh#skills` 后立即点索引，输入 linux。样本少于五次列出原值。复测不要在后台重新构建同一份 dist，否则换名后的分包会引起 404。
+- 连续回放用中文 390 × 844 和英文 1440 × 900，各在同一会话走完全程。片头自然结束 → 三幅过场依次进入各章。进入展厅后先打开手记、跳到技术栈、查看 React、返回。恢复焦点的当刻对话框和技术段落不透明度均为 1，原标签有墨线。再查 Linux，关闭索引，从联系区写含 `+ &` 的中英草稿，勾选作品，检查邮件链接编码，不发送。Esc 后检查写信按钮焦点，经过社交栏回顶。全程未选择播放时应无 MP3 请求。记录截图以外还要看连续帧，分别记录页面偏移、焦点与错误。
+- 若运行环境不允许 tsx 命令行创建管道，并明确报告 EPERM，可用 `node --import tsx scripts/validateSkills.ts` 与 `node --import tsx scripts/validateIcons.ts`，再用 `node --import tsx --test src/features/skills/livingOrbitEngine.test.ts src/features/scroll/performanceOptimization.test.ts src/features/audio/audioManager.test.ts`。通过后运行 `node node_modules/vite/bin/vite.js build`。仍需类型与产物检查。标准发布命令保持如下。
+
 ## 发布检查
 
 用 Bun 1.4.4 和 Node.js，版本说明见 [README](../README.md)。在仓库根目录依次运行以下命令。
@@ -198,6 +205,7 @@ bun install --frozen-lockfile
 bun run test
 bun run lint
 bun run build
+bun run check:delivery
 bun run preview
 ```
 

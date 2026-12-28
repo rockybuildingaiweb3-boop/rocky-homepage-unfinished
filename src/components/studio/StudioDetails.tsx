@@ -158,7 +158,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
   }, [project.id, bookmark, positions]);
 
   return (
-    <dialog ref={dialogRef} className="project-dialog" data-work={project.id} lang={locale} aria-labelledby="project-heading"
+    <dialog ref={dialogRef} className="project-dialog" data-returning={!!bookmark} data-work={project.id} lang={locale} aria-labelledby="project-heading"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="project-spread">
@@ -228,6 +228,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
                       {projectStack(project.metadata.stack).map(({ label, skillId }) => (
                         skillId && onExplore ? (
                           <button type="button" key={label} data-tech={skillId}
+                            data-origin={bookmark?.skillId === skillId || undefined}
                             onMouseEnter={() => setPreview(label)} onMouseLeave={() => setPreview(undefined)}
                             onFocus={() => setPreview(label)} onBlur={() => setPreview(undefined)}
                             aria-label={zh ? `前往技能星图查看 ${label}` : `Explore ${label} in Skills`}
