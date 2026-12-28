@@ -144,7 +144,8 @@ export function SkillIndex({ Logo, onSelect, onClose, onPractice, onFilter, onFo
                       {__EXTERNAL_MARKS__[skill.id] ? (
                         <span className="atlas-emblem">
                           <img src={__EXTERNAL_MARKS__[skill.id]} alt="" width="52" height="52"
-                            fetchPriority="high" decoding="async" draggable={false} />
+                            fetchPriority="high" decoding="async" draggable={false}
+                            onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />
                         </span>
                       ) : Logo && <Logo id={skill.id} name={skill.name} size={52} />}
                     </i>

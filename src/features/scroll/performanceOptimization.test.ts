@@ -3,6 +3,7 @@ import { readingHref, resolveLanguage } from '../../data/site/reading';
 import { describe, it } from 'node:test';
 import { social, socialDestination, socialGroups } from '../../data/site/social';
 import { chapters, chapterFromHash } from '../../data/site/chapters';
+import { blankNote, hasDraft, postcardDraft, type WritingPlace } from '../../data/site/postcardDraft';
 import { letters, draftLink, NOTE_LIMIT } from '../../data/site/correspondence';
 import { CONTACT_EMAIL, GITHUB_PROFILE, SITE_REPOSITORY } from '../../data/site/siteData';
 import { reflectionAt } from '../opening/reflection';
@@ -738,6 +739,34 @@ describe('Studio exhibition', () => {
 });
 
 describe('Contact and postcard', () => {
+  it('restores the whole cleared postcard including a backward text selection', () => {
+    const note = { topic: 0, reference: 'Rocky Blog', message: 'Hello + 你好' };
+    const place: WritingPlace = { start: 1, end: 7, direction: 'backward', scrollTop: 26 };
+    const empty = postcardDraft(note, { type: 'clear', place });
+    assert.ok(!hasDraft(empty));
+    assert.equal(empty.reference, undefined);
+    assert.equal(empty.message, '');
+    assert.deepEqual(empty.cleared?.place, place);
+    assert.deepEqual(postcardDraft(empty, { type: 'undo' }), note);
+    assert.ok(hasDraft({ topic: 1, message: '' }));
+  });
+
+  it('keeps a current draft on close but drops any undo copy on edit, close or page exit', () => {
+    const note = { topic: 0, reference: 'Rocky Blog', message: 'Private note' };
+    const empty = postcardDraft(note, { type: 'clear' });
+    assert.deepEqual(postcardDraft(note, { type: 'close' }), note);
+    assert.deepEqual(postcardDraft(note, { type: 'leave' }), blankNote);
+    for (const type of ['close', 'leave'] as const) {
+      const after = postcardDraft(empty, { type });
+      assert.deepEqual(postcardDraft(after, { type: 'undo' }), blankNote);
+    }
+    for (const changes of [{ topic: 1 }, { reference: 'Another work' }, { message: 'New' }]) {
+      const after = postcardDraft(empty, { type: 'edit', changes });
+      assert.deepEqual(postcardDraft(after, { type: 'undo' }), { ...blankNote, ...changes });
+    }
+  });
+
+
   it('uses a single recipient and preserves line breaks and punctuation in both languages', () => {
     for (const locale of ['en', 'zh-CN'] as const) {
       letters[locale].topics.forEach((_, index) => {
