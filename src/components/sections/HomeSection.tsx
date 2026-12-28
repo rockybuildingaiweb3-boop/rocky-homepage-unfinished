@@ -615,8 +615,9 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
             <path d="M0-8Q.7-1 5 0Q.7 1 0 8Q-.7 1-5 0Q-.7-1 0-8" fill="currentColor" />
           </svg>
           <div className="garden-motto">
-            <p lang="zh-Hans"><span>写有呼吸的代码，造看得见光的界面。</span></p>
-            <p lang="en">Code with breath <span aria-hidden="true">·</span> Interfaces that see light</p>
+            {zh ? <p lang="zh-CN">写有呼吸的代码，造看得见光的界面。</p> : (
+              <p lang="en">Code with breath <span aria-hidden="true">·</span> Interfaces that see light</p>
+            )}
           </div>
           <div className="garden-action">
             <button

@@ -11,9 +11,9 @@ function initialLanguage(): LetterLocale {
   let saved = null;
   try { saved = localStorage.getItem(key); } catch { /* Storage can be disabled. */ }
   if (!saved) {
-    try { saved = sessionStorage.getItem(key); } catch { /* Use the browser locale. */ }
+    try { saved = sessionStorage.getItem(key); } catch { /* The exhibition opens in English. */ }
   }
-  return resolveLanguage(new URLSearchParams(location.search).get('lang'), saved, navigator.language);
+  return resolveLanguage(new URLSearchParams(location.search).get('lang'), saved);
 }
 
 export function ReadingLanguageProvider({ children }: PropsWithChildren) {

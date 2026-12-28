@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { rememberPlace, restorePlace, type ReadingLayout, type ReadingPlace } from '../../features/scroll/readingPlace';
 
@@ -52,6 +53,20 @@ export function useReadingPlace(
     paint(place, el);
   }
 
+  // A change of measure adds lines below the heading. The usual fractional
+  // bookmark would move the reader even if the first line hasn't moved.
+  function holdLine(update: () => void) {
+    const el = content.current!;
+    const y = el.scrollTop;
+    flushSync(update);
+    layout.current = measure(el);
+    el.scrollTop = y;
+    placedAt.current = el.scrollTop;
+    const place = rememberPlace(layout.current, el.scrollTop);
+    positions.set(project, place);
+    paint(place, el);
+  }
+
   useLayoutEffect(() => {
     const el = content.current!;
     function reflow() {
@@ -76,5 +91,5 @@ export function useReadingPlace(
     placeAt(el, { section, fraction: 0, total: rememberPlace(layout.current, stop?.top ?? 0).total });
     target?.focus({ preventScroll: true });
   }
-  return { record, current, jump };
+  return { record, current, jump, holdLine };
 }

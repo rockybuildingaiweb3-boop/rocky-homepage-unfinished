@@ -21,12 +21,13 @@ export const Loader: React.FC<LoaderProps> = ({
   onAwakenHero,
   onFinish,
 }) => {
-  const [language] = useReadingLanguage();
+  const [language, setLanguage] = useReadingLanguage();
   const zh = language === 'zh-CN';
   const [frame, setFrame] = useState(() => getOpeningFrame(0));
   const { phase, strokeProgress, convergenceProgress, displayProgress } = frame;
   const isExiting = phase === 'EXITING';
 
+  const track = useRef<HTMLDivElement>(null);
   const dialRef = useRef<HTMLDivElement>(null);
   const signatureRef = useRef<HTMLDivElement>(null);
 
@@ -122,6 +123,8 @@ export const Loader: React.FC<LoaderProps> = ({
         finish();
         return;
       }
+      // Use the same sample for the pen and boat, including after a missed frame.
+      track.current?.style.setProperty('--crossing', next.crossing + '%');
       // The pen needs sub-percent samples. Outside its motion only the act
       // and the integer counter are rendered by React.
       setFrame(previous => previous.phase === next.phase &&
@@ -150,12 +153,19 @@ export const Loader: React.FC<LoaderProps> = ({
       style={{ '--handoff': `${HANDOFF_MS}ms` } as React.CSSProperties}>
       <PreludeSky />
       <div className="opening-mark" aria-hidden="true"><span className="rb-monogram" /></div>
-      <button type="button" className="opening-skip" onClick={() => finish(true)} aria-keyshortcuts="Escape">
-        {zh ? '跳过开场' : 'Skip intro'}
-        <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true">
-          <path d="M0 6h32m-6-5 6 5-6 5" stroke="currentColor" fill="none" />
-        </svg>
-      </button>
+      <div className="opening-actions">
+        <button type="button" className="opening-edition" lang={zh ? 'en' : 'zh-CN'}
+          aria-label={zh ? 'Switch to English' : '切换为中文'}
+          onClick={() => setLanguage(zh ? 'en' : 'zh-CN')}>
+          {zh ? 'EN' : '中文'}
+        </button>
+        <button type="button" className="opening-skip" onClick={() => finish(true)} aria-keyshortcuts="Escape">
+          {zh ? '跳过开场' : 'Skip intro'}
+          <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true">
+            <path d="M0 6h32m-6-5 6 5-6 5" stroke="currentColor" fill="none" />
+          </svg>
+        </button>
+      </div>
 
       <div ref={dialRef} className="opening-dial" aria-hidden="true"
         onAnimationEnd={(event) => {
@@ -170,7 +180,7 @@ export const Loader: React.FC<LoaderProps> = ({
       </div>
       <CeremonyIdentity zh={zh} />
       {phase === 'CONVERGENCE' && <InkReflection progress={convergenceProgress} />}
-      <CeremonyProgress zh={zh} displayProgress={displayProgress} phase={phase} />
+      <CeremonyProgress track={track} zh={zh} displayProgress={displayProgress} phase={phase} />
     </div>
   );
 };

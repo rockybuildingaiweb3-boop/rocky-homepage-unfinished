@@ -7,7 +7,7 @@ import { blankNote, hasDraft, postcardDraft, type WritingPlace } from '../../dat
 import { letters, draftLink, NOTE_LIMIT } from '../../data/site/correspondence';
 import { CONTACT_EMAIL, GITHUB_PROFILE, SITE_REPOSITORY } from '../../data/site/siteData';
 import { reflectionAt } from '../opening/reflection';
-import { getOpeningFrame } from '../opening/timeline';
+import { getOpeningFrame, actMarkers } from '../opening/timeline';
 import { gardenLetter, LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
 import { studioStories } from '../../data/studioStories';
@@ -129,6 +129,15 @@ describe('Opening and garden handoff', () => {
       assert.ok(p.y >= petal.y && p.y <= mobile.y);
     }
     assert.deepEqual(reflectionAt(mobile, petal, 1), petal);
+  });
+
+  it('moves the boat smoothly between the engraved cues and waits for the ink', () => {
+    assert.deepEqual(actMarkers, [getOpeningFrame(1750).crossing, getOpeningFrame(4230).crossing]);
+    assert.equal(getOpeningFrame(0).crossing, 0);
+    assert.ok(getOpeningFrame(2001).crossing > getOpeningFrame(2000).crossing);
+    assert.equal(getOpeningFrame(3590).crossing, getOpeningFrame(3770).crossing);
+    assert.equal(getOpeningFrame(5150).crossing, 100);
+    assert.equal(getOpeningFrame(6500).crossing, 100);
   });
 
   it('keeps the dial counter monotonic and reserves 100% for the arrival', () => {
@@ -817,15 +826,18 @@ describe('Contact and postcard', () => {
 });
 
 describe('Reading editions', () => {
-  it('uses a link before saved preferences and falls back to the browser locale', () => {
-    assert.equal(resolveLanguage('zh', 'en', 'en-US'), 'zh-CN');
-    assert.equal(resolveLanguage('zh-CN', null, 'fr'), 'zh-CN');
-    assert.equal(resolveLanguage('en', 'zh-CN', 'zh-CN'), 'en');
-    assert.equal(resolveLanguage(null, 'en', 'zh-TW'), 'en');
-    assert.equal(resolveLanguage('xx', 'zh-CN', 'en'), 'zh-CN');
-    assert.equal(resolveLanguage(null, null, 'zh-Hans'), 'zh-CN');
-    assert.equal(resolveLanguage(null, null, 'zh'), 'zh-CN');
-    assert.equal(resolveLanguage('unknown', 'invalid', 'de'), 'en');
+  it('opens in English unless the visitor explicitly chose Chinese', () => {
+    assert.equal(resolveLanguage(null, null), 'en');
+    assert.equal(resolveLanguage('', ''), 'en');
+    assert.equal(resolveLanguage('unknown', 'invalid'), 'en');
+    assert.equal(resolveLanguage(null, 'zh-CN'), 'zh-CN');
+    assert.equal(resolveLanguage('xx', 'zh-CN'), 'zh-CN');
+    assert.equal(resolveLanguage(null, 'en'), 'en');
+  });
+  it('lets shared links set the edition for this visit', () => {
+    assert.equal(resolveLanguage('zh', 'en'), 'zh-CN');
+    assert.equal(resolveLanguage('zh-CN', null), 'zh-CN');
+    assert.equal(resolveLanguage('en', 'zh-CN'), 'en');
   });
   it('provides a bilingual deep link for each chapter without carrying tracking parameters', () => {
     for (const chapter of chapters) {
@@ -833,7 +845,7 @@ describe('Reading editions', () => {
       for (const locale of ['en', 'zh-CN'] as const) {
         const url = new URL(readingHref(locale, chapter.id), 'https://example.com/?campaign=test#other');
         assert.equal(chapterFromHash(url.hash), chapter.id);
-        assert.equal(resolveLanguage(url.searchParams.get('lang'), null, 'de'), locale);
+        assert.equal(resolveLanguage(url.searchParams.get('lang'), null), locale);
         assert.equal(url.searchParams.size, 1);
       }
     }

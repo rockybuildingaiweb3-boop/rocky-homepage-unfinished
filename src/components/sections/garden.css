@@ -35,7 +35,13 @@
   position: relative;
   height: 100%;
   width: 100%;
-  background: #f6ecdf;
+  /* The copperplate veins sit on a wash while the selected WebP travels. */
+  background:
+    radial-gradient(ellipse 39% 46% at 50% 34%, #fff7e9 22%,transparent),
+    radial-gradient(ellipse 54% 41% at 50% 73%, #ffefd6,transparent),
+    radial-gradient(ellipse 27% 29% at 3% 76%, #a15c69a8,transparent),
+    radial-gradient(ellipse 28% 32% at 98% 68%, #d38f829e,transparent),
+    linear-gradient(#ede4dd,#f6ecdf 18% 62%,#f5dcc8 78%,#736679 91%,#17162c);
 }
 .garden-art, .garden-gilding {
   position: absolute;
@@ -44,6 +50,12 @@
   inset: 0;
 }
 .garden-art { filter: saturate(.92) contrast(1.038); }
+.garden-print picture[data-printed=false] ~ .garden-gilding { color: #945437; }
+@media (prefers-reduced-motion: no-preference) {
+  .garden-print picture[data-printed=false] img { opacity: 0; }
+  .garden-print picture img { transition: opacity .55s ease-out; }
+  .garden-gilding { transition: color .55s ease-out; }
+}
 .garden-gilding { display: none; color: #fff0b2; opacity: .85; }
 .garden-gilding path { opacity: .76; }
 .dew-glint {
@@ -162,6 +174,8 @@
   }
 }
 .garden-profession {
+  --role-height: clamp(19px, 1.6vw, 30px);
+  min-height: var(--role-height);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -171,20 +185,25 @@
   letter-spacing: .21em;
   text-transform: uppercase;
 }
-.garden-profession em { font: italic 1.9em/1 var(--display); color: var(--gilt); }
+.garden-profession em { font: italic var(--role-height)/1 var(--display); color: var(--gilt); }
 .garden-ornament { margin: 1.85svh auto 1.5svh; width: clamp(94px,8.8vw,158px); color: var(--gilt); }
-.garden-motto p:first-child {
-  white-space: nowrap;
-  font: 400 clamp(16px,1.26vw,24px)/1.6 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC', SimSun, serif;
-  letter-spacing: .17em;
+.garden-motto {
+  display: grid;
+  place-items: center;
+  min-height: clamp(48px, 6.2svh, 82px);
+  text-wrap: balance;
+  max-width: 92vw;
 }
-.garden-motto p:first-child span { margin-right: -1em; }
-.garden-motto p:last-child {
-  margin-top: .65svh;
-  font: italic 400 clamp(19px,1.56vw,30px)/1.26 var(--display);
-  letter-spacing: .029em;
+.garden-motto p:lang(zh) {
+  font: 400 clamp(18px,min(1.54vw,2.85svh),29px)/1.56 var(--song-face);
+  letter-spacing: .13em;
+  text-indent: 1em;
 }
-.garden-motto p:last-child span { margin: 0 .25em; color: var(--gilt); }
+.garden-motto p:lang(en) {
+  font: italic 400 clamp(23px,min(2.04vw,3.75svh),40px)/1.2 var(--display);
+  letter-spacing: .012em;
+}
+.garden-motto p:lang(en) span { margin: 0 .18em; color: var(--gilt); }
 
 /* One fine inlay on ink-stained paper, with a sliding glint. */
 .garden-action {
@@ -454,8 +473,8 @@ body:has(.garden-letter[open]) #home * {
 @media (max-width: 767px) {
   #home { min-height: 560px; --gutter: 22px; }
   .garden-profession { gap: 7px; font-size: clamp(9px,2.47vw,12px); letter-spacing: .065em; margin-top: 3svh; }
-  .garden-motto p:first-child { font-size: clamp(13px,3.75vw,18px); letter-spacing: .07em; }
-  .garden-motto p:last-child { font-size: clamp(15px,4.2vw,20px); letter-spacing: .017em; }
+  .garden-motto p:lang(zh) { font-size: clamp(14px,4.1vw,20px); letter-spacing: .07em; }
+  .garden-motto p:lang(en) { font-size: clamp(16px,4.55vw,23px); letter-spacing: 0; }
   .garden-controls { bottom: max(2.5svh, env(safe-area-inset-bottom)); }
   .garden-controls button { font-size: 10px; letter-spacing: .07em; gap: 6px; }
   .garden-scroll span { position: absolute; clip-path: inset(50%); }
@@ -475,8 +494,9 @@ body:has(.garden-letter[open]) #home * {
 @media (max-height: 700px) and (orientation: landscape) {
   .garden-seal { width: min(18vw,170px); height: 68px; }
   .garden-title-plane { margin-top: 31svh; }
-  .garden-motto p:first-child { font-size: 16px; }
-  .garden-motto p:last-child { font-size: 19px; }
+  .garden-motto { min-height: 38px; }
+  .garden-motto p:lang(zh) { font-size: 16px; }
+  .garden-motto p:lang(en) { font-size: 19px; }
 }
 @media (max-height: 620px) and (orientation: portrait) {
   .garden-title-plane { margin-top: 27svh; }
@@ -488,8 +508,8 @@ body:has(.garden-letter[open]) #home * {
   .garden-title-plane { margin-top: 32.1svh; }
   .garden-profession { font-size: clamp(10px, 1.55svh, 15px); margin-top: 2.6svh; }
   .garden-ornament { width: min(15svh, 158px); }
-  .garden-motto p:first-child { font-size: clamp(16px, 2.2svh, 24px); }
-  .garden-motto p:last-child { font-size: clamp(19px, 2.72svh, 30px); }
+  .garden-motto p:lang(zh) { font-size: clamp(18px, 2.7svh, 28px); }
+  .garden-motto p:lang(en) { font-size: clamp(22px, 3.6svh, 38px); }
   .garden-action { margin-top: 3.25svh; }
 }
 /* Landscape phones keep a readable measure and the full destination button. */
@@ -501,8 +521,9 @@ body:has(.garden-letter[open]) #home * {
   .garden-arc, .garden-tulip { display: none; }
   .garden-profession { font-size: 9px; margin-top: 10px; letter-spacing: .08em; }
   .garden-ornament { margin: 3px auto; width: 76px; }
-  .garden-motto p:first-child { font-size: 13px; letter-spacing: .08em; }
-  .garden-motto p:last-child { font-size: 15px; margin-top: 0; }
+  .garden-motto { min-height: 28px; }
+  .garden-motto p:lang(zh) { font-size: 13px; letter-spacing: .08em; }
+  .garden-motto p:lang(en) { font-size: 15px; margin-top: 0; }
   .garden-action { margin-top: 12px; }
   #home .garden-enter { min-height: 44px; font-size: 17px; }
   .garden-scroll span { position: absolute; clip-path: inset(50%); }

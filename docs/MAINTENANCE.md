@@ -10,13 +10,14 @@
 
 | 阶段 | 当前行为 | 调试入口 |
 | --- | --- | --- |
-| 首次请求 | HTML 预加载花园 WebP，开场挂载时才以高优先级请求玫瑰，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
+| 首次请求 | 生产版在主样式之后、React 挂载前预载匹配画幅的花园 WebP。开场挂载时才以高优先级请求玫瑰，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
 | 资源就绪 | 读取本地站点数据，并行加载花园与 RB 标志。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
 | 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.15 秒显示 100%，5.35 秒唤醒首页。星盘和签名落位后解除滚动锁，全程约 6.6 秒。7.6 秒超时退出 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
 | 首页显现 | 首页启动文字和按钮的分段入场。开场结束后才挂载自定义光标，移动端不显示光标 | [HomeSection](../src/components/sections/HomeSection.tsx)、[CursorDot](../src/features/cursor/CursorDot.tsx) |
 
 **排查开场时要分开看两套进度。** 预加载钩子返回 `progress` 和 `loadingDone`。Loader 的可见百分比由自身的 `displayProgress` 计算，当前退出逻辑不等待 `loadingDone`。上述时间从开场组件启动算起，无法代表从请求页面到访客能操作的总时长。
 
+- [片头航线](../src/components/ceremony/CeremonyProgress.tsx)和花园下沿共用[纸船](../src/components/ceremony/PaperBoat.tsx)。船位取自同帧的连续值 `crossing`，读数在靠岸前上限为 99%。34% 落笔，82% 露珠受光。改动分幕点时更新 `timeline.ts` 与测试，勿对航线宽度另加过渡。
 - 新会话从 `/` 进入会走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 0.9 秒后结束。
 - 开场结束（含超时）、点 **Skip intro** 或按 Esc 时，在 `sessionStorage` 写入 `rb_skip_intro=1`。同标签页刷新直接进入首页。**Replay intro** 单次重播，不清除偏好。存储不可用时仍可跳过与重播。
 - `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载与首页入场仍会运行。
@@ -38,9 +39,9 @@
 
 [展览目录](../src/components/layout/Contents.tsx)从[章节表](../src/data/site/chapters.ts)读取顺序、图像与双语题签。桌面点字标旁的 Index，手机点右上角菜单。首次打开时挂载四幅图，关闭时保留画面完成淡出。目录使用原生 `dialog`，打开后锁定底页并聚焦当前章。焦点在章节链接上时，用方向键循环，Enter 打开，数字 1–4 直达。Esc 或关闭按钮将焦点交还菜单按钮。横竖屏切换期间目录保持打开。用 320 × 568、667 × 375 和 1024 × 600 检查[排版](../src/components/layout/contents.css)及底栏。确认不打开目录时，首屏不会额外请求天文台图。
 
-[阅读语言](../src/hooks/useReadingLanguage.tsx)由开场、主导航、目录、信件、音乐控制、作品、技能、联系与社交栏共用。桌面和手机都可以直接从导航切换中英文。同步检查页面标题、文档语言、辅助说明、光标提示及弹窗。保留姓名、项目专名与首页双语题句。
+[阅读语言](../src/hooks/useReadingLanguage.tsx)由开场、主导航、目录、信件、音乐控制、作品、技能、联系与社交栏共用。桌面和手机都可以直接从导航切换中英文。同步检查页面标题、文档语言、辅助说明、光标提示及弹窗。姓名与项目专名保持原文。首页格言只显示访客所选的语言。片头右上角提供中文或 EN，切换时笔尖、纸船和时间轴应继续前进。
 
-[语言选择顺序](../src/data/site/reading.ts)为链接参数（`?lang=zh`、`?lang=zh-CN` 或 `?lang=en`）、`localStorage` 中的 `rb_reading_language`、旧版同名会话偏好、浏览器语言。中文浏览器初访显示简体中文，其他语言显示英文。打开指定语言的链接不覆盖原有偏好，主动切换才保存。存储受限时可在当前页面切换。回归时从英文偏好打开 `?lang=zh#studio`，读博客、打开技术展签、返回作品、写明信片，再切回英文，确认语言、焦点与草稿均符合预期。
+[语言选择顺序](../src/data/site/reading.ts)为链接参数（`?lang=zh`、`?lang=zh-CN` 或 `?lang=en`）、`localStorage` 中的 `rb_reading_language`、同名会话偏好、英文。没有明确选择时一律以英文入场，包括简繁中文系统。打开指定语言的链接不覆盖原有偏好，主动切换才保存。存储受限时可在当前页面切换。回归时从英文偏好打开 `?lang=zh#studio`，读博客、打开技术展签、返回作品、写明信片，再切回英文，确认语言、焦点与草稿均符合预期。
 
 首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应联系区。联系区内的 `#elsewhere` 可直接打开社交栏，导航仍高亮 Contact。右击或长按目录里的画可以复制章节链接。带这些确切锚点的链接直接进入对应章节，不改写开场偏好。无效锚点走正常入场流程。[章节定位](../src/features/scroll/chapterTravel.ts)从实际位置扣除章节顶边距。距离小于 1.55 个视口时平滑滚动，远距离跳转使用可中断的弧形揭幕。深链、减少动态效果以及不支持远跳动画时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 在布局变化后重测各章边界，滚动帧只按当前偏移换算各章可见范围，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
@@ -57,6 +58,8 @@
 | 小于 0.7 | `garden-estuary-portrait.webp` | 852 × 1846 |
 | 0.7 至小于 1.4 | `garden-estuary-square.webp` | 1254 × 1254 |
 | 1.4 及以上 | `garden-estuary.webp` | 1774 × 887 |
+
+限速下立即跳过时，先看花园原有的花瓣线稿和底色。插画载入后线条转为浅金，正常动效下 550 ms 完成叠印，减少动态效果直接显示。分别记录跳过后入口解锁与原画解码时刻。
 
 调整分界时同步检查 [HTML 预载](../index.html)、`GardenArtwork` 的 `picture` 和 [描金样式](../src/components/sections/garden.css)。[预载钩子](../src/hooks/usePreloadAssets.ts) 等待页面中实际选中图片的解码结果。新图请求失败时回退到原来的 `home-back.jpg`，同时去掉新画的描金和湖景。换图时要依照新画稿重描 `PetalGilding` 的花脉和露珠。旋转屏幕后应只显示对应画稿的一组花脉。
 
@@ -104,6 +107,8 @@
 [作品图案](../src/components/studio/ProjectEngraving.tsx) 和[描光动画](../src/components/studio/engraving.css) 用于详情页。展厅只在鼠标悬停时显示轻微玻璃反光。进入时测量一次按钮尺寸，后续用相对按钮的指针坐标更新 CSS 变量。图片与玻璃保持 `pointer-events: none`。拖动、触摸和减少动态效果时停用追光。没有对应线稿的作品仍显示原图。
 
 ### 从作品查阅技术
+
+[展厅排版试读](../src/components/studio/StudioDetails.tsx)只作用于当前画册里的导读。Book 和 Airy 切换字号、行宽、行距与留白，中英对读独立开关。在 320 和 390 宽从目录跳至选读，取第一段第一个字符的 Range，切换后纵坐标变化应不超过 4 px。切换按钮用 `holdLine` 就地重测书页，翻作品和切换语言仍使用原有的段落书签。限速时先看每幅画自己的线刻图案，再确认完整插画覆盖图案。
 
 Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imrocky.cv/) 的对应语言版本为准。两份导读按 `kind` 配对，目前每种体裁各一篇。增加同体裁新作前须改用独立文章 ID。更新时检查 [选读数据](../src/data/studioProjects.ts)、双语测试和四个原文页面。读者可单独展开译文并直接打开任一版本。项目仓库的路由与线上文章不同，不用它拼接原文链接。
 

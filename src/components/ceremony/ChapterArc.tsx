@@ -1,3 +1,4 @@
+import { PaperBoat } from './PaperBoat';
 import { memo } from 'react';
 import { chapters } from '../../data/site/chapters';
 import { readingHref } from '../../data/site/reading';
@@ -82,33 +83,6 @@ function WingedLetter() {
         </g>
       </g>
     </>
-  );
-}
-
-function PaperBoat() {
-  return (
-    <g strokeWidth=".7" stroke="#fff0ce" strokeLinejoin="round">
-      <defs>
-        <linearGradient id="hull" x2=".8" y2="1">
-          <stop stopColor="#aa6638" /><stop offset=".6" stopColor="#ffe9b8" /><stop offset="1" stopColor="#c89466"/>
-        </linearGradient>
-        <linearGradient id="keel" x2="0" y2="1">
-          <stop stopColor="#fff6d4"/><stop offset="1" stopColor="#b66a39"/>
-        </linearGradient>
-        <g id="paper-ship">
-          <path d="M-42-9L0-2 42-9 28 12H-28Z" fill="#864229" />
-          <path d="M-25 5L2-23 24 6Z" fill="url(#hull)" />
-          <path d="M2-23L3 6 24 6Z" fill="#ffedc0" />
-          <path d="M-42-9L-28 12H8Z" fill="url(#keel)" />
-          <path d="M42-9L28 12H-28Z" fill="url(#hull)" />
-        </g>
-      </defs>
-      <g className="arc-sail">
-        <use href="#paper-ship" />
-        <use href="#paper-ship" opacity=".34" transform="translate(0 24) scale(1 -.62)"/>
-        <path d="M-65 14H62M-40 18H52M-30 23H41M-27 28H29M-34 33H19M-21 40H18" strokeDasharray="12 2 7 9 17 4" className="arc-wake" />
-      </g>
-    </g>
   );
 }
 

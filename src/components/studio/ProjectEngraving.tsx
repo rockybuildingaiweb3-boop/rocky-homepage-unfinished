@@ -71,6 +71,20 @@ const prints: Record<string, ReactNode> = {
   ),
 };
 
+// The first impression is already in the bundle, even on a cold connection.
+// The opaque painting covers it as soon as the browser has decoded it.
+export function CoverImprint({ id }: { id: string }) {
+  return (
+    <svg className="cover-etching" viewBox="-110 -110 220 220" aria-hidden="true" fill="none" stroke="currentColor">
+      <circle r="104" strokeWidth=".4" strokeDasharray=".5 2" />
+      <circle r="97" strokeWidth=".3" />
+      <circle r="81" strokeWidth=".5" strokeDasharray="9 4 2 4" />
+      <path d="M0-110V-78M0 110V78M-110 0H-78M110 0H78" />
+      <g strokeWidth=".85" strokeLinejoin="round" strokeLinecap="round">{prints[id]}</g>
+    </svg>
+  );
+}
+
 export function ProjectEngraving({ id }: { id: string }) {
   const print = prints[id];
   if (!print) return null;

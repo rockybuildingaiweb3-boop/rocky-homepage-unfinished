@@ -14,20 +14,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://use.typekit.net" crossorigin />
     <link rel="preconnect" href="https://p.typekit.net" crossorigin />
-    <script>
-      // The parser must not compete with a shared link to the atlas or the footer.
-      if (!['#skills', '#contact', '#elsewhere'].includes(location.hash)) {
-        const plate = document.createElement('link');
-        const crop = matchMedia('(aspect-ratio < 7/10)').matches ? '-portrait'
-          : matchMedia('(aspect-ratio < 7/5)').matches ? '-square' : '';
-        plate.rel = 'preload';
-        plate.as = 'image';
-        plate.type = 'image/webp';
-        plate.fetchPriority = 'high';
-        plate.href = '/assets/imgs/garden-estuary' + crop + '.webp';
-        document.head.append(plate);
-      }
-    </script>
     <link
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Questrial&display=swap"
       rel="stylesheet"
@@ -49,6 +35,21 @@
     </noscript>
   </head>
   <body>
+    <script>
+      // Let the production stylesheet start before the full watercolour.
+      // The picture can still download while the application is starting.
+      if (!['#skills', '#contact', '#elsewhere'].includes(location.hash)) {
+        const plate = document.createElement('link');
+        const crop = matchMedia('(aspect-ratio < 7/10)').matches ? '-portrait'
+          : matchMedia('(aspect-ratio < 7/5)').matches ? '-square' : '';
+        plate.rel = 'preload';
+        plate.as = 'image';
+        plate.type = 'image/webp';
+        plate.fetchPriority = 'high';
+        plate.href = '/assets/imgs/garden-estuary' + crop + '.webp';
+        document.head.append(plate);
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

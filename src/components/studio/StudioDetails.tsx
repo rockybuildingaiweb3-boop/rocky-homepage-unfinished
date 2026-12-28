@@ -9,7 +9,7 @@ import { studioStories } from '../../data/studioStories';
 import { BLOG_PAGES } from '../../data/site/blog';
 import { projectStack } from '../../features/skills/projectStack';
 import type { StudioProject } from '../../types';
-import { ProjectEngraving } from './ProjectEngraving';
+import { CoverImprint, ProjectEngraving } from './ProjectEngraving';
 import { StudioArrows } from './StudioArrows';
 import { ProjectTitle, StudioPlate } from './StudioPlate';
 
@@ -69,20 +69,37 @@ function JournalCover() {
   );
 }
 
-function Journal({ readings, language }: Pick<LanguageProps, 'language'> & { readings: NonNullable<StudioProject['readings']> }) {
+function Journal({ readings, language, onTypeset }: Pick<LanguageProps, 'language'> & {
+  readings: NonNullable<StudioProject['readings']>;
+  onTypeset: (update: () => void) => void;
+}) {
   const [parallel, setParallel] = useState(false);
+  const [airy, setAiry] = useState(false);
   const zh = language === 'zh-CN';
   const facing = zh ? 'en' : 'zh-CN';
   return (
-    <div className="journal-sheet" lang={language} data-passage="essays" tabIndex={-1} role="group" aria-labelledby="essay-heading">
+    <div className="journal-sheet" data-airy={airy} lang={language} data-passage="essays" tabIndex={-1} role="group" aria-labelledby="essay-heading">
       <div className="journal-heading">
         <h3 id="essay-heading">{zh ? '文章选读' : 'Selected reading'}</h3>
-        <button type="button" className="journal-pair" aria-pressed={parallel} onClick={() => setParallel(!parallel)}>
+        <button type="button" className="journal-pair" aria-pressed={parallel} onClick={() => onTypeset(() => setParallel(!parallel))}>
           <svg width="20" height="18" viewBox="0 0 22 18" stroke="currentColor" strokeWidth="1" fill="none" aria-hidden="true">
             <path d="M1 2Q6 1 11 4Q16 1 21 2V15Q16 14 11 17Q6 14 1 15ZM11 4V17M3.5 6L8.5 7M3.5 9L8.5 10M13.5 7L18.5 6M13.5 10L18.5 9"/>
           </svg>
           {zh ? '中英对读' : 'Parallel text'}
         </button>
+      </div>
+      <div className="type-study" role="group" aria-labelledby="type-caption">
+        <span id="type-caption">{zh ? '展厅排版试读' : 'Type preview'}</span>
+        <i aria-hidden="true" />
+        {[false, true].map(loose => (
+          <button key={String(loose)} type="button" aria-pressed={airy === loose}
+            onClick={() => { if (airy !== loose) onTypeset(() => setAiry(loose)); }}>
+            <svg width="19" height="18" viewBox="0 0 19 18" aria-hidden="true" stroke="currentColor">
+              <path d={loose ? 'M3 2H16M3 9H16M3 16H12' : 'M1 3H18M1 7H18M1 11H18M1 15H11'} />
+            </svg>
+            {loose ? (zh ? '舒展' : 'Airy') : (zh ? '书页' : 'Book')}
+          </button>
+        ))}
       </div>
       {readings[language].map(({ title, href, kind, introduction, minutes }) => {
         const opposite = readings[facing].find(item => item.kind === kind);
@@ -173,7 +190,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
     };
   }, []);
 
-  const { record, current, jump } = useReadingPlace(contentRef, project.id, locale, positions, bookmark);
+  const { record, current, jump, holdLine } = useReadingPlace(contentRef, project.id, locale, positions, bookmark);
   const sections: [string, string][] = [
     ['cover', zh ? '封面与引言' : 'Cover & introduction'],
   ];
@@ -228,6 +245,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
           <article key={project.id} className="project-page">
             <figure className="project-plate" data-passage="cover" tabIndex={-1} aria-labelledby="project-heading">
               <div className="project-art">
+                <CoverImprint id={project.id} />
                 <StudioPlate project={project} eager light />
                 {project.readings && <JournalCover />}
                 <ProjectEngraving id={project.id} />
@@ -241,7 +259,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
             <div className="project-copy">
               <p className="studio-kicker">{zh?.category ?? project.category}</p>
               <p className="project-description">{story?.lead ?? project.details.description}</p>
-              {project.readings && <Journal readings={project.readings} language={locale} />}
+              {project.readings && <Journal readings={project.readings} language={locale} onTypeset={holdLine} />}
               {story && (
                 <div className="project-story">
                   <section tabIndex={-1} data-passage="approach" aria-labelledby="approach-heading">

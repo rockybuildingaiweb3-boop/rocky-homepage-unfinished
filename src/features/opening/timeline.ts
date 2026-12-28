@@ -22,6 +22,8 @@ const cues = [
   { at: COMPLETE_MS, phase: 'COMPLETE', percent: 100 },
 ] as const;
 
+export const actMarkers = cues.filter(cue => cue.at === signing || cue.at === climax).map(cue => cue.percent);
+
 export function getOpeningFrame(elapsed: number) {
   const ms = Number.isFinite(elapsed) ? Math.max(0, elapsed) : 0;
   const progress = (start: number, end: number) => Math.min(1, Math.max(0, (ms - start) / (end - start)));
@@ -32,14 +34,14 @@ export function getOpeningFrame(elapsed: number) {
   // A brief pause after the flourish gives the ink time to settle.
   const hold = cue.phase === 'CONVERGENCE' ? 180 : 0;
   const phaseProgress = next ? progress(cue.at + hold, next.at) : 1;
-  const displayProgress = ms < ARRIVAL_MS
-    ? Math.min(99, Math.round(cue.percent + phaseProgress * (next.percent - cue.percent)))
-    : 100;
+  const crossing = ms < ARRIVAL_MS && next ? cue.percent + phaseProgress * (next.percent - cue.percent) : 100;
+  const displayProgress = ms < ARRIVAL_MS ? Math.min(99, Math.round(crossing)) : 100;
 
   return {
     phase: cue.phase,
     phaseProgress,
     displayProgress,
+    crossing,
     strokeProgress: progress(signing, convergence),
     convergenceProgress: progress(convergence + 180, climax),
     climaxProgress: progress(climax, silence),
