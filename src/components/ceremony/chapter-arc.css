@@ -124,7 +124,8 @@
   color: #fff6e3;
 }
 .passage-ends a {
-  min-height: 48px;
+  min-height: 58px;
+  scroll-margin-block: 88px;
   display: inline-flex;
   align-items: center;
   gap: clamp(12px,1.25vw,24px);
@@ -132,14 +133,44 @@
   text-shadow: 0 2px 5px #050516,0 0 14px #050516;
 }
 .passage-ends:lang(zh) a { font: 400 clamp(17px,1.38vw,28px)/1.5 var(--song-face); letter-spacing: .14em; }
-.passage-plate { font: 500 clamp(11px,.86vw,15px)/1 var(--font-mono); letter-spacing: .1em; color: #f4d4a6; align-self: center; }
+.passage-caption { display: grid; gap: 5px; }
+.passage-next .passage-caption { justify-items: end; }
+.passage-plate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 clamp(10px,.76vw,14px)/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  color: #f1cd9a;
+}
+.passage-plate i { width: 22px; height: 1px; background: currentColor; opacity: .64; }
+.passage-needle { flex: none; color: #f1cd9a; }
+.passage-route {
+  flex: 1;
+  height: 48px;
+  min-width: 0;
+  margin-inline: 2.4vw;
+  color: #f1ce90;
+  pointer-events: none;
+  mask-image: linear-gradient(to right,transparent 0%,#000 6%,#000 28%,transparent 42% 58%,#000 72%,#000 94%,transparent);
+}
+.passage-route path { vector-effect: non-scaling-stroke; }
+.passage-skills .passage-route, .passage-contact .passage-route { display: none; }
+.passage-beam { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.passage-ends:has(.passage-back:is(:hover,:focus-visible)) g:first-child .passage-beam,
+.passage-ends:has(.passage-next:is(:hover,:focus-visible)) g:last-child .passage-beam { stroke-dashoffset: 0; }
+.passage-ends:has(.passage-back:is(:hover,:focus-visible)) .passage-back i,
+.passage-ends:has(.passage-next:is(:hover,:focus-visible)) .passage-next i { transform: scaleX(1.22); }
 .passage-back { flex-direction: row-reverse; }
 .passage-back svg { rotate: 180deg; }
 .passage-ends a:focus-visible { outline: 1px solid #ffe1ab; outline-offset: 5px; }
 .passage-ends a:is(:hover,:focus-visible) { color: #ffda97; }
 @media (prefers-reduced-motion:no-preference) {
+  .passage-beam { transition: stroke-dashoffset .9s cubic-bezier(.33,.05,.25,1); }
+  .passage-plate i { transition: transform .45s; }
   .passage-ends a, .passage-ends svg { transition: color .4s,transform .6s cubic-bezier(.16,1,.3,1); }
-  .passage-ends a:is(:hover,:focus-visible) svg { transform: translateX(7px); }
+  .passage-ends a:is(:hover,:focus-visible) svg { transform: translateX(5px); }
 }
 @media (max-width: 767px) {
   .passage { --height: clamp(172px,42vw,215px); }
@@ -150,14 +181,18 @@
   .arc-threads { mask-image: linear-gradient(90deg,transparent,black 24%,transparent 43% 57%,black 76%,transparent); }
   .passage-ends { width: 89vw; align-self: end; margin-bottom: 6px; }
   .passage-studio .passage-ends { align-self: start; margin: 10px 0 0; }
-  .passage-ends a { font-size: clamp(16px,5vw,23px); gap: 7px; }
+  .passage-ends a { font-size: clamp(16px,5vw,23px); gap: 7px; min-height: 48px; }
+  .passage-ends .passage-plate { font-size: 9px; gap: 5px; letter-spacing: .12em; }
+  .passage-caption { gap: 2px; }
+  .passage-plate i { width: 12px; }
+  .passage-route { display: none; }
   .passage-ends:lang(zh) a { font-size: 15px; letter-spacing: .08em; }
-  .passage-plate { font-size: 10px; }
-  .passage-ends svg { width: 18px; }
+
+  .passage-ends .passage-needle { width: 27px; }
 }
 @media (max-width:359px) {
   .passage-ends a { gap: 4px; }
-  .passage-ends svg { width: 12px; }
+  .passage-ends .passage-needle { width: 22px; }
 }
 @keyframes passage-depth { from { transform: translateY(-6%) scale(1.04); } to { transform: translateY(6%); } }
 @keyframes passage-cross {

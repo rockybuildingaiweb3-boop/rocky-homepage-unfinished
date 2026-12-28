@@ -44,6 +44,8 @@
 
 首页只有一个页面。`home`、`studio`、`skills`、`contact` 是 DOM 区块 ID，最后一个对应联系区。联系区内的 `#elsewhere` 可直接打开社交栏，导航仍高亮 Contact。右击或长按目录里的画可以复制章节链接。带这些确切锚点的链接直接进入对应章节，不改写开场偏好。无效锚点走正常入场流程。[章节定位](../src/features/scroll/chapterTravel.ts)从实际位置扣除章节顶边距。距离小于 1.55 个视口时平滑滚动，远距离跳转使用可中断的弧形揭幕。深链、减少动态效果以及不支持远跳动画时直接定位。导航高亮由 [useScrollSpy](../src/features/scroll/useScrollSpy.ts) 在布局变化后重测各章边界，滚动帧只按当前偏移换算各章可见范围，再由 [heroParallax.ts](../src/features/scroll/heroParallax.ts) 结合视口 25% 位置与页面边界判断。
 
+[章节移动](../src/features/scroll/chapterTravel.ts)用同一套输入监听取消花园按钮等待、相邻平滑滚动和长距离视图转场。跳转中反向滚轮、触摸或按键应接管，连续选择两个目标由后一个生效。键盘选择章节后按 Tab 应进入目的章节。核对 .passage-ends 的焦点外框与固定导航保持距离。
+
 进入 Studio 时按区块位置减去 [studio.css](../src/components/studio/studio.css) 中的 `scroll-margin-top` 计算滚动落点，导航高为 76 px，768–1119 px 宽度下为 70 px，更窄时为 64 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
 
 [GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、细边框、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起侧线。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和明信片邮戳共用。调整签名大小时要同时检查窄屏角花与开场笔迹。

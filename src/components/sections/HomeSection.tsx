@@ -1,3 +1,4 @@
+import { untilInterrupted } from '../../features/scroll/chapterTravel';
 import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import './garden.css';
@@ -71,6 +72,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   const dialRef = useRef<HTMLDivElement>(null);
   const signaturePlaneRef = useRef<HTMLDivElement>(null);
   const studioCtaRef = useRef<HTMLButtonElement>(null);
+  const stopGlint = useRef<() => void>(() => {});
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resetTransitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -405,6 +407,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   // Clean up transition timers on unmount
   useEffect(() => {
     return () => {
+      stopGlint.current();
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
       if (resetTransitionTimerRef.current) clearTimeout(resetTransitionTimerRef.current);
     };
@@ -414,9 +417,11 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     if (resetTransitionTimerRef.current) clearTimeout(resetTransitionTimerRef.current);
 
+    stopGlint.current();
     const reduced = prefersReducedMotion || getReducedMotionPreference();
     const keyboard = event.detail === 0;
     const enter = () => {
+      stopGlint.current();
       const studio = document.getElementById('studio');
       if (onNavigate) {
         onNavigate('studio');
@@ -438,6 +443,11 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     }
 
     setIsTransitioningToStudio(true);
+    stopGlint.current = untilInterrupted(() => {
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+      if (resetTransitionTimerRef.current) clearTimeout(resetTransitionTimerRef.current);
+      setIsTransitioningToStudio(false);
+    });
     transitionTimerRef.current = setTimeout(enter, 220);
     resetTransitionTimerRef.current = setTimeout(() => setIsTransitioningToStudio(false), 950);
   }, [onNavigate, prefersReducedMotion]);

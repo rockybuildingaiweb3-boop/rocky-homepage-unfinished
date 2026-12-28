@@ -140,10 +140,14 @@ export const ChapterArc = memo(function ChapterArc({ chapter, navigate }: Chapte
           document.querySelector<HTMLElement>(target.id === 'studio' ? '.studio-window' : '#' + target.id)
             ?.focus({preventScroll: true});
         }}>
-        <span className="passage-plate">0{i + 1}</span>
-        <span>{scenes[i]}</span>
-        <svg width="30" height="18" viewBox="0 0 30 18" stroke="currentColor" fill="none" aria-hidden="true">
-          <path d="M0 9H28M21 2L28 9L21 16" />
+        <span className="passage-caption">
+          <span className="passage-plate">0{i + 1}<i />{zh ? target.cn : target.label}</span>
+          <span>{scenes[i]}</span>
+        </span>
+        <svg className="passage-needle" width="46" height="22" viewBox="0 0 46 22" fill="none" aria-hidden="true">
+          <path d="M0 11H43M35 4L43 11L35 18" stroke="currentColor" />
+          <path d="M13 5Q13 11 19 11Q13 11 13 17Q13 11 7 11Q13 11 13 5" fill="currentColor" />
+
         </svg>
       </a>
     );
@@ -165,7 +169,18 @@ export const ChapterArc = memo(function ChapterArc({ chapter, navigate }: Chapte
           {shore ? <PaperBoat /> : closing ? <WingedLetter /> : <LunarDial />}
         </svg>
       </div>
-      <div className="passage-ends">{link(index - 1)}{link(index)}</div>
+      <div className="passage-ends">
+        {link(index - 1)}
+        <svg className="passage-route" viewBox="0 0 800 48" preserveAspectRatio="none" aria-hidden="true" fill="none">
+          {[-1, 1].map(side => (
+            <g key={side} transform={side < 0 ? 'translate(800 0) scale(-1 1)' : undefined}>
+              <path d="M0 12 Q122 2 235 26 T394 19" stroke="currentColor" strokeDasharray="1 6" opacity=".52" />
+              <path className="passage-beam" d="M0 12 Q122 2 235 26 T394 19" stroke="currentColor" pathLength="1" />
+            </g>
+          ))}
+        </svg>
+        {link(index)}
+      </div>
     </div>
   );
 });

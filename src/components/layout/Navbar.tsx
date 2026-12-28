@@ -277,7 +277,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
     };
   }, [menuActive, visible]);
 
-  const handleNavClick = useCallback((targetId: string) => {
+  const handleNavClick = useCallback((targetId: string, keyboard = false) => {
     if (drawerRef.current?.open) {
       setMenu('closed');
       // Allow the dialog to release the scroll lock and restore its trigger first.
@@ -289,6 +289,10 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
       return;
     }
     onNavigate(targetId);
+    if (keyboard) {
+      const selector = targetId === 'studio' ? '.studio-window' : '#' + targetId;
+      document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+    }
   }, [onNavigate]);
 
   const handleLogoHover = useCallback(() => {
@@ -297,7 +301,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
     }
   }, [prefersReducedMotion]);
 
-  const handleLogoClick = useCallback(() => {
+  const handleLogoClick = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     if (!prefersReducedMotion) {
       if (logoConvergeTimerRef.current) clearTimeout(logoConvergeTimerRef.current);
       setIsLogoConverging(true);
@@ -305,7 +309,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
         setIsLogoConverging(false);
       }, 390);
     }
-    handleNavClick('home');
+    handleNavClick('home', event.detail === 0);
   }, [handleNavClick, prefersReducedMotion]);
 
   const showHoverPreview = Boolean(
@@ -369,7 +373,7 @@ export const Navbar: React.FC<NavbarProps> = memo(({ onNavigate, activeSection =
               aria-current={normalizedActiveNavId === id ? 'location' : undefined}
               onMouseEnter={() => setHoveredNavId(id)}
               onFocus={() => setHoveredNavId(id)} onBlur={() => setHoveredNavId(null)}
-              onClick={() => handleNavClick(id)}>
+              onClick={event => handleNavClick(id, event.detail === 0)}>
               <span aria-hidden="true">0{i + 1}</span>
               {zh ? cn : label}
             </button>
