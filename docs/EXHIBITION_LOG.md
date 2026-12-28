@@ -241,6 +241,12 @@
 - 入口 540706 B，gzip 187470 B。星图 405614 B，gzip 140613 B。Three 733541 B，gzip 189755 B。入口与 Three 仍触发 Vite 大包提示。最终产物按 09 相同条件单次抽查，输入框 2325 ms、结果文字 2429 ms、标志 7372 ms，跳过到花园 3176 ms。单次不替代五次中位数。另阻断 Linux 图标，隐藏破图，仍能读到并打开技能。
 - 本地生产构建在 Chromium 关闭 WebGL、隔离外部字体下各走 18 个检查点。中文 390 × 844、英文 1440 × 900 各从玫瑰、纸船进入手记，经 React 回到原文，再搜 Linux、写信、回顶。录得 618 和 218 个采样帧，抽查章节与弹窗画面，未出现页面异常、站内 HTTP 错误或音频请求。采样数不代表帧率。保留真实浏览器 200% 缩放、系统读屏、真机输入法与来电中断为未验收项。
 
+### 09–12 · 正式站核验
+
+[本轮代码](https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished/commit/54d3fedd7c956ef01b794238a386155b2b98a6c6)已合入 main，Vercel 部署成功。[四轮改动共 24 个文件](https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished/compare/27e1cd933d91a04400430e06c435618c4d0a3917...54d3fedd7c956ef01b794238a386155b2b98a6c6)。
+
+在正式站 Chrome 从[联系页](https://rocky-homepage-unfinished-lovat.vercel.app/?lang=zh#contact)写入 11 个字符，清空后计数归零，撤销恢复原文、计数和输入焦点。再次清空并关闭，焦点回到“写一张明信片”。未打开邮件应用。沿导航进入[展厅](https://rocky-homepage-unfinished-lovat.vercel.app/?lang=zh#studio)，打开“阅读博客”并展开“中英对读”，确认两组原文链接及中英文时长，焦点仍在对读开关。以上是线上功能检查，性能数据来自前述本地对照。
+
 <a id="volume-four"></a>
 
 ## 第四册 · 让作品自己说话
