@@ -62,7 +62,7 @@ export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
           if (event.target.matches(':focus-visible')) onFocusItem(index);
         }}
       >
-        <StudioPlate project={project} objectSrc={studioStories[project.id]?.object.src} eager={eager} ready={ready} imageRef={imageRef} />
+        <StudioPlate project={project} art={studioStories[project.id]?.object} eager={eager} ready={ready} imageRef={imageRef} />
         <span className="work-glass" aria-hidden="true" />
       </button>
     </li>

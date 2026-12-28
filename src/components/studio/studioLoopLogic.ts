@@ -3,7 +3,6 @@ export interface StudioLoopStatusInput {
   isPageVisible: boolean;
   isReducedMotion: boolean;
   isIntroPlaying: boolean;
-  isInteracting: boolean;
   currentPosition: number;
   targetPosition: number;
   speed: number;
@@ -22,7 +21,6 @@ export function shouldStudioLoopContinue({
   isPageVisible,
   isReducedMotion,
   isIntroPlaying,
-  isInteracting,
   currentPosition,
   targetPosition,
   speed,
@@ -35,7 +33,7 @@ export function shouldStudioLoopContinue({
     return false;
   }
 
-  if (isIntroPlaying || isInteracting) {
+  if (isIntroPlaying) {
     return true;
   }
 
@@ -256,8 +254,8 @@ export function advanceStudioTrack(position: number, target: number, elapsedMs: 
 }
 
 /** A timed slide for deliberate selections. Pointer input uses the free track. */
-export function galleryGlide(elapsedMs: number): number {
-  const t = Math.max(0, Math.min(1, elapsedMs / 760));
+export function galleryGlide(elapsedMs: number, duration = 760): number {
+  const t = Math.max(0, Math.min(1, elapsedMs / duration));
   return t * t * (3 - 2 * t);
 }
 
@@ -272,6 +270,29 @@ export function galleryTarget(index: number, position: number, pitch: number, co
   return -index * pitch + Math.round((position + index * pitch) / turn) * turn;
 }
 
+// Arrows accumulate signed travel. Only direct selections take the shortest route.
+export function galleryStep(target: number, pitch: number, direction: number) {
+  return pitch > 0 ? -(Math.round(-target / pitch) + direction) * pitch : 0;
+}
+
+// A small pull can be a deliberate preview. Commit a short throw only if the
+// pointer is still travelling in the same direction when it leaves the glass.
+export function galleryRelease(start: number, stop: number, pull: number, velocity: number) {
+  const flick = start === stop && Math.abs(pull) > 48 && velocity * Math.sign(pull) > .35;
+  return flick ? stop + Math.sign(pull) : stop;
+}
+
+export function galleryExposure(position: number, pitch: number, count: number) {
+  const step = -position / Math.max(1, pitch);
+  const fraction = step - Math.floor(step);
+  return {
+    index: galleryIndex(Math.round(step), count),
+    bearing: step * 360 / Math.max(1, count),
+    seam: .5 + (.5 - fraction) * 1.26,
+    glow: Math.sin(Math.PI * fraction) ** 2,
+  };
+}
+
 /** A diagonal reveal passes through both works in stage coordinates. Convert
  * its position back into each moving print's frame so the two halves meet.
  * At 115 degrees the horizontal part of the square gradient spans 68.2%. */
@@ -279,8 +300,8 @@ export function galleryPose(index: number, position: number, pitch: number, coun
   const offset = position - galleryTarget(index, position, pitch, count);
   const t = Math.min(Math.abs(offset) / Math.max(1, pitch), 1);
   const focus = 1 - t * t * (3 - 2 * t);
-  const scale = 1 - .16 * t;
-  const drift = .068 * t;
+  const scale = 1 - .23 * t;
+  const drift = .125 * t;
   const x = Math.sign(offset) * drift * pitch;
   const cut = .5 + ((t - .5) * 1.26 - .682 * drift) / scale;
   return { x, focus, cut, scale, opacity: t < 1 ? .8 + .2 * focus : 0 };

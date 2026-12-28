@@ -21,6 +21,9 @@ import {
 } from './heroParallax';
 import {
   computeMeshCenterOffsetX,
+  galleryExposure,
+  galleryRelease,
+  galleryStep,
   galleryGlide,
   galleryIndex,
   galleryPose,
@@ -293,7 +296,6 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
       isPageVisible: true,
       isReducedMotion: false,
       isIntroPlaying: false,
-      isInteracting: false,
       currentPosition: -120,
       targetPosition: -120,
       speed: 0,
@@ -304,10 +306,10 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
     // Completely idle -> loop stops (on-demand)
     assert.equal(shouldStudioLoopContinue(activeInput), false);
 
-    // Active drag or glide -> loop runs
+    // Holding still sleeps. A new pointer sample wakes the loop.
     assert.equal(
-      shouldStudioLoopContinue({ ...activeInput, isInteracting: true }),
-      true
+      shouldStudioLoopContinue({ ...activeInput, currentPosition: -120.02 }),
+      false
     );
     assert.equal(
       shouldStudioLoopContinue({ ...activeInput, currentPosition: -125, speed: -5 }),
@@ -327,7 +329,6 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
       shouldStudioLoopContinue({
         ...activeInput,
         isInViewport: false,
-        isInteracting: true,
         speed: 400,
       }),
       false
@@ -680,6 +681,44 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
 
 
 describe('Studio exhibition', () => {
+  it('keeps rapid arrow presses in order even across a full revolution', () => {
+    let target = -350;
+    for (let i = 2; i <= 7; i++) {
+      target = galleryStep(target, 350, 1);
+      assert.equal(target, -i * 350);
+      assert.equal(galleryExposure(target, 350, 5).index, i % 5);
+    }
+    assert.equal(galleryStep(target, 350, -1), -2100);
+    assert.equal(galleryStep(0, 350, -1), 350);
+  });
+
+  it('allows a slow preview, a fast throw, a reversal and a committed drag', () => {
+    assert.equal(galleryRelease(0, 0, 110, .07), 0);
+    assert.equal(galleryRelease(0, 0, 68, .8), 1);
+    assert.equal(galleryRelease(0, 0, 68, -.8), 0);
+    assert.equal(galleryRelease(0, 0, -68, -.8), -1);
+    assert.equal(galleryRelease(0, 0, -15, -.8), 0);
+    assert.equal(galleryRelease(0, 1, 260, .9), 1);
+    assert.equal(galleryGlide(460, 460), 1);
+  });
+
+  it('shares one edge and one focus across the lens, light, title and covers', () => {
+    for (let x = -2100; x <= 2100; x++) {
+      const view = galleryExposure(x, 350, 5);
+      const poses = Array.from({ length: 5 }, (_, i) => galleryPose(i, x, 350, 5));
+      assert.ok(poses[view.index].focus >= .5);
+      assert.ok(Math.abs(poses.reduce((sum, p) => sum + p.focus, 0) - 1) < 1e-6);
+      for (const p of poses) {
+        if (!p.x || p.opacity === 0) continue;
+        const edge = .5 + .682 * p.x / 350 + Math.sign(p.x) * p.scale * (p.cut - .5);
+        assert.ok(Math.abs(edge - view.seam) < 1e-6);
+      }
+    }
+    assert.equal(galleryExposure(-175, 350, 5).glow, 1);
+    assert.equal(galleryExposure(-350, 350, 5).bearing, 72);
+    assert.equal(galleryExposure(-1750, 350, 5).bearing, 360);
+  });
+
   it('eases deliberate changes to a stop without overshooting on late frames', () => {
     assert.equal(galleryGlide(-15), 0);
     assert.ok(galleryGlide(76) < .05);

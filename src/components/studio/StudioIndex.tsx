@@ -1,20 +1,23 @@
 import { useRef } from 'react';
 import type { StudioProject } from '../../types';
-import { ProjectTitle, StudioPlate } from './StudioPlate';
+import { ProjectTitle, StudioProof } from './StudioPlate';
 
 interface IndexProps {
   projects: StudioProject[];
+  current: number;
+  ready: boolean;
+  onOpen: () => void;
   language?: 'en' | 'zh-CN';
   onSelect: (index: number) => void;
 }
 
-export function StudioIndex({ projects, onSelect, language }: IndexProps) {
+export function StudioIndex({ projects, current, ready, onOpen, onSelect, language }: IndexProps) {
   const zh = language === 'zh-CN';
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
       <button type="button" className="studio-index-trigger" aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}>
+        onClick={() => { onOpen(); dialog.current?.showModal(); }}>
         <svg width="21" height="16" viewBox="0 0 21 16" fill="none" stroke="currentColor" aria-hidden="true">
           <path d="M0 2h2m4 0h15M0 8h2m4 0h15M0 14h2m4 0h15" />
         </svg>
@@ -35,13 +38,13 @@ export function StudioIndex({ projects, onSelect, language }: IndexProps) {
           </header>
           <ol>
             {projects.map((project, index) => (
-              <li key={project.id}>
-                <button type="button" aria-haspopup="dialog" onClick={() => {
+              <li key={project.id} data-work={project.id}>
+                <button type="button" aria-current={current === index ? 'true' : undefined} aria-haspopup="dialog" onClick={() => {
                   dialog.current?.close();
                   onSelect(index);
                 }}>
                   <span>{String(index + 1).padStart(2, '0')}</span>
-                  <StudioPlate project={project} />
+                  <StudioProof project={project} ready={ready} />
                   <span lang="en"><ProjectTitle text={project.title} /></span>
                   <span>{project.year}</span>
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true">

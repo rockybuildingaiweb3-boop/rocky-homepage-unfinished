@@ -62,6 +62,11 @@ html:has(.studio-directory[open]) { overflow: hidden; }
   color: var(--ivory);
   transition: color .3s;
 }
+.studio-directory li button[aria-current] {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--lamp) 14%, transparent), transparent);
+}
+.studio-directory li button[aria-current] em { color: color-mix(in srgb, var(--lamp), #fff0d5); }
+.studio-directory li button[aria-current] svg { rotate: 45deg; }
 .studio-directory li button:is(:hover,:focus-visible) { color: var(--brass); }
 .studio-directory li svg { transition: translate .45s var(--ease); }
 .studio-directory li button:hover svg { translate: 3px -3px; }
@@ -69,9 +74,8 @@ html:has(.studio-directory[open]) { overflow: hidden; }
 .studio-directory img {
   width: clamp(44px,7svh,66px);
   height: auto;
-  aspect-ratio: 4/5;
-  object-fit: cover;
-  border: 1px solid #d6c59e66;
+  aspect-ratio: 1;
+  mix-blend-mode: lighten;
 }
 @media (max-width: 560px) {
   .studio-directory li button { grid-template-columns: auto 1fr auto; font-size: clamp(21px,6vw,28px); }

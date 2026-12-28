@@ -63,7 +63,7 @@
 
 调整分界时同步检查 [HTML 预载](../index.html)、`GardenArtwork` 的 `picture` 和 [描金样式](../src/components/sections/garden.css)。[预载钩子](../src/hooks/usePreloadAssets.ts) 等待页面中实际选中图片的解码结果。新图请求失败时回退到原来的 `home-back.jpg`，同时去掉新画的描金和湖景。换图时要依照新画稿重描 `PetalGilding` 的花脉和露珠。旋转屏幕后应只显示对应画稿的一组花脉。
 
-[湖面](../src/components/sections/GardenLake.tsx) 在花卉画稿上叠加两幅同构图的水彩。`garden-lake-*.webp` 是晨景，`garden-moonrise-*.webp` 是夜景，均提供 1086 × 362 和 2172 × 724 两档。仅在指针进入、聚焦 Moonlight 或切换到夜间时请求夜画。两幅图都不阻塞开场。夜画加载期间或失败时先用压暗的晨景，湖景都不可用时保留底画。更换时检查帆船、圆亭、倒影与 SVG 水光是否对齐。
+[湖面](../src/components/sections/GardenLake.tsx) 在花卉画稿上叠加两幅同构图的水彩。[底画](../src/components/sections/GardenPlate.tsx)首次成功加载后才挂载湖面，避免慢网下与底画争用带宽。底画未到时仍能切换昼夜。若底画失败则沿用原始 JPG，不挂载湖面。`garden-lake-*.webp` 是晨景，`garden-moonrise-*.webp` 是夜景，均提供 1086 × 362 和 2172 × 724 两档。仅在指针进入、聚焦 Moonlight 或切换到夜间时请求夜画。两幅图都不阻塞开场。夜画加载期间或失败时先用压暗的晨景，湖景都不可用时保留底画。更换时检查帆船、圆亭、倒影与 SVG 水光是否对齐。
 
 [湖景样式](../src/components/sections/garden-lake.css) 用渐隐边缘把湖岸接回三张花卉画稿，复用视差坐标让远山移动得更慢。改宽度时同步检查图片 `sizes`。在 568 × 320、844 × 390、1600 × 720 与 2560 × 1080 下复核白帆和主按钮的间隔。最矮的横屏允许底部操作随页面滚入。
 
@@ -93,9 +93,12 @@
 [StudioSection](../src/components/studio/StudioSection.tsx) 负责轨道、进入视口、拖拽与详情状态。[studioLoopLogic.ts](../src/components/studio/studioLoopLogic.ts) 计算横向意图、触摸方向、按键动作和动画循环是否继续。
 
 - [画廊样式](../src/components/studio/studio.css) 在左侧排印标题、类别、年份和引言，右侧留给方形纸艺主图。底部的五个小图可以直接切换作品。手机与竖屏平板按目录、作品、标题、翻页的顺序排列。短屏省略引言。切换到 Neural Synthesizer 时检查长标题是否挤压翻页栏。
-- 背景沿用与 Skills 共用的全站星空。半透明墨色和水彩银河压低文字后的亮度。主图和缩略图以 lighten 混合暗底，弧线置于主图后。画外的反光按作品换色，滚动时间线让纸艺主图在进入视口时靠近。
-- 画廊用 `.studio-track` 的宽度作步长。`galleryPose` 将位置、透明度、缩放和斜向遮罩的进度同步交给 HTML 和 WebGL。方向键和画外翻页按钮按 `galleryGlide` 的 760 ms 曲线切换，拖动与横向滚轮可从当前位置接管。指针松开后就近停靠。Shift 加滚轮切换作品，普通滚轮保留纵向滚动。开启减少动态效果时直接显示目标作品。聚焦画廊后左右键循环切换，Home 与 End 跳至首尾，Enter 打开当前作品。Tab 可依次聚焦画作，Enter 或空格打开详情。
-- [作品目录](../src/components/studio/StudioIndex.tsx) 从同一组作品数据生成缩略索引。按 Esc 返回目录按钮。选中作品时先关闭目录，再将焦点交给对应封面并打开详情。关闭详情应能直接看见这件作品。
+- 背景和 Skills 共用星空。[纸雕与刻度](../src/components/studio/StudioPlate.tsx)共用方形坐标。每件作品占一站，当前五件相隔 72°。保持刻度挂载，旋转针尖。两盏灯的亮度由各自画作的可见权重决定。反光线只在交界出现，跟随同一条 115° 遮罩。减少动态效果时关闭扫光、玻璃追光和背景视差。
+- 用 `.studio-track` 宽度作步长，`galleryPose` 同步 HTML 和 WebGL 的位移、缩放、透明度和斜向遮罩。`galleryExposure` 从实际位置计算当前作品、针尖角度和反光线。跨过半幅的那一帧才切换标题、缩略图、可点封面和读屏提示。切勿把已排队的终点直接写入标题。若旧封面仍持有焦点，则交给画廊。按 Tab 主动进入其他封面时保留其焦点。
+- 聚焦画廊后左右键和翻页按钮沿同方向累加，单幅 760 ms，连按跨幅最长 1300 ms。Home、End 和缩略图走最短路径。聚焦单件封面后方向键直接改选并移动焦点。Enter 打开可见作品。Shift 加滚轮或横向滚动可接管，普通纵向滚轮交给页面。
+- 慢拖松手就近停靠，最后 120 ms 内仍沿原方向甩动、末段快于 0.35 px/ms 且距离超过 48 px 时才允许短拖翻页。松手后 260–540 ms 靠稳。长按停住后轨道停止逐帧更新，下一次移动重新唤醒。启用减少动态效果时直接落位。
+- [作品目录](../src/components/studio/StudioIndex.tsx)复用底栏的 224 px 纸雕，标出当前行。打开目录或放大镜会先对齐当前作品。按 Esc 返回按钮。选中作品后先关闭目录，再交给对应封面并打开详情。关闭详情应能直接看见这件作品。
+- 主画和放大镜在高清图到达前用同幅小图垫底。若高清图请求失败，保留小图，放大时清晰度有限。详情另有独立插画与 JPG 备用图。更新纸雕时须同步生成缩略图并执行 `node --import tsx scripts/studioThumbs.ts --check`。
 - [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。在同一页面按作品记住段落和段内比例。点播过音乐时工具栏显示唱片，直接暂停或继续。静音初访不显示。首次从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。桌面将封面画作和标题固定在左页，阅读进度显示在工具栏下。宽度不超过 860 px 或视口高度不小于宽度时改为上图下文。悬停或键盘聚焦博客的两篇选读会触发落雨或签名。减少动态效果时保留静态封面。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
 - [双语展签](../src/data/studioStories.ts) 由项目 ID 关联展厅英文引言 `introduction`、双语图注、问题、实现思路与使用体验。中文展厅使用同一篇展签的 `summary` 与 `lead`。未配置展签的项目回退到原描述。项目语言沿用来信或上一次选择，详情翻页保持语言。
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。

@@ -1,15 +1,16 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import type { PaperObject } from '../../data/studioStories';
+import { studioThumbnail, type PaperObject } from '../../data/studioStories';
 
 interface LoupeProps {
   art: PaperObject;
+  onOpen: () => void;
   title: string;
   language?: 'en' | 'zh-CN';
 }
 
 // The lens and the background use the same fractional coordinates.
 // The selected point stays at the optical centre through any resize.
-export function StudioLoupe({ art, title, language }: LoupeProps) {
+export function StudioLoupe({ art, title, language, onOpen }: LoupeProps) {
   const zh = language === 'zh-CN';
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -59,12 +60,12 @@ export function StudioLoupe({ art, title, language }: LoupeProps) {
     position(plane, point.current[0] + dx * 5, point.current[1] + dy * 5);
   }
 
-  if (failed) return null;
+  const proof = studioThumbnail(art);
   return (
     <>
       <button className="loupe-toggle" ref={control} type="button" aria-pressed={open}
         aria-label={zh ? (open ? '关闭放大镜' : '放大 ' + title) : (open ? 'Close magnifier' : 'Magnify ' + title)}
-        onClick={() => setOpen(!open)}>
+        onClick={() => { if (!open) onOpen(); setOpen(!open); }}>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
           <circle cx="10" cy="10" r="8" />
           <path d="m16 16 6 6M6 10h8" />
@@ -83,7 +84,7 @@ export function StudioLoupe({ art, title, language }: LoupeProps) {
             {zh ? '用方向键或拖动来移动镜头。按 Esc 关闭放大镜。' : 'Move with the arrow keys or drag. Escape closes the magnifier.'}
           </span>
           <span className="loupe-glass">
-            <img src={art.src} draggable={false} alt="" onError={() => setFailed(true)} />
+            <img src={failed ? proof : art.src} style={{ backgroundImage: 'url(' + proof + ')' }} draggable={false} alt="" onError={() => setFailed(true)} />
           </span>
         </div>
       }

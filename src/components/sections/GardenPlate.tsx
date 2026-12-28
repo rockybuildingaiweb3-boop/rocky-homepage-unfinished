@@ -161,7 +161,8 @@ export const GardenArtwork = memo(function GardenArtwork({ prepareMoonrise = fal
       </picture>
       {!failed && (
         <>
-          <GardenLake prepareMoonrise={prepareMoonrise} />
+          {/* Let the base painting arrive before spending bandwidth on its reflection. */}
+          {printed && <GardenLake prepareMoonrise={prepareMoonrise} />}
           <PetalGilding />
         </>
       )}
