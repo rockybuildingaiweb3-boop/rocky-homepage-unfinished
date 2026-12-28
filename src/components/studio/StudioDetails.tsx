@@ -70,24 +70,59 @@ function JournalCover() {
 }
 
 function Journal({ readings, language }: Pick<LanguageProps, 'language'> & { readings: NonNullable<StudioProject['readings']> }) {
+  const [parallel, setParallel] = useState(false);
+  const zh = language === 'zh-CN';
+  const facing = zh ? 'en' : 'zh-CN';
   return (
     <div className="journal-sheet" lang={language} data-passage="essays" tabIndex={-1} role="group" aria-labelledby="essay-heading">
-      <h3 id="essay-heading">{language === 'en' ? 'Selected essays' : '文章选读'}</h3>
-      {readings[language].map(({ title, href }, i) => (
-        <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-          <svg className="essay-drawing" width="48" height="38" viewBox="0 0 48 38" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
-            {i === 0 ? (
-              <>
-                <path d="M5 18Q8 6 22 6Q36 6 40 18Q35 15 30 19Q23 15 16 19Q10 15 5 18ZM16 19Q16 10 22 6Q29 10 30 19M22 3V6M23 17V29Q23 36 29 32Q31 31 30 28" />
-                <path strokeDasharray="2 3" d="M5 5 1 14M13 1 10 7M36 1 34 7M43 5 40 13M8 22 4 30M18 21 12 35M37 21 32 32M44 18 39 30" />
-              </>
-            ) : (
-              <path d="M7 36Q15 24 37 7M13 29Q11 13 28 7L44 2L39 13L31 17H36Q27 26 13 29ZM9 32Q21 30 27 32T44 32" />
-            )}
+      <div className="journal-heading">
+        <h3 id="essay-heading">{zh ? '文章选读' : 'Selected reading'}</h3>
+        <button type="button" className="journal-pair" aria-pressed={parallel} onClick={() => setParallel(!parallel)}>
+          <svg width="20" height="18" viewBox="0 0 22 18" stroke="currentColor" strokeWidth="1" fill="none" aria-hidden="true">
+            <path d="M1 2Q6 1 11 4Q16 1 21 2V15Q16 14 11 17Q6 14 1 15ZM11 4V17M3.5 6L8.5 7M3.5 9L8.5 10M13.5 7L18.5 6M13.5 10L18.5 9"/>
           </svg>
-          <span>{title}</span><ExternalMark />
-        </a>
-      ))}
+          {zh ? '中英对读' : 'Parallel text'}
+        </button>
+      </div>
+      {readings[language].map(({ title, href, kind, introduction, minutes }) => {
+        const opposite = readings[facing].find(item => item.kind === kind);
+        return (
+          <div className="journal-entry" data-kind={kind} key={kind}>
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              <svg className="essay-drawing" width="48" height="38" viewBox="0 0 48 38" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
+                {kind === 'essay' ? (
+                  <>
+                    <path d="M5 18Q8 6 22 6Q36 6 40 18Q35 15 30 19Q23 15 16 19Q10 15 5 18ZM16 19Q16 10 22 6Q29 10 30 19M22 3V6M23 17V29Q23 36 29 32Q31 31 30 28" />
+                    <path strokeDasharray="2 3" d="M5 5 1 14M13 1 10 7M36 1 34 7M43 5 40 13M8 22 4 30M18 21 12 35M37 21 32 32M44 18 39 30" />
+                  </>
+                ) : (
+                  <path d="M7 36Q15 24 37 7M13 29Q11 13 28 7L44 2L39 13L31 17H36Q27 26 13 29ZM9 32Q21 30 27 32T44 32" />
+                )}
+              </svg>
+              <span className="essay-print">
+                <small>
+                  {zh ? (kind === 'essay' ? '随笔' : '技术手记') : (kind === 'essay' ? 'Essay' : 'Field notes')}
+                  <i />{minutes}{zh ? ' 分钟' : ' min'}
+                </small>
+                <strong>{title}</strong>
+                <span>{introduction}</span>
+              </span>
+              <ExternalMark />
+            </a>
+            {parallel && opposite && (
+              <a className="journal-facing" lang={facing} href={opposite.href} target="_blank" rel="noopener noreferrer">
+                <i aria-hidden="true">{zh ? 'EN' : '中文'}</i>
+                <span className="essay-print">
+                  <small>{opposite.minutes}{zh ? ' min' : ' 分钟'}</small>
+                  <strong>{opposite.title}</strong>
+                  <span>{opposite.introduction}</span>
+                </span>
+                <ExternalMark />
+              </a>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -142,7 +177,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
   const sections: [string, string][] = [
     ['cover', zh ? '封面与引言' : 'Cover & introduction'],
   ];
-  if (project.readings) sections.push(['essays', zh ? '文章选读' : 'Selected essays']);
+  if (project.readings) sections.push(['essays', zh ? '文章选读' : 'Selected reading']);
   if (story) sections.push(['approach', zh ? '设计与技术' : 'The approach'], ['outcome', zh ? '使用体验' : 'In use']);
   sections.push(['credits', zh ? '角色、技术与链接' : 'Role, stack & links']);
 
@@ -247,7 +282,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
               <div className="project-links">
                 {project.links?.map(({ link, text, type }) => (
                   <a key={link} href={project.readings && type === 'website' ? BLOG_PAGES[locale] : link} target="_blank" rel="noopener noreferrer">
-                    {zh && text === 'Source code' ? '源代码' : zh && text === 'GitHub profile' ? 'GitHub 主页' : text} <ExternalMark />
+                    {zh && text === 'Project repository' ? '项目仓库' : zh && text === 'Source code' ? '源代码' : zh && text === 'GitHub profile' ? 'GitHub 主页' : text} <ExternalMark />
                   </a>
                 ))}
               </div>

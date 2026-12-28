@@ -25,6 +25,12 @@ export interface StudioProject {
   imageWidth?: number;
   imageHeight?: number;
   links?: ProjectLink[];
-  readings?: Record<'en' | 'zh-CN', { title: string; href: string }[]>;
+  readings?: Record<'en' | 'zh-CN', {
+    title: string;
+    href: string;
+    kind: 'essay' | 'guide';
+    minutes: number;
+    introduction: string;
+  }[]>;
   metadata?: Record<string, string>;
 }

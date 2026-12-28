@@ -23,26 +23,34 @@ export const STUDIO_PROJECTS: StudioProject[] = [
     imageHeight: 836,
     links: [
       { type: 'website', text: 'imrocky.cv', link: BLOG_URL },
-      { type: 'github', text: 'Source code', link: journal },
+      { type: 'github', text: 'Project repository', link: journal },
     ],
     readings: {
       'en': [
         {
           title: 'A Rainy Saturday Afternoon',
+          kind: 'essay', minutes: 1,
+          introduction: 'The rain changes the plan. A pot of tea, a chair by the window and a book of short stories fill the afternoon.',
           href: `${BLOG_PAGES['en']}post/rainy-afternoon`,
         },
         {
           title: 'Welcome to Rocky Blog',
+          kind: 'guide', minutes: 3,
+          introduction: 'How Astro publishes a page, where React steps in, and what changes when you switch to focus mode.',
           href: `${BLOG_PAGES['en']}post/getting-started`,
         },
       ],
       'zh-CN': [
         {
           title: '下雨的周六下午',
+          kind: 'essay', minutes: 1,
+          introduction: '雨打乱了出门的计划。把椅子挪到窗边，正好有时间喝一壶茶，读完搁了许久的短篇集。',
           href: `${BLOG_PAGES['zh-CN']}post/rainy-afternoon`,
         },
         {
           title: '欢迎使用 Rocky Blog',
+          kind: 'guide', minutes: 4,
+          introduction: '从一篇文章怎样生成，到专注阅读时哪些东西会隐去，看看 Astro 和 React 如何分工。',
           href: `${BLOG_PAGES['zh-CN']}post/getting-started`,
         },
       ],

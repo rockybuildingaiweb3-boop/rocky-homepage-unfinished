@@ -80,6 +80,20 @@ describe('Opening and garden handoff', () => {
     assert.equal(links.size, 4);
   });
 
+  it('pairs each journal introduction with the same article in the other edition', () => {
+    const readings = STUDIO_PROJECTS.find(project => project.id === LETTER_JOURNAL_ID)?.readings;
+    assert.ok(readings);
+    for (const kind of ['essay', 'guide']) {
+      const en = readings.en.find(item => item.kind === kind);
+      const zh = readings['zh-CN'].find(item => item.kind === kind);
+      assert.ok(en && zh);
+      assert.equal(en.href.replace('/en/post/', '/post/'), zh.href);
+      assert.match(zh.introduction, /\p{Script=Han}/u);
+      assert.match(en.introduction, /[a-z]+/i);
+      assert.deepEqual([zh.minutes, en.minutes], kind === 'essay' ? [1, 1] : [4, 3]);
+    }
+  });
+
   it('lands the complete signature even when a frame skips the end of a phase', () => {
     assert.equal(getOpeningFrame(-5).phase, 'VOID');
     assert.equal(getOpeningFrame(0).displayProgress, 0);

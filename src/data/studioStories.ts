@@ -33,15 +33,15 @@ export const studioStories: Record<string, BilingualStory> = {
     en: {
       caption: 'An open book at the last light of day.',
       lead: 'Where does a rainy Saturday belong in a notebook full of code?',
-      approach: 'I keep engineering notes and everyday stories on the same shelf. Astro turns each entry into a static page, so an essay can have its own address in each language.',
-      outcome: 'Start with a story, switch languages, then follow a related post or wander back through the archive.',
+      approach: 'I publish the text as static HTML with Astro. The reader can start with the first line while React loads the controls for search and the reading shelf.',
+      outcome: 'A short essay and a technical guide share a layout. Each translation has its own address, so I can send a reader straight to the version they want.',
     },
     'zh-CN': {
       category: '个人知识库', roles: '创作、技术写作、全栈开发', summary: '工程笔记与随笔',
       caption: '暮色落在一本摊开的书上。',
       lead: '在一本写满代码的笔记里，一个下雨的周六该放在哪一页？',
-      approach: '我把工程笔记和日常随笔放在了一起。Astro 将每篇文章生成为静态页面，中英文版本各有一个可以直接分享的地址。',
-      outcome: '从一篇随笔出发，你可以切换语言，沿着相关文章读下去，或回到归档，按时间慢慢翻阅。',
+      approach: '我用 Astro 把正文生成为静态页面。读者已经可以看第一段时，搜索和阅读架等需要交互的部分才交给 React。',
+      outcome: '一篇随笔和一份技术指南共用同一套版式。每个译本都有独立地址，分享给朋友时，可以直接打开对方想读的那一版。',
     },
   },
   'aether-protocol': {

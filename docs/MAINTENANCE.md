@@ -105,6 +105,8 @@
 
 ### 从作品查阅技术
 
+Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imrocky.cv/) 的对应语言版本为准。两份导读按 `kind` 配对，目前每种体裁各一篇。增加同体裁新作前须改用独立文章 ID。更新时检查 [选读数据](../src/data/studioProjects.ts)、双语测试和四个原文页面。读者可单独展开译文并直接打开任一版本。项目仓库的路由与线上文章不同，不用它拼接原文链接。
+
 1. [技术匹配](../src/features/skills/projectStack.ts)按英文逗号拆分 `metadata.stack`，忽略大小写和两端空格，完整匹配技能名称。另有两个明确的别名，`React 19` 对应 `React`，`Tailwind` 对应 `Tailwind CSS`。未匹配的条目保留原文。新增别名时同步检查[映射与刻度测试](../src/features/skills/livingOrbitEngine.test.ts)。
 2. 从 Rocky Blog 切换到中文，点按带下划线的 React。作品窗口先释放滚动锁，[HomePage](../src/pages/HomePage.tsx) 再请求星图。沿关联项切到 React Three Fiber，点击展签左上方的返回按钮。确认回到中文目录、焦点落在 React，Esc 回到 Rocky Blog 封面。
 3. 用新会话拦截 `LivingOrbitStage` 脚本，重复上一步。加载失败时仍应能从文字列表返回作品。正常进入后，关闭展签或另选分类会结束这次跳转。
