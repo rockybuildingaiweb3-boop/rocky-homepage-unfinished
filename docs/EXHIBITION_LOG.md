@@ -298,3 +298,9 @@
 ### 14 · 接续检查
 
 从同一批五件作品的挂画处开始，拖到换幅边界停住，再返回原作。分别检查指针、触控和方向键。除本册原有五条路径，每次先拦住下一张大图两秒，再恢复或模拟失败。逐帧核对封面、铭牌和可点开的作品，记录切换当帧的空白与错位。保持第 13 轮的语言、稿纸、阅读位置和入场预算，再决定镜头该走多远。若版本回退，整批回退本轮即可，无需清除访客偏好或迁移存储。
+
+### 13 · 正式站核验
+
+[第 13 轮的 21 个文件](https://github.com/rockybuildingaiweb3-boop/rocky-homepage-unfinished/commit/0498ffb3fcfe68a46986f4c1893d9e649a3ba7eb)已合入 main，Vercel 返回成功。[正式站](https://rocky-homepage-unfinished-lovat.vercel.app/)的验收浏览器沿用了先前的中文偏好。切换英文后，首页只显示英文题句。选择 Replay intro，片头显示 Skip intro、中文切换和 “One rose among a million stars.”。自然结束后焦点回到重播。通过 Enter the Studio 打开 Read the journal，选中 Airy 和 Parallel text，确认两篇文章同时呈现四个对应语言的地址，关闭后焦点回到原按钮。验收页已回到英文首页。
+
+首次访问的语言由本地干净浏览器环境单独验证。已有中文偏好的窗口可以用[英文预览](https://rocky-homepage-unfinished-lovat.vercel.app/?lang=en)，参数只影响当前访问。要长期改为英文，在普通首页点 EN。若本标签页已经播放过一次，使用 Replay intro。
