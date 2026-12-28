@@ -675,3 +675,5 @@
   .atlas-field { grid-area: 1 / 2; }
   .atlas-collections, .atlas-entries { grid-column: 1 / -1; min-height: 0; }
 }
+.atlas-medallion .atlas-emblem { width: 52px; aspect-ratio: 1; }
+.atlas-medallion .atlas-emblem img { width: 100%; height: 100%; object-fit: contain; filter: brightness(1.2); }

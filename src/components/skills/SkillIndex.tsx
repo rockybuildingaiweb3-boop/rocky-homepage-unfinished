@@ -6,6 +6,9 @@ import { searchIndex, type Collection } from '../../features/skills/skillIndex';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import type { TechLogo } from './TechLogo';
 
+// Reuse the same fingerprinted file as the orbit without waiting for its JS.
+declare const __EXTERNAL_MARKS__: Record<string, string>;
+
 interface SkillIndexProps {
   Logo?: typeof TechLogo;
   useChinese: boolean;
@@ -138,7 +141,12 @@ export function SkillIndex({ Logo, onSelect, onClose, onPractice, onFilter, onFo
                     <small>{chinese ? '查看技能' : 'Explore skill'} ↗</small>
                     <i className="atlas-medallion" aria-hidden="true">
                       <CelestialDial />
-                      {Logo && <Logo id={skill.id} name={skill.name} size={52} />}
+                      {__EXTERNAL_MARKS__[skill.id] ? (
+                        <span className="atlas-emblem">
+                          <img src={__EXTERNAL_MARKS__[skill.id]} alt="" width="52" height="52"
+                            fetchPriority="high" decoding="async" draggable={false} />
+                        </span>
+                      ) : Logo && <Logo id={skill.id} name={skill.name} size={52} />}
                     </i>
                   </button>
                 ) : (

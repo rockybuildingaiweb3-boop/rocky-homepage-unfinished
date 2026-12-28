@@ -26,7 +26,7 @@ const mark = JSON.parse(await readFile(source, 'utf8')).linux.svg.dark;
 const fingerprint = createHash('sha256').update(mark).digest('hex').slice(0, 12);
 const file = 'linux-' + fingerprint + '.svg';
 assert.equal(await readFile(new URL(file, dir), 'utf8'), mark, 'Linux mark changed');
-assert(!entry.includes(mark) && !stage.includes(mark) && stage.includes(file), 'Expected an external Linux mark');
+assert(!entry.includes(mark) && !stage.includes(mark) && entry.includes(file) && stage.includes(file), 'Expected an external Linux mark');
 for (const name of ['bridges', 'meridian', 'nocturne', 'resonance', 'veil']) {
   const thumb = await readFile(new URL('imgs/studio/thumbs/' + name + '.webp', dir));
   assert(thumb.length <= 18_000 && thumb.toString('ascii', 8, 12) === 'WEBP', 'Bad thumbnail: ' + name);

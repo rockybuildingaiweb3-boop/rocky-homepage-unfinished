@@ -78,6 +78,18 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
   const [isTransitioningToStudio, setIsTransitioningToStudio] = useState<boolean>(false);
   const [isHeroInView, setIsHeroInView] = useState<boolean>(true);
+  const [paintGarden, setPaintGarden] = useState(() =>
+    typeof window === 'undefined' || !['#skills', '#contact', '#elsewhere'].includes(window.location.hash));
+  useEffect(() => {
+    if (paintGarden || !sectionRef.current) return;
+    // Warm the watercolour as the visitor returns through Studio. Keep its
+    // geometry in place so late image loading never moves a chapter target.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setPaintGarden(true);
+    }, { rootMargin: '520px 0px 0px' });
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, [paintGarden]);
   const [prepareMoonrise, setPrepareMoonrise] = useState(false);
   const requestMoonrise = useCallback(() => setPrepareMoonrise(true), []);
 
@@ -477,7 +489,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
           style={{ transform: 'translate3d(0px, 0px, 0) scale(1.025)' }}
         >
           <div className="garden-print">
-            <GardenArtwork prepareMoonrise={prepareMoonrise || moonlit} />
+            {paintGarden && <GardenArtwork prepareMoonrise={prepareMoonrise || moonlit} />}
           </div>
         </div>
       </div>

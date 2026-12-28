@@ -613,7 +613,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
           setNearby(true);
         }
       },
-      { rootMargin: '130px 0px 550px 0px', threshold: 0 }
+      { rootMargin: '32px 0px 550px 0px', threshold: 0 }
     );
     if (nearby) initEffects();
     else preloadObserver.observe(sectionEl);
