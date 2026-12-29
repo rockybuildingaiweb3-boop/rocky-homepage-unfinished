@@ -26,18 +26,9 @@
       media="print"
       onload="this.media='all'"
     />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Questrial&display=swap"
-        rel="stylesheet"
-      />
-      <link rel="stylesheet" href="https://use.typekit.net/goc4cow.css" />
-    </noscript>
-  </head>
-  <body>
     <script>
-      // Let the production stylesheet start before the full watercolour.
-      // The picture can still download while the application is starting.
+      // Pick a single crop before the production stylesheet can block this script.
+      // Deep links to night chapters skip the painting.
       if (!['#skills', '#contact', '#elsewhere'].includes(location.hash)) {
         const plate = document.createElement('link');
         const crop = matchMedia('(aspect-ratio < 7/10)').matches ? '-portrait'
@@ -50,6 +41,15 @@
         document.head.append(plate);
       }
     </script>
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Questrial&display=swap"
+        rel="stylesheet"
+      />
+      <link rel="stylesheet" href="https://use.typekit.net/goc4cow.css" />
+    </noscript>
+  </head>
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

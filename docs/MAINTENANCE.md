@@ -10,7 +10,7 @@
 
 | 阶段 | 当前行为 | 调试入口 |
 | --- | --- | --- |
-| 首次请求 | 生产版在主样式之后、React 挂载前预载匹配画幅的花园 WebP。开场挂载时才以高优先级请求玫瑰，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
+| 首次请求 | 生产版在 head 中预载一张匹配画幅的花园 WebP，让它与主样式、入口脚本同时传输。直达 #skills、#contact 或 #elsewhere 时跳过这张图的预载。开场挂载时才以高优先级请求玫瑰，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
 | 资源就绪 | 读取本地站点数据，并行加载花园与 RB 标志。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
 | 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.15 秒显示 100%，5.35 秒唤醒首页。星盘和签名落位后解除滚动锁，全程约 6.6 秒。7.6 秒超时退出 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
 | 首页显现 | 首页启动文字和按钮的分段入场。开场结束后才挂载自定义光标，移动端不显示光标 | [HomeSection](../src/components/sections/HomeSection.tsx)、[CursorDot](../src/features/cursor/CursorDot.tsx) |
@@ -71,6 +71,10 @@
 
 [花园来信](../src/components/sections/GardenLetter.tsx)通过 Portal 把原生对话框挂到 body。悬停或键盘聚焦会掀开信封，触摸可直接打开。信件展开的原点根据当前信封的位置计算。开信时花园装饰暂停动画，焦点落到关闭按钮。两种译文占据同一网格位置，按较长一版定高，隐藏的一版不参与朗读。短屏可在信纸内滚动。Esc、关闭按钮或点信纸外侧会把焦点还给信封。选择 Rocky Blog 会在新标签页打开对应语言的博客。若选择「两篇选读」，先关闭信件，再调用 `StudioHandle.openJournal`。画廊按作品 ID 定位封面并沿用选定的语言。关闭详情时回到这张封面。
 
+[八处浮层](../src/components/editions.css)共用直径 44 px 的关闭按钮，内圈与端点随明暗底色变化。关闭图标、可读名称与焦点归还由各组件负责。技能档案仍是非模态，保留星图操作。画册中下方的章节名称来自现有的阅读位置，浏览技术名时临时换成技能提示，读屏只播报提示。窄屏仍可从上方目录查看当前位置。
+
+插画保存在 [editions](../public/assets/imgs/editions/)。开场使用原来的摄影玫瑰。来信打开后才请求扉画和压印火漆，扉画还用于明信片邮票。图像失败时仍应看得到星空底色和原有的 RB 火漆。保持两种语言同高、两篇选读可达、签名只画一次。调整桌面扉画时检查月牙与书签有没有相互遮挡。小屏检查玫瑰和题名之间的间距。
+
 [月亮按钮](../src/components/sections/GardenLightSwitch.tsx)切换 [HomePage](../src/pages/HomePage.tsx) 的 `moonlit` 状态。导航、花园和地平线同时换色。重播、打开信件或切换章节不重置，刷新恢复白昼。此状态与音乐和本地时间无关。[GardenPendant](../src/components/sections/GardenPendant.tsx) 用同一张月面图的两层明暗裁出新月，细轨道从背后穿过。进入夜景后换为日轮。支持 View Transitions 的浏览器从按钮中心展开[柔边圆形遮罩](../src/components/sections/garden-light.css)，滚动或调整窗口大小时提前结束。开启减少动态效果或缺少 API 时直接切换。验收时检查正反两次切换、键盘焦点和动画中断后的滚动。
 
 首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 27% 保持文字清晰，底部操作在 38% 时隐去，54% 时隐藏前景。56% 至 70% 让幕间题签完整显现，92% 时退场。[日落图案](../src/components/sections/GardenHorizon.tsx)在 42% 至 86% 下沉，64% 时圆心接近地平线，93% 时完全隐去。位置与透明度都由同一帧的滚动距离决定。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
@@ -83,7 +87,7 @@
 
 ### 背景音乐
 
-- 点导航上的波形播放与暂停。从箭头或书页工具栏的唱片进入[听音室](../src/components/layout/ListeningRoom.tsx)。动态加载后用独立原生对话框置于画册前，按 Esc 只关一层，归还焦点并保留段落。初访不抓取音频，选择位置只记下起点。用方向键或拖动波形跳转。进度只由打开的波形订阅。手机横屏左右分栏，设备锁定媒体音量时改用系统音量键。
+- 点导航上的波形播放与暂停。从箭头或书页工具栏的唱片进入[听音室](../src/components/layout/ListeningRoom.tsx)。动态加载后用独立原生对话框置于画册前，按 Esc 只关一层，归还焦点并保留段落。曲目 ID 对应同名方形 WebP 封套。moon、boat、stars 分别为月湖、玫瑰纸船、山顶天文台。封面加载前或失败时显示本曲的线刻标志。背景光与唱片标签以 data-piece 为准。初访不抓取音频，选择位置只记下起点。用方向键或拖动波形跳转。进度只由打开的波形订阅。手机横屏左右分栏，设备锁定媒体音量时改用系统音量键。
 - [音频管理](../src/features/audio/audioManager.ts)在同一标签页用 `rb_music_muted`、`rb_music_volume`、`rb_music_track`、`rb_music_repeat` 记住播放选择、音量、曲目标识与单曲循环。默认 35%，列表循环，单击曲名会播放或切换当前曲目的暂停状态。淡入 850 ms，暂停淡出 320 ms，切曲先同步暂停并卸下旧资源，再请求新曲。选择「播完这首停止」取消单曲循环，当前曲自然结束后暂停并归零，这个选择只用一次且刷新失效。离开页面立即暂停，回来时仅恢复先前开启的音乐。浏览器拦截续播或播放器收到原生暂停时记住静音，刷新不会主动请求。缓冲 3 秒提示可取消，连续 15 秒仍未播放则释放连接。重试时保留选点，换曲清零。回归时需同时测试加载中取消、系统暂停、正常隐藏页面与曲终的 pause → ended 顺序。
 - 新曲先处理首尾并测量响度，以现有录音的 −22.8 LUFS 为参考。试听连续跳曲和尾音。只将网页版本放入 `public/assets/audio`。在[曲目表](../src/features/audio/recordings.ts)填写稳定标识、MP3 文件名、时长、双语题名、署名或配器，并在播放器中补充对应题图和纹章。波形取自发布用的文件。将录音解码为 8 kHz 单声道，等分 68 段，计算每段的均方根振幅，用 `round(3 + 29 × RMS / 最大 RMS)` 映射高度。
 - 用空会话打开面板，预选 18 秒，确认没有 MP3 请求。点播并确认从所选位置开始。检查快速换曲、拖至结尾自动切曲、单曲循环、页面隐藏与返回、重载和语言切换。检查媒体分段请求、音频错误重试与原生音量限制。

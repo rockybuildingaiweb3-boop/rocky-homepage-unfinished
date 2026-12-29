@@ -64,13 +64,35 @@ html:has(.studio-directory[open]) { overflow: hidden; }
 .directory-print::before {
   content: '';
   position: absolute;
-  inset: 0 -5%;
+  inset: -6% -7%;
   z-index:-1;
   background: var(--milky-way) 34% center / cover;
-  mask-image: radial-gradient(ellipse,black,transparent 73%);
-  opacity: .5;
+  mask-image: radial-gradient(ellipse,black,transparent 71%);
+  opacity: .78;
 }
-.directory-print picture { display: block; mask-image: radial-gradient(closest-side,black 86%,transparent 119%); }
+/* A gilt plate, changing only with the illustrated proof. */
+.directory-medallion {
+  margin:0 3%;
+  position:relative;
+  border-radius:50%;
+  border:1px solid #e5be834a;
+  outline:1px dotted #e5be8370;
+  outline-offset:7px;
+  background:radial-gradient(closest-side,#070717b3 50%,#0b0b1c99 80%,transparent 100%);
+}
+.directory-medallion::after {
+  content:'';
+  position:absolute;
+  inset:-5px;
+  background:radial-gradient(currentColor 1.5px,transparent 2.5px) left center/9px 9px no-repeat,
+    radial-gradient(currentColor 1.5px,transparent 2.5px) right center/9px 9px no-repeat;
+  color:var(--brass);
+}
+.directory-print picture {
+  display: block;
+  mix-blend-mode: lighten;
+  mask-image: radial-gradient(closest-side,black 82%,transparent 101%);
+}
 .directory-print img {
   width: 100%; aspect-ratio: 1; object-fit: cover;
   mix-blend-mode: lighten;
@@ -79,7 +101,7 @@ html:has(.studio-directory[open]) { overflow: hidden; }
   display: grid;
   justify-items: center;
   gap: 16px;
-  margin-top: 22px;
+  margin-top: 37px;
   padding: 0 5%;
 }
 .directory-print span {
@@ -99,6 +121,19 @@ html:has(.studio-directory[open]) { overflow: hidden; }
 .studio-directory h2 { font: 400 clamp(34px,4.5vw,58px)/1 var(--display); letter-spacing: -.03em; }
 .studio-directory h2:lang(zh) { font: 400 clamp(24px,3.3vw,36px)/1.4 var(--song-face); letter-spacing:.12em; }
 .studio-directory h2 em, .studio-directory svg { color: var(--brass); }
+.studio-directory h2:lang(en) em { font-size: .92em; }
+.studio-directory li button { position:relative; }
+.studio-directory li button::before {
+  content:'';
+  position:absolute;
+  left:-14px;
+  width:6px;
+  height:6px;
+  transform:rotate(45deg);
+  background:currentColor;
+  opacity:0;
+}
+.studio-directory li button[data-preview=true]::before { color:var(--brass); opacity:1; }
 .studio-directory li { border-top: 1px solid #d3ab754a; }
 .studio-directory li:last-child { border-bottom: 1px solid #d3ab754a; }
 .studio-directory li button {
@@ -113,7 +148,7 @@ html:has(.studio-directory[open]) { overflow: hidden; }
   color: var(--ivory);
   transition: color .3s;
 }
-.studio-directory li button[aria-current] {
+.studio-directory li button[data-preview=true] {
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--lamp) 12%, transparent), transparent);
 }
 .studio-directory li button[aria-current] em { color: color-mix(in srgb, var(--lamp), #fff0d5); }
@@ -139,9 +174,11 @@ html:has(.studio-directory[open]) { overflow: hidden; }
   .directory-type small { font-size:11px; }
 }
 @media(max-width:365px) {
-  .studio-directory > div { padding-inline: 16px; }
-  .studio-directory li button { gap: 8px; font-size:21px; }
+  .studio-directory > div { padding: 16px; }
+  .studio-directory header { padding-bottom: 12px; }
+  .studio-directory li button { gap: 8px; font-size:21px; padding-block: 8px; }
   .studio-directory li svg { width:14px; }
+  .studio-directory li button::before { left:-7px; width:4px; height:4px; }
 }
 
 .project-dialog {
@@ -182,7 +219,10 @@ html:has(.studio-directory[open]) { overflow: hidden; }
 .project-spread::after {
   left: var(--cover);
   width: 8%;
-  background: linear-gradient(90deg,#4d321831, #80542b10 24%,transparent);
+  background: linear-gradient(90deg,#321e1252, #b08a5b38 8%,#80542b21 17%,transparent);
+}
+.project-spread {
+  box-shadow:inset -1px 0 #a58256,inset -3px 0 #f2dfc2,inset -4px 0 #ac834da1,inset -7px 0 #faf2db,inset -8px 0 #b28d5754;
 }
 .project-toolbar, .project-footer { margin-inline: var(--inset); min-height: clamp(60px,8dvh,88px); }
 .project-toolbar { border-bottom: var(--rule); position: relative; }
@@ -600,7 +640,9 @@ html:has(.studio-directory[open]) { overflow: hidden; }
   border-top: 2px solid var(--wine);
   background: linear-gradient(120deg,#fffaf2db,#f4e9d3b8),var(--paper-grain),#fbf4e7;
   color: var(--ink);
-  box-shadow: 0 2px 2px #4e322924, 0 12px 32px #42282e29;
+  box-shadow: 0 2px #f1e0c3,0 3px #cdb898,0 5px #fff3d8,0 6px #cdb898, 0 15px 32px #42282e29;
+  outline:1px solid #ac89584a;
+  outline-offset:-6px;
 }
 .leaf-slip p {
   color: var(--wine);
@@ -681,7 +723,16 @@ html:has(.studio-directory[open]) { overflow: hidden; }
 .project-footer .work-link svg { color: var(--wine); width: 18px; }
 .project-footer .work-link[data-result=copied] svg { color: var(--wine); }
 .project-footer .work-link input { left: 0; right:auto; }
-.project-context { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.project-context {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font: italic 400 clamp(16px,1.45vw,21px)/1.35 var(--display);
+  color: var(--wine);
+  letter-spacing:0;
+  text-transform:none;
+}
+.project-context:lang(zh) { font: 15px/1.4 var(--song-face); letter-spacing:.08em; }
 .project-footer .studio-arrows { flex:none; }
 @media (max-width: 580px), (min-width: 861px) and (max-width: 1210px) {
   .project-context { position:absolute; clip-path: inset(50%); width: 1px; }

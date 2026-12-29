@@ -105,6 +105,11 @@ export default function ListeningRoom({ close }: { close: () => void }) {
       onCancel={e => { e.stopPropagation(); e.preventDefault(); close(); }}>
       <div className="music-sheet" data-piece={track.id}>
         <header>
+          <svg className="room-dial" aria-hidden="true" viewBox="-25 -25 50 50" width="44" height="44" fill="none" stroke="currentColor">
+            <circle r="20" strokeDasharray=".6 2.02" strokeWidth="3" /><circle r="17" strokeWidth=".6" />
+            <path d="M0-24V24M-24 0H24M-9-9L9 9M9-9L-9 9" strokeWidth=".7" />
+            <path d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15" fill="currentColor" />
+          </svg>
           <h2 id="room-title">{zh ? '听音室' : <>The Listening <em>Room</em></>}</h2>
           <button type="button" className="music-close" onClick={close} aria-label={zh ? '关闭听音室' : 'Close listening room'}>
             <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" aria-hidden="true">
@@ -113,8 +118,7 @@ export default function ListeningRoom({ close }: { close: () => void }) {
           </button>
         </header>
         <div className="music-piece">
-          <div className="music-panorama" key={track.id} aria-hidden="true" />
-          <span className="music-status" role="status">{playbackStatus(music, zh)}</span>
+
           <div className="pressing" aria-hidden="true">
             <div className="music-record">
               <div className="record-sky" key={track.id}>
@@ -129,9 +133,15 @@ export default function ListeningRoom({ close }: { close: () => void }) {
                 <Emblem id={track.id} />
               </div>
             </div>
-            <i className="music-arm" />
+            <div className="record-jacket">
+              <img key={track.id} src={'/assets/imgs/editions/' + track.id + '.webp'} alt=""
+                width="760" height="760" draggable={false}
+                onLoad={event => { event.currentTarget.dataset.inked = 'true'; }} />
+              <Emblem id={track.id} />
+            </div>
           </div>
           <div className="music-credit" key={track.title}>
+            <span className="music-status" role="status">{playbackStatus(music, zh)}</span>
             <h3 lang={zh ? 'zh-CN' : index === 0 ? 'fr' : 'en'}>{zh ? track.zh : <>{words[0]} <em>{words.slice(1).join(' ')}</em></>}</h3>
             <p>{zh ? track.creditZh : track.credit}</p>
           </div>
@@ -141,14 +151,15 @@ export default function ListeningRoom({ close }: { close: () => void }) {
             <h3>{zh ? '夜曲选集' : 'Nocturnes'}</h3>
             <span>0{index + 1} / 0{recordings.length}</span>
           </div>
-          <ol className="music-list">
+          <ol className="music-list" aria-label={zh ? '曲目' : 'Tracks'}>
             {recordings.map((piece, i) => (
               <li key={piece.id}>
                 <button type="button" aria-current={i === index ? 'true' : undefined}
                   aria-label={(i === index ? action : zh ? '播放' : 'Play') + ' ' + titleFor(piece, zh)}
                   onClick={() => music.select(i)}>
+                  <span className="track-number" aria-hidden="true">0{i + 1}</span>
                   <Emblem id={piece.id} />
-                  <span lang={zh ? 'zh-CN' : i === 0 ? 'fr' : 'en'}>{titleFor(piece, zh)}</span>
+                  <span className="music-name" lang={zh ? 'zh-CN' : i === 0 ? 'fr' : 'en'}>{titleFor(piece, zh)}</span>
                   <span className="music-bars" aria-hidden="true"><i /><i /><i /><i /><i /></span>
                   <span>{timecode(piece.seconds)}</span>
                 </button>

@@ -100,6 +100,17 @@
   padding: var(--rim);
   background: #090d22;
 }
+.folio-arch::before {
+  content:'';
+  position:absolute;
+  inset:calc(-1 * var(--rim) - 1px);
+  border-radius:inherit;
+  border:1px solid #ffd79742;
+  mask-image:linear-gradient(black 12%, transparent 73%);
+}
+.folio-door:is([aria-current],:hover,:focus-visible) .folio-arch {
+  box-shadow: 0 -6px 32px #fbb86727, 0 18px 37px #08051288, inset 0 0 4px #e4ae665c;
+}
 .folio-view {
   position: relative;
   overflow: hidden;
@@ -160,6 +171,23 @@
 .folio-caption { margin-top: 9px; color: #d3c7b8; font-size: clamp(10px,.84vw,14px); }
 .folio-caption:lang(zh) { font: 15px/1.3 'Songti SC', SimSun, serif; letter-spacing: .16em; }
 .folio-door[aria-current] .folio-title { font-style: italic; }
+.folio-door[aria-current] .folio-caption { color:var(--foil); }
+.folio-door[aria-current] .folio-caption::before {
+  content:'';
+  display:inline-block;
+  width:5px;
+  height:5px;
+  background:currentColor;
+  rotate:45deg;
+  vertical-align:middle;
+  margin-right:10px;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .folio-door { transition:filter .55s; }
+  .folio-directory ol:has(.folio-door:hover) .folio-door:not(:hover,:focus-visible) {
+    filter:saturate(.73) brightness(.85);
+  }
+}
 .folio-door:is([aria-current],:hover,:focus-visible) .folio-arch { border-color: #ffdb9f; }
 .folio-pointer { display: none; }
 .folio-sheet footer { padding-top: 10px; border-top: 1px solid var(--divider); flex-wrap: wrap; }
@@ -235,7 +263,7 @@
     .folio-drawer:not([open]), .folio-drawer:not([open])::backdrop { opacity: 0; pointer-events: none; }
   }
   .folio-drawer[open] :is(h2,li) { animation: folio-rise .72s var(--silk) backwards; }
-  .folio-arch, .folio-view img, .folio-pointer { transition: transform .95s var(--silk), border-color .4s; }
+  .folio-arch, .folio-view img, .folio-pointer { transition: transform .95s var(--silk), border-color .4s, box-shadow .7s; }
   .folio-door:is(:focus-visible,:hover) .folio-arch { transform: translateY(-2.8%); }
   .folio-door:is(:focus-visible,:hover) img { transform: scale(1.065); }
   .folio-door:is(:focus-visible,:hover) .folio-view::after { animation: glass-pass 1.2s var(--silk); }

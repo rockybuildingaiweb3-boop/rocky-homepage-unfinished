@@ -3,6 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
+import sharp from 'sharp';
 
 const dir = new URL('../dist/assets/', import.meta.url);
 const files = await readdir(dir);
@@ -32,3 +33,20 @@ for (const name of ['bridges', 'meridian', 'nocturne', 'resonance', 'veil']) {
   assert(thumb.length <= 18_000 && thumb.toString('ascii', 8, 12) === 'WEBP', 'Bad thumbnail: ' + name);
 }
 console.log('Verified the original SVG and five compact work references');
+
+// Jackets are selected by recording ID at runtime. A missing print would
+// otherwise be invisible to the bundler and silently show the line engraving.
+for (const [print, width, height, limit] of [
+  ['frontispiece', 1000, 1500, 230_000],
+  ['wax', 212, 212, 24_000],
+  ...['moon', 'boat', 'stars'].map(id => [id, 760, 760, 215_000]),
+]) {
+  const file = 'imgs/editions/' + print + '.webp';
+  const data = await readFile(new URL(file, dir));
+  const image = await sharp(data).metadata();
+  assert.equal(image.format, 'webp', file);
+  assert(image.width === width && image.height === height, 'Unexpected dimensions: ' + file);
+  if (print === 'wax') assert(image.hasAlpha, 'The seal needs a transparent edge');
+  assert(data.length <= limit, 'Oversized print: ' + file);
+}
+console.log('Verified the five letter and listening room prints');

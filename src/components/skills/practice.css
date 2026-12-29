@@ -136,13 +136,12 @@
 .orbit-insight .orbit-links button { min-height: 42px; }
 .orbit-insight .orbit-links h4 { font-size: 11px; }
 .orbit-insight .atlas-language span { font-size: 13px; letter-spacing: .06em; }
-#skills .orbit-insight .atlas-language button { min-height: 38px; min-width: 36px; }
+#skills .orbit-insight .atlas-language button { min-height: 44px; min-width: 44px; }
 #skills .orbit-insight { user-select: text; }
 #skills .orbit-desktop[data-reading] [data-orbit-skill][aria-pressed=false]:not([data-satellite=true]) { visibility: hidden !important; }
 @media(min-width:768px) {
   #skills[data-focused=true] { --canvas-height: clamp(570px, 63svh, 850px); }
   #skills[data-focused=true] .orbit-exhibit { scroll-margin-top: 92px; }
-  .orbit-desktop[data-reading] .orbit-insight::before { content: none; }
   .orbit-desktop[data-reading] .orbit-insight::after { left: 0; }
   #skills .orbit-sky { transition: translate .7s var(--ease), transform .7s var(--ease); }
   #skills .orbit-sky[data-level="3"] .orbit-film { opacity: .58; }
@@ -178,8 +177,6 @@
   .practice-line > button { min-height: 54px; }
   .practice-line button span { font-size: 10px; }
   .orbit-mobile-sheet { padding: 22px 3vw; }
-  #skills .orbit-insight { padding-inline: 0; }
-  .orbit-insight::before { inset: -30%; background: radial-gradient(ellipse closest-side,#0b081ff0 42%,#09071cf0 70%,transparent); }
   .orbit-insight h3 { font-size: clamp(36px,10.6vw,60px); }
   .orbit-insight h3 #orbit-name[data-long=true] { font-size: min(.76em,8.5vw); }
   .orbit-insight .orbit-links button { min-height: 44px; }
@@ -263,4 +260,24 @@
 }
 @media(prefers-reduced-motion:reduce) {
   #skills .orbit-sky > *, #skills .reading-track, #skills .orbit-sky { transition: none; animation: none; }
+}
+
+/* Field notes share the index's gilt margin. Keep the star map inside the page. */
+#skills .orbit-insight { padding-inline: clamp(18px,2vw,30px); padding-bottom:18px; }
+.orbit-insight .atlas-language { gap: 8px; }
+#skills .orbit-insight p:lang(en) { font: 400 clamp(17px,1.33vw,21px)/1.5 Georgia,serif; }
+#skills .orbit-insight p:lang(zh) { font: 400 clamp(16px,1.16vw,19px)/1.77 var(--song-face); }
+#skills .orbit-insight header { color: #edcf9d; }
+.atlas-entries section > div > button:not(.atlas-result) { padding-inline: 4px; }
+.atlas-entries section > div > button:not(.atlas-result):lang(en) {
+  font: 400 clamp(15px,1.26vw,19px)/1.25 Georgia,serif;
+}
+@media (max-width: 720px) {
+  .atlas-index { box-shadow: none; }
+  .atlas-index[open] .atlas-page::before { inset:0 0 auto auto; height:110px; background-position:85% 54%; }
+  .atlas-entries section > div > button:not(.atlas-result) { padding-inline: 0; }
+  .atlas-entries section > div > button:not(.atlas-result):lang(en) { font-size:14px; }
+}
+@media (max-height: 520px) {
+  .atlas-index[open] .atlas-page::before { height:65px; opacity:.45; }
 }

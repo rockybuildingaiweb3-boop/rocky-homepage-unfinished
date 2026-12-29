@@ -33,7 +33,9 @@ export function StudioIndex({ projects, current, ready, onOpen, onSelect, langua
         onClick={event => { if (event.currentTarget === event.target) dialog.current?.close(); }}>
         <div>
           {preview !== undefined && <figure key={featured.id} aria-hidden="true" className="directory-print">
-            <StudioPlate project={featured} art={story?.object} />
+            <div className="directory-medallion">
+              <StudioPlate project={featured} art={story?.object} />
+            </div>
             <figcaption><span>{zh ? '图版' : 'Plate'} · 0{index + 1}</span>
               <p>{zh ? story?.['zh-CN'].lead : story?.introduction}</p>
             </figcaption>
@@ -52,7 +54,7 @@ export function StudioIndex({ projects, current, ready, onOpen, onSelect, langua
           }}>
             {projects.map((project, index) => (
               <li key={project.id} data-work={project.id}>
-                <button type="button" onMouseEnter={() => setPreview(index)} onFocus={() => setPreview(index)}
+                <button type="button" data-preview={preview === index} onMouseEnter={() => setPreview(index)} onFocus={() => setPreview(index)}
                   aria-current={current === index ? 'true' : undefined} aria-haspopup="dialog" onClick={() => {
                   dialog.current?.close();
                   onSelect(index);

@@ -325,7 +325,8 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
         </h3>
         {reader && translation && (
           <div className="atlas-language">
-            <span>{translated ? skill.note?.label ?? category?.zh : category?.label ?? category?.title}</span>
+            {translated && skill.note?.label && skill.note.label !== skill.name && <span>{skill.note.label}</span>}
+            <i aria-hidden="true" />
             <button type="button" lang="en" aria-pressed={!translated} onClick={() => reader.changeLanguage(false)}>EN</button>
             <button type="button" lang="zh-CN" aria-pressed={translated} onClick={() => reader.changeLanguage(true)}>中文</button>
           </div>

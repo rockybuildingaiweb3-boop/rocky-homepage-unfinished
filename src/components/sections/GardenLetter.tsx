@@ -14,8 +14,14 @@ const { windows, totalDuration } = computeStrokeProgressWindows(
   SIGNATURE_STROKE_DEFS.map(stroke => stroke.approxLength)
 );
 
-function WaxSeal() {
-  return <span className="letter-wax" aria-hidden="true"><span className="rb-monogram" /></span>;
+function WaxSeal({ embossed = false }: { embossed?: boolean }) {
+  return (
+    <span className="letter-wax" aria-hidden="true">
+      <span className="rb-monogram" />
+      {embossed && <img src="/assets/imgs/editions/wax.webp" alt=""
+        onLoad={event => { event.currentTarget.dataset.inked = 'true'; }} />}
+    </span>
+  );
 }
 
 function Envelope() {
@@ -42,42 +48,20 @@ function Envelope() {
   );
 }
 
-// A gilt frontispiece printed over the same night sky as the opening.
-const Frontispiece = memo(function Frontispiece() {
-  const [language] = useReadingLanguage();
+// One plate, cropped to a strip on a narrow sheet. The tiny boat and the
+// moon belong to the painting, so only the cloth bookmark moves on opening.
+function Frontispiece() {
   return (
     <div className="letter-cover" aria-hidden="true">
-      <span>{language === 'en' ? 'Vol. I' : '卷一'}</span>
-      <svg viewBox="-170 -190 340 380" fill="none" stroke="currentColor" strokeWidth=".8">
-        <defs>
-          <path id="letter-orbit" d="M-122 0A122 122 0 0 1 122 0" />
-          <path id="letter-star" fill="currentColor" d="M0-15Q1-1 9 0Q1 1 0 15Q-1 1-9 0Q-1-1 0-15Z" />
-        </defs>
-        <circle r="149" opacity=".56" />
-        <circle r="142" strokeDasharray=".9 2.2" />
-        <circle r="112" />
-        <circle r="108" opacity=".5" />
-        <g opacity=".55">
-          {Array.from({ length: 18 }, (_, i) => (
-            <ellipse key={i} rx="105" ry="77" transform={`rotate(${i * 10})`} />
-          ))}
-        </g>
-        <text fill="currentColor" textAnchor="middle" stroke="none">
-          <textPath href="#letter-orbit" startOffset="50%">{language === 'en' ? 'LIVING DIGITAL MUSEUM' : '数字艺术馆'}</textPath>
-        </text>
-        <path d="M0-181V-158M0 158V181M-116 80A141 141 0 0 0 116 80M-121 42A128 128 0 0 0 121 42" />
-        <ellipse rx="178" ry="52" transform="rotate(-32)" opacity=".68" />
-        <circle cx="151" cy="-96" r="4" fill="currentColor" />
-        {[0,90,180,270].map(angle => (
-          <use key={angle} href="#letter-star" transform={`rotate(${angle}) translate(0 -149)`} />
-        ))}
-        <path fill="currentColor" d="M-8 118a12 12 0 1 0 19 9a11 11 0 0 1-19-9Z" />
-      </svg>
-      <span className="rb-monogram" />
-      <span>Rocky Babcock</span>
+      <i className="letter-ribbon">
+        <svg viewBox="0 0 20 46" fill="none" stroke="currentColor" strokeWidth=".75">
+          <path d="M10 0V13m0 20v10M10 8C10 20 6 23 2 23c4 0 8 3 8 15 0-12 4-15 8-15-4 0-8-3-8-15Z" />
+          <path d="m10 16 2.5 7-2.5 7-2.5-7Z" fill="currentColor" />
+        </svg>
+      </i>
     </div>
   );
-});
+}
 
 function Letter({ origin, onDismiss, onReadJournal }: LetterProps & { origin: string; onDismiss: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -91,7 +75,7 @@ function Letter({ origin, onDismiss, onReadJournal }: LetterProps & { origin: st
   }, []);
 
   return (
-    <dialog ref={dialog} className="garden-letter" style={{ transformOrigin: origin }} aria-labelledby="letter-heading"
+    <dialog ref={dialog} className="garden-letter" lang={language} style={{ transformOrigin: origin }} aria-labelledby="letter-heading"
       onCancel={event => { event.preventDefault(); onDismiss(); }}
       onClick={event => { if (event.target === event.currentTarget) onDismiss(); }}>
       <div className="letter-spread">
@@ -103,6 +87,12 @@ function Letter({ origin, onDismiss, onReadJournal }: LetterProps & { origin: st
                 <path d="M2 2l16 16M18 2 2 18" stroke="currentColor" />
               </svg>
             </button>
+            <span className="letter-imprint">
+              <svg width="38" height="18" viewBox="0 0 38 18" aria-hidden="true" fill="none" stroke="currentColor">
+                <path d="M1 14h36M4 16h19m3 0h5M12 14a7 7 0 0 1 14 0M19 1v4m-5-3 1 3m8 0 1-3M8 5l4 3m14 0 4-3M5 10l5 1m18 0 5-1" strokeWidth=".9" />
+              </svg>
+              {language === 'en' ? 'From the garden' : '来自花园'}
+            </span>
             <div role="group" aria-label={language === 'en' ? 'Letter language' : '信件语言'}>
               {locales.map(locale => (
                 <button type="button" key={locale} lang={locale} aria-pressed={language === locale}
@@ -132,7 +122,12 @@ function Letter({ origin, onDismiss, onReadJournal }: LetterProps & { origin: st
                   }} />
                 ))}
               </svg>
-              <WaxSeal />
+              <span className="letter-stamp" aria-hidden="true">
+                <svg className="letter-cancel" viewBox="0 0 116 46" width="116" fill="none" stroke="currentColor">
+                  {[4,12,20,28,36].map(y => <path key={y} d={`M0 ${y}q17 10 35 3t35 0t43 1`} />)}
+                </svg>
+                <WaxSeal embossed />
+              </span>
             </div>
           </div>
           <div className="letter-links">

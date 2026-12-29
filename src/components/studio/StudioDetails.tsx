@@ -314,8 +314,9 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
         </div>
         <footer className="project-footer">
           <WorkLink project={project} chinese={!!zh} />
-          <span role="status" aria-atomic="true" className="project-context">
-            {preview && (zh ? '查看技能 · ' + preview : 'Explore ' + preview)}
+          <span className="project-context">
+            {!preview && <span aria-hidden="true">{sections.find(([id]) => id === current)?.[1]}</span>}
+            <span role="status" aria-atomic="true">{preview && (zh ? '查看技能 · ' + preview : 'Explore ' + preview)}</span>
           </span>
           <StudioArrows subject="project" language={locale} previous={() => onSelect(index - 1)} next={() => onSelect(index + 1)}
             atStart={index === 0} atEnd={index === count - 1} />

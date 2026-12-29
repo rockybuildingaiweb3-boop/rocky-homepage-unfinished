@@ -103,158 +103,190 @@
   }
   .letter-trigger:active .letter-envelope { scale: .96; }
 }
-/* The dark cover and warm letter share a single fold. */
-html:has(.garden-letter[open]) { overflow: hidden; }
-.garden-letter {
-  --silk: cubic-bezier(.16,1,.3,1);
-  --brass: #986630;
-  margin: auto;
-  width: min(92vw, 978px);
-  max-width: none;
-  max-height: 92dvh;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #241933;
-  box-shadow: 0 22px 70px #08031899, 0 2px 9px #0900145c;
-  scrollbar-width: thin;
-  overscroll-behavior: contain;
-}
-.garden-letter::backdrop { background: #100922a8; backdrop-filter: blur(9px); }
-.letter-spread { display: grid; grid-template-columns: 42% 1fr; }
-.letter-cover {
-  color: #f9d498;
-  display: grid;
-  place-items: center;
-  grid-template-rows: auto 1fr auto;
-  position: relative;
-  background:
-    linear-gradient(90deg, transparent 91%, #10082052 98%, #050114ab 99%, #d6af7d55),
-    linear-gradient(#140d27b8,#2213314a 47%,#140b29b5),
-    var(--milky-way) 65% center / cover #110d28;
-  box-shadow: inset 0 0 0 1px #d4a96b99;
-  padding: 50px 6%;
-  font: 500 11px/1.4 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: .27em;
-  text-shadow: 0 1px 6px #14091a;
-}
-.letter-cover::before, .letter-page::before {
-  content: '';
-  position: absolute;
-  inset: 13px;
-  border: 1px solid #dbb78188;
-  outline: 1px solid #dbb78142;
-  outline-offset: 4px;
-  pointer-events: none;
-}
-.letter-cover svg { width: 100%; filter: drop-shadow(0 1px 2px #210619); }
-.letter-cover .rb-monogram {
-  position: absolute;
-  width: 31%;
-  background: linear-gradient(153deg,#d89554,#ffeccb 27%, #ffe0a1 45%,#c4894c 62%,#ffedc5 78%);
-}
-.letter-cover span:last-child {
-  font: italic 400 28px/1 var(--title-font);
-  letter-spacing: .035em;
-  text-transform: none;
-}
-.letter-page {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 26px clamp(40px, 5vw, 72px) 34px;
-  background:
-    linear-gradient(90deg,#b79b79,#e8d5b8 1%, #b18e6d66 1.5%, transparent 9%),
-    linear-gradient(118deg,#efdcbc,#fffaf1 40%,#fcf2dd);
-  box-shadow: inset -1px -2px #a7885f, inset -3px -4px #f8e8cb, inset -4px -5px #cead88;
-}
-.letter-page::after, .letter-envelope::after {
+
+.letter-envelope::after {
   content: '';
   position: absolute;
   inset: 0;
   background-image: var(--paper-grain);
   mix-blend-mode: multiply;
-  opacity: .095;
+  opacity: .09;
   pointer-events: none;
 }
-.letter-page::before { border-color: #9466306e; outline-color: #94663033; }
-.letter-page header { display: flex; flex-direction: row-reverse; justify-content: space-between; margin-inline: -10px; }
-.letter-page button {
-  min-width: 44px;
-  min-height: 44px;
-  font: 500 13px/1.4 var(--font-mono);
-  cursor: pointer;
+
+/* Book cloth, a groove along the hinge and the deck of sheets underneath. */
+html:has(.garden-letter[open]) { overflow: hidden; }
+.garden-letter {
+  --silk: cubic-bezier(.16,1,.3,1);
+  --brass: #936333;
+  --red: #782338;
+  --display: 'Garden Cormorant',var(--title-font);
+  margin: auto;
+  width: min(92vw,1080px,164dvh);
+  min-width: min(94vw,800px);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 3px 6px 6px 3px;
+  background: #162029;
+  color: #34232a;
+  box-shadow: 0 1px #e8c893,0 3px #461d29,0 5px #a36e47,0 11px 15px #10071559,0 34px 90px #080318ad;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  scrollbar-color: #b18856 #f7efd9;
 }
-.letter-page :is(a,button):focus-visible { outline: 2px solid #832640; outline-offset: 1px; }
-.letter-page button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 6px; }
-.letter-page button:is(:hover,[aria-pressed=true]) { color: #942841; }
-.letter-close { display: grid; place-items: center; }
-.letter-page .letter-close:focus-visible { outline-offset: -5px; }
-.letter-body { margin: clamp(16px, 3svh, 38px) 0; }
-.letter-translations { display: grid; }
-.letter-translations > div { grid-area: 1 / 1; }
-.letter-translations > [aria-hidden=true] { visibility: hidden; }
-.letter-body h2 { font: italic 400 clamp(50px,5vw,74px)/1 var(--title-font); color: #833042; }
-.letter-body p { text-wrap: pretty; margin-top: 1.05em; font: 400 clamp(17px,1.35vw,20px)/1.53 var(--body-font); }
-.letter-translations > :lang(zh) { font-family: 'Songti SC', 'Noto Serif CJK SC', SimSun, serif; }
-.letter-translations > :lang(zh) h2 { font-size: clamp(35px,3.2vw,48px); line-height: 1.26; font-family: inherit; font-style: normal; }
-.letter-translations > :lang(zh) p { text-wrap: balance; font-family: inherit; font-size: clamp(16px,1.26vw,19px); line-height: 1.88; letter-spacing: .055em; }
-.letter-autograph { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
-.letter-autograph svg { width: min(60%,202px); rotate: -5deg; }
-.letter-autograph .letter-wax { width: clamp(50px, 5.5vw, 75px); rotate: -13deg; }
-.letter-links {
+.letter-spread { display: grid; grid-template-columns: 44% minmax(0,1fr); min-height: min(72dvh,694px); }
+.letter-cover {
+  position: relative;
+  background: linear-gradient(90deg,#02061752,transparent 4% 87%,#08071580 98%,#110912fb),
+    url(/assets/imgs/editions/frontispiece.webp) 54% 23% / cover,
+    var(--milky-way) center / cover, #10182a;
+  box-shadow: inset 0 0 0 1px #d4a96b99,inset -3px 0 5px #0c0613;
+}
+.letter-cover::before {
+  content: '';
+  position: absolute;
+  inset: 14px 15px 14px 14px;
+  border: 1px solid #efcf8a70;
+  outline: 1px solid #dbb78140;
+  outline-offset: 4px;
+  pointer-events: none;
+}
+.letter-ribbon {
+  position: absolute;
+  color: #f6cf89;
+  top: 0;
+  left: 7%;
+  width: clamp(21px,2.1vw,31px);
+  height: clamp(72px,11svh,99px);
+  background: repeating-linear-gradient(175deg,#ffe5ac17 0 1px,transparent 1px 2px),
+    linear-gradient(90deg,#49081e,#a64b50 7%,#753041 9%,#811d36 50%,#6b1628 89%,#d57068 91%,#581127);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);
+}
+.letter-ribbon svg { position:absolute; bottom: 22%; left: 15%; width: 70%; }
+.letter-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(23px,3.9svh,42px) 11% clamp(24px,4svh,48px) 12%;
+  background: linear-gradient(90deg,#51332370,#e1ccaa66 1%,#81512e52 2%,#eddbbc73 5%,transparent 12%),
+    linear-gradient(117deg,#eeddc1,#fff9ed 42%,#f8efda 94%,#ebdbbd);
+  box-shadow: inset -1px -1px #a78155,inset -3px -3px #fff8e3,inset -4px -4px #bb9772,inset -6px -6px #fff2db,inset -7px -7px #bda17a;
+}
+.letter-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper-grain);
+  mix-blend-mode: multiply;
+  opacity: .13;
+  pointer-events: none;
+}
+.letter-page header {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 10px;
-  padding-top: 5px;
-  border-top: 1px solid #94663073;
-  color: #78253b;
+  gap: 12px;
+  border-bottom: 1px solid #ac7e4857;
+  padding-bottom: 11px;
 }
-.letter-links :is(a,button) { display: inline-flex; min-height: 44px; align-items: center; gap: 9px; }
-.letter-links a { font: italic 400 clamp(22px,2vw,28px)/1 var(--title-font); }
-.letter-links a:hover { text-decoration: underline 1px; text-underline-offset: 5px; }
-.letter-links svg { color: var(--brass); }
-.letter-read { text-transform: uppercase; letter-spacing: .1em; }
-@media (max-width: 760px) {
-  .garden-letter { width: min(94vw, 496px); max-height: 94dvh; }
-  .letter-spread { grid-template-columns: 1fr; }
-  .letter-cover {
-    height: clamp(74px, 14svh, 124px);
-    grid-template: 1fr / 1fr 1fr;
-    padding: 0 8%;
-    overflow: hidden;
-    background-position: center 42%;
-  }
-  .letter-cover svg { position: absolute; width: 43%; }
-  .letter-cover svg text { display: none; }
-  .letter-cover .rb-monogram { width: 13%; }
-  .letter-cover span:first-child { justify-self: start; font-size: 10px; }
-  .letter-cover span:last-child { justify-self: end; font-size: 16px; max-width: 64px; text-align: center; }
-  .letter-cover::before { inset: 8px; }
-  .letter-page {
-    padding: 18px clamp(27px,8vw,38px) 22px;
-    background: linear-gradient(176deg,#dac09c,#fffaf0 12%,#f8edd7);
-  }
-  .letter-page::before { inset: 10px; }
-  .letter-body { margin: 12px 0 18px; }
-  .letter-body h2 { font-size: clamp(41px,12vw,56px); }
-  .letter-body p { font-size: 16px; line-height: 1.42; margin-top: .85em; }
-  .letter-translations > :lang(zh) p { font-size: 15px; line-height: 1.66; letter-spacing: .02em; }
-  .letter-page .letter-read { font-size: 11px; letter-spacing: .05em; }
-  .letter-links :is(a,button) { gap: 6px; }
+.letter-page header [role=group] { display: flex; }
+.letter-page button { min-width:44px; min-height:44px; font: 500 13px/1.4 var(--font-mono); cursor: pointer; }
+.letter-page :is(a,button):focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.letter-page button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 6px; }
+.letter-page button:is(:hover,[aria-pressed=true]) { color: var(--red); }
+.letter-imprint {
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  margin-right:auto;
+  color: #805326;
+  font: 11px/1.4 var(--font-mono);
+  text-transform:uppercase;
+  letter-spacing:.17em;
 }
-@media (max-width: 760px) and (max-height: 630px) {
-  .letter-cover { height: 65px; }
-  .letter-cover svg { width: 120px; }
-  .letter-cover .rb-monogram { width: 38px; }
-  .letter-page { padding-block: 12px 14px; }
-  .letter-body { margin: 4px 0 9px; }
-  .letter-body p { margin-top: .6em; }
-  .letter-autograph .letter-wax { width: 43px; }
+.letter-imprint:lang(zh) { font: 15px/1.4 var(--song-face); }
+.letter-close { order:1; margin-right:-6px; }
+.letter-body { margin: clamp(24px,4svh,49px) 0 clamp(18px,3svh,30px); }
+.letter-translations { display: grid; }
+.letter-translations > div { grid-area: 1 / 1; }
+.letter-translations > [aria-hidden=true] { visibility:hidden; }
+.letter-body h2 { margin-left: -.025em; font: italic 400 clamp(56px,6.2vw,88px)/.98 var(--display); color:var(--red); letter-spacing:-.05em; }
+.letter-body p { text-wrap: pretty; margin-top: 1.1em; font: 400 clamp(17px,1.45vw,20px)/1.52 Georgia,'Times New Roman',serif; }
+.letter-body p:last-child { font-style: italic; }
+.letter-translations > :lang(zh) h2 { font: 400 clamp(38px,3.8vw,53px)/1.22 var(--song-face); letter-spacing: .06em; }
+.letter-translations > :lang(zh) p { font: 400 clamp(16px,1.32vw,19px)/1.82 var(--song-face); letter-spacing:.045em; }
+.letter-autograph { display:flex; align-items:center; justify-content:space-between; margin-top:-6px; }
+.letter-autograph > svg { width: min(51%,205px); rotate: -6deg; color:#261d39; }
+.letter-stamp { width: 22%; max-width:95px; position:relative; rotate:-11deg; }
+.letter-cancel { width:103%; position:absolute; right:59%; top:30%; color:#633b2278; mask-image:linear-gradient(90deg,transparent,black 36%); }
+.letter-autograph .letter-wax {
+  width:100%;
+  top:0;
+  box-shadow:none;
+  filter: drop-shadow(1px 3px 2px #471e1f70) drop-shadow(1px 8px 8px #49192024);
+}
+.letter-autograph .letter-wax:has([data-inked]) { background:none; }
+.letter-autograph .letter-wax:has([data-inked]) :is(.rb-monogram),
+.letter-autograph .letter-wax:has([data-inked])::before { display:none; }
+.letter-autograph .letter-wax img { position:absolute; inset:0; width:100%; opacity:0; }
+.letter-autograph .letter-wax img[data-inked] { opacity:1; }
+.letter-links {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:0 8px;
+  border-top:1px solid #ac7e486e;
+  padding-top: 10px;
+  color:var(--red);
+}
+.letter-links :is(a,button) { display:inline-flex; min-height:44px; align-items:center; gap:10px; }
+.letter-links a { font:italic 400 clamp(24px,2.2vw,32px)/1 var(--display); }
+.letter-links a:hover { text-decoration:underline 1px; text-underline-offset:5px; }
+.letter-links svg { color:var(--brass); }
+.letter-page .letter-read { font: 400 12px/1.3 var(--font-mono); text-transform:uppercase; letter-spacing:.13em; }
+.letter-read:lang(zh) { font:16px/1.3 var(--song-face); }
+@media (min-width:761px) and (max-height:760px) {
+  .letter-spread { min-height:0; }
+  .letter-page { padding:18px 10% 22px; }
+  .letter-body { margin: 18px 0; }
+  .letter-body h2 { font-size:64px; }
+  .letter-body p { font-size:18px; margin-top:.9em; }
+  .letter-stamp { max-width:74px; }
+}
+@media (max-width:760px) {
+  .garden-letter { width:min(94vw,506px); min-width:0; max-height:94dvh; }
+  .letter-spread { grid-template-columns: 1fr; min-height:0; }
+  .letter-cover { height:clamp(95px,19svh,186px); background-position: center 24%; }
+  .letter-ribbon { left:auto; right:7%; height:72px; }
+  .letter-cover::before { inset:9px; }
+  .letter-page { padding:9px clamp(19px,6.8vw,38px) 16px; background:linear-gradient(176deg,#e5d1b3,#fffaee 18%,#f8edd7); }
+  .letter-page header { padding-bottom: 5px; gap: 4px; }
+  .letter-imprint { gap:6px; font-size:10px; letter-spacing:.08em; }
+  .letter-imprint svg { width:26px; }
+  .letter-body { margin:20px 0 15px; }
+  .letter-body h2 { font-size:clamp(43px,13vw,59px); }
+  .letter-body p { font-size:17px; line-height:1.42; margin-top:.9em; }
+  .letter-translations > :lang(zh) p { font-size:16px; line-height:1.64; letter-spacing:.02em; }
+  .letter-links { padding-top:4px; }
+  .letter-page .letter-read { font-size:11px; letter-spacing:.08em; }
+  .letter-page .letter-read:lang(zh) { font-size:14px; }
+  .letter-links :is(a,button) { gap:6px; }
+  .letter-stamp { max-width: 66px; }
+}
+@media (max-width:355px) {
+  .letter-imprint svg { display:none; }
+  .letter-page .letter-read { letter-spacing:.01em; }
+  .letter-page .letter-links a { font-size:22px; }
+}
+@media (max-height:600px) and (max-width:760px) {
+  .letter-cover { height:56px; }
+  .letter-ribbon { height:50px; }
+  .letter-page { padding-block:4px 10px; }
+  .letter-body { margin:11px 0; }
+  .letter-body p { font-size:16px; margin-top:.67em; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .garden-letter[open] { animation: letter-open .64s cubic-bezier(.22,.83,.18,1); }
@@ -263,7 +295,7 @@ html:has(.garden-letter[open]) { overflow: hidden; }
     .letter-cover { transform-origin: right; animation: letter-unfold .86s var(--silk) backwards; }
   }
   .letter-translations > [aria-hidden=false] { animation: letter-fade .45s; }
-  .letter-autograph path {
+  .letter-autograph > svg path {
     stroke-dasharray: 1;
     animation-name: letter-sign;
     animation-timing-function: linear;
@@ -271,13 +303,13 @@ html:has(.garden-letter[open]) { overflow: hidden; }
   }
   .letter-autograph .letter-wax { animation: letter-stamp .46s 1.38s var(--silk) backwards; }
   .letter-page svg { transition: transform .55s var(--silk); }
-  .letter-close:hover svg { transform: rotate(90deg); }
+  .letter-ribbon { animation: ribbon-fall .8s .48s var(--silk) backwards; }
   .letter-links a:hover svg { transform: translate(2px,-2px); }
   .letter-read:hover svg { transform: translateX(6px); }
 }
 @keyframes letter-fade { from { opacity: 0; } }
 @keyframes letter-open { from { opacity: 0; transform: rotate(-6deg) scale(.17); } }
-@keyframes letter-arrive { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+@keyframes ribbon-fall { from { transform: translateY(-99%); } }
 @keyframes letter-unfold { from { transform: perspective(1050px) rotateY(62deg); opacity: 0; } }
 @keyframes letter-sign { from { stroke-dashoffset: 1; } }
 @keyframes letter-stamp { from { opacity: 0; scale: 1.26; } }
