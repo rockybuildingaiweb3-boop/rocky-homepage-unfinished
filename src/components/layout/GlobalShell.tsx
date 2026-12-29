@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { chapterFromHash } from '../../data/site/chapters';
 import { Loader } from './Loader';
 import { ParticleBackground } from '../ui';
@@ -18,7 +18,9 @@ interface GlobalShellProps {
 function initialOpening(): Opening {
   if (typeof window === 'undefined') return 'playing';
   if (chapterFromHash(window.location.hash)) return 'done';
-  if (new URLSearchParams(window.location.search).get('autostart') === '1') return 'done';
+  const query = new URLSearchParams(window.location.search);
+  if (query.get('autostart') === '1' || document.getElementById('prelude')?.dataset.skip) return 'done';
+  if (query.get('intro') === 'replay') return 'playing';
   try {
     return sessionStorage.getItem(SKIP_KEY) === '1' ? 'done' : 'playing';
   } catch {
@@ -33,6 +35,26 @@ export const GlobalShell: React.FC<GlobalShellProps> = ({
   const awake = opening !== 'playing';
   const done = opening === 'done';
   const restoreFocus = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    // Only consume the invitation once. A refresh still respects this tab's preference.
+    const url = new URL(location.href);
+    if (url.searchParams.get('intro') === 'replay') {
+      url.searchParams.delete('intro');
+      try { history.replaceState(history.state, '', url); } catch { /* Embedded preview. */ }
+    }
+    const plate = document.getElementById('prelude');
+    if (!plate) return;
+    plate.dispatchEvent(new Event('handoff'));
+    // Also catch a tap made between the initial render and this commit.
+    if (plate.dataset.skip) {
+      restoreFocus.current = document.getElementById('home');
+      setOpening('done');
+    } else if (plate.contains(document.activeElement)) {
+      document.querySelector<HTMLElement>('.opening-skip')?.focus({ preventScroll: true });
+    }
+    plate.remove();
+  }, []);
 
   useEffect(() => {
     if (awake) onAwakenHero?.();

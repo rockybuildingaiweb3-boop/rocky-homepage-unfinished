@@ -50,3 +50,15 @@ for (const [print, width, height, limit] of [
   assert(data.length <= limit, 'Oversized print: ' + file);
 }
 console.log('Verified the five letter and listening room prints');
+
+for (const [file, width, height, limit] of [
+  ['b612-rose-800.webp', 800, 900, 45_000],
+  ['garden-estuary-portrait.avif', 852, 1846, 135_000],
+]) {
+  const data = await readFile(new URL('imgs/' + file, dir));
+  const image = await sharp(data).metadata();
+  assert.equal(image.format, file.endsWith('.avif') ? 'heif' : 'webp', file);
+  assert(image.width === width && image.height === height, 'Unexpected crop: ' + file);
+  assert(data.length <= limit, 'Oversized print: ' + file);
+}
+console.log('Verified the smaller rose and the portrait watercolour');

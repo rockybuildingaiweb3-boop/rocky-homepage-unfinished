@@ -11,12 +11,17 @@
 
 /* The ink and the photograph have independent centres on a wide page. */
 #cinematic-loader {
-  --flower-x: 72%;
+  --flower-x: 71.5%;
   --equator: 46svh;
-  --dial-size: min(56vw, 89svh);
-  --ink-x: 26.5%;
-  --script: min(44vw, 73svh);
-  --baseline: 49svh;
+  --dial-size: min(52vw, 81svh);
+  --ink-x: 25.5%;
+  --line: min(9.3vw, 15svh);
+  --title-y: 43svh;
+  --baseline: calc(var(--title-y) + var(--line) * 1.53);
+  --script: calc(var(--line) * 2.56);
+  --water: max(6.5svh, calc(env(safe-area-inset-bottom) + 19px));
+  --lift: 10px;
+  --bank: min(24svh,22vw);
   --margin: clamp(1.3rem, 4.9vw, 7rem);
   --cap: max(env(safe-area-inset-top), 4.4svh);
   --silk: cubic-bezier(.19,.74,.17,1);
@@ -34,8 +39,8 @@
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 60% 78% at var(--flower-x) var(--equator), #2c0d15, transparent 76%),
-    linear-gradient(125deg, #06060d, #120e16 47%, #05050b);
+    radial-gradient(ellipse 60% 78% at var(--flower-x) var(--equator), #411526, transparent 69%),
+    linear-gradient(125deg, #070a17, #101325 47%, #040611);
 }
 .opening-nebula, .opening-pinpoints, .opening-horizon {
   position: absolute;
@@ -45,16 +50,39 @@
 }
 .opening-nebula {
   background: var(--milky-way) center / cover;
-  opacity: .46;
-  filter: saturate(.64);
-  mask-image: linear-gradient(150deg, #000a, #0003 36%, #000 65%, #0006);
-  animation: nebula-light 5.5s ease-out backwards;
+  opacity: .66;
+  filter: saturate(.78);
+  mask-image: radial-gradient(ellipse 36% 52% at var(--ink-x) var(--title-y), #0001 30%, #0005 63%, #000);
+  animation: nebula-light 3.9s ease-out backwards;
 }
-@keyframes nebula-light { from { opacity: 0; transform: scale(1.08); } }
+@keyframes nebula-light { from { opacity: .1; transform: scale(1.05); } }
+.opening-space::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(transparent, #07071455) bottom / 100% 6% no-repeat,
+    radial-gradient(ellipse 36% 23% at 94% 6%,#060615a8,transparent);
+}
 .opening-pinpoints {
-  mask-image: radial-gradient(ellipse 26% 34% at var(--ink-x) var(--baseline), transparent 42%, black);
+  mask-image: radial-gradient(ellipse 23% 34% at var(--ink-x) var(--title-y), transparent 35%, black);
   animation: stars-arrive 6.6s ease-out backwards;
 }
+/* Borrow the first of the three landscapes from the passages. Its waterline
+   follows the skiff even when the progress labels move beneath the shore. */
+.opening-space::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--bank);
+  bottom: calc(var(--water) + var(--lift) - var(--bank) * .37);
+  background: url('/assets/imgs/passages.webp') center top / max(100%, var(--bank) * 4.5) 300%;
+  mask-image: linear-gradient(transparent, #0006 28%, black 56%, #000b 80%, transparent);
+  opacity: .8;
+  animation: bank-light 2.4s ease-out backwards;
+}
+@keyframes bank-light { from { opacity: 0; } }
 @keyframes stars-arrive { from { opacity: 0; transform: scale(.9); } 25% { opacity: 1; } }
 @keyframes prelude-light { from { opacity: 0; } }
 .opening-horizon {
@@ -75,32 +103,39 @@
   transform: translate(-50%, -50%);
 }
 .opening-dial {
-  opacity: .86;
-  animation: opening-draw 2.45s var(--silk) backwards;
+  animation: opening-draw 2.15s var(--silk) backwards;
+}
+.opening-dial::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/assets/imgs/b612-bezel.svg') center / contain no-repeat,
+    radial-gradient(closest-side, #0c060d 52%, #10091bde 72%, #080716b3 88%, transparent 94%);
+  mask-image: conic-gradient(#000c, black 8%, #0007 18%, #000d 25%, #000a 36%, black 40%, #0007 53%, black 62%, #0008 75%, black 86%, #000c);
 }
 .opening-dial .celestial-dial {
-  --dial-shade: conic-gradient(#0004, #000 18%, #0002 31%, #000c 43%, #0003 59%, #000 82%, #0004);
+  --dial-shade: conic-gradient(#0008, black 9%, #0004 22%, #000c 39%, #0006 57%, black 70%, #0006 77%, black 87%, #0008);
   mask-image: var(--dial-shade);
 }
 .opening-dial .dial-engraving { stroke-width: .5; }
-.opening-dial .dial-engraving ellipse { opacity: .1; }
-.opening-dial .dial-scale { opacity: .32; }
-.opening-dial .dial-orbit, .opening-dial .celestial-dial > g[transform] { opacity: .28; }
+.opening-dial .dial-engraving ellipse { opacity: .13; }
+.opening-dial .dial-scale { opacity: .78; }
+.opening-dial .dial-orbit, .opening-dial .celestial-dial > g[transform] { opacity: 0; }
 @keyframes opening-draw {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(.91) rotate(-16deg); }
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.89) rotate(-21deg); }
 }
 #cinematic-loader:not([data-phase=EXITING]) .opening-dial :is(.dial-scale,.dial-orbit) { animation: none; }
 #cinematic-loader:not([data-phase=EXITING]) .dial-engraving { stroke: url(#prelude-gold); }
 .opening-orbits {
-  width: calc(var(--dial-size) * 1.64);
+  width: calc(var(--dial-size) * 1.57);
   max-width: none;
   aspect-ratio: 980 / 640;
-  opacity: .85;
+  opacity: 1;
   /* Leave an unbroken pool of shadow beneath the signature and dedication. */
-  mask-image: radial-gradient(ellipse 26% 35%, transparent 56%, black),
+  mask-image: radial-gradient(ellipse 24% 35%, transparent 48%, black 87%),
     radial-gradient(ellipse 27% 28% at 10% 56%, transparent 49%, black 94%);
   mask-composite: intersect;
-  animation: orbit-arrival 5.35s ease-out backwards;
+  animation: orbit-arrival 3.4s ease-out backwards;
 }
 @keyframes orbit-arrival {
   from { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg); }
@@ -125,7 +160,7 @@
 /* Preserve natural focus at the heart. Feather only the shadow and foliage. */
 .opening-rose {
   aspect-ratio: 8 / 9;
-  mask-image: radial-gradient(ellipse closest-side, black 47%, #000b 63%, #0003 83%, transparent),
+  mask-image: radial-gradient(ellipse closest-side, black 50%, #000c 60%, #0003 73%, transparent 79%),
     linear-gradient(black 58%, #0009 79%, transparent 91%);
   mask-composite: intersect;
   animation: prelude-light 1.05s .08s backwards;
@@ -137,7 +172,7 @@
   object-fit: cover;
   animation: rose-light 3.59s ease-out backwards;
 }
-.rose-bloom { filter: saturate(.8) contrast(1.14) brightness(1.02); }
+.rose-bloom { filter: saturate(.79) contrast(1.13) brightness(1.19); }
 .rose-fallback { object-fit: contain; }
 @keyframes rose-light {
   from { transform: scale(1.07); opacity: .12; }
@@ -223,7 +258,7 @@
   aspect-ratio: 1150 / 360;
   color: #e8caa1;
 }
-.opening-stage svg { display: block; width: 100%; overflow: visible; stroke-width: 3.1; }
+.opening-stage svg { display: block; width: 100%; overflow: visible; stroke-width: 4; }
 .opening-stage svg > g { stroke: currentColor; }
 .opening-stage svg > g + g { stroke: none; }
 .opening-gilt { stroke: url(#prelude-ink); }
@@ -232,30 +267,47 @@
   transform: translate(-50%,-50%);
   text-align: center;
   white-space: nowrap;
-  font-family: var(--title-font);
+  font-family: "Garden Cormorant", Georgia, serif;
 }
 .opening-dedication {
-  top: calc(var(--baseline) - var(--script) * .218);
-  font-size: clamp(12px, 1.1vw, 20px);
-  letter-spacing: .42em;
-  text-indent: .42em;
-  animation: prelude-light 1s .3s backwards;
+  top: calc(var(--title-y) - var(--line) * 1.08);
+  font-size: clamp(12px, calc(var(--line) * .138), 23px);
+  line-height: 1;
+  letter-spacing: .23em;
+  text-indent: .23em;
+  color: #ffdfa3;
+  animation: prelude-light .85s ease-out backwards;
 }
-.opening-dedication svg { width: 11.5em; margin: 0 auto .45em; }
+.opening-dedication svg { position: absolute; top: 50%; left: 50%; width: 12.5em; max-width: none; translate: -50% -51%; }
 .opening-identity {
-  top: calc(var(--baseline) + var(--script) * .19);
-  font-size: clamp(16px, min(1.68vw, 3.3svh), 34px);
-  font-style: italic;
-  letter-spacing: .035em;
-  color: #f3d8b7;
-  opacity: 0;
-  translate: 0 7px;
-  transition: opacity .8s, translate .9s var(--silk);
+  top: var(--title-y);
+  font-size: var(--line);
+  line-height: 1;
+  color: #fff3d9;
+  text-shadow: 0 2px .4em #0e061c80;
 }
-#cinematic-loader:is([data-phase=CONVERGENCE],[data-phase=CLIMAX],[data-phase=SILENCE],[data-phase=ARRIVAL],[data-phase=EXITING]) .opening-identity {
-  opacity: 1;
-  translate: 0;
+.opening-identity .prelude-lead, .opening-identity em {
+  display: block;
+  animation: typeset 1.3s .12s var(--silk) backwards;
 }
+.prelude-lead { letter-spacing: -.045em; }
+.prelude-lead i {
+  color: #f7d39c;
+  background: linear-gradient(165deg,#c28959 10%, #f7d59d 38%,#fff1ce 55%,#e1ac73 76%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.opening-identity em {
+  margin-top: .32em;
+  font-size: .348em;
+  letter-spacing: .006em;
+  color: #f6e6d2;
+  animation-delay: .48s;
+}
+.opening-identity:lang(zh) { font-family: var(--song-face); }
+.opening-identity:lang(zh) .prelude-lead { font-size: .62em; letter-spacing: .15em; text-indent: 1.15em; }
+.opening-identity:lang(zh) em { font-size: .4em; margin-top: .85em; letter-spacing: .24em; text-indent: 1.24em; color: #f7d39c; font-style: normal; }
+@keyframes typeset { from { opacity: 0; translate: 0 16px; } }
 .opening-mark {
   left: var(--margin);
   top: var(--cap);
@@ -314,7 +366,6 @@
 .opening-skip:hover svg { transform: translateX(5px); }
 .opening-actions button:focus-visible { outline: 1px solid currentColor; outline-offset: 1px; }
 .opening-progress {
-  --water: max(6.5svh, calc(env(safe-area-inset-bottom) + 19px));
   bottom: var(--water);
   left: var(--margin);
   right: var(--margin);
@@ -337,7 +388,7 @@
   width: 100%;
   height: min(8svh,8vw,106px);
   color: #edc297;
-  opacity: .57;
+  opacity: .74;
   mask-image: linear-gradient(90deg,transparent,black 12%,#0008 46%,black 92%,transparent);
   animation: prelude-light 1.4s ease-out backwards;
 }
@@ -398,6 +449,7 @@
 }
 #cinematic-loader[data-phase=EXITING] .dial-engraving { stroke-width: 1.65; transition: stroke-width .8s; }
 #cinematic-loader[data-phase=EXITING] .dial-engraving ellipse { opacity: .65; transition: opacity .66s .2s; }
+#cinematic-loader[data-phase=EXITING] .opening-dial::before { animation: part-curtain .5s both; }
 @keyframes part-curtain { to { opacity: 0; } }
 @keyframes fade-to-paper {
   40% { opacity: 1; }
@@ -420,25 +472,38 @@
   #cinematic-loader {
     --flower-x: 50%;
     --ink-x: 50%;
-    --equator: 32svh;
-    --baseline: 71svh;
-    --script: min(90vw, 57svh);
-    --dial-size: min(114vw, 55svh);
+    --equator: 30.5svh;
+    --line: min(19vw, 8.1svh);
+    --title-y: 63svh;
+    --baseline: 77.5svh;
+    --script: min(60vw, 26svh);
+    --dial-size: min(94vw, 45svh);
+    --bank: 17svh;
+    --cap: max(env(safe-area-inset-top), 2.5svh);
   }
-  .opening-dedication { top: 58svh; }
-  .opening-orbits { mask-image: radial-gradient(ellipse 26% 35%, transparent 56%, black); mask-composite: add; }
-  .opening-identity { font-size: clamp(15px, min(4.5vw, 2.5svh), 26px); }
-  .opening-dedication svg { width: min(11em, 34vw); }
+  .opening-dedication { top: 54.5svh; }
+  .opening-orbits { mask-image: radial-gradient(ellipse 24% 35%, transparent 48%, black 87%); mask-composite: add; }
   .opening-progress { gap: 11px; }
   .opening-mark { width: 38px; }
 }
 @media (max-height: 520px) {
   #cinematic-loader { --cap: max(env(safe-area-inset-top),3px); }
   .opening-mark { width: 32px; }
+  .opening-actions { gap: 12px; }
+  .opening-skip { width: 112px; gap: 8px; }
+  .opening-skip svg { width: 24px; }
   .opening-skip, .opening-progress { font-size: 9px; }
-  .opening-identity { font-size: clamp(11px, 2.35vw, 14px); }
   .opening-dedication { font-size: 10px; }
-  .opening-dedication svg { width: 8em; margin-bottom: 1px; }
+}
+@media (aspect-ratio > 11/10) and (max-height: 640px) {
+  #cinematic-loader { --dial-size: min(51vw, 70svh); --equator: 49svh; --cap: max(env(safe-area-inset-top), 3px); }
+}
+@media (max-width: 360px) and (max-aspect-ratio: 11/10) {
+  #cinematic-loader { --cap: max(env(safe-area-inset-top), 4px); --equator: 31.5svh; --dial-size: min(94vw, 42svh); }
+  .opening-dedication { font-size: 10px; }
+}
+@media (forced-colors: active) {
+  .prelude-lead i { -webkit-text-fill-color: currentColor; }
 }
 @media (prefers-reduced-motion: reduce) {
   .opening-track div { width: 100%; }
@@ -448,11 +513,10 @@
   }
 }
 
-.opening-identity:lang(zh) { font-family: var(--song-face); font-style: normal; letter-spacing: .16em; }
 .opening-skip:lang(zh), .opening-progress:lang(zh) { font-size: clamp(12px,.86vw,16px); }
 @media (max-width: 540px) {
+  #cinematic-loader { --water: max(4.4svh, calc(env(safe-area-inset-bottom) + 9px)); --lift: 32px; }
   .opening-progress {
-    bottom: max(4.4svh, calc(env(safe-area-inset-bottom) + 9px));
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 12px;
@@ -465,9 +529,10 @@
 }
 @media (max-height: 520px) {
   .opening-boat { width: 39px; }
-  .opening-progress { bottom: max(3svh, 10px); }
+  #cinematic-loader { --water: max(3svh, 10px); }
   .opening-progress span:first-child { width: 104px; }
 }
 @media (max-width: 540px) and (max-height: 540px) {
+  #cinematic-loader { --lift: 26px; }
   .opening-progress { gap: 6px; }
 }

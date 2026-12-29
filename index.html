@@ -35,9 +35,11 @@
           : matchMedia('(aspect-ratio < 7/5)').matches ? '-square' : '';
         plate.rel = 'preload';
         plate.as = 'image';
-        plate.type = 'image/webp';
+        // Unsupported preload types are ignored. Picture retains the WebP fallback.
+        const extension = crop === '-portrait' ? 'avif' : 'webp';
+        plate.type = 'image/' + extension;
         plate.fetchPriority = 'high';
-        plate.href = '/assets/imgs/garden-estuary' + crop + '.webp';
+        plate.href = '/assets/imgs/garden-estuary' + crop + '.' + extension;
         document.head.append(plate);
       }
     </script>
@@ -50,6 +52,94 @@
     </noscript>
   </head>
   <body>
+    <!-- A real Skip control while the module graph is still in flight. -->
+    <style>
+      html { background: #070914 }
+      #prelude[hidden] { display: none }
+      #prelude {
+        position: fixed; inset: 0; color: #f7dbb1; display: grid; place-items: center; isolation: isolate;
+        background: radial-gradient(ellipse at 55% 104%,#73413769,transparent 43%),
+          radial-gradient(ellipse at 50% 52%,#27192a,transparent 50%),#070914;
+      }
+      #prelude::before, #prelude::after {
+        content: ""; position:absolute; height:1px; width:min(16vw,155px); left:59%;
+        background:linear-gradient(90deg,transparent,#f3cf91,transparent);
+      }
+      #prelude::after { left:auto; right:59% }
+      #prelude img:not(.early-garden) { width: clamp(64px, 9vmin, 112px); filter: brightness(0) invert(.91) sepia(.4) }
+      #prelude .early-garden {
+        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+        opacity: .24; filter: none; z-index: -1;
+      }
+      #prelude button {
+        position: absolute; top: max(env(safe-area-inset-top), 4.4svh); right: clamp(1.3rem,4.9vw,7rem);
+        padding: 0; border: none; background: none; color: #fff1dc; cursor: pointer;
+        display: flex; justify-content: space-between; align-items: center; width: clamp(130px,10vw,158px);
+        height: 46px; font: 500 clamp(10px,.78vw,13px) ui-monospace,monospace;
+        text-transform: uppercase; letter-spacing: .18em;
+      }
+      #prelude:lang(zh) button { font-size: clamp(12px,.86vw,16px) }
+      #prelude[data-skip] button { opacity: .65; cursor: progress }
+      @media (max-aspect-ratio: 11/10) { #prelude button { top: max(env(safe-area-inset-top), 2.5svh) } }
+      @media (max-width: 540px), (max-height: 520px) {
+        #prelude button { width: 112px }
+        #prelude svg { width: 24px }
+      }
+      @media (max-width: 360px), (max-height: 520px), (min-aspect-ratio: 11/10) and (max-height: 640px) {
+        #prelude button { top: max(env(safe-area-inset-top), 3px) }
+      }
+    </style>
+    <div hidden id="prelude">
+      <img alt="" width="100" src="/assets/imgs/rb-monogram.svg">
+      <button type="button" aria-keyshortcuts="Escape">
+        <span>Skip intro</span>
+        <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true">
+          <path d="M0 6h32m-6-5 6 5-6 5" stroke="currentColor" fill="none" />
+        </svg>
+      </button>
+    </div>
+    <script>
+      (() => {
+        const query = new URLSearchParams(location.search);
+        if (location.hash || query.get('autostart') === '1') return;
+        const plate = document.getElementById('prelude');
+        const button = plate.querySelector('button');
+        const caption = button.querySelector('span');
+        let saved, seen;
+        try { seen = sessionStorage.getItem('rb_skip_intro') } catch {}
+        if (seen === '1' && query.get('intro') !== 'replay') return;
+        try { saved = localStorage.getItem('rb_reading_language') } catch {}
+        if (!saved) try { saved = sessionStorage.getItem('rb_reading_language') } catch {}
+        const lang = query.get('lang');
+        const zh = lang === 'zh' || lang === 'zh-CN' || (lang !== 'en' && saved === 'zh-CN');
+        plate.lang = zh ? 'zh-CN' : 'en';
+        if (zh) caption.textContent = '跳过开场';
+        const skip = () => {
+          if (plate.dataset.skip) return;
+          plate.dataset.skip = 'true';
+          // Develop the already requested painting while the app is still
+          // arriving. Keep the skip button in place through the handoff.
+          const paint = document.querySelector('link[rel=preload][as=image][href*="garden-estuary"]');
+          if (paint && typeof Image.prototype.decode === 'function') {
+            const garden = new Image();
+            garden.alt = '';
+            garden.className = 'early-garden';
+            garden.src = paint.href;
+            garden.decode().then(() => {
+              if (plate.isConnected) plate.prepend(garden);
+            }).catch(() => {});
+          }
+          caption.textContent = zh ? '进入花园…' : 'Entering…';
+          button.setAttribute('aria-disabled', 'true');
+          try { sessionStorage.setItem('rb_skip_intro', '1') } catch {}
+        };
+        button.onclick = skip;
+        const keys = event => { if (event.key === 'Escape') skip() };
+        window.addEventListener('keydown', keys);
+        plate.addEventListener('handoff', () => window.removeEventListener('keydown', keys), { once: true });
+        plate.hidden = false;
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -144,12 +144,14 @@ export const PetalGilding = memo(function PetalGilding() {
 // Keep the original watercolour available for old browsers and failed requests.
 export const GardenArtwork = memo(function GardenArtwork({ prepareMoonrise = false }: { prepareMoonrise?: boolean }) {
   const [failed, setFailed] = useState(false);
+  const [useWebP, setUseWebP] = useState(false);
   const [printed, setPrinted] = useState(false);
   return (
     <>
       <picture data-printed={printed || failed}>
         {!failed && (
           <>
+            {!useWebP && <source media="(aspect-ratio < 7/10)" srcSet="/assets/imgs/garden-estuary-portrait.avif" type="image/avif" />}
             <source media="(aspect-ratio < 7/10)" srcSet="/assets/imgs/garden-estuary-portrait.webp" type="image/webp" />
             <source media="(aspect-ratio < 7/5)" srcSet="/assets/imgs/garden-estuary-square.webp" type="image/webp" />
             <source srcSet="/assets/imgs/garden-estuary.webp" type="image/webp" />
@@ -157,7 +159,10 @@ export const GardenArtwork = memo(function GardenArtwork({ prepareMoonrise = fal
         )}
         <img src="/assets/imgs/home-back.jpg" alt="" width={1920} height={1306}
           key={failed ? 'fallback' : 'estuary'} fetchPriority="high" loading="eager" decoding="async"
-          onLoad={() => setPrinted(true)} onError={() => setFailed(true)} draggable={false} className={failed ? 'garden-art garden-fallback' : 'garden-art'} />
+          onLoad={() => setPrinted(true)} onError={event => {
+            if (!useWebP && event.currentTarget.currentSrc.endsWith('.avif')) setUseWebP(true);
+            else setFailed(true);
+          }} draggable={false} className={failed ? 'garden-art garden-fallback' : 'garden-art'} />
       </picture>
       {!failed && (
         <>

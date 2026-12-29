@@ -387,3 +387,25 @@ for (const track of recordings) {
     assert.equal(manager.getTime(), 17);
   });
 }
+
+test('a new track clears a paused seek and ignores the outgoing clock during the fade', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { manager, tracks } = setup(t);
+  manager.toggleMute();
+  await Promise.resolve();
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { value: () => 2, configurable: true });
+  manager.seek(210);
+  manager.toggleMute();
+  manager.step(1);
+  await Promise.resolve();
+  assert.equal(manager.getTime(), 0);
+  assert.equal(manager.getState().duration, recordings[1].seconds);
+  manager.seek(11);
+  tracks[0].currentTime = 220;
+  tracks[0].ondurationchange?.();
+  t.mock.timers.tick(400);
+  assert.equal(manager.getTime(), 11);
+  assert.equal(manager.getState().index, 1);
+  assert.equal(tracks[0].paused, true);
+  assert.equal(tracks[1].paused, false);
+});

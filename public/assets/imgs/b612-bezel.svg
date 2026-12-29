@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-222 -222 444 444" fill="none">
+  <defs>
+    <!-- Two opposite faces of a chamfer catch different parts of the sky. -->
+    <linearGradient id="edge" x1=".05" y1=".15" x2=".93" y2=".9">
+      <stop stop-color="#a5794a"/><stop offset=".07" stop-color="#ffebc0"/>
+      <stop offset=".14" stop-color="#b78b5e"/><stop offset=".24" stop-color="#543427"/>
+      <stop offset=".39" stop-color="#dbaf70"/><stop offset=".46" stop-color="#fff4d8"/>
+      <stop offset=".56" stop-color="#996034"/><stop offset=".75" stop-color="#674b43"/>
+      <stop offset=".89" stop-color="#ffe6b9"/><stop offset="1" stop-color="#87533a"/>
+    </linearGradient>
+    <linearGradient id="cut" href="#edge" gradientTransform="rotate(169 .5 .5)"/>
+    <radialGradient id="ball" cx=".28" cy=".2" r=".78">
+      <stop stop-color="#fffdea"/><stop offset=".18" stop-color="#ffedbe"/>
+      <stop offset=".56" stop-color="#c8884f"/><stop offset=".87" stop-color="#5f341f"/>
+      <stop offset="1" stop-color="#c98f56"/>
+    </radialGradient>
+    <g id="point">
+      <path d="M-5-197Q-1-199 0-216Q1-199 5-197L15-195Q2-194 0-174Q-2-194-15-195Z" fill="url(#edge)" stroke="url(#cut)" stroke-width=".4"/>
+      <path d="M0-216V-174L-2-195Z" fill="#fff2cb"/>
+      <circle cy="-195" r="4.4" stroke="#40232a" fill="url(#ball)" stroke-width=".8"/>
+    </g>
+    <!-- A repeating pair of interlocking hand-cut scallops. -->
+    <path id="arc" d="M0-201Q13.1-192.7 26.24-199.28Q13.1-194.1 0-201ZM0-197.5Q12.98-204 25.78-195.81Q12.98-202.6 0-197.5Z"/>
+    <g id="quarter">
+      <use href="#arc"/><use href="#arc" transform="rotate(7.5)"/>
+      <use href="#arc" transform="rotate(15)"/><use href="#arc" transform="rotate(22.5)"/>
+      <use href="#arc" transform="rotate(30)"/><use href="#arc" transform="rotate(37.5)"/>
+      <use href="#arc" transform="rotate(45)"/><use href="#arc" transform="rotate(52.5)"/>
+      <use href="#arc" transform="rotate(60)"/><use href="#arc" transform="rotate(67.5)"/>
+      <use href="#arc" transform="rotate(75)"/><use href="#arc" transform="rotate(82.5)"/>
+    </g>
+    <g id="hour">
+      <path d="M0-196l2.8 5-2.8 9-2.8-9Z" stroke="#432820" stroke-width=".6" fill="url(#ball)"/>
+      <path d="M0-191v-4l-2 4Z" fill="#ffeac3"/>
+      <circle cy="-208" r="1.55" fill="url(#ball)"/>
+    </g>
+    <g id="sector">
+      <use href="#point"/><use href="#hour" transform="rotate(30)"/><use href="#hour" transform="rotate(60)"/>
+    </g>
+  </defs>
+  <circle r="199" stroke="#130f18" stroke-width="9"/>
+  <circle r="202.5" stroke="url(#edge)" stroke-width="1.6"/>
+  <circle r="201.4" stroke="url(#cut)" stroke-width=".48"/>
+  <circle r="196.5" stroke="url(#cut)" stroke-width=".8"/>
+  <circle r="195.3" stroke="url(#edge)" stroke-width="1.1"/>
+  <circle r="208" stroke="url(#cut)" stroke-dasharray=".7 4.3" stroke-width=".95"/>
+  <g fill="url(#edge)">
+    <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
+    <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+  </g>
+  <circle r="178.5" stroke="url(#edge)" stroke-width=".58"/>
+  <circle r="176" stroke="url(#cut)" stroke-width=".35"/>
+  <use href="#sector"/><use href="#sector" transform="rotate(90)"/>
+  <use href="#sector" transform="rotate(180)"/><use href="#sector" transform="rotate(270)"/>
+</svg>

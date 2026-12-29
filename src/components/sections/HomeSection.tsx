@@ -450,9 +450,12 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       if (resetTransitionTimerRef.current) clearTimeout(resetTransitionTimerRef.current);
       setIsTransitioningToStudio(false);
     });
-    transitionTimerRef.current = setTimeout(enter, 220);
+    // Touch already saw the ticket depress. Let the brass glint travel
+    // with the scroll, which can still be interrupted by the next gesture.
+    if (hasCoarsePointer && !keyboard) enter();
+    else transitionTimerRef.current = setTimeout(enter, 220);
     resetTransitionTimerRef.current = setTimeout(() => setIsTransitioningToStudio(false), 950);
-  }, [onNavigate, prefersReducedMotion]);
+  }, [hasCoarsePointer, onNavigate, prefersReducedMotion]);
 
   const handleScrollCueClick = useCallback(() => {
     if (onNavigate) {

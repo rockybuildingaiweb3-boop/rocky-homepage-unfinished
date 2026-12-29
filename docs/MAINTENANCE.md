@@ -10,7 +10,7 @@
 
 | 阶段 | 当前行为 | 调试入口 |
 | --- | --- | --- |
-| 首次请求 | 生产版在 head 中预载一张匹配画幅的花园 WebP，让它与主样式、入口脚本同时传输。直达 #skills、#contact 或 #elsewhere 时跳过这张图的预载。开场挂载时才以高优先级请求玫瑰，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
+| 首次请求 | 生产版在 head 中预载一张匹配画幅的花园底画（竖屏 AVIF，其他 WebP），让它与主样式、入口脚本同时传输。直达 #skills、#contact 或 #elsewhere 时跳过这张图的预载。开场挂载时才以高优先级请求玫瑰，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
 | 资源就绪 | 读取本地站点数据，并行加载花园与 RB 标志。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
 | 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.15 秒显示 100%，5.35 秒唤醒首页。星盘和签名落位后解除滚动锁，全程约 6.6 秒。7.6 秒超时退出 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
 | 首页显现 | 首页启动文字和按钮的分段入场。开场结束后才挂载自定义光标，移动端不显示光标 | [HomeSection](../src/components/sections/HomeSection.tsx)、[CursorDot](../src/features/cursor/CursorDot.tsx) |
@@ -18,10 +18,16 @@
 **排查开场时要分开看两套进度。** 预加载钩子返回 `progress` 和 `loadingDone`。Loader 的可见百分比由自身的 `displayProgress` 计算，当前退出逻辑不等待 `loadingDone`。上述时间从开场组件启动算起，无法代表从请求页面到访客能操作的总时长。
 
 - [片头航线](../src/components/ceremony/CeremonyProgress.tsx)和花园下沿共用[纸船](../src/components/ceremony/PaperBoat.tsx)。船位取自同帧的连续值 `crossing`，读数在靠岸前上限为 99%。34% 落笔，82% 露珠受光。改动分幕点时更新 `timeline.ts` 与测试，勿对航线宽度另加过渡。
+- [首屏 HTML](../index.html) 在入口模块到达前先显示 RB 和可点击的跳过按钮。语言取值与[阅读偏好](../src/hooks/useReadingLanguage.tsx)同步。提前跳过时，先借已预载的画稿显示淡色背景，在 DOM 中记录跳过意图。存储受限也有效。[GlobalShell](../src/components/layout/GlobalShell.tsx) 在首次挂载交接 Esc、焦点和状态，移除临时画面。改控件位置需同时检查两处。
+- `/?intro=replay` 单次播放，首次挂载用 replaceState 仅移除 intro 参数。有效章节或 `?autostart=1` 优先。若仅需检查中文开场，可用 `/?intro=replay&lang=zh`，这不会改写保存的语言。
 - 新会话从 `/` 进入会走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 0.9 秒后结束。
 - 开场结束（含超时）、点 **Skip intro** 或按 Esc 时，在 `sessionStorage` 写入 `rb_skip_intro=1`。同标签页刷新直接进入首页。**Replay intro** 单次重播，不清除偏好。存储不可用时仍可跳过与重播。
 - `/?autostart=1` 初始化时略过 Loader，方便重复检查构图。预加载与首页入场仍会运行。
 - [导航](../src/components/layout/Navbar.tsx)和全屏目录共用[播放状态](../src/features/audio/useBackgroundMusic.ts)。新会话不会请求 MP3。跳过开场、展开面板、点击导航和按键都不会自动开启音乐。
+
+[献词](../src/components/ceremony/CeremonyIdentity.tsx) 先于签名显现。英文使用本地正体与斜体 Cormorant，中文独立设置宋体字号及标点悬挂。玫瑰和签名在宽屏分居两侧，宽高比不超过 1.1 时竖排。改 CSS 中的 `--dial-size` 后核对 [sizes](../src/components/ceremony/CeremonyFlower.tsx)。800 × 900 版由 1600 × 1800 原图等比缩出，用 `node --import tsx scripts/rosePrint.ts --check` 校验，省略 --check 重新生成。原图只在浏览器选择它时传输。加载失败则保留原有 PNG 路径，不显示水珠。
+
+[金属外圈](../public/assets/imgs/b612-bezel.svg) 与 [星盘](../src/components/ceremony/CelestialDial.tsx) 同用 444 的坐标系。外圈在交接时隐去，只有原星盘进入花园。远山复用 passages.webp 第一段。水线和进度条都依赖 `--water` 和 `--lift`。改手机端读数位置时一起检查船底倒影和安全区。
 
 签名收笔时，[InkReflection](../src/components/ceremony/InkReflection.tsx) 读取最后一段笔迹的末点和 `.rose-dew` 的中心。窗口变化时重新测量，[弧线](../src/features/opening/reflection.ts) 在两点间插值。水珠中心位于原照片的 (525, 1028)，替换照片后要同步修改锚点的百分比。备用 PNG 没有对应水珠，回退时省略这段反光。
 
@@ -47,7 +53,7 @@
 
 [章节移动](../src/features/scroll/chapterTravel.ts)用同一套输入监听取消花园按钮等待、相邻平滑滚动和长距离视图转场。跳转中反向滚轮、触摸或按键应接管，连续选择两个目标由后一个生效。键盘选择章节后按 Tab 应进入目的章节。核对 .passage-ends 的焦点外框与固定导航保持距离。
 
-进入 Studio 时按区块位置减去 [studio.css](../src/components/studio/studio.css) 中的 `scroll-margin-top` 计算滚动落点，导航高为 76 px，768–1119 px 宽度下为 70 px，更窄时为 64 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。激活后金线展开，220 ms 后开始滚动。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
+进入 Studio 时按区块位置减去 [studio.css](../src/components/studio/studio.css) 中的 `scroll-margin-top` 计算滚动落点，导航高为 76 px，768–1119 px 宽度下为 70 px，更窄时为 64 px。嵌套滚动容器中仅调用 `scrollIntoView` 可能让标题被导航盖住。检查主按钮、下滚星坠、桌面和手机菜单。首页主按钮在白昼用梅紫底，入夜换成浅金底。反光跟随已有的磁吸坐标，指针按下时铭牌下沉。触屏轻点时金线与滚动同时开始，鼠标和键盘保留 220 ms 的起笔。开启减少动态效果时直接定位。用键盘激活主按钮后，焦点落到画廊，可直接按方向键浏览。
 
 [GardenPlate](../src/components/sections/GardenPlate.tsx) 绘制天空刻度、细边框、角花和签名两侧的郁金香。[画框样式](../src/components/sections/garden-plate.css) 在宽度不超过 980 px 或高度不超过 640 px 时收起侧线。[CelestialDial](../src/components/ceremony/CelestialDial.tsx) 的 `crest` 刻度由开场、首页和明信片邮戳共用。调整签名大小时要同时检查窄屏角花与开场笔迹。
 
@@ -55,9 +61,11 @@
 
 | 视口宽高比 | 画稿 | 描金坐标系 |
 | --- | --- | --- |
-| 小于 0.7 | `garden-estuary-portrait.webp` | 852 × 1846 |
+| 小于 0.7 | `garden-estuary-portrait.avif`，回退至 `garden-estuary-portrait.webp` | 852 × 1846 |
 | 0.7 至小于 1.4 | `garden-estuary-square.webp` | 1254 × 1254 |
 | 1.4 及以上 | `garden-estuary.webp` | 1774 × 887 |
+
+竖版 AVIF 保留 852 × 1846 的坐标与画幅。更换原稿后从同尺寸 WebP 用 Sharp 的 `avif({ quality: 66, effort: 5, chromaSubsampling: '4:4:4' })` 导出，并检查花瓣和金线。浏览器不支持时自行选择 WebP，AVIF 请求出错时移除该 source 重选，再失败时使用原有 JPG。不要额外预载另一份底图。
 
 限速下立即跳过时，先看花园原有的花瓣线稿和底色。插画载入后线条转为浅金，正常动效下 550 ms 完成叠印，减少动态效果直接显示。分别记录跳过后入口解锁与原画解码时刻。
 
@@ -102,7 +110,7 @@
 - 聚焦画廊后左右键和翻页按钮沿同方向累加，单幅 760 ms，连按跨幅最长 1300 ms。Home、End 和缩略图走最短路径。聚焦单件封面后方向键直接改选并移动焦点。Enter 打开可见作品。Shift 加滚轮或横向滚动可接管，普通纵向滚轮交给页面。
 - 慢拖松手就近停靠，最后 120 ms 内仍沿原方向甩动、末段快于 0.35 px/ms 且距离超过 48 px 时才允许短拖翻页。松手后 260–540 ms 靠稳。长按停住后轨道停止逐帧更新，下一次移动重新唤醒。启用减少动态效果时直接落位。
 - [作品目录](../src/components/studio/StudioIndex.tsx)复用底栏的 224 px 纸雕，标出当前行。打开目录或复制链接先对齐当前作品。宽屏悬浮或聚焦行时左页换插画和引言，窄屏与短屏保留缩图和技术列表。按 Esc 返回按钮。选中作品后先关闭目录，再交给对应封面并打开详情。关闭详情应能直接看见这件作品。
-- 进入预取区后先传当前高清图和五张 224 px 缩图。用 `nextPrint` 选一件相邻作品。主画完成或失败后才自动准备下一幅，浏览器启用 `saveData` 时跳过自动预取。横向意图超过 18 px、选择编号、按方向键或跳转时优先请求目的地。已经完成的作品保持原来的图片元素。快速改变方向时，浏览器可能保留已发出的请求。
+- 进入预取区后先传当前高清图并补齐五张 224 px 缩图。用 `nextPrint` 选一件相邻作品。主画完成或失败后才自动准备下一幅，浏览器启用 `saveData` 时跳过自动预取。横向意图超过 18 px、选择编号、按方向键或跳转时优先请求目的地。已经完成的作品保持原来的图片元素。快速改变方向时，浏览器可能保留已发出的请求。
 - 主画的同幅缩图覆盖在图片和画布上方，高清图触发 load 后用 480 ms 淡出缩图。减少动态效果时直接切换。若高清图请求失败，保留小图。全部图片失败时，主画与图录预览保留作品专属刻印，底栏和图录的缩图切成 01–05，按钮与可访问名称不变。
 - [WebGL 图版](../src/components/studio/StudioImageMesh.ts)使用现有图片创建纹理，首个实际绘制的帧后才隐藏原图。素材失败或上下文丢失时还原 HTML 图层，恢复后重绘。切勿让 224 px 回退图接管完整纹理。详情另有独立插画与 JPG 备用图。更新纸雕时须同步生成缩略图并执行 `node --import tsx scripts/studioThumbs.ts --check`。
 - [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。在同一页面按作品记住段落和段内比例。点播过音乐时工具栏显示唱片，直接暂停或继续。静音初访不显示。首次从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。桌面将封面画作和标题固定在左页，阅读进度显示在工具栏下。宽度不超过 860 px 或视口高度不小于宽度时改为上图下文。悬停或键盘聚焦博客的两篇选读会触发落雨或签名。减少动态效果时保留静态封面。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
@@ -139,7 +147,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 
 [桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
-花园底图到达后优先请求湖面。光标移入入场券、聚焦入场券、导航去展厅或进入预取区（向下 145 px、向上 32 px）时再装载画作。技能页的作品入口与能力档案使用单独的 [224 px 缩略图](../public/assets/imgs/studio/thumbs)，替换纸艺图后用 `node --import tsx scripts/studioThumbs.ts` 生成，并用同一命令加 `--check` 校验。展厅与图录预览共用缩图过渡，WebGL 复用同一张高清原图。
+花园底图到达后优先请求湖面。湖面就绪且为粗指针、无地址片段、未启用省流量时，低优先级准备首件 224 px 缩图。光标移入入场券、聚焦入场券、导航去展厅或进入预取区（向下 145 px、向上 32 px）时再装载画作。技能页的作品入口与能力档案使用单独的 [224 px 缩略图](../public/assets/imgs/studio/thumbs)，替换纸艺图后用 `node --import tsx scripts/studioThumbs.ts` 生成，并用同一命令加 `--check` 校验。展厅与图录预览共用缩图过渡，WebGL 复用同一张高清原图。
 
 直达技能、联系或社交栏时，HTML 与 HomeSection 同时延后花园主图请求。回看至花园下方 520 px 内再准备花园。变更裁切断点时保持 HTML 与 GardenPlate 一致。
 

@@ -136,6 +136,15 @@ describe('Opening and garden handoff', () => {
     assert.deepEqual(reflectionAt(mobile, petal, 1), petal);
   });
 
+  it('keeps the reflection outside the portrait title and above the landscape ink', () => {
+    for (let i = 0; i <= 100; i++) {
+      const p = reflectionAt({ x: 302, y: 647 }, { x: 132, y: 287 }, i / 100);
+      if (p.y >= 483 && p.y <= 586) assert.ok(p.x > 303 && p.x < 390);
+      const q = reflectionAt({ x: 525, y: 579 }, { x: 904, y: 474 }, i / 100);
+      assert.ok(q.x >= 525 && q.x <= 904 && q.y <= 579);
+    }
+  });
+
   it('moves the boat smoothly between the engraved cues and waits for the ink', () => {
     assert.deepEqual(actMarkers, [getOpeningFrame(1750).crossing, getOpeningFrame(4230).crossing]);
     assert.equal(getOpeningFrame(0).crossing, 0);

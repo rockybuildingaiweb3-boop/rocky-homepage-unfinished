@@ -177,7 +177,7 @@ export default function ListeningRoom({ close }: { close: () => void }) {
               </li>
             ))}
           </ol>
-          <Track track={track} duration={duration} seek={seek} />
+          <Track key={track.id} track={track} duration={duration} seek={seek} />
           <div className="music-transport">
             {skip(-1)}
             <button type="button" className="music-play" onClick={toggleMute} aria-label={action + ' ' + titleFor(track, zh)} title={action}>

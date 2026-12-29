@@ -46,7 +46,7 @@ export const GildedOrbit = memo(function GildedOrbit() {
       </defs>
       <g transform="rotate(-27)" stroke="url(#prelude-gold)">
         <path d={dust} strokeLinecap="round" strokeWidth=".9" opacity=".72"/>
-        <ellipse rx="388" ry="144" strokeWidth=".52" />
+        <ellipse rx="388" ry="144" strokeWidth=".7" />
         <ellipse className="orbit-trace" rx="388" ry="144" pathLength="1"
           stroke="#ffedbc" strokeDasharray=".067 .933" strokeWidth="1" strokeLinecap="round" />
         <ellipse rx="395" ry="148" strokeWidth=".32" opacity=".72" />
@@ -54,12 +54,15 @@ export const GildedOrbit = memo(function GildedOrbit() {
           <circle cx="-388" r="6" />
           <circle cx="-388" r="2.3" fill="#f7d9ab" />
           <circle cx="-274" cy="102" r="2" fill="#fdf0c9" />
-          <circle cx="339" cy="-70" r="9" />
+          <circle cx="339" cy="-70" r="13" strokeDasharray="1 2" />
+          <circle cx="339" cy="-70" r="9" fill="#100f21" />
+          <path d="M339-79a9 9 0 1 0 9 10a8 8 0 0 1-9-10Z" fill="#ffedc7" />
         </g>
       </g>
       <g fill="#ffe3ab">
-        <use href="#prelude-star" x="270" y="-216" className="opening-spark" />
-        <use href="#prelude-star" transform="translate(-202 181) scale(.57)" />
+        <use href="#prelude-star" x="244" y="-213" className="opening-spark" />
+        <use href="#prelude-star" transform="translate(-298 198) scale(.32)" />
+        <use href="#prelude-star" transform="translate(-202 181) scale(.67)" />
       </g>
     </svg>
   );
