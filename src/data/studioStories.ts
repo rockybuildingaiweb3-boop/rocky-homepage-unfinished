@@ -11,7 +11,6 @@ export interface PaperObject {
   src: string;
   alt: string;
   altZh: string;
-  focus: [number, number];
 }
 
 interface BilingualStory {
@@ -27,7 +26,6 @@ export const studioStories: Record<string, BilingualStory> = {
       src: '/assets/imgs/studio/nocturne.webp',
       altZh: '展开的书页化作海浪，托起一艘小纸船。',
       alt: 'A paper boat sails over waves folded from the pages of an open book.',
-      focus: [57, 40],
     },
     introduction: 'A journal of code and rainy Saturdays, in English and Chinese.',
     en: {
@@ -49,7 +47,6 @@ export const studioStories: Record<string, BilingualStory> = {
       src: '/assets/imgs/studio/meridian.webp',
       altZh: '烫金纸环沿着不同的轨迹飞越微缩山峦。',
       alt: 'Rings of gilt paper trace different routes over a miniature mountain range.',
-      focus: [52, 30],
     },
     introduction: 'Follow the route of a trade across decentralized markets.',
     en: {
@@ -71,7 +68,6 @@ export const studioStories: Record<string, BilingualStory> = {
       src: '/assets/imgs/studio/resonance.webp',
       altZh: '一只纸折的鸣鸟从留声机中衔起金色的声线。',
       alt: 'A paper songbird carries golden threads of sound from a gramophone.',
-      focus: [46, 33],
     },
     introduction: 'Speak into a microphone and watch your voice take shape.',
     en: {
@@ -93,7 +89,6 @@ export const studioStories: Record<string, BilingualStory> = {
       src: '/assets/imgs/studio/bridges.webp',
       altZh: '悬桥将纸制天文台与远处的塔楼连在一起。',
       alt: 'Suspended bridges link a paper observatory to its outlying towers.',
-      focus: [63, 40],
     },
     introduction: 'A live map of how AI agents pass work to one another.',
     en: {
@@ -115,7 +110,6 @@ export const studioStories: Record<string, BilingualStory> = {
       src: '/assets/imgs/studio/veil.webp',
       altZh: '象牙白的面具沿着一道金缝展开，露出红色的折纸。',
       alt: 'An ivory mask opens into folds of red paper along a golden seam.',
-      focus: [51, 49],
     },
     introduction: 'Prove a single fact while keeping other details private.',
     en: {

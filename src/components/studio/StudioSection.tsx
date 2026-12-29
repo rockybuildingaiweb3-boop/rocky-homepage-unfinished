@@ -10,7 +10,8 @@ import {
   probeGpuCapabilities,
 } from '../../hooks/useDeviceCapabilities';
 import type { StudioRenderer } from './StudioRenderer';
-import { StudioLoupe } from './StudioLoupe';
+import { WorkLink } from './WorkLink';
+import { linkedWork } from '../../features/scroll/workLink';
 import { StudioIndex } from './StudioIndex';
 import { StudioArrows } from './StudioArrows';
 import { PlateFrame, ProjectTitle, StudioProof } from './StudioPlate';
@@ -37,6 +38,7 @@ import type { StudioProject } from '../../types';
 import type { ProjectVisit } from '../../features/skills/projectStack';
 
 export interface StudioHandle {
+  prepare: () => void;
   openJournal: (language: 'en' | 'zh-CN') => void;
   openWork: (id: string, language: 'en' | 'zh-CN') => void;
 }
@@ -244,6 +246,11 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   }, [projects, revealItem, onRead]);
 
   const handleCloseDetails = useCallback(() => {
+    if (location.hash === '#studio' && location.search.includes('work=')) {
+      const landing = new URL(location.href);
+      landing.searchParams.delete('work');
+      try { history.replaceState(history.state, '', landing); } catch { /* Embedded previews */ }
+    }
     revealItem(originRef.current);
     setCurrentActive(-1);
     const origin = skillOrigin.current;
@@ -265,7 +272,18 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     openProject(index);
   }, [openProject]);
 
+  // Resolve only the initial, explicit gallery link. Replaying the opening
+  // or returning from Skills must not reopen a dismissed work.
+  const shared = useRef(false);
+  useEffect(() => {
+    if (shared.current) return;
+    shared.current = true;
+    const index = linkedWork(location.href, projects);
+    if (index >= 0) visitProject(index);
+  }, [projects, visitProject]);
+
   useImperativeHandle(ref, () => ({
+    prepare: () => setNearby(true),
     openWork(id, locale) {
       const index = projects.findIndex(project => project.id === id);
       if (index < 0) return;
@@ -643,7 +661,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
           setNearby(true);
         }
       },
-      { rootMargin: '32px 0px 550px 0px', threshold: 0 }
+      // The interlude is at least 166px tall. Let the lake load first until
+      // a scroll, explicit navigation or ticket interaction signals a visit.
+      { rootMargin: '32px 0px 145px 0px', threshold: 0 }
     );
     if (nearby) initEffects();
     else preloadObserver.observe(sectionEl);
@@ -710,7 +730,6 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const featured = projects[page];
   if (!featured) return null;
   const story = studioStories[featured.id];
-  const object = story?.object;
   const chinese = language === 'zh-CN';
   const translation = chinese ? story?.['zh-CN'] : undefined;
   const digits = (value: number) => String(value).padStart(2, '0');
@@ -743,8 +762,10 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
             {chinese
               ? (featured.readings ? '阅读博客' : '查看作品')
               : (featured.readings ? 'Read the journal' : 'View project')}
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
-              <path d="M1 15 14 2M3 2h11v11" />
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="22" cy="22" r="20" opacity=".54" />
+              <circle cx="22" cy="22" r="17" strokeDasharray="1 3.45" opacity=".56" />
+              <path d="M14 22h16m-7-6q2 5 8 6-6 1-8 6" />
             </svg>
           </button>
         </div>
@@ -787,7 +808,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
               ))}
             </ul>
           </div>
-          {object && <StudioLoupe onOpen={holdFrame} language={language} key={object.src} art={object} title={featured.title} />}
+          <WorkLink project={featured} chinese={chinese} onCopy={holdFrame} />
         </div>
         <div className="studio-foot">
           <StudioArrows language={language} subject="group" previous={() => goToPage(-1, 'step')} next={() => goToPage(1, 'step')}

@@ -18,6 +18,7 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
   const [moonlit, setMoonlit] = useState(false);
   const toggleMoonlight = useCallback(() => setMoonlit(previous => !previous), []);
   const studio = useRef<StudioHandle>(null);
+  const prepareStudio = useCallback(() => studio.current?.prepare(), []);
   const readJournal = useCallback((language: 'en' | 'zh-CN') => studio.current?.openJournal(language), []);
   const readWork = useCallback((id: string, chinese: boolean) =>
     studio.current?.openWork(id, chinese ? 'zh-CN' : 'en'), []);
@@ -30,9 +31,10 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
 
   const handleNavigate = useCallback((target: string, immediate = false) => {
     if (target === 'skills') setSkillsRequested(true);
+    if (target === 'studio') prepareStudio();
     const element = document.getElementById(target);
     if (element) travelTo(element, immediate);
-  }, []);
+  }, [prepareStudio]);
 
   // A shared link can arrive before React has mounted the browser's fragment target.
   useLayoutEffect(() => {
@@ -68,7 +70,7 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
     <main className="relative z-10 w-full overflow-x-clip">
       <Navbar moonlit={moonlit} onNavigate={handleNavigate} activeSection={activeSection} visible={isHeroAwake} />
       <HomeSection moonlit={moonlit} onToggleMoonlight={toggleMoonlight}
-        onReadJournal={readJournal} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
+        onReadJournal={readJournal} onPrepareStudio={prepareStudio} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
       <ChapterArc chapter="studio" navigate={handleNavigate} />
       <StudioSection ref={studio} onRead={setLastWork} onExplore={exploreProjectSkill} />
       <ChapterArc chapter="skills" navigate={handleNavigate} />

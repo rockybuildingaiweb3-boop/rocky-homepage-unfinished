@@ -269,3 +269,80 @@ test('cancel and change track clear both pending timers and release connections'
   assert.equal(manager.getState().index, 1);
   assert.equal(manager.getState().status, 'playing');
 });
+
+test('the last side stops once, resets its cue and never restarts on visibility', async t => {
+  const { manager, tracks, saved, tab } = setup(t);
+  manager.toggleRepeat();
+  manager.toggleStopAfter();
+  assert.equal(tracks.length, 0);
+  assert.equal(manager.getState().repeatOne, false);
+  manager.select(1);
+  await Promise.resolve();
+  const current = tracks[0];
+  assert.equal(current.loop, false);
+  current.currentTime = current.duration;
+  current.ended = current.paused = true;
+  current.onpause?.();
+  current.onended?.();
+  tab.hidden = true;
+  manager.syncVisibility();
+  tab.hidden = false;
+  manager.syncVisibility();
+  assert.equal(saved.get('rb_music_muted'), 'true');
+  assert.equal(manager.getState().stopAfter, false);
+  assert.equal(manager.getState().status, 'paused');
+  assert.equal(manager.getTime(), 0);
+  assert.equal(tracks.length, 1);
+  manager.toggleStopAfter();
+  manager.toggleRepeat();
+  assert.equal(manager.getState().stopAfter, false);
+  assert.ok(current.loop);
+});
+
+test('no overlap with suspended animation frames and no background network on a new selection', async t => {
+  const { manager, tracks, tab } = setup(t);
+  manager.toggleMute();
+  await Promise.resolve();
+  assert.ok(tracks[0].volume > 0);
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { value: () => 2, configurable: true });
+  manager.step(1);
+  await Promise.resolve();
+  assert.equal(tracks[0].src, '');
+  assert.ok(tracks[0].paused);
+  tab.hidden = true;
+  manager.syncVisibility();
+  manager.step(1);
+  assert.equal(tracks.length, 2);
+  assert.equal(manager.getState().index, 2);
+  assert.ok(tracks.every(track => track.paused));
+  tab.hidden = false;
+  manager.syncVisibility();
+  await Promise.resolve();
+  assert.equal(tracks.length, 3);
+  assert.equal(manager.getState().status, 'playing');
+  assert.equal(tracks.filter(track => !track.paused).length, 1);
+});
+
+for (const track of recordings) {
+  test(track.title + ' keeps a paused cue after an offline retry and a tab change', async t => {
+    const { manager, tracks, tab, onPlay } = setup(t);
+    const index = recordings.indexOf(track);
+    onPlay(() => Promise.reject(new Error('offline')));
+    manager.select(index);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(manager.getState().status, 'error');
+    manager.seek(17);
+    onPlay(() => Promise.resolve());
+    manager.toggleMute();
+    await Promise.resolve();
+    assert.equal(tracks[1].currentTime, 17);
+    assert.equal(manager.getState().index, index);
+    manager.toggleMute();
+    tab.hidden = true;
+    manager.syncVisibility();
+    tab.hidden = false;
+    manager.syncVisibility();
+    assert.equal(manager.getState().status, 'paused');
+    assert.equal(manager.getTime(), 17);
+  });
+}

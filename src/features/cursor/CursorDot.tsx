@@ -53,7 +53,7 @@ export function CursorDot({ isMobile = false, disabled = false }: CursorDotProps
     const place = (event: PointerEvent) => {
       const target = event.target;
       if (!enabled.matches || event.pointerType !== 'mouse' || !(target instanceof Element) ||
-          target.closest('dialog,input,textarea,select,[contenteditable=true],.endpaper,.contact-index,.loupe-plane')) {
+          target.closest('dialog,input,textarea,select,[contenteditable=true],.endpaper,.contact-index')) {
         if (!root.hidden) hide();
         return;
       }

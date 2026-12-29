@@ -147,24 +147,31 @@
 }
 .work-inspect {
   position: relative;
-  gap: 41px;
+  gap: 18px;
+  width: fit-content;
   min-height: 46px;
   margin-top: clamp(14px,2.9svh,41px);
   color: var(--ivory);
+  font: italic 400 clamp(22px,1.85vw,31px)/1.18 var(--display);
+  letter-spacing: .005em;
+  text-transform: none;
 }
+.work-inspect:lang(zh) { font: 400 19px/1.4 var(--song-face); letter-spacing: .12em; }
 .work-inspect::after {
   content: '';
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 62px 2px 0;
   height: 1px;
-  background: var(--brass);
-  opacity: .55;
-  transition: opacity .45s, transform .65s var(--ease);
-  transform-origin: left;
+  background: linear-gradient(90deg,var(--lamp),var(--brass),transparent);
+  opacity: .7;
+  transition: transform .65s var(--ease);
+  transform-origin: right;
 }
 .work-inspect svg { color: var(--brass); transition: translate .65s var(--ease); }
-.work-inspect:is(:hover,:focus-visible) svg { translate: 3px -3px; }
-.work-inspect:is(:hover,:focus-visible)::after { transform: scaleX(.65); opacity: 1; }
+.work-inspect svg path { transition: transform .6s var(--ease); transform-origin: center; }
+.work-inspect:is(:hover,:focus-visible) svg { translate: 5px; color: #ffe6c0; }
+.work-inspect:is(:hover,:focus-visible) svg path { transform: rotate(-45deg); }
+.work-inspect:is(:hover,:focus-visible)::after { transform: scaleX(.35); }
 .work-label {
   display: flex;
   align-items: center;
@@ -177,9 +184,9 @@
 .work-label time::before { content: ''; width: 37px; height: 1px; background: #cfb08988; }
 
 /* The edge of a sculpture disappears into the same sky as the title.
-   Both rendering paths and the optical lens use this square. */
+   The two rendering paths share one square. */
 .studio-mount { display: contents; }
-.studio-window, .work-frame, .loupe-plane {
+.studio-window, .work-frame {
   grid-area: print;
   place-self: center;
   width: min(var(--card),var(--aperture));
@@ -234,61 +241,34 @@
   .studio-window[data-dragging=false] .work-cover:hover .work-glass { opacity: .07; }
 }
 
-/* Optical study. Only the glass catches the crop, so the visitor can
-   follow the edge of a page out of the square. */
-.loupe-toggle {
+/* The discreet link in the right margin belongs to the visible print. */
+.work-link {
   position: relative;
-  z-index: 4;
   grid-area: label;
   justify-self: end;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 44px;
-  font: italic 400 clamp(20px,1.6vw,29px)/1 var(--display);
+  z-index: 4;
   color: var(--ivory);
+  font: italic 400 clamp(20px,1.6vw,29px)/1 var(--display);
 }
-.loupe-toggle svg { color: var(--brass); transition: scale .4s; }
-.loupe-toggle:hover svg { scale: 1.14; }
-.loupe-plane {
-  touch-action: none;
-  user-select: none;
-  cursor: crosshair;
-  z-index: 3;
-}
-#studio .loupe-plane:focus-visible { outline: none; }
-.loupe-glass {
+.work-link button { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 13px; }
+.work-link svg { color: var(--brass); transition: transform .45s var(--ease); }
+.work-link button:is(:hover,:focus-visible) svg { transform: rotate(-12deg); }
+.work-link[data-result=copied] svg { color: #ffedba; }
+.work-link:lang(zh) { font: 16px/1.35 var(--song-face); letter-spacing: .1em; }
+.work-link input {
   position: absolute;
-  width: 32%;
-  aspect-ratio: 1;
-  left: var(--lens-x);
-  top: var(--lens-y);
-  translate: -50% -50%;
-  border-radius: 50%;
-  overflow: hidden;
-  pointer-events: none;
-  box-shadow: 0 0 0 1px #ffedc6,0 0 0 3px #3b2f27,0 0 0 4px #c3a377, 2px 9px 30px #06030b94;
+  right: 0;
+  bottom: 100%;
+  width: min(330px,78vw);
+  height: 46px;
+  background: #100f20;
+  color: #ffefd0;
+  border: 1px solid var(--brass);
+  font: 14px var(--font-mono);
+  padding-inline: 10px;
+  user-select: text;
 }
-.loupe-glass img {
-  aspect-ratio: 1;
-  background-size: cover;
-  position: absolute;
-  width: 625%;
-  max-width: none;
-  left: var(--lens-x);
-  top: var(--lens-y);
-  translate: calc(-1 * var(--lens-x)) calc(-1 * var(--lens-y));
-}
-.loupe-glass::after {
-  position: absolute;
-  content: '';
-  inset: 0;
-  border-radius: 50%;
-  box-shadow: inset 0 2px 13px #1d1425c4, inset 0 -4px 5px #fffbe329;
-  background: radial-gradient(ellipse at 29% 4%, #fffce733, transparent 37%);
-}
-.loupe-plane:focus-visible .loupe-glass { outline: 1px solid var(--ivory); outline-offset: -7px; }
-
+.work-link:has(input) { z-index: 6; }
 /* Navigation doubles as a contact sheet. */
 .studio-foot {
   grid-area: controls;
@@ -422,7 +402,7 @@
   .studio-head .studio-kicker { font-size: 0; gap: 0; }
   .work-title { --title: min(27cqw,14svh); }
   .studio-stage { width: min(88vw,172svh); }
-  .studio-folio-no i, .loupe-toggle span { display: none; }
+  .studio-folio-no i, .work-link span { display: none; }
   .studio-folio-no { gap: 5px; font-size: 11px; }
   .studio-folio-no span::after { content: ' /'; }
   .studio-foot { width: 138px; }
@@ -465,9 +445,11 @@
   [data-work="neural-canvas"] .work-title { font-size: min(12cqw,7.6svh,78px); }
   [data-work="quantum-vault"] .work-title, [data-work="aether-protocol"] .work-title { font-size: min(13.5cqw,7.6svh,78px); }
   .studio-introduction { margin: 11px auto 0; font-size: clamp(18px,4.95vw,23px); }
-  .work-inspect { margin: 5px auto 0; gap: 16px; min-height: 44px; }
-  .studio-folio-no, .loupe-toggle span { display: none; }
-  .loupe-toggle { grid-area: print; align-self: end; justify-content: center; width: 44px; }
+  .work-inspect { margin: 5px auto 0; gap: 14px; min-height: 44px; font-size: 22px; }
+  .work-inspect svg { width: 35px; }
+  .work-inspect::after { right: 50px; bottom: 6px; }
+  .studio-folio-no, .work-link span { display: none; }
+  .work-link { grid-area: print; align-self: end; }
   .studio-foot { width: 100%; position: relative; height: var(--strip); }
   .studio-scale { gap: min(1.1vw,12px); }
   .studio-scale button { width: min(12.4vw,var(--strip)); }
@@ -484,7 +466,6 @@
   #studio[data-revealed=true] :is(.studio-head,.studio-foot .studio-arrows,.studio-folio-no,.studio-scale) { animation: studio-rise .9s var(--ease) backwards; }
   .work-text { animation: studio-set .42s var(--ease) backwards; }
   .work-title em { animation: studio-turn .53s var(--ease) backwards; }
-  .loupe-glass { animation: lens-in .48s var(--ease) both; }
   #studio[data-paused=true] *, #studio:has(dialog[open]) :is(.work-frame *, .work-text, .work-title em) { animation-play-state: paused; }
   @supports (animation-timeline: view()) {
     #studio { view-timeline-name: --gallery; }
@@ -493,7 +474,6 @@
   }
 }
 @keyframes studio-set { from { opacity: .73; translate: 0 7px; } }
-@keyframes lens-in { from { opacity: 0; scale: .6; } }
 @keyframes object-arrive { from { scale: .77; translate: 0 8svh; } }
 @keyframes gallery-approach { from { opacity: 0; } }
 @keyframes studio-rise { from { opacity: 0; transform: translateY(14px); } }
@@ -516,8 +496,8 @@
   max-width: min(100%, 21em);
   line-break: strict;
 }
-.studio-stage:lang(zh) :is(.studio-kicker em,.studio-directory h2 em,.loupe-toggle span) {
+.studio-stage:lang(zh) :is(.studio-kicker em,.studio-directory h2 em,.work-link span) {
   font-style: normal;
 }
 .studio-stage:lang(zh) .studio-kicker em { font-size: clamp(17px,1.35vw,24px); letter-spacing: .14em; }
-.studio-stage:lang(zh) :is(.work-inspect,.studio-index-trigger,.work-label) { font-size: clamp(12px,.95vw,15px); }
+.studio-stage:lang(zh) :is(.studio-index-trigger,.work-label) { font-size: clamp(12px,.95vw,15px); }

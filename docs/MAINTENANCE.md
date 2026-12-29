@@ -83,8 +83,8 @@
 
 ### 背景音乐
 
-- 点导航上的波形播放与暂停。箭头打开[听音室](../src/components/layout/MusicControl.tsx)，Esc 关闭并把焦点交还箭头。初访不抓取音频，选择位置只记下起点。用方向键或拖动波形跳转。进度只由打开的波形订阅。手机横屏左右分栏，设备锁定媒体音量时改用系统音量键。
-- [音频管理](../src/features/audio/audioManager.ts)在同一标签页用 `rb_music_muted`、`rb_music_volume`、`rb_music_track`、`rb_music_repeat` 记住播放选择、音量、曲目标识与单曲循环。默认 35%，列表循环，单击曲名会播放或切换当前曲目的暂停状态。淡入 850 ms，暂停淡出 320 ms，手动切换时旧曲最多保留 280 ms 并及时释放。离开页面立即暂停，回来时仅恢复先前开启的音乐。浏览器拦截续播或播放器收到原生暂停时记住静音，刷新不会主动请求。缓冲 3 秒提示可取消，连续 15 秒仍未播放则释放连接。重试时保留选点，换曲清零。回归时需同时测试加载中取消、系统暂停、正常隐藏页面与曲终的 pause → ended 顺序。
+- 点导航上的波形播放与暂停。从箭头或书页工具栏的唱片进入[听音室](../src/components/layout/ListeningRoom.tsx)。动态加载后用独立原生对话框置于画册前，按 Esc 只关一层，归还焦点并保留段落。初访不抓取音频，选择位置只记下起点。用方向键或拖动波形跳转。进度只由打开的波形订阅。手机横屏左右分栏，设备锁定媒体音量时改用系统音量键。
+- [音频管理](../src/features/audio/audioManager.ts)在同一标签页用 `rb_music_muted`、`rb_music_volume`、`rb_music_track`、`rb_music_repeat` 记住播放选择、音量、曲目标识与单曲循环。默认 35%，列表循环，单击曲名会播放或切换当前曲目的暂停状态。淡入 850 ms，暂停淡出 320 ms，切曲先同步暂停并卸下旧资源，再请求新曲。选择「播完这首停止」取消单曲循环，当前曲自然结束后暂停并归零，这个选择只用一次且刷新失效。离开页面立即暂停，回来时仅恢复先前开启的音乐。浏览器拦截续播或播放器收到原生暂停时记住静音，刷新不会主动请求。缓冲 3 秒提示可取消，连续 15 秒仍未播放则释放连接。重试时保留选点，换曲清零。回归时需同时测试加载中取消、系统暂停、正常隐藏页面与曲终的 pause → ended 顺序。
 - 新曲先处理首尾并测量响度，以现有录音的 −22.8 LUFS 为参考。试听连续跳曲和尾音。只将网页版本放入 `public/assets/audio`。在[曲目表](../src/features/audio/recordings.ts)填写稳定标识、MP3 文件名、时长、双语题名、署名或配器，并在播放器中补充对应题图和纹章。波形取自发布用的文件。将录音解码为 8 kHz 单声道，等分 68 段，计算每段的均方根振幅，用 `round(3 + 29 × RMS / 最大 RMS)` 映射高度。
 - 用空会话打开面板，预选 18 秒，确认没有 MP3 请求。点播并确认从所选位置开始。检查快速换曲、拖至结尾自动切曲、单曲循环、页面隐藏与返回、重载和语言切换。检查媒体分段请求、音频错误重试与原生音量限制。
 
@@ -97,15 +97,15 @@
 - 用 `.studio-track` 宽度作步长，`galleryPose` 同步 HTML 和 WebGL 的位移、缩放、透明度和斜向遮罩。`galleryExposure` 从实际位置计算当前作品、针尖角度和反光线。跨过半幅的那一帧才切换标题、缩略图、可点封面和读屏提示。切勿把已排队的终点直接写入标题。若旧封面仍持有焦点，则交给画廊。按 Tab 主动进入其他封面时保留其焦点。
 - 聚焦画廊后左右键和翻页按钮沿同方向累加，单幅 760 ms，连按跨幅最长 1300 ms。Home、End 和缩略图走最短路径。聚焦单件封面后方向键直接改选并移动焦点。Enter 打开可见作品。Shift 加滚轮或横向滚动可接管，普通纵向滚轮交给页面。
 - 慢拖松手就近停靠，最后 120 ms 内仍沿原方向甩动、末段快于 0.35 px/ms 且距离超过 48 px 时才允许短拖翻页。松手后 260–540 ms 靠稳。长按停住后轨道停止逐帧更新，下一次移动重新唤醒。启用减少动态效果时直接落位。
-- [作品目录](../src/components/studio/StudioIndex.tsx)复用底栏的 224 px 纸雕，标出当前行。打开目录或放大镜会先对齐当前作品。按 Esc 返回按钮。选中作品后先关闭目录，再交给对应封面并打开详情。关闭详情应能直接看见这件作品。
-- 主画和放大镜在高清图到达前用同幅小图垫底。若高清图请求失败，保留小图，放大时清晰度有限。详情另有独立插画与 JPG 备用图。更新纸雕时须同步生成缩略图并执行 `node --import tsx scripts/studioThumbs.ts --check`。
+- [作品目录](../src/components/studio/StudioIndex.tsx)复用底栏的 224 px 纸雕，标出当前行。打开目录或复制链接先对齐当前作品。宽屏悬浮或聚焦行时左页换插画和引言，窄屏与短屏保留缩图和技术列表。按 Esc 返回按钮。选中作品后先关闭目录，再交给对应封面并打开详情。关闭详情应能直接看见这件作品。
+- 主画和图录预览在高清图到达前用同幅小图垫底。若高清图请求失败，保留小图。详情另有独立插画与 JPG 备用图。更新纸雕时须同步生成缩略图并执行 `node --import tsx scripts/studioThumbs.ts --check`。
 - [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。在同一页面按作品记住段落和段内比例。点播过音乐时工具栏显示唱片，直接暂停或继续。静音初访不显示。首次从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。桌面将封面画作和标题固定在左页，阅读进度显示在工具栏下。宽度不超过 860 px 或视口高度不小于宽度时改为上图下文。悬停或键盘聚焦博客的两篇选读会触发落雨或签名。减少动态效果时保留静态封面。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
 - [双语展签](../src/data/studioStories.ts) 由项目 ID 关联展厅英文引言 `introduction`、双语图注、问题、实现思路与使用体验。中文展厅使用同一篇展签的 `summary` 与 `lead`。未配置展签的项目回退到原描述。项目语言沿用来信或上一次选择，详情翻页保持语言。
 - [StudioItem](../src/components/studio/StudioItem.tsx) 先提供普通图片。区块接近视口时启动 GPU 探测，满足非移动 GPU、未开启减少动态效果、tier ≥ 2 且估算 FPS ≥ 30，才尝试启用 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。FPS 缺失时探测器使用 60。判断依据见[设备策略](../src/features/device/deviceCapabilities.ts)与[探测钩子](../src/hooks/useDeviceCapabilities.ts)。
 - [StudioImageMesh](../src/components/studio/StudioImageMesh.ts) 按 `currentSrc`、画作的单个 WebP 来源、`src` 的顺序选择纹理，成功后隐藏对应 DOM 图片。画布与普通图片共用方形视窗，原点在其中心。[着色器](../src/components/studio/shaders.ts) 以纹理原始比例居中裁切，匹配 `object-fit: cover`。调整斜向过渡时，同步修改 CSS 遮罩角度（115° 或反向的 −65°）、边缘宽度与着色器的投影，检查切换到一半时两张图交接处的亮度。
 
 - [目录织带](../src/components/studio/ReadingIndex.tsx)使用原生按钮与导航。新段落的 `data-passage`、目标标题及目录需一起更新。切换中英文、横竖屏和前后页，复核同一段落。使用 [readingPlace](../src/features/scroll/readingPlace.ts) 记段内位置，明确选中的目录项即使落在滚动末尾也单独保存。打开目录后按 End → Enter 检查技术栈，按 Esc 退回作品。另测打开目录后按 Esc，应回到织带，再按一次退出详情。
-- [放大镜](../src/components/studio/StudioLoupe.tsx) 在同一方形区域内按百分比定位。镜框直径占主图的 32%，镜内图片宽度为镜框的 625%，对应两倍放大。打开后用方向键移动、Esc 关闭，触屏拖动仅移动镜头。更换作品会重置镜头。
+- [作品链接](../src/components/studio/WorkLink.tsx)复制当前站点与路径、语言、稳定作品 ID 和章节锚点。只在首次载入时匹配 `?lang=en&work=rocky-blog#studio` 等[有效组合](../src/features/scroll/workLink.ts)。不传播原有查询参数。关画册清除 work，返回原封面。测试中英文五项互换、未知 ID 和剪贴板拒绝。手动复制时应全选地址，第一次 Esc 退回按钮。
 
 [作品图案](../src/components/studio/ProjectEngraving.tsx) 和[描光动画](../src/components/studio/engraving.css) 用于详情页。展厅只在鼠标悬停时显示轻微玻璃反光。进入时测量一次按钮尺寸，后续用相对按钮的指针坐标更新 CSS 变量。图片与玻璃保持 `pointer-events: none`。拖动、触摸和减少动态效果时停用追光。没有对应线稿的作品仍显示原图。
 
@@ -133,7 +133,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 
 [桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
-展厅进入预取区（向下 550 px、向上 32 px）再装载画作。技能页的作品入口与能力档案使用单独的 [224 px 缩略图](../public/assets/imgs/studio/thumbs)，替换纸艺图后用 `node --import tsx scripts/studioThumbs.ts` 生成，并用同一命令加 `--check` 校验。展厅、放大镜与纹理沿用原图。
+花园底图到达后优先请求湖面。光标移入入场券、聚焦入场券、导航去展厅或进入预取区（向下 145 px、向上 32 px）时再装载画作。技能页的作品入口与能力档案使用单独的 [224 px 缩略图](../public/assets/imgs/studio/thumbs)，替换纸艺图后用 `node --import tsx scripts/studioThumbs.ts` 生成，并用同一命令加 `--check` 校验。展厅、图录预览与纹理沿用原图。
 
 直达技能、联系或社交栏时，HTML 与 HomeSection 同时延后花园主图请求。回看至花园下方 520 px 内再准备花园。变更裁切断点时保持 HTML 与 GardenPlate 一致。
 
@@ -190,7 +190,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 ### 添加或替换一个作品
 
 1. 在 [Studio 图片目录](../public/assets/imgs/studio) 准备暗底方形纸艺图（当前 1254 × 1254 WebP）、约 3:4 的竖版插画和备用 JPG。前者用于展厅与底部导航，后者用于目录和画册。分别检查手机上的全图、目录裁切和图片加载失败后的 JPG 回退。
-2. 在 [studioStories.ts](../src/data/studioStories.ts) 填写 `object.src`、`object.alt` 和 `object.focus`。焦点是相对左上角的横纵百分比，建议放在纸张切面、折角或金线处。[画册光线](../src/components/studio/PlateLight.tsx) 按 250 × 335 的画面描绘高光路径。替换图片后复核路径与星芒，在 `studio.css` 的 `data-work` 规则维护环境光与印刷色。
+2. 在 [studioStories.ts](../src/data/studioStories.ts) 填写 `object.src`、`object.alt` 和 `object.altZh`。两种语言都应具体描述画面。[画册光线](../src/components/studio/PlateLight.tsx) 按 250 × 335 的画面描绘高光路径。替换图片后复核路径与星芒，在 `studio.css` 的 `data-work` 规则维护环境光与印刷色。
 3. 在 `STUDIO_PROJECTS` 使用唯一且稳定的 `id`，填写中短标题、分类、摘要、描述、角色、图片 URL 和宽高。图片路径从 `/assets/imgs/studio/` 开始。前两项图片主动加载，其余可延迟加载。展厅入场后请求全部画作，避免直接跳到末项时留白。
 4. 每个链接的文字应准确说明目标。暂无公开地址可省略 `links`，缺少专属链接的四个项目目前只标注 GitHub 个人页。补充演示或源码时分别检查目标页面。
 5. [博客配置](../src/data/site/blog.ts) 统一维护 [Rocky Blog](https://imrocky.cv/) 的主域和语言路径。导航、展览目录、作品页、页脚与信末按阅读语言打开 `/` 或 `/en/`。修改 `readings` 时，同步[信件正文](../src/data/site/gardenLetter.ts)与目录。验证两篇文章的四个链接都能打开，并逐篇检查正文语言。部分 `/en/post/` 页面仅切换了导航语言。源码入口单独保留。

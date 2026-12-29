@@ -15,6 +15,7 @@ export interface AudioState {
   duration: number;
   index: number;
   repeatOne: boolean;
+  stopAfter: boolean;
 }
 
 function remember(key: string, value: string | boolean | number) {
@@ -27,11 +28,10 @@ function remember(key: string, value: string | boolean | number) {
 
 export class AudioManager {
   private audio: HTMLAudioElement | null = null;
-  private state: AudioState = { status: 'paused', slow: false, isMuted: true, volume: 35, deviceVolume: false, duration: 0, index: 0, repeatOne: false };
+  private state: AudioState = { status: 'paused', slow: false, isMuted: true, volume: 35, deviceVolume: false, duration: 0, index: 0, repeatOne: false, stopAfter: false };
   private slowTimer?: ReturnType<typeof setTimeout>;
   private expiryTimer?: ReturnType<typeof setTimeout>;
   private cue: number | null = null;
-  private retire: (() => void) | null = null;
   private initialized = false;
   private resumeOnReturn = false;
   private request = 0;
@@ -119,7 +119,12 @@ export class AudioManager {
     };
     audio.ontimeupdate = this.notifyTime;
     audio.onended = () => {
-      if (audio === this.audio && !this.state.isMuted && !this.state.repeatOne) this.step(1);
+      if (audio !== this.audio || this.state.isMuted || this.state.repeatOne) return;
+      if (this.state.stopAfter) {
+        this.update({ stopAfter: false });
+        this.interrupt();
+        this.seek(0);
+      } else this.step(1);
     };
     audio.onwaiting = () => {
       if (audio === this.audio && !audio.paused && !this.state.isMuted) this.waitForPlayback();
@@ -135,35 +140,18 @@ export class AudioManager {
     return audio;
   }
 
-  // Start the next play() inside the click gesture. Keep at most one short
-  // outgoing tail and release its network connection even on rapid skips.
+  // Synchronously silence the outgoing needle, even when RAF is suspended.
+  // The incoming recording still fades in within the new play gesture.
   private release() {
     this.clearWait();
-    this.retire?.();
     const old = this.audio;
     if (!old) return;
     this.audio = null;
     cancelAnimationFrame(this.fadeFrame);
     old.onended = old.onpause = old.onplaying = old.onerror = old.ondurationchange = old.onwaiting = old.ontimeupdate = null;
-    let frame = 0;
-    const finish = () => {
-      cancelAnimationFrame(frame);
-      old.pause();
-      old.removeAttribute('src');
-      old.load();
-      this.retire = null;
-    };
-    if (this.state.deviceVolume || old.paused || !old.volume) return finish();
-    this.retire = finish;
-    const start = performance.now();
-    const initial = old.volume;
-    const tick = (now: number) => {
-      const fraction = Math.max(0, (now - start) / 280);
-      if (fraction >= 1) return finish();
-      old.volume = initial * (1 - fraction) ** 2;
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
+    old.pause();
+    old.removeAttribute('src');
+    old.load();
   }
 
   select = (index: number) => {
@@ -172,7 +160,7 @@ export class AudioManager {
     ++this.request;
     this.release();
     this.cue = null;
-    this.update({ index, duration: 0 });
+    this.update({ index, duration: 0, isMuted: true, status: 'paused', slow: false });
     this.notifyTime();
     remember(TRACK_KEY, recordings[index].id);
     this.play();
@@ -184,9 +172,16 @@ export class AudioManager {
 
   toggleRepeat = () => {
     const repeatOne = !this.state.repeatOne;
-    this.update({ repeatOne });
+    this.update({ repeatOne, stopAfter: false });
     remember(REPEAT_KEY, repeatOne);
     if (this.audio) this.audio.loop = repeatOne;
+  };
+
+  // A reading session can end in silence. This one-off choice never survives reload.
+  toggleStopAfter = () => {
+    this.update({ stopAfter: !this.state.stopAfter, repeatOne: false });
+    remember(REPEAT_KEY, false);
+    if (this.audio) this.audio.loop = false;
   };
 
   private fadeTo(target: number, duration: number, done?: () => void) {
@@ -215,6 +210,10 @@ export class AudioManager {
   }
 
   private play(restoring = false) {
+    if (document.hidden) {
+      this.resumeOnReturn = true;
+      return;
+    }
     const id = ++this.request;
     cancelAnimationFrame(this.fadeFrame);
     const audio = this.audio ??= this.createAudio();
@@ -250,7 +249,6 @@ export class AudioManager {
 
   private pause(immediate: boolean) {
     this.clearWait();
-    this.retire?.();
     if (!this.audio) return;
     ++this.request;
     cancelAnimationFrame(this.fadeFrame);

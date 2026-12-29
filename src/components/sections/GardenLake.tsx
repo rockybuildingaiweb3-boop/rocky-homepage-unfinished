@@ -10,12 +10,12 @@ export const GardenLake = memo(function GardenLake({ prepareMoonrise }: { prepar
   const [night, setNight] = useState(false);
   return (
     <div className="garden-lake" aria-hidden="true" data-day={day} data-night={night}>
-      <img alt="" className="lake-day" width={2172} height={724} decoding="async" draggable={false}
+      <img alt="" className="lake-day" fetchPriority="high" width={2172} height={724} decoding="async" draggable={false}
         src="/assets/imgs/garden-lake-1086.webp" sizes={sizes}
         srcSet="/assets/imgs/garden-lake-1086.webp 1086w, /assets/imgs/garden-lake-2172.webp 2172w"
         onLoad={() => setDay(true)} onError={() => setDay(false)} />
       {prepareMoonrise && (
-        <img alt="" className="lake-night" width={2172} height={724} decoding="async" draggable={false}
+        <img alt="" className="lake-night" fetchPriority="high" width={2172} height={724} decoding="async" draggable={false}
           src="/assets/imgs/garden-moonrise-1086.webp" sizes={sizes}
           srcSet="/assets/imgs/garden-moonrise-1086.webp 1086w, /assets/imgs/garden-moonrise-2172.webp 2172w"
           onLoad={() => setNight(true)} onError={() => setNight(false)} />

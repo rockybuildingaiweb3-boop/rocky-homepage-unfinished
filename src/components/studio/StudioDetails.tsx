@@ -10,6 +10,8 @@ import { BLOG_PAGES } from '../../data/site/blog';
 import { projectStack } from '../../features/skills/projectStack';
 import type { StudioProject } from '../../types';
 import { CoverImprint, ProjectEngraving } from './ProjectEngraving';
+import { RoomButton } from '../layout/MusicControl';
+import { WorkLink } from './WorkLink';
 import { StudioArrows } from './StudioArrows';
 import { ProjectTitle, StudioPlate } from './StudioPlate';
 
@@ -217,7 +219,10 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
         <header className="project-toolbar">
           <ReadingIndex key={project.id} title={project.title} number={number} count={count} chinese={!!zh}
             items={sections} current={current} jump={jump} />
-          <ReadingMusic language={locale} />
+          <div className="reading-listen">
+            <ReadingMusic language={locale} />
+            <RoomButton reading />
+          </div>
           {story && <ReadingLanguage language={locale} onLanguage={onLanguage} />}
           <button ref={closeRef} type="button" className="project-close" aria-label={zh ? '关闭作品详情' : 'Close project view'} onClick={onClose}>
             <span>{zh ? '关闭' : 'Close'}</span>
@@ -308,9 +313,9 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
           </article>
         </div>
         <footer className="project-footer">
-          <span role="status" aria-atomic="true">
-            {preview ? (zh ? `在技能星图中查看 ${preview}` : `Explore ${preview} in Skills`)
-              : zh?.summary || project.details.summary || project.title}
+          <WorkLink project={project} chinese={!!zh} />
+          <span role="status" aria-atomic="true" className="project-context">
+            {preview && (zh ? '查看技能 · ' + preview : 'Explore ' + preview)}
           </span>
           <StudioArrows subject="project" language={locale} previous={() => onSelect(index - 1)} next={() => onSelect(index + 1)}
             atStart={index === 0} atEnd={index === count - 1} />

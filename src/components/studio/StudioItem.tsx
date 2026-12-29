@@ -57,12 +57,16 @@ export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
         {...useCoverLight(trackLight)}
         aria-haspopup="dialog"
         aria-label={chinese ? `查看 ${project.title}` : `View ${project.title}`}
+        aria-describedby={featured ? 'paper-description' : undefined}
         onClick={() => onToggleActive(index)}
         onFocus={(event) => {
           if (event.target.matches(':focus-visible')) onFocusItem(index);
         }}
       >
         <StudioPlate project={project} art={studioStories[project.id]?.object} eager={eager} ready={ready} imageRef={imageRef} />
+        {featured && <span id="paper-description" className="sr-only">
+          {studioStories[project.id]?.object[chinese ? 'altZh' : 'alt']}
+        </span>}
         <span className="work-glass" aria-hidden="true" />
       </button>
     </li>

@@ -276,8 +276,6 @@
   letter-spacing: .11em;
 }
 .folio-drawer:lang(zh) .folio-title { font: 400 clamp(28px,min(3.5vw,5.2dvh),68px)/1.3 var(--song-face); letter-spacing: .12em; }
-.folio-nav:lang(zh) .music-sheet { letter-spacing: .08em; font-size: 13px; }
-.folio-nav:lang(zh) .music-piece p { font-size: 13px; letter-spacing: .12em; }
 @media (min-width: 768px) and (max-width: 960px) {
   .folio-edition { margin-left: 10px; }
   .folio-nav:lang(zh) .folio-links { gap: 2vw; }

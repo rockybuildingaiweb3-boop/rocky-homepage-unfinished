@@ -1,3 +1,4 @@
+import { workAddress, linkedWork } from './workLink';
 import { rememberPlace, restorePlace } from './readingPlace';
 import { readingHref, resolveLanguage } from '../../data/site/reading';
 import { describe, it } from 'node:test';
@@ -702,7 +703,7 @@ describe('Studio exhibition', () => {
     assert.equal(galleryGlide(460, 460), 1);
   });
 
-  it('shares one edge and one focus across the lens, light, title and covers', () => {
+  it('shares one edge and one focus across the light, title and covers', () => {
     for (let x = -2100; x <= 2100; x++) {
       const view = galleryExposure(x, 350, 5);
       const poses = Array.from({ length: 5 }, (_, i) => galleryPose(i, x, 350, 5));
@@ -773,11 +774,25 @@ describe('Studio exhibition', () => {
     assert.equal(galleryIndex(-1, 5), 4);
   });
 
+  it('shares only a known exhibit and its edition in both languages', () => {
+    const source = 'https://example.com/portfolio/?draft=private&work=old&lang=zh#home';
+    STUDIO_PROJECTS.forEach((project, i) => {
+      for (const chinese of [true, false]) {
+        const url = workAddress(source, project.id, chinese);
+        assert.equal(url, 'https://example.com/portfolio/?lang=' + (chinese ? 'zh' : 'en') + '&work=' + project.id + '#studio');
+        assert.equal(linkedWork(url, STUDIO_PROJECTS), i);
+        assert.equal(linkedWork(url.replace('#studio', '#skills'), STUDIO_PROJECTS), -1);
+      }
+    });
+    assert.equal(linkedWork(source.replace('#home', '#studio'), STUDIO_PROJECTS), -1);
+    assert.equal(linkedWork('https://example.com/#studio', STUDIO_PROJECTS), -1);
+  });
+
   it('has bilingual captions, design decisions and outcomes for each work', () => {
     for (const project of STUDIO_PROJECTS) {
       const { object, introduction } = studioStories[project.id];
       assert.ok(introduction && object.alt);
-      assert.ok(object.focus.every(n => n >= 0 && n <= 100));
+      assert.ok(object.altZh && object.altZh !== object.alt);
       for (const lang of ['en', 'zh-CN'] as const) {
         const copy = studioStories[project.id][lang];
         assert.ok(copy.lead && copy.approach && copy.outcome && copy.caption);

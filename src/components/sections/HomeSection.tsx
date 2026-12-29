@@ -24,6 +24,7 @@ interface HomeSectionProps {
   onReplay?: () => void;
   moonlit?: boolean;
   onToggleMoonlight?: () => void;
+  onPrepareStudio?: () => void;
   onReadJournal?: (language: 'en' | 'zh-CN') => void;
 }
 
@@ -56,6 +57,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   isAwake = true,
   onReplay,
   onReadJournal,
+  onPrepareStudio,
   moonlit = false,
   onToggleMoonlight,
 }) => {
@@ -623,11 +625,21 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
             <button
               ref={studioCtaRef}
               type="button"
+              onPointerEnter={onPrepareStudio}
+              onFocus={onPrepareStudio}
               onClick={navigateToStudioWithCeremony}
               className="garden-enter clickable"
               aria-label={zh ? '进入展厅' : 'Enter the Studio'}
             >
               <span className="garden-inlay" aria-hidden="true" />
+              <span className="ticket-mark" aria-hidden="true">
+                <svg width="36" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" strokeWidth=".65">
+                  <circle r="16" strokeDasharray=".8 2" strokeWidth="2" />
+                  <circle r="13.5" /><ellipse rx="11" ry="5" transform="rotate(-38)" />
+                  <ellipse rx="5" ry="11" transform="rotate(-38)" />
+                  <path d="M0-13Q1-1 9 0Q1 1 0 13Q-1 1-9 0Q-1-1 0-13" fill="currentColor" />
+                </svg>
+              </span>
               <span className="garden-label">
                 <span>{zh ? '进入展厅' : 'Enter the Studio'}</span>
                 <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true">
