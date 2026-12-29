@@ -264,6 +264,14 @@ export function galleryIndex(index: number, count: number) {
   return count < 2 ? 0 : ((index % count) + count) % count;
 }
 
+/** Only the visible print and a single neighbour can start new transfers.
+ * A deliberate pull wins over speculation, including at the circular seam. */
+export function nextPrint(page: number, count: number, settled: boolean, intent?: number, saveData = false) {
+  if (count < 2) return;
+  if (intent !== undefined && intent !== page) return galleryIndex(intent, count);
+  if (settled && !saveData) return galleryIndex(page + 1, count);
+}
+
 export function galleryTarget(index: number, position: number, pitch: number, count: number) {
   if (!pitch || count < 2) return 0;
   const turn = count * pitch;

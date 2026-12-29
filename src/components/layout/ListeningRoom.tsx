@@ -137,11 +137,22 @@ export default function ListeningRoom({ close }: { close: () => void }) {
               <img key={track.id} src={'/assets/imgs/editions/' + track.id + '.webp'} alt=""
                 width="760" height="760" draggable={false}
                 onLoad={event => { event.currentTarget.dataset.inked = 'true'; }} />
+              <svg className="sleeve-orbits" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+                <circle r="79" strokeDasharray="1 4" />
+                <circle r="74" />
+                {Array.from({ length: 12 }, (_, i) => (
+                  <ellipse key={i} rx="73" ry="48" transform={`rotate(${i * 15})`} strokeWidth=".55" />
+                ))}
+                <path d="M0-88V-66M0 66V88M-88 0H-66M66 0H88" />
+              </svg>
               <Emblem id={track.id} />
             </div>
           </div>
+          <span className="record-announcement" role="status" aria-atomic="true">
+            {titleFor(track, zh)} · {playbackStatus(music, zh)}
+          </span>
           <div className="music-credit" key={track.title}>
-            <span className="music-status" role="status">{playbackStatus(music, zh)}</span>
+            <span className="music-status" aria-hidden="true">{playbackStatus(music, zh)}</span>
             <h3 lang={zh ? 'zh-CN' : index === 0 ? 'fr' : 'en'}>{zh ? track.zh : <>{words[0]} <em>{words.slice(1).join(' ')}</em></>}</h3>
             <p>{zh ? track.creditZh : track.credit}</p>
           </div>

@@ -265,6 +265,31 @@
 /* Field notes share the index's gilt margin. Keep the star map inside the page. */
 #skills .orbit-insight { padding-inline: clamp(18px,2vw,30px); padding-bottom:18px; }
 .orbit-insight .atlas-language { gap: 8px; }
+.orbit-insight #orbit-name { min-width:0; text-wrap:balance; }
+.orbit-insight .orbit-links h4 { color:#e5cba5; letter-spacing:.11em; }
+.orbit-insight .orbit-links button {
+  position:relative;
+  max-width:100%;
+  text-align:start;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.orbit-insight .orbit-links button > :first-child { flex-shrink:0; }
+.orbit-insight .orbit-links button:focus-visible { outline:2px solid var(--brass); outline-offset:1px; }
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .orbit-insight .orbit-links button:hover { text-decoration:none; }
+  .orbit-insight .orbit-links button::after {
+    content:'';
+    position:absolute;
+    inset:auto 0 4px 24px;
+    height:1px;
+    background:linear-gradient(90deg,var(--brass),transparent);
+    scale:0 1;
+    transform-origin:left;
+    transition:scale .4s var(--ease);
+  }
+  .orbit-insight .orbit-links button:hover::after { scale:1; }
+}
 #skills .orbit-insight p:lang(en) { font: 400 clamp(17px,1.33vw,21px)/1.5 Georgia,serif; }
 #skills .orbit-insight p:lang(zh) { font: 400 clamp(16px,1.16vw,19px)/1.77 var(--song-face); }
 #skills .orbit-insight header { color: #edcf9d; }

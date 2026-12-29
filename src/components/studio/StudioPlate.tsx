@@ -1,4 +1,5 @@
 import { studioStories, studioThumbnail, type PaperObject } from '../../data/studioStories';
+import { ProjectEngraving } from './ProjectEngraving';
 import { PlateLight } from './PlateLight';
 import { useState, type Ref } from 'react';
 import type { StudioProject } from '../../types';
@@ -8,6 +9,8 @@ interface PlateProps {
   imageRef?: Ref<HTMLImageElement>;
   ready?: boolean;
   eager?: boolean;
+  requestFull?: boolean;
+  onSettled?: (id: string) => void;
   light?: boolean;
   art?: PaperObject;
 }
@@ -15,25 +18,43 @@ interface PlateProps {
 // The rail, directory and slow-network proof use the very same crop.
 export function StudioProof({ project, ready = true }: PlateProps) {
   const art = studioStories[project.id]?.object;
-  return <picture><img alt="" width="224" height="224" draggable={false}
+  const [missing, setMissing] = useState(false);
+  return <picture data-numbered={missing || undefined} aria-hidden="true"><img alt="" width="224" height="224" draggable={false}
+    onError={() => { if (ready) setMissing(true); }}
+    onLoad={() => setMissing(false)}
     src={ready ? (art ? studioThumbnail(art) : project.image) : undefined} /></picture>;
 }
 
-export function StudioPlate({ project, ready = true, eager, imageRef, light, art }: PlateProps) {
+export function StudioPlate({ project, ready = true, eager, imageRef, light, art, requestFull = true, onSettled }: PlateProps) {
   const [failed, setFailed] = useState(false);
+  const [missing, setMissing] = useState(false);
   const [decoded, setDecoded] = useState(false);
   const proof = ready && art ? studioThumbnail(art) : undefined;
+  const load = ready && (requestFull || !art);
+  const full = load && !failed && project.imageWebp ? art?.src ?? project.imageWebp : undefined;
   return (
     <>
-      <picture>
-        {ready && !failed && project.imageWebp && <source srcSet={art?.src ?? project.imageWebp} type="image/webp" />}
+      {(imageRef ? ready && !decoded : art && missing) && <ProjectEngraving id={project.id} />}
+      <picture data-printed={decoded || undefined} data-missing={missing || undefined}
+        style={proof && imageRef ? { backgroundImage: 'url(' + proof + ')' } : undefined}>
+        {full && <source srcSet={full} type="image/webp" />}
         <img
-          ref={imageRef} src={ready ? (proof ?? project.image) : undefined} alt=""
+          ref={imageRef} src={load ? (proof ?? project.image) : undefined} alt=""
           width={art ? 1254 : project.imageWidth} height={art ? 1254 : project.imageHeight}
-          style={!decoded && proof ? { backgroundImage: 'url(' + proof + ')' } : undefined}
-          fetchPriority={eager ? 'auto' : 'low'}
-          loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false}
-          onLoad={() => setDecoded(true)} onError={() => setFailed(true)}
+          style={!imageRef && !decoded && proof ? { backgroundImage: 'url(' + proof + ')' } : undefined}
+          fetchPriority={imageRef && eager ? 'high' : eager ? 'auto' : 'low'}
+          loading={eager || imageRef ? 'eager' : 'lazy'} decoding="async" draggable={false}
+          onLoad={() => {
+            setMissing(false);
+            setDecoded(true);
+            onSettled?.(project.id);
+          }}
+          onError={() => {
+            if (!load) return;
+            if (!full) setMissing(true);
+            setFailed(true);
+            onSettled?.(project.id);
+          }}
         />
       </picture>
       {light && !failed && project.imageWebp && <PlateLight id={project.id} />}

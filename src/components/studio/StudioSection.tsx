@@ -25,6 +25,7 @@ import {
   galleryStep,
   galleryGlide,
   galleryIndex,
+  nextPrint,
   galleryPose,
   galleryTarget,
   advanceStudioTrack,
@@ -82,6 +83,12 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const [page, setPage] = useState(0);
   const pageCount = projects.length;
   const pageRef = useRef(0);
+  const [settled, setSettled] = useState<ReadonlySet<string>>(() => new Set());
+  const [intent, setIntent] = useState<number>();
+  const pull = useRef<number | undefined>(undefined);
+  const markSettled = useCallback((id: string) => {
+    setSettled(prev => prev.has(id) ? prev : new Set(prev).add(id));
+  }, []);
   const pitchRef = useRef(1);
 
   // Visibility & transition gating for on-demand RAF/WebGL rendering
@@ -138,6 +145,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     if (pageRef.current === next) return;
     pageRef.current = next;
     setPage(next);
+    setIntent(target => target === next ? undefined : target);
   }, []);
 
   // The list is one bay wide. Its children are positioned about that axis.
@@ -216,6 +224,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     state.targetPosition = mode === 'step'
       ? galleryStep(state.targetPosition, pitch, requested)
       : galleryTarget(galleryIndex(requested, pageCount), state.currentPosition, pitch, pageCount);
+    const target = nearest(state.targetPosition);
+    setIntent(target === pageRef.current ? undefined : target);
     const distance = Math.abs(state.targetPosition - state.currentPosition) / pitch;
     if (mode !== 'instant' && !isReducedMotion && distance > .001) {
       const duration = mode === 'settle' ? 260 + 280 * Math.min(distance, 1)
@@ -227,7 +237,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       paint(state.currentPosition);
     }
     wakeLoopRef.current();
-  }, [isReducedMotion, pageCount, paint, stopMotion]);
+  }, [isReducedMotion, nearest, pageCount, paint, stopMotion]);
 
   const revealItem = useCallback((index: number) => goToPage(index, 'instant'), [goToPage]);
   const holdFrame = useCallback(() => revealItem(pageRef.current), [revealItem]);
@@ -321,6 +331,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     const state = sliderState.current;
     state.targetPosition = state.initialPosition = state.currentPosition;
     state.dragStartPage = pageRef.current;
+    pull.current = undefined;
+    setIntent(undefined);
     state.isInteracting = true;
     state.initialMouseX = state.currentMouseX = clientX;
     state.sampleTime = startTime;
@@ -340,8 +352,13 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     const diff = clientX - state.initialMouseX;
     if (Math.abs(diff) > 5) isDraggingRef.current = true;
     state.targetPosition = state.initialPosition + diff;
+    // Prepare the direction of travel once, not on every pointer event.
+    if (Math.abs(diff) > 18 && pull.current !== Math.sign(diff)) {
+      pull.current = Math.sign(diff);
+      setIntent(galleryIndex(state.dragStartPage - pull.current, pageCount));
+    }
     wakeLoopRef.current();
-  }, []);
+  }, [pageCount]);
 
   const handleDragEnd = useCallback((cancelled = false) => {
     const state = sliderState.current;
@@ -729,6 +746,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   const featured = projects[page];
   if (!featured) return null;
+  const connection = (globalThis.navigator as Navigator & { connection?: { saveData?: boolean } })?.connection;
+  const ahead = nextPrint(page, pageCount, settled.has(featured.id), intent, connection?.saveData);
   const story = studioStories[featured.id];
   const chinese = language === 'zh-CN';
   const translation = chinese ? story?.['zh-CN'] : undefined;
@@ -798,7 +817,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
                   chinese={chinese}
                   project={item}
                   featured={page === index}
-                  eager={nearby && (isRevealed || index < 2)}
+                  requestFull={index === page || index === ahead || settled.has(item.id)}
+                  onSettled={markSettled}
                   ready={nearby}
                   trackLight={!isReducedMotion && !hasCoarsePointer && !isHolding && currentActive < 0}
                   index={index}

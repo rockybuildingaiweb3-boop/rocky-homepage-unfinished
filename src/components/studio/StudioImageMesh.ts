@@ -144,58 +144,50 @@ export class StudioImageMesh {
     this.updateLayoutCache(initialTrackX, viewportWidth);
     this.scene.add(this.mesh);
 
-    // The preload observer may fire before the responsive image has decoded.
-    const source = this.element.closest('picture')?.querySelector('source');
-    const textureUrl = this.element.currentSrc || source?.srcset || this.element.src;
-    const loader = new THREE.TextureLoader();
-    this.texture = loader.load(
-      textureUrl,
-      (tex) => {
-        if (this.isDisposed) {
-          tex.dispose();
-          return;
-        }
-        tex.generateMipmaps = true;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        this.hasLoaded = true;
-        this.hasFailed = false;
-        this.cachedImgWidth = tex.image.width;
-        this.cachedImgHeight = tex.image.height;
-        this.uniforms.uImgSize.value.set(this.cachedImgWidth, this.cachedImgHeight);
-        this.checkShader();
-        if (this.material) {
-          this.material.needsUpdate = true;
-        }
-        if (this.mesh) {
-          this.mesh.visible = true;
-        }
-        // Hide original HTML <img> only after WebGL texture succeeds
-        this.element.style.opacity = '0';
-        this.onTextureReady?.();
-      },
-      undefined,
-      () => {
-        if (this.isDisposed) return;
-        this.hasFailed = true;
-        this.hasLoaded = false;
-        if (this.mesh) {
-          this.mesh.visible = false;
-          this.scene.remove(this.mesh);
-        }
-        if (this.texture) {
-          this.texture.dispose();
-          this.texture = null;
-        }
-        this.uniforms.uTexture.value = null;
-        // Fallback cleanly to the original HTML <img>
-        this.element.style.opacity = '1';
-        this.onTextureReady?.();
-      }
-    );
-
-    this.uniforms.uTexture.value = this.texture;
+    // Keep the DOM picture until the first frame that actually draws this mesh.
+    // A suspended tab or an offscreen plate can spend a long time between
+    // decoding the bitmap and uploading it to the GPU.
+    this.mesh.onAfterRender = () => {
+      if (this.element.style.opacity !== '0') this.element.style.opacity = '0';
+    };
+    this.element.addEventListener('load', this.usePrint);
+    this.element.addEventListener('error', this.showFallback);
+    if (this.element.complete && this.element.naturalWidth) this.usePrint();
   }
+
+  // The picture is the sole owner of network priority, cancellation and
+  // format fallback. Never let a separate texture loader race the first print.
+  private usePrint = () => {
+    if (this.isDisposed || !this.element.naturalWidth) return;
+    // A failed full-size request can fire a second load for the small proof.
+    // Leave that proof in the HTML layer, even when the renderer starts late.
+    if (this.element.currentSrc.includes('/studio/thumbs/')) {
+      this.showFallback();
+      return;
+    }
+    this.texture?.dispose();
+    this.texture = new THREE.Texture(this.element);
+    this.texture.needsUpdate = true;
+    this.uniforms.uTexture.value = this.texture;
+    this.hasLoaded = true;
+    this.hasFailed = false;
+    this.cachedImgWidth = this.element.naturalWidth;
+    this.cachedImgHeight = this.element.naturalHeight;
+    this.uniforms.uImgSize.value.set(this.cachedImgWidth, this.cachedImgHeight);
+    this.checkShader();
+    this.onTextureReady?.();
+  };
+
+  private showFallback = () => {
+    this.hasFailed = true;
+    this.hasLoaded = false;
+    this.mesh.visible = false;
+    this.element.style.opacity = '';
+    this.texture?.dispose();
+    this.texture = null;
+    this.uniforms.uTexture.value = null;
+    this.onTextureReady?.();
+  };
 
   render(speed: number, currentTrackX: number, viewportWidth: number, pose?: GalleryPose): void {
     if (this.isDisposed || this.hasFailed || !this.hasLoaded || !this.mesh) return;
@@ -241,6 +233,8 @@ export class StudioImageMesh {
 
   dispose(): void {
     this.isDisposed = true;
+    this.element.removeEventListener('load', this.usePrint);
+    this.element.removeEventListener('error', this.showFallback);
     if (this.mesh && this.scene) {
       this.scene.remove(this.mesh);
     }
@@ -255,7 +249,7 @@ export class StudioImageMesh {
       this.texture = null;
     }
     if (this.element) {
-      this.element.style.opacity = '1';
+      this.element.style.opacity = '';
     }
   }
 }

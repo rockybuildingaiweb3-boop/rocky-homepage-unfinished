@@ -9,7 +9,8 @@ interface StudioItemProps {
   index: number;
   featured: boolean;
   ready: boolean;
-  eager: boolean;
+  requestFull: boolean;
+  onSettled: (id: string) => void;
   trackLight: boolean;
   onToggleActive: (index: number) => void;
   onFocusItem: (index: number) => void;
@@ -49,7 +50,7 @@ function useCoverLight(enabled: boolean) {
 }
 
 export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
-  ({ project, chinese, index, featured, eager, ready, trackLight, onToggleActive, onFocusItem, imageRef }, ref) => (
+  ({ project, chinese, index, featured, requestFull, onSettled, ready, trackLight, onToggleActive, onFocusItem, imageRef }, ref) => (
     <li ref={ref} className="work" data-featured={featured} data-work={project.id}>
       <button
         type="button"
@@ -63,7 +64,8 @@ export const StudioItem = memo(forwardRef<HTMLLIElement, StudioItemProps>(
           if (event.target.matches(':focus-visible')) onFocusItem(index);
         }}
       >
-        <StudioPlate project={project} art={studioStories[project.id]?.object} eager={eager} ready={ready} imageRef={imageRef} />
+        <StudioPlate project={project} art={studioStories[project.id]?.object} eager={featured}
+          ready={ready} requestFull={requestFull} onSettled={onSettled} imageRef={imageRef} />
         {featured && <span id="paper-description" className="sr-only">
           {studioStories[project.id]?.object[chinese ? 'altZh' : 'alt']}
         </span>}

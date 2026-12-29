@@ -139,12 +139,31 @@ html:has(.garden-letter[open]) { overflow: hidden; }
 .letter-spread { display: grid; grid-template-columns: 44% minmax(0,1fr); min-height: min(72dvh,694px); }
 .letter-cover {
   position: relative;
-  background: linear-gradient(90deg,#02061752,transparent 4% 87%,#08071580 98%,#110912fb),
-    url(/assets/imgs/editions/frontispiece.webp) 54% 23% / cover,
-    var(--milky-way) center / cover, #10182a;
+  isolation: isolate;
+  background: linear-gradient(#09091da8,#09112670),var(--milky-way) center / cover,#10182a;
   box-shadow: inset 0 0 0 1px #d4a96b99,inset -3px 0 5px #0c0613;
 }
+.letter-rose {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  height: 61%;
+  max-width: 76%;
+  color: #ffda98;
+  filter: drop-shadow(0 1px 3px #090311);
+}
+.letter-art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:54% 23%; opacity:0; }
+.letter-art[data-inked] { opacity:1; }
+.letter-cover::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,#02061752,transparent 4% 87%,#08071580 98%,#110912fb);
+}
 .letter-cover::before {
+  z-index:1;
   content: '';
   position: absolute;
   inset: 14px 15px 14px 14px;
@@ -154,6 +173,7 @@ html:has(.garden-letter[open]) { overflow: hidden; }
   pointer-events: none;
 }
 .letter-ribbon {
+  z-index:2;
   position: absolute;
   color: #f6cf89;
   top: 0;
@@ -260,6 +280,8 @@ html:has(.garden-letter[open]) { overflow: hidden; }
   .garden-letter { width:min(94vw,506px); min-width:0; max-height:94dvh; }
   .letter-spread { grid-template-columns: 1fr; min-height:0; }
   .letter-cover { height:clamp(95px,19svh,186px); background-position: center 24%; }
+  .letter-art { object-position:center 24%; }
+  .letter-rose { height:82%; }
   .letter-ribbon { left:auto; right:7%; height:72px; }
   .letter-cover::before { inset:9px; }
   .letter-page { padding:9px clamp(19px,6.8vw,38px) 16px; background:linear-gradient(176deg,#e5d1b3,#fffaee 18%,#f8edd7); }
@@ -303,6 +325,7 @@ html:has(.garden-letter[open]) { overflow: hidden; }
   }
   .letter-autograph .letter-wax { animation: letter-stamp .46s 1.38s var(--silk) backwards; }
   .letter-page svg { transition: transform .55s var(--silk); }
+  .letter-art { transition:opacity .55s var(--silk); }
   .letter-ribbon { animation: ribbon-fall .8s .48s var(--silk) backwards; }
   .letter-links a:hover svg { transform: translate(2px,-2px); }
   .letter-read:hover svg { transform: translateX(6px); }

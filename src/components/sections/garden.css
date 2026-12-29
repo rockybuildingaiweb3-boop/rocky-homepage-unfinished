@@ -451,6 +451,10 @@
   #home[data-awake=true] .garden-starlight { animation: garden-reveal 1.8s .95s both; }
   #home[data-awake=true] .garden-controls { animation: garden-reveal 1.2s 1.1s both; }
 }
+/* Let the ticket develop in place beneath a finger, even on a slow frame. */
+@media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+  #home[data-awake=true] .garden-action { animation: seal-ink .8s .58s both; }
+}
 @keyframes petal-etch { from { stroke-dashoffset: 1; opacity: 0; } }
 @keyframes seal-ink { from { opacity: 0; } }
 @keyframes signature-ink {

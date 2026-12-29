@@ -141,17 +141,19 @@ html:has(.listening-room[open]) { overflow: hidden; }
   aspect-ratio:1;
   inset:0 auto auto 1%;
   border:1px solid #f5e1bc7a;
-  background:var(--paper);
+  background:radial-gradient(ellipse at 35% 22%,#314966,transparent 73%),var(--paper);
   box-shadow:1px 1px #f1d5936b,1px 2px #080819,6px 2px 13px #000b;
   display:grid;
   place-items:center;
   overflow:hidden;
   rotate:-3deg;
 }
-.record-jacket > .music-emblem { position:absolute; width:32%; height:32%; opacity:.55; }
+.record-announcement { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.sleeve-orbits { position:absolute; width:100%; color:#edcf98b8; }
+.record-jacket > .music-emblem { position:absolute; width:32%; height:32%; color:#ffe3ac; }
 .record-jacket img { width:100%; height:100%; opacity:0; }
 .record-jacket img[data-inked=true] { opacity:1; }
-.record-jacket img[data-inked=true] + svg { visibility:hidden; }
+.record-jacket img[data-inked=true] ~ svg { visibility:hidden; }
 .record-jacket::before,.record-jacket::after { content:''; position:absolute; z-index:1; }
 .record-jacket::before {
   inset:0;

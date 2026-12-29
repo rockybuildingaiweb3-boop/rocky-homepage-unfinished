@@ -229,7 +229,37 @@
 .work[data-featured=true] { opacity: 1; }
 .work-cover { width: 100%; height: 100%; }
 .work-cover > * { pointer-events: none; }
-.work-cover img { background-size: cover; width: 100%; height: 100%; object-fit: cover; }
+/* The small proof stays above either renderer until the matching print arrives. */
+.work-cover .work-engraving { width: 42%; z-index: auto; }
+.directory-medallion .work-engraving { width: 60%; }
+#studio picture:is([data-missing],[data-numbered]) img { visibility:hidden; }
+.studio-scale, .studio-directory ol { counter-reset: plate; }
+.studio-scale button, .studio-directory li { counter-increment: plate; }
+#studio picture[data-numbered] { position:relative; }
+#studio picture[data-numbered]::after {
+  content:counter(plate,decimal-leading-zero);
+  position:absolute;
+  inset:6%;
+  display:grid;
+  place-items:center;
+  border:1px solid #e9d1a57a;
+  border-radius:50%;
+  color:var(--brass);
+  font:italic 20px/1 var(--display);
+}
+.work-cover picture { background-size: 0 0; }
+.work-cover picture::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:inherit;
+  background-size:cover;
+}
+.work-cover picture[data-printed]::after { opacity:0; }
+.work-cover img { width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: no-preference) {
+  .work-cover picture[data-printed]::after { transition:opacity .48s var(--ease); }
+}
 .work-glass {
   background: radial-gradient(circle closest-side at var(--light-x,50%) var(--light-y,50%),#fff3ca, transparent);
   opacity: 0;

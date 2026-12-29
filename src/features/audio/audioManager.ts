@@ -36,6 +36,7 @@ export class AudioManager {
   private resumeOnReturn = false;
   private request = 0;
   private fadeFrame = 0;
+  private pauseTimer?: ReturnType<typeof setTimeout>;
   private listeners = new Set<Listener>();
   private clocks = new Set<Listener>();
 
@@ -147,7 +148,7 @@ export class AudioManager {
     const old = this.audio;
     if (!old) return;
     this.audio = null;
-    cancelAnimationFrame(this.fadeFrame);
+    this.cancelFade();
     old.onended = old.onpause = old.onplaying = old.onerror = old.ondurationchange = old.onwaiting = old.ontimeupdate = null;
     old.pause();
     old.removeAttribute('src');
@@ -184,8 +185,14 @@ export class AudioManager {
     if (this.audio) this.audio.loop = false;
   };
 
-  private fadeTo(target: number, duration: number, done?: () => void) {
+  private cancelFade() {
     cancelAnimationFrame(this.fadeFrame);
+    clearTimeout(this.pauseTimer);
+    this.pauseTimer = undefined;
+  }
+
+  private fadeTo(target: number, duration: number, done?: () => void) {
+    this.cancelFade();
     const audio = this.audio;
     if (!audio || this.state.deviceVolume || audio.volume === target) {
       done?.();
@@ -193,11 +200,19 @@ export class AudioManager {
     }
     const start = performance.now();
     const initial = audio.volume;
+    const finish = () => {
+      this.cancelFade();
+      audio.volume = target;
+      done?.();
+    };
+    // A stalled compositor must not leave audio running behind a paused UI.
+    // Resuming or replacing the recording cancels both paths together.
+    if (done) this.pauseTimer = setTimeout(finish, duration + 32);
     const tick = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - start) / duration));
+      if (t >= 1) return finish();
       audio.volume = initial + (target - initial) * t * t * (3 - 2 * t);
-      if (t < 1) this.fadeFrame = requestAnimationFrame(tick);
-      else done?.();
+      this.fadeFrame = requestAnimationFrame(tick);
     };
     this.fadeFrame = requestAnimationFrame(tick);
   }
@@ -215,7 +230,7 @@ export class AudioManager {
       return;
     }
     const id = ++this.request;
-    cancelAnimationFrame(this.fadeFrame);
+    this.cancelFade();
     const audio = this.audio ??= this.createAudio();
     if (audio.error) audio.load();
     this.waitForPlayback();
@@ -251,7 +266,7 @@ export class AudioManager {
     this.clearWait();
     if (!this.audio) return;
     ++this.request;
-    cancelAnimationFrame(this.fadeFrame);
+    this.cancelFade();
     const fade = !immediate && this.state.status === 'playing';
     if (!this.state.isMuted) this.update({ status: 'paused', slow: false, isMuted: true });
     if (fade) this.fadeTo(0, 320, () => this.audio?.pause());

@@ -27,6 +27,7 @@ import {
   galleryStep,
   galleryGlide,
   galleryIndex,
+  nextPrint,
   galleryPose,
   galleryTarget,
   computeNextStudioSnapTarget,
@@ -682,6 +683,21 @@ describe('P1 Performance Optimizations — Hero Parallax, ScrollSpy & Studio On-
 
 
 describe('Studio exhibition', () => {
+  it('waits for the visible plate and only prepares one neighbour', () => {
+    assert.equal(nextPrint(0, 5, false), undefined);
+    assert.equal(nextPrint(0, 5, true), 1);
+    assert.equal(nextPrint(4, 5, true), 0);
+    assert.equal(nextPrint(0, 1, true), undefined);
+    assert.equal(nextPrint(0, 5, true, undefined, true), undefined);
+  });
+
+  it('follows a deliberate pull or direct jump before the first plate settles', () => {
+    assert.equal(nextPrint(0, 5, false, -1), 4);
+    assert.equal(nextPrint(0, 5, true, 3), 3);
+    assert.equal(nextPrint(4, 5, false, 5, true), 0);
+    assert.equal(nextPrint(2, 5, false, 2), undefined);
+  });
+
   it('keeps rapid arrow presses in order even across a full revolution', () => {
     let target = -350;
     for (let i = 2; i <= 7; i++) {

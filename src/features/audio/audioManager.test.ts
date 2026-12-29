@@ -299,6 +299,47 @@ test('the last side stops once, resets its cue and never restarts on visibility'
   assert.ok(current.loop);
 });
 
+test('a manual pause finishes when animation frames stall and survives leaving the tab', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { manager, tracks, tab } = setup(t);
+  manager.toggleMute();
+  await Promise.resolve();
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { value: () => 2, configurable: true });
+  manager.toggleMute();
+  assert.equal(manager.getState().status, 'paused');
+  assert.ok(!tracks[0].paused);
+  t.mock.timers.tick(360);
+  assert.ok(tracks[0].paused);
+  assert.equal(tracks[0].volume, 0);
+  tab.hidden = true;
+  manager.syncVisibility();
+  tab.hidden = false;
+  manager.syncVisibility();
+  assert.equal(manager.getState().status, 'paused');
+  assert.ok(tracks[0].paused);
+});
+
+test('resume and track change both cancel the old fade deadline', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { manager, tracks } = setup(t);
+  manager.toggleMute();
+  await Promise.resolve();
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { value: () => 2, configurable: true });
+  manager.toggleMute();
+  t.mock.timers.tick(100);
+  manager.toggleMute();
+  await Promise.resolve();
+  t.mock.timers.tick(400);
+  assert.ok(!tracks[0].paused);
+  manager.toggleMute();
+  manager.step(1);
+  await Promise.resolve();
+  t.mock.timers.tick(400);
+  assert.ok(tracks[0].paused);
+  assert.ok(!tracks[1].paused);
+  assert.equal(manager.getState().status, 'playing');
+});
+
 test('no overlap with suspended animation frames and no background network on a new selection', async t => {
   const { manager, tracks, tab } = setup(t);
   manager.toggleMute();

@@ -321,7 +321,7 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
               <TechLogo id={skill.id} name={skill.name} size={38} />
             </span>
           )}
-          <span id="orbit-name" data-long={skill.name.length > 15 || (isMobileLayout && /\S{13}/.test(skill.name))}>{skill.name}</span>
+          <span id="orbit-name" lang="en" data-long={skill.name.length > 15 || (isMobileLayout && /\S{13}/.test(skill.name))}>{skill.name}</span>
         </h3>
         {reader && translation && (
           <div className="atlas-language">

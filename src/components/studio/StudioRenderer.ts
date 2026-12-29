@@ -79,6 +79,8 @@ export class StudioRenderer {
     canvas.style.zIndex = '1';
 
     this.container.appendChild(canvas);
+    canvas.addEventListener('webglcontextlost', this.restorePictures);
+    canvas.addEventListener('webglcontextrestored', this.redraw);
 
     const initialTrackX = this.getTrackX();
 
@@ -157,6 +159,12 @@ export class StudioRenderer {
     this.onNeedsRender?.();
   };
 
+  private restorePictures = () => {
+    for (const img of this.images) img.style.opacity = '';
+  };
+
+  private redraw = () => this.onNeedsRender?.();
+
   render(speed: number, currentTrackX: number = this.getTrackX(), poses?: GalleryPose[]): void {
     if (this.isDisposed || !this.renderer || !this.camera) return;
 
@@ -169,7 +177,10 @@ export class StudioRenderer {
       }
     }
 
-    if (!hasActiveMesh) return;
+    if (!hasActiveMesh) {
+      this.renderer.clear();
+      return;
+    }
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -189,6 +200,8 @@ export class StudioRenderer {
     this.meshItems = [];
 
     if (this.renderer) {
+      this.renderer.domElement.removeEventListener('webglcontextlost', this.restorePictures);
+      this.renderer.domElement.removeEventListener('webglcontextrestored', this.redraw);
       if (this.renderer.domElement.parentElement) {
         this.renderer.domElement.parentElement.removeChild(this.renderer.domElement);
       }
