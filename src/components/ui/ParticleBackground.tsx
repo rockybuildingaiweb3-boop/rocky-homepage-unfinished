@@ -22,6 +22,7 @@ export const StarBackground = React.lazy(() =>
 
 export interface ParticleBackgroundProps {
   className?: string;
+  curtain?: boolean;
 }
 
 export interface MutableSkillsTrackingState {
@@ -271,6 +272,7 @@ function useSkillsAtmosphereTracker(
 }
 
 export interface StarBackgroundProps {
+  covered?: boolean;
   skillsTrackerRef: React.MutableRefObject<MutableSkillsTrackingState>;
   hostContainerRef: React.RefObject<HTMLDivElement | null>;
   subscribeStaticRedraw: (cb: () => void) => () => void;
@@ -292,8 +294,10 @@ const StarBackground2D: React.FC<StarBackgroundProps> = ({
   subscribeStaticRedraw,
   prefersReducedMotion,
   isPageVisible,
+  covered = false,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const wake = useRef<((covered: boolean) => void) | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -494,21 +498,30 @@ const StarBackground2D: React.FC<StarBackgroundProps> = ({
       }
     });
 
-    if (isPageVisible) {
-      if (prefersReducedMotion || skillsTrackerRef.current.prefersReducedMotion) {
+    // Keep the same buffer, seeded positions and elapsed time across the
+    // garden boundary. The opaque sheet only needs a single stationary frame.
+    wake.current = obscured => {
+      stopLoop();
+      if (!isPageVisible) return;
+      if (obscured || prefersReducedMotion || skillsTrackerRef.current.prefersReducedMotion) {
         drawFrame(performance.now(), true);
       } else {
         lastTime = performance.now();
         animId = requestAnimationFrame(renderLoop);
       }
-    }
+    };
 
     return () => {
+      wake.current = null;
       stopLoop();
       unsubscribeRedraw();
       window.removeEventListener('resize', handleResize);
     };
   }, [skillsTrackerRef, hostContainerRef, subscribeStaticRedraw, prefersReducedMotion, isPageVisible]);
+
+  useEffect(() => {
+    wake.current?.(covered);
+  }, [covered, prefersReducedMotion, isPageVisible, skillsTrackerRef, hostContainerRef, subscribeStaticRedraw]);
 
   return (
     <canvas
@@ -556,7 +569,41 @@ class WebGLErrorBoundary extends Component<
   }
 }
 
-export const ParticleBackground: React.FC<ParticleBackgroundProps> = () => {
+// Pause only behind the opaque opening and the top of the garden. A short
+// landscape viewport may already show the night sky below the painting.
+function useGardenCover(curtain: boolean) {
+  const [covered, setCovered] = useState(() => typeof window !== 'undefined' && window.scrollY <= 0);
+  useEffect(() => {
+    if (curtain) return;
+    const home = document.getElementById('home');
+    if (!home) { setCovered(false); return; }
+    let fills = false;
+    let previous: boolean | undefined;
+    const sync = () => {
+      const next = fills && window.scrollY <= 0;
+      if (next !== previous) setCovered(next);
+      previous = next;
+    };
+    const measure = () => {
+      fills = home.offsetHeight >= window.innerHeight - 1;
+      sync();
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(home);
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => {
+      resize.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', sync);
+    };
+  }, [curtain]);
+  return curtain || covered;
+}
+
+export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({ curtain = false }) => {
+  const covered = useGardenCover(curtain);
   const [canUseWebGL, setCanUseWebGL] = useState<boolean>(() => isWebGLAvailable());
   const hostContainerRef = useRef<HTMLDivElement | null>(null);
   const {
@@ -570,9 +617,9 @@ export const ParticleBackground: React.FC<ParticleBackgroundProps> = () => {
     setCanUseWebGL(isWebGLAvailable());
   }, []);
 
-  const props = { skillsTrackerRef, hostContainerRef, subscribeStaticRedraw, prefersReducedMotion, isPageVisible };
+  const props = { skillsTrackerRef, hostContainerRef, subscribeStaticRedraw, prefersReducedMotion, isPageVisible, covered };
   const fallback = <StarBackground2D {...props} />;
-  const shouldAnimate = isPageVisible && !prefersReducedMotion;
+  const shouldAnimate = isPageVisible && !prefersReducedMotion && !covered;
 
   return (
     <div

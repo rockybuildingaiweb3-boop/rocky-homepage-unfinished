@@ -66,7 +66,28 @@
         background:linear-gradient(90deg,transparent,#f3cf91,transparent);
       }
       #prelude::after { left:auto; right:59% }
-      #prelude img:not(.early-garden) { width: clamp(64px, 9vmin, 112px); filter: brightness(0) invert(.91) sepia(.4) }
+      #prelude .seal {
+        display: grid; place-items: center; position: relative;
+        width: clamp(108px, 16vmin, 190px); aspect-ratio: 1; border-radius: 50%;
+        border: 1px solid #ecc79456; outline: 1px solid #ecc79426; outline-offset: 5px;
+        background: radial-gradient(circle,#c5803e13,transparent 72%);
+      }
+      #prelude .seal img { width: 53%; filter: brightness(0) invert(.91) sepia(.4) }
+      #prelude .seal::before {
+        content: ""; position:absolute; inset: 4%; border-radius: inherit;
+        background: repeating-conic-gradient(#ffd79799 0 .65deg, transparent .65deg 6deg);
+        mask-image: radial-gradient(closest-side,transparent 93%,#000 94%);
+      }
+      #prelude .seal::after {
+        content: ""; position:absolute; inset: -1px; border-radius: inherit;
+        background: radial-gradient(ellipse 6px 13px at 50% 3px,#fff7cd 16%,#ffc26755 42%,transparent);
+      }
+      @media (prefers-reduced-motion:no-preference) {
+        #prelude .seal::after { animation: rb-orbit 12s linear infinite }
+        #prelude .early-garden { animation: rb-dawn .42s ease-out both }
+      }
+      @keyframes rb-orbit { to { transform: rotate(1turn) } }
+      @keyframes rb-dawn { from { opacity: 0 } to { opacity: .44 } }
       #prelude .early-garden {
         position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
         opacity: .24; filter: none; z-index: -1;
@@ -90,7 +111,7 @@
       }
     </style>
     <div hidden id="prelude">
-      <img alt="" width="100" src="/assets/imgs/rb-monogram.svg">
+      <div class="seal" aria-hidden="true"><img alt="" width="100" src="/assets/imgs/rb-monogram.svg"></div>
       <button type="button" aria-keyshortcuts="Escape">
         <span>Skip intro</span>
         <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true">
@@ -126,7 +147,18 @@
             garden.className = 'early-garden';
             garden.src = paint.href;
             garden.decode().then(() => {
-              if (plate.isConnected) plate.prepend(garden);
+              if (!plate.isConnected) return;
+              plate.prepend(garden);
+              // Same responsive selection as GardenLake. Spend no extra bandwidth
+              // before the base print, on deep links or in data saver mode.
+              if (navigator.connection?.saveData || !('imageSrcset' in HTMLLinkElement.prototype)) return;
+              const reflection = document.createElement('link');
+              reflection.rel = 'preload';
+              reflection.as = 'image';
+              reflection.type = 'image/webp';
+              reflection.imageSizes = '(aspect-ratio < 7/10) 91vw, (aspect-ratio < 7/5) 75vw, 64vw';
+              reflection.imageSrcset = '/assets/imgs/garden-lake-1086.webp 1086w, /assets/imgs/garden-lake-2172.webp 2172w';
+              document.head.append(reflection);
             }).catch(() => {});
           }
           caption.textContent = zh ? '进入花园…' : 'Entering…';

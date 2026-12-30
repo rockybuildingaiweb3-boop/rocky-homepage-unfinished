@@ -791,7 +791,9 @@ describe('Studio exhibition', () => {
     assert.equal(first.focus, .5);
     assert.equal(last.focus, first.focus);
     assert.equal(first.opacity, last.opacity);
-    assert.ok(first.opacity > .85 && first.opacity < 1);
+    assert.ok(first.opacity >= .95 && first.opacity < 1);
+    assert.ok(first.scale >= .92 && first.scale < 1);
+    assert.ok(Math.abs(first.x - last.x) < 350 * .07);
     assert.equal(first.x, -last.x);
     assert.equal(galleryTarget(4, 0, 350, 5), 350);
     assert.equal(galleryTarget(0, -1400, 350, 5), -1750);

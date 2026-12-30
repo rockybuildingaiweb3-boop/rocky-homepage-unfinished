@@ -306,3 +306,9 @@
 @media (max-height: 520px) {
   .atlas-index[open] .atlas-page::before { height:65px; opacity:.45; }
 }
+
+/* Reserve the discipline rail while its text loads, including all three mobile rows. */
+.orbit-rail.orbit-reserve { height: 58px; }
+@media (max-width: 767px) {
+  .orbit-rail.orbit-reserve { height: 122px; }
+}

@@ -1,4 +1,4 @@
-import { SKILLS_DATA } from '../../data/skills';
+import { skillNames } from './skillNames';
 
 export interface ProjectVisit {
   title: string;
@@ -9,7 +9,7 @@ export interface ProjectVisit {
 
 // Deliberately match whole labels. For example, Vector DB is a family, not
 // evidence that a project used one particular database from the catalogue.
-const catalogue = new Map(SKILLS_DATA.map(skill => [skill.name.toLowerCase(), skill.id]));
+const catalogue = new Map(skillNames);
 catalogue.set('react 19', 'react');
 catalogue.set('tailwind', 'tailwindcss');
 

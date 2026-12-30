@@ -308,10 +308,12 @@ export function galleryPose(index: number, position: number, pitch: number, coun
   const offset = position - galleryTarget(index, position, pitch, count);
   const t = Math.min(Math.abs(offset) / Math.max(1, pitch), 1);
   const focus = 1 - t * t * (3 - 2 * t);
-  const scale = 1 - .23 * t;
-  const drift = .125 * t;
+  // Keep both centres close to the moving gold line. A wider parallax
+  // exposes the transparent margins precisely when the works share the light.
+  const scale = 1 - .14 * t;
+  const drift = .064 * t;
   const x = Math.sign(offset) * drift * pitch;
   const cut = .5 + ((t - .5) * 1.26 - .682 * drift) / scale;
-  return { x, focus, cut, scale, opacity: t < 1 ? .8 + .2 * focus : 0 };
+  return { x, focus, cut, scale, opacity: t < 1 ? .92 + .08 * focus : 0 };
 }
 export type GalleryPose = ReturnType<typeof galleryPose>;

@@ -18,16 +18,34 @@ async function checkChunk(prefix, maxBytes, maxGzip) {
   return bytes;
 }
 
-const entry = await checkChunk('index', 550_000, 192_000);
+const entry = await checkChunk('index', 465_000, 158_000);
+const catalogue = await checkChunk('SkillCatalogue', 5_000, 2_500);
+const practice = await checkChunk('PracticeSpread', 102_000, 40_000);
+await checkChunk('ListeningRoom', 12_000, 4_500);
 const stage = await checkChunk('LivingOrbitStage', 450_000, 150_000);
 await checkChunk('three.module', 750_000, 195_000);
+
+// Never fetch both variants when skipping before the main bundle arrives.
+const html = await readFile(new URL('../index.html', dir), 'utf8');
+const direct = html.match(/if \(location[.]hash === '#skills'\)\s*\{([\s\S]*?)document[.]head[.]append\(link\)/)?.[1];
+assert(direct?.includes('modulepreload'), 'Missing #skills preload');
+for (const prefix of ['SkillCatalogue', 'PracticeSpread', 'LivingOrbitStage']) {
+  const name = files.find(file => file.startsWith(prefix + '-') && file.endsWith('.js'));
+  assert.equal(direct.includes('assets/' + name), prefix !== 'LivingOrbitStage', 'Unexpected #skills dependency: ' + prefix);
+}
+
+const lake = await readFile(new URL('../src/components/sections/GardenLake.tsx', import.meta.url), 'utf8');
+for (const attribute of ['imageSizes', 'imageSrcset']) {
+  const value = html.match(new RegExp('reflection[.]' + attribute + " = '([^']+)'"))?.[1];
+  assert(value && lake.includes(value), 'GardenLake preload drift: ' + attribute);
+}
 
 const source = new URL('../node_modules/tech-stack-icons/icons.json', import.meta.url);
 const mark = JSON.parse(await readFile(source, 'utf8')).linux.svg.dark;
 const fingerprint = createHash('sha256').update(mark).digest('hex').slice(0, 12);
 const file = 'linux-' + fingerprint + '.svg';
 assert.equal(await readFile(new URL(file, dir), 'utf8'), mark, 'Linux mark changed');
-assert(!entry.includes(mark) && !stage.includes(mark) && entry.includes(file) && stage.includes(file), 'Expected an external Linux mark');
+assert([entry, catalogue, practice, stage].every(chunk => !chunk.includes(mark)) && !entry.includes(file) && practice.includes(file) && stage.includes(file), 'Expected an external Linux mark');
 for (const name of ['bridges', 'meridian', 'nocturne', 'resonance', 'veil']) {
   const thumb = await readFile(new URL('imgs/studio/thumbs/' + name + '.webp', dir));
   assert(thumb.length <= 18_000 && thumb.toString('ascii', 8, 12) === 'WEBP', 'Bad thumbnail: ' + name);

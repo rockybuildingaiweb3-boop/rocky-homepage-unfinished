@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { skillNames } from './src/features/skills/skillNames';
 import { ICON_REGISTRY } from './src/components/skills/iconResolver';
 
 // Filter the package's public JSON before Vite turns it into a browser module.
@@ -28,6 +29,9 @@ function skillMarks(): Plugin {
     name: 'portfolio-skill-marks',
     enforce: 'pre',
     transform(_source, id) {
+      if (build && id.endsWith('/features/skills/skillNames.ts')) {
+        return { code: `export const skillNames = ${JSON.stringify(skillNames)};`, map: null };
+      }
       if (!id.endsWith('/tech-stack-icons/icons.json')) return;
       const marks: Record<string, { svg: { dark: string } }> = {};
       for (const { id, icon } of Object.values(ICON_REGISTRY)) {
@@ -46,8 +50,40 @@ function skillMarks(): Plugin {
   };
 }
 
+// A shared #skills link needs its index on arrival. Resolve names from this
+// build so the preload and the later dynamic import share the module cache.
+function directSkillIndex(): Plugin {
+  return {
+    name: 'direct-skill-index',
+    apply: 'build',
+    transformIndexHtml(_, { bundle }) {
+      if (!bundle) return;
+      const index = Object.values(bundle).find(chunk =>
+        chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/sections/SkillCatalogue.ts'));
+      if (!index || index.type !== 'chunk') throw new Error('Missing skill catalogue');
+      const sources = [index.fileName, ...index.imports.filter(name => {
+        const dependency = bundle[name];
+        return dependency?.type === 'chunk' && !dependency.isEntry;
+      })];
+      return [{
+        tag: 'script',
+        injectTo: 'head',
+        children: `if (location.hash === '#skills') {
+          for (const path of ${JSON.stringify(sources)}) {
+            const link = document.createElement('link');
+            link.rel = 'modulepreload';
+            link.crossOrigin = '';
+            link.href = '/' + path;
+            document.head.append(link);
+          }
+        }`,
+      }];
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [skillMarks(), react(), tailwindcss()],
+  plugins: [skillMarks(), directSkillIndex(), react(), tailwindcss()],
   server: {
     host: '0.0.0.0',
     port: 3000,

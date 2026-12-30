@@ -1,16 +1,10 @@
 import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import React, { memo, useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { PRACTICE } from '../../data/practice';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
 import { studioStories, studioThumbnail } from '../../data/studioStories';
 import type { AtlasPath } from '../../features/skills/atlasPaths';
-import { SkillIndex } from '../skills/SkillIndex';
-import { PracticeSpread, WorkReference } from '../skills/PracticeSpread';
-import { AtlasReader, PathBookmark } from '../skills/AtlasReader';
-import { SKILLS_DATA, SKILL_CATEGORIES } from '../../data/skills';
 import type { ProjectVisit } from '../../features/skills/projectStack';
 import { SkillsAtmosphere } from '../skills/SkillsAtmosphere';
-import { OrbitNavigation } from '../skills/OrbitNavigation';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
 import '../skills/observatory.css';
 import '../skills/practice.css';
@@ -18,12 +12,15 @@ import '../skills/practice.css';
 const featured = ['rocky-blog', 'quantum-vault', 'aether-protocol'].map(id =>
   STUDIO_PROJECTS.find(project => project.id === id)!);
 
+type Catalogue = typeof import('./SkillCatalogue');
 type OrbitStage = typeof import('../skills/LivingOrbitStage');
 
 // Keep the section, its heading and the starfield mask mounted. The orbit's icon
 // library is large, so only request the stage as the visitor approaches it.
 function useOrbitStage(requested: boolean) {
   const sectionRef = useRef<HTMLElement>(null);
+  const [book, setBook] = useState<Catalogue | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const [stage, setStage] = useState<OrbitStage | null>(null);
   const [nearby, setNearby] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -39,16 +36,26 @@ function useOrbitStage(requested: boolean) {
   }, [load]);
 
   useEffect(() => {
-    if (!load || failed || stage) return;
+    if (!load || book || unavailable) return;
+    let active = true;
+    import('./SkillCatalogue').then(
+      module => { if (active) setBook(module); },
+      () => { if (active) setUnavailable(true); },
+    );
+    return () => { active = false; };
+  }, [load, book, unavailable]);
+
+  useEffect(() => {
+    if (!book || failed || stage) return;
     let active = true;
     import('../skills/LivingOrbitStage').then(
       (module) => { if (active) setStage(module); },
       () => { if (active) setFailed(true); },
     );
     return () => { active = false; };
-  }, [load, failed, stage]);
+  }, [book, failed, stage]);
 
-  return { sectionRef, stage, failed };
+  return { sectionRef, book, unavailable, stage, failed };
 }
 
 interface SkillsProps {
@@ -59,7 +66,7 @@ interface SkillsProps {
 }
 
 export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, visit, onEndVisit, onReadWork }) => {
-  const { sectionRef, stage, failed } = useOrbitStage(requested);
+  const { sectionRef, book, unavailable, stage, failed } = useOrbitStage(requested || Boolean(visit));
   const { prefersReducedMotion } = useDeviceCapabilities();
   const [active, setActive] = useState(false);
   const [language, setLanguage] = useReadingLanguage();
@@ -75,16 +82,16 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   const [focusedSkillId, setFocusedSkillId] = useState<string | null>(null);
   const [hoveredSkillId, setHoveredSkillId] = useState<string | null>(null);
 
-  const category = SKILL_CATEGORIES.find(item => item.id === selectedCategoryId);
-  const focus = !stage && focusedSkillId ? SKILLS_DATA.find(skill => skill.id === focusedSkillId) : null;
-  const practice = PRACTICE.find(area => area.id === selectedCategoryId);
+  const category = book?.SKILL_CATEGORIES.find(item => item.id === selectedCategoryId);
+  const focus = !stage && focusedSkillId ? book?.SKILLS_DATA.find(skill => skill.id === focusedSkillId) : null;
+  const practice = book?.PRACTICE.find(area => area.id === selectedCategoryId);
   const [entry, selectEntry] = useState(0);
   const showPractice = Boolean(practice && !focusedSkillId);
   const openWork = onReadWork && ((id: string) => onReadWork(id, chinese));
 
   useEffect(() => {
-    if (!visit) return;
-    const skill = SKILLS_DATA.find(item => item.id === visit.skillId);
+    if (!visit || !book) return;
+    const skill = book?.SKILLS_DATA.find(item => item.id === visit.skillId);
     if (!skill) return;
     returnTarget.current = indexButton.current;
     setPath(null);
@@ -92,7 +99,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
     setChinese(visit.language === 'zh-CN');
     setSelectedCategoryId(null);
     setFocusedSkillId(skill.id);
-  }, [visit]);
+  }, [visit, book]);
 
   const backToProject = visit && (
     <button type="button" autoFocus={failed && !focus} className="orbit-return" onClick={() => {
@@ -144,7 +151,8 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   }, [onEndVisit]);
 
   const handleSelectSkill = useCallback((skillId: string) => {
-    const skill = SKILLS_DATA.find((s) => s.id === skillId);
+    if (!book) return;
+    const skill = book.SKILLS_DATA.find((s) => s.id === skillId);
     if (!skill) return;
 
     setPath(null);
@@ -155,10 +163,10 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
     // If user is currently filtering by a specific category and clicks a cross-category
     // related technology, transition smoothly to that technology's category
     setSelectedCategoryId((prevCat) =>
-      SKILL_CATEGORIES.some(c => c.id === prevCat) ? skill.categoryId : prevCat
+      book.SKILL_CATEGORIES.some(c => c.id === prevCat) ? skill.categoryId : prevCat
     );
     setFocusedSkillId(skillId);
-  }, []);
+  }, [book]);
 
   function follow(route: AtlasPath, index: number) {
     const id = route.steps[index];
@@ -180,11 +188,11 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   // Compute active brand color for subtle planetary atmosphere resonance
   const activeBrandColor = useMemo(() => {
     if (effectiveSkillId) {
-      const activeSkill = SKILLS_DATA.find((s) => s.id === effectiveSkillId);
+      const activeSkill = book?.SKILLS_DATA.find((s) => s.id === effectiveSkillId);
       if (activeSkill?.brandColor) return activeSkill.brandColor;
     }
     return '#7042F8';
-  }, [effectiveSkillId]);
+  }, [effectiveSkillId, book]);
 
   const interactionLevel: 1 | 2 | 3 = focusedSkillId
     ? 3
@@ -220,7 +228,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
         <div className="orbit-actions">
           <button className="profile-locale" type="button" aria-label={chinese ? 'Read in English' : '切换为中文'}
             onClick={() => setChinese(!chinese)}>{chinese ? 'EN' : '中文'}</button>
-          <button type="button" ref={indexButton} className="orbit-browse"
+          <button type="button" ref={indexButton} disabled={!book} className="orbit-browse"
             aria-haspopup="dialog" aria-label={chinese ? '搜索技能索引' : 'Search technology index'}
             onClick={() => setIndexOpen(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -240,128 +248,150 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
         </div>
       </header>
 
-      {indexOpen && (
-        <SkillIndex useChinese={chinese} Logo={stage?.TechLogo}
-          onFollow={route => {
-            setIndexOpen(false);
-            handleSelectCategory(null);
-            returnTarget.current = indexButton.current;
-            follow(route, 0);
-          }}
-          onPractice={(id, i, zh) => {
-            setIndexOpen(false);
-            handleSelectCategory(id);
-            selectEntry(i);
-            if (zh) setChinese(true);
-          }}
-          onFilter={id => {
-            setIndexOpen(false);
-            handleSelectCategory(id);
-          }}
-          onClose={() => setIndexOpen(false)}
-          onSelect={(id, useChinese) => {
-            const skill = SKILLS_DATA.find(s => s.id === id);
-            if (!skill) return;
-            returnTarget.current = indexButton.current;
-            if (useChinese) setChinese(true);
-            setIndexOpen(false);
-            setSelectedCategoryId(null);
-            handleSelectSkill(id);
-          }} />
-      )}
-      <OrbitNavigation chinese={chinese} selected={selectedCategoryId} onSelect={handleSelectCategory} reduced={prefersReducedMotion} />
-
-      <div className="orbit-exhibit">
-        <AtlasReader.Provider value={{ chinese, changeLanguage: setChinese, path, openWork, go: i => path && follow(path, i) }}>
-          {practice && showPractice ? (
-            <PracticeSpread key={practice.id} area={practice} entry={entry} Logo={stage?.TechLogo}
-              selectEntry={selectEntry} selectSkill={handleSelectSkill} />
-          ) : stage ? (
-            <stage.LivingOrbitStage
-              backToProject={backToProject}
-              isMotionPaused={still || !active}
-              selectedCategoryId={category?.id ?? null}
-              focusedSkillId={focusedSkillId}
-              hoveredSkillId={hoveredSkillId}
-              onSelectSkill={handleSelectSkill}
-              onClearSkillFocus={handleClearSkillFocus}
-              onHoverSkill={handleHoverSkill}
-              onLeaveSkill={handleLeaveSkill}
-            />
-          ) : (
+      {!book ? (
+        <>
+          <div className="orbit-rail orbit-reserve" aria-hidden="true" />
+          <div className="orbit-exhibit">
             <div className="orbit-placeholder">
-              {focus ? (
-                <div key={focus.id} className="orbit-insight" role="region" aria-labelledby="orbit-name">
-                  <header>
-                    {backToProject ?? <span>{chinese ? '技能索引' : 'Skill index'}</span>}
-                    <button type="button" className="orbit-round" autoFocus={!indexOpen} onClick={handleClearSkillFocus}
-                      aria-label={chinese ? '关闭技能说明' : 'Close technology insight'}>×</button>
-                  </header>
-                  <h3 id="orbit-name">{chinese ? focus.note?.label ?? focus.name : focus.name}</h3>
-                  <p id="orbit-description">{chinese ? focus.note?.zh ?? focus.insightZh ?? focus.insight : focus.insight}</p>
-                  {!visit && !path && <WorkReference skill={focus.id} />}
-                  <PathBookmark id={focus.id} />
-                </div>
-              ) : category ? (
-                <div className="orbit-catalogue">
-                  {SKILLS_DATA.filter(skill => skill.categoryId === category.id).map(skill => (
-                    <button type="button" key={skill.id} onClick={() => handleSelectSkill(skill.id)}>
-                      {chinese && skill.note ? skill.note.label : skill.name}
-                    </button>
-                  ))}
-                </div>
+              <div className="orbit-arrival">
+                <p role="status">{unavailable
+                  ? (chinese ? '技能索引未能载入。' : 'The skill index is unavailable.')
+                  : (chinese ? '正在展开技能星图' : 'Charting the orbit')}</p>
+                {unavailable && <button type="button" onClick={() => window.location.reload()}>
+                  {chinese ? '重新加载' : 'Reload page'}
+                </button>}
+                {backToProject}
+              </div>
+            </div>
+            <div className="orbit-caption" />
+          </div>
+        </>
+      ) : (
+        <>
+          {indexOpen && (
+            <book.SkillIndex useChinese={chinese} Logo={stage?.TechLogo}
+              onFollow={route => {
+                setIndexOpen(false);
+                handleSelectCategory(null);
+                returnTarget.current = indexButton.current;
+                follow(route, 0);
+              }}
+              onPractice={(id, i, zh) => {
+                setIndexOpen(false);
+                handleSelectCategory(id);
+                selectEntry(i);
+                if (zh) setChinese(true);
+              }}
+              onFilter={id => {
+                setIndexOpen(false);
+                handleSelectCategory(id);
+              }}
+              onClose={() => setIndexOpen(false)}
+              onSelect={(id, useChinese) => {
+                const skill = book?.SKILLS_DATA.find(s => s.id === id);
+                if (!skill) return;
+                returnTarget.current = indexButton.current;
+                if (useChinese) setChinese(true);
+                setIndexOpen(false);
+                setSelectedCategoryId(null);
+                handleSelectSkill(id);
+              }} />
+          )}
+          <book.OrbitNavigation chinese={chinese} selected={selectedCategoryId} onSelect={handleSelectCategory} reduced={prefersReducedMotion} />
+
+          <div className="orbit-exhibit">
+            <book.AtlasReader.Provider value={{ chinese, changeLanguage: setChinese, path, openWork, go: i => path && follow(path, i) }}>
+              {practice && showPractice ? (
+                <book.PracticeSpread key={practice.id} area={practice} entry={entry} Logo={stage?.TechLogo}
+                  selectEntry={selectEntry} selectSkill={handleSelectSkill} />
+              ) : stage ? (
+                <stage.LivingOrbitStage
+                  backToProject={backToProject}
+                  isMotionPaused={still || !active}
+                  selectedCategoryId={category?.id ?? null}
+                  focusedSkillId={focusedSkillId}
+                  hoveredSkillId={hoveredSkillId}
+                  onSelectSkill={handleSelectSkill}
+                  onClearSkillFocus={handleClearSkillFocus}
+                  onHoverSkill={handleHoverSkill}
+                  onLeaveSkill={handleLeaveSkill}
+                />
               ) : (
-                <div className="orbit-arrival">
-                  <p role="status">{failed
-                    ? (chinese ? '星图未能载入，仍可查阅索引。' : 'Orbit unavailable. The index is ready.')
-                    : (chinese ? '正在展开技能星图' : 'Charting the orbit')}</p>
-                  <button type="button" onClick={() => {
-                    indexButton.current?.focus({ preventScroll: true });
-                    setIndexOpen(true);
-                  }}>
-                    {chinese ? '翻阅技能索引' : 'Explore the index'} <span aria-hidden="true">↗</span>
-                  </button>
-                  {failed && <button type="button" onClick={() => window.location.reload()}>
-                    {chinese ? '重新加载' : 'Reload page'}
-                  </button>}
+                <div className="orbit-placeholder">
+                  {focus ? (
+                    <div key={focus.id} className="orbit-insight" role="region" aria-labelledby="orbit-name">
+                      <header>
+                        {backToProject ?? <span>{chinese ? '技能索引' : 'Skill index'}</span>}
+                        <button type="button" className="orbit-round" autoFocus={!indexOpen} onClick={handleClearSkillFocus}
+                          aria-label={chinese ? '关闭技能说明' : 'Close technology insight'}>×</button>
+                      </header>
+                      <h3 id="orbit-name">{chinese ? focus.note?.label ?? focus.name : focus.name}</h3>
+                      <p id="orbit-description">{chinese ? focus.note?.zh ?? focus.insightZh ?? focus.insight : focus.insight}</p>
+                      {!visit && !path && <book.WorkReference skill={focus.id} />}
+                      <book.PathBookmark id={focus.id} />
+                    </div>
+                  ) : category ? (
+                    <div className="orbit-catalogue">
+                      {book.SKILLS_DATA.filter(skill => skill.categoryId === category.id).map(skill => (
+                        <button type="button" key={skill.id} onClick={() => handleSelectSkill(skill.id)}>
+                          {chinese && skill.note ? skill.note.label : skill.name}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="orbit-arrival">
+                      <p role="status">{failed
+                        ? (chinese ? '星图未能载入，仍可查阅索引。' : 'Orbit unavailable. The index is ready.')
+                        : (chinese ? '正在展开技能星图' : 'Charting the orbit')}</p>
+                      <button type="button" onClick={() => {
+                        indexButton.current?.focus({ preventScroll: true });
+                        setIndexOpen(true);
+                      }}>
+                        {chinese ? '翻阅技能索引' : 'Explore the index'} <span aria-hidden="true">↗</span>
+                      </button>
+                      {failed && <button type="button" onClick={() => window.location.reload()}>
+                        {chinese ? '重新加载' : 'Reload page'}
+                      </button>}
+                    </div>
+                  )}
                 </div>
               )}
+            </book.AtlasReader.Provider>
+            <div className="orbit-caption">
+              {practice ? (
+                <>
+                  <button type="button" onClick={() => focusedSkillId ? handleClearSkillFocus() : handleSelectCategory(null)}>
+                    ← {chinese ? (focusedSkillId ? practice.cn : '返回星图') : (focusedSkillId ? practice.label : 'Back to orbit')}
+                  </button>
+                  {!focusedSkillId && <button type="button"
+                    onClick={() => handleSelectCategory(book.PRACTICE[(book.PRACTICE.indexOf(practice)+1)%book.PRACTICE.length].id)}>
+                    {chinese ? '下一项' : 'Next discipline'} →
+                  </button>}
+                </>
+              ) : category ? (
+                <>
+                  <span>{chinese ? category.zh : category.title}</span>
+                  <span>{chinese ? category.subtitleZh : category.subtitle}</span>
+                  <button type="button" onClick={() => handleSelectCategory(null)}>← {chinese ? '总览' : 'Overview'}</button>
+                </>
+              ) : failed ? (
+                <span>{chinese ? '按专业方向浏览' : 'Browse by discipline'}</span>
+              ) : (
+                <nav className="work-trail" aria-label={chinese ? '代表作品' : 'Selected work'} hidden={Boolean(focusedSkillId)}>
+                  <span>{chinese ? '代表作品' : 'Selected work'}</span>
+                  {featured.map(work => (
+                    <button key={work.id} type="button" onClick={() => openWork?.(work.id)}>
+                      <img loading="lazy" width="54" height="54" alt="" src={studioThumbnail(studioStories[work.id].object)}
+                        onError={event => { if (event.currentTarget.src.includes('/thumbs/')) event.currentTarget.src = studioStories[work.id].object.src; }} />
+                      {work.title}
+                    </button>
+                  ))}
+                </nav>
+              )}
             </div>
-          )}
-        </AtlasReader.Provider>
-        <div className="orbit-caption">
-          {practice ? (
-            <>
-              <button type="button" onClick={() => focusedSkillId ? handleClearSkillFocus() : handleSelectCategory(null)}>
-                ← {chinese ? (focusedSkillId ? practice.cn : '返回星图') : (focusedSkillId ? practice.label : 'Back to orbit')}
-              </button>
-              {!focusedSkillId && <button type="button"
-                onClick={() => handleSelectCategory(PRACTICE[(PRACTICE.indexOf(practice)+1)%PRACTICE.length].id)}>
-                {chinese ? '下一项' : 'Next discipline'} →
-              </button>}
-            </>
-          ) : category ? (
-            <>
-              <span>{chinese ? category.zh : category.title}</span>
-              <span>{chinese ? category.subtitleZh : category.subtitle}</span>
-              <button type="button" onClick={() => handleSelectCategory(null)}>← {chinese ? '总览' : 'Overview'}</button>
-            </>
-          ) : failed ? (
-            <span>{chinese ? '按专业方向浏览' : 'Browse by discipline'}</span>
-          ) : (
-            <nav className="work-trail" aria-label={chinese ? '代表作品' : 'Selected work'} hidden={Boolean(focusedSkillId)}>
-              <span>{chinese ? '代表作品' : 'Selected work'}</span>
-              {featured.map(work => (
-                <button key={work.id} type="button" onClick={() => openWork?.(work.id)}>
-                  <img loading="lazy" width="54" height="54" alt="" src={studioThumbnail(studioStories[work.id].object)}
-                    onError={event => { if (event.currentTarget.src.includes('/thumbs/')) event.currentTarget.src = studioStories[work.id].object.src; }} />
-                  {work.title}
-                </button>
-              ))}
-            </nav>
-          )}
-        </div>
-      </div>
+          </div>
+        </>
+      )}
     </section>
   );
 });

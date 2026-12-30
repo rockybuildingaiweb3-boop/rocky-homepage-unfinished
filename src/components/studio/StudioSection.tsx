@@ -178,9 +178,12 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     }
     const poses = projects.map((_, index) => {
       const pose = galleryPose(index, position, pitch, pageCount);
+      const item = itemRefs.current[index];
+      // Hidden prints share the same endpoint until they enter again.
+      // Still pass all poses to WebGL, including the two crossing the seam.
+      if (!pose.opacity && item?.style.opacity === '0') return pose;
       const lamp = lampRefs.current[index];
       if (lamp) lamp.style.opacity = String(.14 * pose.focus);
-      const item = itemRefs.current[index];
       if (item) {
         item.style.transform = `translate3d(${pose.x}px,0,0) scale(${pose.scale})`;
         item.style.opacity = String(pose.opacity);

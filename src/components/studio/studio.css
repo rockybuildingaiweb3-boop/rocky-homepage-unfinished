@@ -500,11 +500,11 @@
   @supports (animation-timeline: view()) {
     #studio { view-timeline-name: --gallery; }
     .gallery-room { animation: gallery-approach linear both; animation-timeline: --gallery; animation-range: entry 0% entry 100%; }
-    .studio-window, .work-frame { animation: object-arrive linear both; animation-timeline: --gallery; animation-range: entry 5% entry 88%; }
+    .studio-window, .work-frame { animation: object-arrive linear both; animation-timeline: --gallery; animation-range: entry 0% entry 78%; }
   }
 }
 @keyframes studio-set { from { opacity: .73; translate: 0 7px; } }
-@keyframes object-arrive { from { scale: .77; translate: 0 8svh; } }
+@keyframes object-arrive { from { scale: .86; translate: 0 3svh; } }
 @keyframes gallery-approach { from { opacity: 0; } }
 @keyframes studio-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes studio-turn { from { opacity: .78; translate: -3% 3%; } }

@@ -491,7 +491,7 @@ export const StarBackground: React.FC<StarBackgroundProps> = ({
 
 // Keep the complete Three.js path outside the static dependency graph.
 export default function WebGLField(props: StarBackgroundProps) {
-  const shouldAnimate = props.isPageVisible && !props.prefersReducedMotion;
+  const shouldAnimate = props.isPageVisible && !props.prefersReducedMotion && !props.covered;
   const dprMax = props.skillsTrackerRef.current.isLowPerfDevice ? 1 : 2;
   return (
     <Canvas

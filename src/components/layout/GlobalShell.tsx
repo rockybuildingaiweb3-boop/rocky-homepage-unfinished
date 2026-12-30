@@ -96,7 +96,7 @@ export const GlobalShell: React.FC<GlobalShellProps> = ({
         />
       )}
       <div className="cinematic-grain" aria-hidden="true" />
-      <ParticleBackground />
+      <ParticleBackground curtain={!awake} />
       {/* Reveal the art under the closing iris, but keep controls out of the tab order. */}
       <div className="w-full" data-opening={opening} inert={!done} style={{ display: awake ? 'block' : 'none' }}>
         {typeof children === 'function' ? children(awake, replay) : children}
