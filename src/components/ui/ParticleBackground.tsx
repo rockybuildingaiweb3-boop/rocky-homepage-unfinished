@@ -1,5 +1,6 @@
 import React, { Component, useState, useRef, useEffect, Suspense } from 'react';
 import { isWebGLAvailable } from '../../utils';
+import { getDeviceCapabilitiesSnapshot } from '../../hooks/useDeviceCapabilities';
 import {
   type ParticleRenderMode,
   STARFIELD_LAYER_SPECS,
@@ -431,12 +432,20 @@ const StarBackground2D: React.FC<StarBackgroundProps> = ({
           ctx.fillStyle = paletteCss[data.paletteIndex[i]];
 
           const drawSize = data.sizePx[i] * 0.78;
-          ctx.fillRect(px, py, drawSize, drawSize);
-
+          // Keep pinpoints cheap. Round the near stars and center both
+          // diffraction spikes on the light source in the 2D fallback.
+          if (drawSize < 2) {
+            ctx.fillRect(px, py, drawSize, drawSize);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(px, py, drawSize * .43, 0, Math.PI * 2);
+          ctx.fill();
           if (spec.isGlintLayer > 0.5) {
-            const arm = drawSize * 1.65;
-            ctx.fillRect(px - arm * 0.5, py, arm, 0.9);
-            ctx.fillRect(px, py - arm * 0.5, 0.9, arm);
+            const arm = drawSize * 2.2;
+            ctx.globalAlpha = alpha * .72;
+            ctx.fillRect(px - arm * .5, py - .35, arm, .7);
+            ctx.fillRect(px - .35, py - arm * .5, .7, arm);
           }
         }
       }
@@ -578,10 +587,22 @@ function useGardenCover(curtain: boolean) {
     if (!home) { setCovered(false); return; }
     let fills = false;
     let previous: boolean | undefined;
+    let deadline = 0;
     const sync = () => {
+      window.clearTimeout(deadline);
+      deadline = 0;
       const next = fills && window.scrollY <= 0;
       if (next !== previous) setCovered(next);
       previous = next;
+    };
+    // Only on the first departure from the opaque garden, hold the existing
+    // star frame through the touch scroll. Never postpone a deep link, a
+    // second chapter or the end of a gesture, even without scrollend.
+    const scroll = () => {
+      if (previous && fills && window.scrollY > 0 && window.scrollY < window.innerHeight * 1.5 &&
+        getDeviceCapabilitiesSnapshot().hasCoarsePointer) {
+        if (!deadline) deadline = window.setTimeout(sync, 560);
+      } else if (previous !== (fills && window.scrollY <= 0) || deadline) sync();
     };
     const measure = () => {
       fills = home.offsetHeight >= window.innerHeight - 1;
@@ -591,11 +612,14 @@ function useGardenCover(curtain: boolean) {
     const resize = new ResizeObserver(measure);
     resize.observe(home);
     window.addEventListener('resize', measure);
-    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('scroll', scroll, { passive: true });
+    window.addEventListener('scrollend', sync);
     return () => {
       resize.disconnect();
       window.removeEventListener('resize', measure);
-      window.removeEventListener('scroll', sync);
+      window.removeEventListener('scroll', scroll);
+      window.removeEventListener('scrollend', sync);
+      window.clearTimeout(deadline);
     };
   }, [curtain]);
   return curtain || covered;

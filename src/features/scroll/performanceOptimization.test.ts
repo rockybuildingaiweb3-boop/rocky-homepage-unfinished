@@ -8,7 +8,7 @@ import { blankNote, hasDraft, postcardDraft, type WritingPlace } from '../../dat
 import { letters, draftLink, draftSubject, NOTE_LIMIT } from '../../data/site/correspondence';
 import { CONTACT_EMAIL, GITHUB_PROFILE, SITE_REPOSITORY } from '../../data/site/siteData';
 import { reflectionAt } from '../opening/reflection';
-import { getOpeningFrame, actMarkers } from '../opening/timeline';
+import { getOpeningFrame, actMarkers, openingTimeAt, ARRIVAL_MS } from '../opening/timeline';
 import { gardenLetter, LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
 import { studioStories } from '../../data/studioStories';
@@ -66,6 +66,20 @@ import {
 } from '../../features/device/deviceCapabilities';
 
 describe('Opening and garden handoff', () => {
+  it('allows the boat to revisit every percentage including the pen rest without exiting', () => {
+    for (let step = 0; step <= 100; step++) {
+      const time = openingTimeAt(step);
+      assert.equal(getOpeningFrame(time).displayProgress, step);
+      if (step) assert.ok(time > openingTimeAt(step - 1));
+    }
+    assert.equal(openingTimeAt(70), 3590);
+    assert.ok(openingTimeAt(71) > 3770);
+    assert.equal(openingTimeAt(-1), 0);
+    assert.equal(openingTimeAt(NaN), 0);
+    assert.equal(openingTimeAt(101), ARRIVAL_MS);
+    assert.equal(getOpeningFrame(openingTimeAt(100)).phase, 'ARRIVAL');
+  });
+
   it('connects both versions of the garden letter to the promised pair of essays', () => {
     const journal = STUDIO_PROJECTS.find(project => project.id === LETTER_JOURNAL_ID);
     assert.ok(journal?.readings);

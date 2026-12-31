@@ -12,12 +12,14 @@
 | --- | --- | --- |
 | 首次请求 | 生产版在 head 中预载一张匹配画幅的花园底画（竖屏 AVIF，其他 WebP），让它与主样式、入口脚本同时传输。直达 #skills、#contact 或 #elsewhere 时跳过这张图的预载。开场挂载时才以高优先级请求玫瑰，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
 | 资源就绪 | 读取本地站点数据，并行加载花园与 RB 标志。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
-| 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.15 秒显示 100%，5.35 秒唤醒首页。星盘和签名落位后解除滚动锁，全程约 6.6 秒。累计播放 7.6 秒超时退出。主动暂停或页面隐藏时停止计时，保留进度和签名笔画。恢复可见不能解除主动暂停 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
+| 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.15 秒显示 100%，5.35 秒唤醒首页。星盘、签名和纸船落位后解除滚动锁，连续播放约 6.6 秒。超时保护按时间轴的 7.6 秒计算。拖动、主动暂停或页面隐藏时停止计时，保留进度和签名笔画。恢复可见不能解除主动暂停 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
 | 首页显现 | 首页启动文字和按钮的分段入场。开场结束后才挂载自定义光标，移动端不显示光标 | [HomeSection](../src/components/sections/HomeSection.tsx)、[CursorDot](../src/features/cursor/CursorDot.tsx) |
 
 **排查开场时要分开看两套进度。** 预加载钩子返回 `progress` 和 `loadingDone`。Loader 的可见百分比由自身的 `displayProgress` 计算，当前退出逻辑不等待 `loadingDone`。上述时间从开场组件启动算起，无法代表从请求页面到访客能操作的总时长。
 
 - [片头航线](../src/components/ceremony/CeremonyProgress.tsx)和花园下沿共用[纸船](../src/components/ceremony/PaperBoat.tsx)。船位取自同帧的连续值 `crossing`，读数在靠岸前上限为 99%。34% 落笔，82% 露珠受光。改动分幕点时更新 `timeline.ts` 与测试，勿对航线宽度另加过渡。
+- 航线覆盖 44 px 高的原生滑杆。触摸或鼠标拖动只临时停表，松手沿用之前的播放状态。聚焦后方向键、Home、End 定位并暂停，空格切换播放，Esc 跳过。切幕时关闭定位，减少动态效果时隐藏滑杆。
+- `openingTimeAt` 将百分比映回场次，70% 指向 180 ms 收笔停顿的起点，100% 指向 5.15 秒，给重新播放留出靠岸前的停留。剧场第一次布局保存开场动画，定位时同步修改动画时间和笔画。回归时在落款后退回到 0%，检查花和题字都能回到起点。
 - [首屏 HTML](../index.html) 在入口模块到达前先显示 RB 刻度环和可点击的跳过按钮。环上的光点是装饰，减少动态效果时静止。语言取值与[阅读偏好](../src/hooks/useReadingLanguage.tsx)同步。提前跳过时，先借已预载的画稿显示淡色背景，在 DOM 中记录跳过意图。存储受限也有效。[GlobalShell](../src/components/layout/GlobalShell.tsx) 在首次挂载交接 Esc、焦点和状态，移除临时画面。改控件位置需同时检查两处。
 - `/?intro=replay` 单次播放，首次挂载用 replaceState 仅移除 intro 参数。有效章节或 `?autostart=1` 优先。若仅需检查中文开场，可用 `/?intro=replay&lang=zh`，这不会改写保存的语言。
 - 新会话从 `/` 进入会走完整时间轴。系统设置减少动态效果时，Loader 直接进入 `ARRIVAL`，约 0.9 秒后结束。
@@ -31,7 +33,7 @@
 
 签名收笔时，[InkReflection](../src/components/ceremony/InkReflection.tsx) 读取最后一段笔迹的末点和 `.rose-dew` 的中心。窗口变化时重新测量，[弧线](../src/features/opening/reflection.ts) 在两点间插值。水珠中心位于原照片的 (525, 1028)，替换照片后要同步修改锚点的百分比。备用 PNG 没有对应水珠，回退时省略这段反光。
 
-开场退出时，Loader 分别读取 `#home .garden-dial` 和 `.garden-signature` 的实际位置、宽度和花园配色，在目标或窗口尺寸改变时重算。交接期间首页保持 `inert`，两个目标隐藏但保留布局。`land-crest` 动画结束时再切换到首页星盘和签名，避免慢帧时提前消失。调整[动画名称](../src/components/ceremony/ceremony.css)时须同步更新 Loader 的 `onAnimationEnd` 条件。
+开场退出时，Loader 分别测量 `#home .garden-dial`、`.garden-signature`、`.garden-ferry`。以轨道右端为起点，用纸船框高的 59% 对齐水线。目标或窗口变动时重算，避免旋转手机后重复累加偏移。交接期间首页保持 `inert`，三个目标隐藏但保留布局。姓名以固定字距浮现。`land-crest` 动画结束后才交给首页，避免慢帧时提前消失。调整[动画名称](../src/components/ceremony/ceremony.css)时须同步更新 Loader 的 `onAnimationEnd` 条件。
 
 ## 页面与交互
 
@@ -72,6 +74,8 @@
 调整分界时同步检查 [HTML 预载](../index.html)、`GardenArtwork` 的 `picture` 和 [描金样式](../src/components/sections/garden.css)。[预载钩子](../src/hooks/usePreloadAssets.ts) 等待页面中实际选中图片的解码结果。新图请求失败时回退到原来的 `home-back.jpg`，同时去掉新画的描金和湖景。换图时要依照新画稿重描 `PetalGilding` 的花脉和露珠。旋转屏幕后应只显示对应画稿的一组花脉。
 
 入场券在鼠标悬停或键盘聚焦时向展厅读取当前画幅。票根复用导览缩图，载入后才让金星退场。测试第三件作品后回到花园，检查票根是否同步更新。拦截缩图检查金星保留。触控首按仍能立即进场。滚动时只调整画层本身，触屏导航用半透明底色，避免整栏持续模糊。夜景开关连续触发或在过渡中滑动时，检查最后一次选择与页面的 `data-moonlit` 一致。
+
+入场券的反光由花园节点上的 `data-transitioning` 驱动。展厅把缩图预载、WebGL 初始化与轨道测量分开管理，准备作品时保留已有手势监听。触屏沿纵向滚动推进，支持滚动时间轴时画框和画面同步放大。精细指针保留 8% 的横移与 1150 ms 的减速。缩放途中对初始偏移和当前位置同步换算。减少动态效果时直接对齐。
 
 [湖面](../src/components/sections/GardenLake.tsx) 在花卉画稿上叠加两幅同构图的水彩。[底画](../src/components/sections/GardenPlate.tsx)首次成功加载后才挂载湖面，避免慢网下与底画争用带宽。底画未到时仍能切换昼夜。若底画失败则沿用原始 JPG，不挂载湖面。`garden-lake-*.webp` 是晨景，`garden-moonrise-*.webp` 是夜景，均提供 1086 × 362 和 2172 × 724 两档。仅在指针进入、聚焦 Moonlight 或切换到夜间时请求夜画。两幅图都不阻塞开场。夜画加载期间或失败时先用压暗的晨景，湖景都不可用时保留底画。更换时检查帆船、圆亭、倒影与 SVG 水光是否对齐。
 
@@ -167,7 +171,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 | < 768 px | [MobileLivingOrbit](../src/components/skills/MobileLivingOrbit.tsx) 单独排列 8 个固定图标和 6 个轮换图标。默认每 4.8 秒换一组，选中分类、键盘聚焦、查看详情、暂停、离屏或减少动态效果时停止轮换 |
 | 全局背景 | [ParticleBackground](../src/components/ui/ParticleBackground.tsx) 管理 Canvas 2D、渲染器选择与页面可见性。普通模式 5,500 颗星，Skills 混合值达到 0.86 时切到外围 800 颗星。此判断独立于 Studio 的 GPU 分级 |
 
-在开发者工具中检查 `.particle-background` 的 `data-renderer`、`data-particle-mode`、`data-active-stars`、`data-motion-paused`。开场或花园覆盖全屏、原生对话框打开时，后台 2D 保留静帧，WebGL 按需绘制。打开画册再叠加听音室，先关听音室时星光应继续停留，最后合上画册才恢复。花园本身和片头的星光独立。离开页顶时恢复运动，减少动态效果或切后台时仍暂停。检查正常动效下页顶两次采样之间没有持续重画，向下滚动再把 Skills 移至视口中央，等过渡完成。导航高亮和星场切换依据不同，切换时刻可以有差异。
+在开发者工具中检查 `.particle-background` 的 `data-renderer`、`data-particle-mode`、`data-active-stars`、`data-motion-paused`。开场或花园覆盖全屏、原生对话框打开时，后台 2D 保留静帧，WebGL 按需绘制。打开画册再叠加听音室，先关听音室时星光应继续停留，最后合上画册才恢复。花园本身和片头的星光独立。触屏首次离开满屏花园时，保留星幕静帧到滚动结束，最长 560 ms。跨过 1.5 屏或改变窗口大小立即重判。精细指针和直达章节不等待。减少动态效果或切后台时仍暂停。检查正常动效下页顶两次采样之间没有持续重画，向下滚动再把 Skills 移至视口中央，等过渡完成。导航高亮和星场切换依据不同，切换时刻可以有差异。
 
 [星场计算](../src/features/starfield/starfieldEngine.ts)只包含种子、分布、遮罩、覆盖率和轨迹。校验脚本和轨道测试直接导入计算模块，旧组件保留原导出。只有探测到 WebGL 的浏览器才加载[三维星场](../src/components/ui/WebGLField.tsx)及 Three.js。等待或加载失败时显示 2D 星场。展厅在接近视口、允许动效且 GPU 条件满足时再导入 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。校验时禁用 WebGL，确认首页没有请求这三个分包，再恢复 WebGL 比较两种路径。
 

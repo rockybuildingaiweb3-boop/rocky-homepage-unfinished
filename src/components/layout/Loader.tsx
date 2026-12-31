@@ -3,7 +3,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { GildedOrbit, PreludeSky } from '../ceremony/PreludeSky';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import '../ceremony/ceremony.css';
-import { ARRIVAL_MS, COMPLETE_MS, HANDOFF_MS, getOpeningFrame } from '../../features/opening/timeline';
+import { ARRIVAL_MS, COMPLETE_MS, DEW_MS, HANDOFF_MS, getOpeningFrame, openingTimeAt } from '../../features/opening/timeline';
 import { InkReflection } from '../ceremony/InkReflection';
 import { CeremonyFlower } from '../ceremony/CeremonyFlower';
 import { CeremonySignature } from '../ceremony/CeremonySignature';
@@ -29,13 +29,17 @@ export const Loader: React.FC<LoaderProps> = ({
 
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
-  const suspended = paused || hidden;
+  const [scrubbing, setScrubbing] = useState(false);
+  const suspended = paused || hidden || scrubbing;
+  const stage = useRef<HTMLDivElement>(null);
+  const reel = useRef<Animation[]>([]);
+  const pendingSeek = useRef<number | null>(null);
   const elapsed = useRef(0);
   const track = useRef<HTMLDivElement>(null);
   const dialRef = useRef<HTMLDivElement>(null);
   const signatureRef = useRef<HTMLDivElement>(null);
 
-  // Measure the two independent destinations after Home becomes visible.
+  // Measure the three independent destinations after Home becomes visible.
   // Layout offsets stay stable even halfway through the CSS transforms.
   useLayoutEffect(() => {
     if (!isExiting) return;
@@ -51,9 +55,22 @@ export const Loader: React.FC<LoaderProps> = ({
       source.style.setProperty('--landing-scale', String(rect.width / source.offsetWidth));
       source.style.setProperty('--landing-color', getComputedStyle(target).getPropertyValue(target === crest ? '--gilt' : '--ink'));
     };
+    const ferry = document.querySelector<SVGSVGElement>('#home .garden-ferry');
     const place = () => {
       align(dialRef.current, crest);
       align(signatureRef.current, signature);
+      // The boat starts at the right end of the track. Measure the track
+      // rather than the moving SVG so resizing cannot add a second offset.
+      const line = track.current;
+      const boat = line?.querySelector<SVGSVGElement>('.opening-boat');
+      if (!line || !boat || !ferry) return;
+      const shore = ferry.getBoundingClientRect();
+      const rail = line.getBoundingClientRect();
+      const width = boat.clientWidth;
+      if (!width || !shore.width) return;
+      line.style.setProperty('--moor-x', shore.left + shore.width / 2 - rail.right + 'px');
+      line.style.setProperty('--moor-y', shore.top + shore.height * .59 - rail.top + 'px');
+      line.style.setProperty('--moor-scale', String(shore.width / width));
     };
     place();
     const observer = new ResizeObserver(place);
@@ -61,12 +78,38 @@ export const Loader: React.FC<LoaderProps> = ({
     if (signatureRef.current) observer.observe(signatureRef.current);
     observer.observe(crest);
     observer.observe(signature);
+    if (ferry) observer.observe(ferry);
+    if (track.current) observer.observe(track.current);
     window.addEventListener('resize', place);
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', place);
     };
   }, [isExiting]);
+
+  // Retain even the short, already-finished exposures so rewinding restores
+  // the first frame. Only a deliberate seek touches the browser's animations.
+  useLayoutEffect(() => {
+    reel.current = stage.current?.getAnimations?.({ subtree: true }) ?? [];
+  }, []);
+
+  const seek = (percent: number) => {
+    if (isExiting || finishedRef.current) return;
+    if (!scrubbing) setPaused(true);
+    const time = openingTimeAt(percent);
+    pendingSeek.current = time;
+    setFrame(getOpeningFrame(time));
+  };
+  useLayoutEffect(() => {
+    const time = pendingSeek.current;
+    if (time === null) return;
+    pendingSeek.current = null;
+    elapsed.current = time;
+    track.current?.style.setProperty('--crossing', frame.crossing + '%');
+    for (const animation of reel.current) {
+      if (animation.playState !== 'idle') animation.currentTime = time;
+    }
+  }, [frame]);
 
   // Stable references for external callbacks
   const onAwakenHeroRef = useRef(onAwakenHero);
@@ -163,8 +206,8 @@ export const Loader: React.FC<LoaderProps> = ({
   const playLabel = paused ? (zh ? '继续开场' : 'Resume intro') : (zh ? '暂停开场' : 'Pause intro');
 
   return (
-    <div id="cinematic-loader" data-phase={phase} data-paused={suspended} role="region" aria-label={zh ? '开场' : 'Opening ceremony'}
-      style={{ '--handoff': `${HANDOFF_MS}ms` } as React.CSSProperties}>
+    <div ref={stage} id="cinematic-loader" data-phase={phase} data-paused={suspended} role="region" aria-label={zh ? '开场' : 'Opening ceremony'}
+      style={{ '--voyage': `${ARRIVAL_MS}ms`, '--dew': `${DEW_MS}ms`, '--handoff': `${HANDOFF_MS}ms` } as React.CSSProperties}>
       <PreludeSky />
       <div className="opening-mark" aria-hidden="true"><span className="rb-monogram" /></div>
       <div className="opening-actions">
@@ -194,6 +237,7 @@ export const Loader: React.FC<LoaderProps> = ({
           if (isExiting && event.target === event.currentTarget && event.animationName === 'land-crest') finish();
         }}>
         <CelestialDial crest />
+        <span className="opening-planet" />
       </div>
       <CeremonyFlower />
       <GildedOrbit />
@@ -202,7 +246,8 @@ export const Loader: React.FC<LoaderProps> = ({
       </div>
       <CeremonyIdentity zh={zh} />
       {phase === 'CONVERGENCE' && <InkReflection progress={convergenceProgress} />}
-      <CeremonyProgress track={track} zh={zh} displayProgress={displayProgress} phase={phase} />
+      <CeremonyProgress track={track} seek={seek} onDrag={setScrubbing}
+        onPlayPause={() => setPaused(value => !value)} zh={zh} displayProgress={displayProgress} phase={phase} />
     </div>
   );
 };

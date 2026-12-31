@@ -29,6 +29,22 @@
 }
 .lake-day, .lake-night { opacity: 0; }
 .garden-lake[data-day=true] .lake-day { opacity: 1; filter: saturate(.9); }
+/* Anchor a narrow shaft of light to the painting, below the broken ripples. */
+.garden-lake::before {
+  content: '';
+  position: absolute;
+  inset: 40% 23% 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 6% 56% at 50% 58%,#fffde6af,transparent 90%),
+    radial-gradient(ellipse 46% 6% at 50% 46%,#ffedbfc9,transparent),
+    radial-gradient(ellipse 43% 61% at 50% 53%,#ffc98c6b,transparent);
+}
+#home[data-moonlit=true] .garden-lake::before {
+  background: radial-gradient(ellipse 12% 51% at 50% 65%,#c1eaff50,transparent),
+    radial-gradient(ellipse 50% 9% at 50% 45%,#dec8fd38,transparent);
+}
+.garden-lake svg { z-index: 2; }
 .lake-lanterns { display: none; }
 .lake-ripples { opacity: .83; }
 #home[data-moonlit=true] .garden-lake { color: #ecf8ff; }
@@ -50,11 +66,51 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .garden-lake { transition: opacity .8s ease-out; }
+  .lake-night { transition: opacity .95s ease-in-out; }
+  .lake-day { transition: filter .8s ease-in-out; }
+  .garden-lake::before { animation: reflected-light 5.6s ease-in-out alternate infinite; }
   .lake-ripples path { animation: lake-glitter 3.6s ease-in-out infinite alternate; }
   .lake-ripples path:nth-child(2) { animation-duration: 2.55s; animation-delay: -3.4s; }
   .lake-ripples path:last-child { animation-duration: 4.5s; animation-delay: -2.9s; }
 }
+@keyframes reflected-light {
+  from { opacity: .52; transform: scaleX(.88); }
+  to { opacity: .94; transform: scaleX(1.09); }
+}
 @keyframes lake-glitter {
   from { transform: translate(-5px, -2px); opacity: .16; }
   to { transform: translate(6px, 3px); opacity: 1; }
+}
+
+/* The skiff uses the same viewBox and waterline as the opening. Keep its
+   landing box stationary while the folds and their reflection catch light. */
+.garden-ferry {
+  position: absolute;
+  z-index: 6;
+  top: 89.6%;
+  left: 62%;
+  translate: -50% -59%;
+  width: clamp(38px, 3.45vw, 70px);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #2f17298f) drop-shadow(0 0 6px #ffd89b);
+}
+@media (aspect-ratio < 7/10) { .garden-ferry { left: 66%; top: 89.9%; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-opening=done] .garden-sail { animation: skiff-tide 7s ease-in-out infinite; }
+}
+/* The same right-to-left drift continues on the next stretch of water. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #home { view-timeline-name: --lake; }
+    [data-opening=done] .garden-ferry {
+      animation: to-shore linear both;
+      animation-timeline: --lake;
+      animation-range: exit 0% exit 46%;
+    }
+  }
+}
+@keyframes to-shore { to { transform: translate(-9vw, 3svh) scale(1.3); } }
+@keyframes skiff-tide {
+  28% { transform: translate(-5px,3px) rotate(-2deg); }
+  74% { transform: translate(7px,-2px) rotate(2deg); }
 }

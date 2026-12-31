@@ -88,11 +88,9 @@
 .opening-horizon {
   background: radial-gradient(ellipse 74% 56% at 64% 111%, #ffb26054, #c4644626 55%, transparent 90%);
   opacity: 0;
-  transition: opacity 1s;
+  animation: dawn-rise 1s var(--dew) both;
 }
-#cinematic-loader:is([data-phase=CLIMAX],[data-phase=SILENCE],[data-phase=ARRIVAL],[data-phase=EXITING]) .opening-horizon {
-  opacity: 1;
-}
+@keyframes dawn-rise { to { opacity: 1; } }
 
 .opening-orbits, .opening-dial, .opening-rose, .opening-stage {
   pointer-events: none;
@@ -103,7 +101,7 @@
   transform: translate(-50%, -50%);
 }
 .opening-dial {
-  animation: opening-draw 2.15s var(--silk) backwards;
+  animation: opening-draw 2.45s var(--silk) backwards;
 }
 .opening-dial::before {
   content: '';
@@ -112,6 +110,39 @@
   background: url('/assets/imgs/b612-bezel.svg') center / contain no-repeat,
     radial-gradient(closest-side, #0c060d 52%, #10091bde 72%, #080716b3 88%, transparent 94%);
   mask-image: conic-gradient(#000c, black 8%, #0007 18%, #000d 25%, #000a 36%, black 40%, #0007 53%, black 62%, #0008 75%, black 86%, #000c);
+}
+/* A tiny cabochon rides the bevel. The last light reaches the zenith
+   just as the hand-written name settles over the water. */
+.opening-planet {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  animation: planet-course var(--voyage) cubic-bezier(.34,.08,.4,1) both;
+}
+.opening-planet::before {
+  content: '';
+  position: absolute;
+  width: 2.45%;
+  aspect-ratio: 1;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 23%, white 4%, #fff6cb 15%, #e5ac62 42%, #6f3926 68%, #ffeaab 84%);
+  box-shadow: 0 0 0 1px #391b16, 0 0 0 2px #f2c78c, 0 0 13px 3px #ffbb6c99;
+}
+.opening-planet::after {
+  content: '';
+  position: absolute;
+  inset: -3%;
+  border-radius: inherit;
+  background: conic-gradient(transparent 84%,#f3bc775e 94%,#fff6cb 99.7%, transparent);
+  mask-image: radial-gradient(closest-side,transparent 93.8%,black 94.3%,transparent 94.7%);
+}
+@keyframes planet-course {
+  from { transform: rotate(-202deg); opacity: 0; }
+  17% { opacity: 1; }
+  to { transform: rotate(0); }
 }
 .opening-dial .celestial-dial {
   --dial-shade: conic-gradient(#0008, black 9%, #0004 22%, #000c 39%, #0006 57%, black 70%, #0006 77%, black 87%, #0008);
@@ -163,7 +194,7 @@
   mask-image: radial-gradient(ellipse closest-side, black 50%, #000c 60%, #0003 73%, transparent 79%),
     linear-gradient(black 58%, #0009 79%, transparent 91%);
   mask-composite: intersect;
-  animation: prelude-light 1.05s .08s backwards;
+  animation: prelude-light 1.24s .05s backwards;
   isolation: isolate;
 }
 .opening-rose img {
@@ -175,7 +206,7 @@
 .rose-bloom { filter: saturate(.7) contrast(1.09) brightness(1.15); }
 .rose-fallback { object-fit: contain; }
 @keyframes rose-light {
-  from { transform: scale(1.07); opacity: .12; }
+  from { transform: scale(1.115) translateY(1.4%); opacity: .12; }
   40% { opacity: 1; }
 }
 /* The brightest reflection lies on the actual drop, not on the dial. */
@@ -199,18 +230,16 @@
   rotate: -18deg;
 }
 .rose-dew::after { rotate: 72deg; scale: .66; }
-#cinematic-loader:is([data-phase=CLIMAX],[data-phase=SILENCE],[data-phase=ARRIVAL]) .rose-dew {
-  animation: dew-light 1s ease-out both;
-}
+.rose-dew { animation: dew-light 1s var(--dew) ease-out; }
 /* The wet petal catches the light first, then two cuts at r=187 and 196. */
 @media (prefers-reduced-motion: no-preference) {
-  #cinematic-loader:is([data-phase=CLIMAX],[data-phase=SILENCE],[data-phase=ARRIVAL]) .opening-dial::after {
+  #cinematic-loader:not([data-phase=EXITING]) .opening-dial::after {
     content: '';
     position: absolute;
     inset: 0;
     background: conic-gradient(transparent 4%,#ffcf95a6 11%,#fff5df 12%,transparent 18% 60%,#eaae677a 63%,transparent 71%);
     mask-image: radial-gradient(closest-side,transparent 82.5%,#0006 84%,transparent 86% 87.8%,black 88.3%,transparent 88.7%);
-    animation: rim-light .94s .12s ease-out both;
+    animation: rim-light .94s calc(var(--dew) + .12s) ease-out both;
   }
 }
 @keyframes rim-light {
@@ -246,7 +275,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 33% 16% at 50% 20%, #180c1caa, transparent),
+    radial-gradient(ellipse 26% 19% at 50% 69%, #25091177, transparent),
+    radial-gradient(ellipse 36% 17% at 50% 20%, #180c1cf2, transparent),
     radial-gradient(ellipse 22% 18% at 74% 25%, #1a0f1ad9, transparent),
     radial-gradient(ellipse 19% 23% at 24% 26%, #190f1adb, transparent),
     linear-gradient(165deg, #10070d 12%, transparent 38% 62%, #10070d8a 79%),
@@ -289,7 +319,7 @@
 }
 .opening-identity .prelude-lead, .opening-identity em {
   display: block;
-  animation: typeset 1.3s .12s var(--silk) backwards;
+  animation: typeset 1.14s .28s var(--silk) backwards;
 }
 .prelude-lead { letter-spacing: -.045em; }
 .prelude-lead i {
@@ -303,12 +333,12 @@
   font-size: .348em;
   letter-spacing: .006em;
   color: #f6e6d2;
-  animation-delay: .48s;
+  animation-delay: .71s;
 }
 .opening-identity:lang(zh) { font-family: var(--song-face); }
 .opening-identity:lang(zh) .prelude-lead { font-size: .62em; letter-spacing: .15em; text-indent: 1.15em; }
 .opening-identity:lang(zh) em { font-size: .4em; margin-top: .85em; letter-spacing: .24em; text-indent: 1.24em; color: #f7d39c; font-style: normal; }
-@keyframes typeset { from { opacity: 0; translate: 0 16px; } }
+@keyframes typeset { from { opacity: 0; translate: 0 .25em; clip-path: inset(0 0 90%); } to { clip-path: inset(-25%); } }
 .opening-mark {
   left: var(--margin);
   top: var(--cap);
@@ -388,7 +418,44 @@
   animation: prelude-light .42s ease-out;
 }
 .opening-progress span:last-child { width: 56px; text-align: right; }
+.opening-progress small {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  translate: -50%;
+  font-size: inherit;
+  letter-spacing: .14em;
+  text-shadow: 0 1px 4px #10091e;
+  opacity: 0;
+  transition: opacity .2s;
+}
+#cinematic-loader[data-paused=true]:not([data-phase=EXITING]) .opening-progress small { opacity: 1; }
+/* The act label remounts on a seek. Do not freeze it on its transparent frame. */
+#cinematic-loader[data-paused=true]:not([data-phase=EXITING]) .opening-progress span:first-child { animation: none; }
+@media (max-width: 540px) {
+  .opening-progress small { bottom: 0; left: 57%; letter-spacing: .06em; }
+}
 .opening-track { position: relative; flex: 1; height: 1px; background: #f5d3a433; }
+.opening-track input {
+  appearance: none;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  translate: 0 -50%;
+  cursor: grab;
+  touch-action: none;
+  z-index: 2;
+}
+.opening-track input:active { cursor: grabbing; }
+.opening-track input::-webkit-slider-thumb { appearance: none; width: 1px; height: 44px; }
+.opening-track input::-moz-range-thumb { border: none; width: 1px; height: 44px; }
+.opening-track:has(input:focus-visible) { outline: 1px solid #ffd694; outline-offset: 10px; border-radius: 1px; }
+.opening-track:has(input:is(:hover,:focus-visible)) .opening-boat { filter: drop-shadow(0 0 9px #ffd385); }
+.opening-track:has(input:active) i { transition: none; }
 .opening-shore {
   position: absolute;
   top: 0;
@@ -437,47 +504,62 @@
 @keyframes first-crossing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 .opening-wake { opacity: .7; stroke-width: 2px; }
 /* The engraving and the ink travel to separately measured points on Home. */
-[data-opening=revealing] :is(.garden-dial,.garden-signature) { visibility: hidden; }
-#cinematic-loader[data-phase=EXITING] > :not(.opening-dial,.opening-stage) {
-  animation: part-curtain .4s ease-out both;
+[data-opening=revealing] :is(.garden-dial,.garden-signature,.garden-ferry) { visibility: hidden; }
+#cinematic-loader[data-phase=EXITING] > :not(.opening-dial,.opening-stage,.opening-progress,.opening-space),
+#cinematic-loader[data-phase=EXITING] :is(.opening-progress span,.opening-shore,.opening-track i,.opening-planet),
+#cinematic-loader[data-phase=EXITING] .opening-track::before {
+  animation: part-curtain .46s ease-out both;
+}
+#cinematic-loader[data-phase=EXITING] .opening-track { background: none; }
+#cinematic-loader[data-phase=EXITING] .opening-boat {
+  transform-origin: 50% 59%;
+  animation: moor var(--handoff) cubic-bezier(.5,.05,.15,1) both;
+}
+@keyframes moor {
+  92%,to { transform: translate(var(--moor-x,0px),var(--moor-y,0px)) scale(var(--moor-scale,1)); }
 }
 #cinematic-loader[data-phase=EXITING] > .opening-space {
-  animation: fade-to-paper 1.14s ease-in-out both;
+  animation: fade-to-paper var(--handoff) linear both;
 }
 #cinematic-loader[data-phase=EXITING] .opening-horizon {
+  opacity: 1;
+  background: radial-gradient(ellipse 84% 44% at 52% 98%,#fff1cb 2%,#ffd4a6a8 30%,#de8e8655 61%,transparent 86%);
   animation: first-light var(--handoff) ease-in-out both;
   transform-origin: 50% 100%;
 }
 @keyframes first-light {
-  0%, 18% { transform: scale(1); }
-  70%, to { transform: scale(1.45, 3.8); }
+  from { opacity: .15; transform: scaleY(.58); }
+  42% { opacity: .95; }
+  90%, to { transform: scale(1.3, 4); }
 }
 #cinematic-loader[data-phase=EXITING] :is(.opening-dial,.opening-stage) {
   animation: land-crest var(--handoff) cubic-bezier(.63,.04,.19,1) both;
 }
 #cinematic-loader[data-phase=EXITING] .opening-stage svg {
   animation: land-script var(--handoff) cubic-bezier(.63,.04,.19,1) both;
+  filter: drop-shadow(0 1px 2px #27183155);
 }
 #cinematic-loader[data-phase=EXITING] .opening-gilt {
-  animation: part-curtain .65s both;
+  animation: part-curtain .28s .61s both;
 }
 #cinematic-loader[data-phase=EXITING] .dial-engraving { stroke-width: 1.65; transition: stroke-width .8s; }
 #cinematic-loader[data-phase=EXITING] .dial-engraving ellipse { opacity: .65; transition: opacity .66s .2s; }
 #cinematic-loader[data-phase=EXITING] .opening-dial::before { animation: part-curtain .5s both; }
 @keyframes part-curtain { to { opacity: 0; } }
 @keyframes fade-to-paper {
-  40% { opacity: 1; }
-  53% { opacity: .92; }
-  to { opacity: 0; }
+  15% { opacity: 1; }
+  48% { opacity: .73; }
+  74% { opacity: .16; }
+  93%,to { opacity: 0; }
 }
 @keyframes land-crest {
-  43% { color: #ffe4b3; }
+  52% { color: #fff2cc; }
   86%, to {
     transform: translate(-50%, -50%) translate(var(--landing-x, 0px), var(--landing-y, 0px)) scale(var(--landing-scale, .24));
     color: var(--landing-color);
   }
 }
-@keyframes land-script { 86%, to { transform: rotate(-5deg); stroke-width: 5.6; } }
+@keyframes land-script { 86%, to { transform: rotate(-5deg); stroke-width: 7; } }
 
 #cinematic-loader[data-phase=EXITING] .opening-dial .celestial-dial { animation: clear-engraving var(--handoff) both; }
 @keyframes clear-engraving { 0%, 45% { mask-image: var(--dial-shade); } 85%, to { mask-image: none; } }
@@ -521,7 +603,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .opening-track { --crossing: 100%; }
-  .opening-pause { display: none; }
+  .opening-pause, .opening-track input, .opening-planet { display: none; }
   .celestial-dial *, #cinematic-loader, #cinematic-loader *, #cinematic-loader *::before, #cinematic-loader *::after {
     animation: none !important;
     transition: none !important;

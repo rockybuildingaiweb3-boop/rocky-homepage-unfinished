@@ -1,7 +1,7 @@
 import { memo } from 'react';
 
-export const PaperBoat = memo(function PaperBoat({ opening = false }: { opening?: boolean }) {
-  const id = opening ? 'first' : 'lake';
+export const PaperBoat = memo(function PaperBoat({ opening = false, garden = false }: { opening?: boolean; garden?: boolean }) {
+  const id = opening ? 'first' : garden ? 'garden' : 'lake';
   return (
     <g strokeWidth=".7" stroke="#fff0ce" strokeLinejoin="round">
       <defs>
@@ -19,10 +19,10 @@ export const PaperBoat = memo(function PaperBoat({ opening = false }: { opening?
           <path d="M42-9L28 12H-28Z" fill={'url(#' + id + 'hull)'} />
         </g>
       </defs>
-      <g className={opening ? 'opening-sail' : 'arc-sail'}>
+      <g className={opening ? 'opening-sail' : garden ? 'garden-sail' : 'arc-sail'}>
         <use href={'#' + id + 'paper-ship'} />
         <use href={'#' + id + 'paper-ship'} opacity=".34" transform="translate(0 24) scale(1 -.62)"/>
-        <path d="M-65 14H62M-40 18H52M-30 23H41M-27 28H29M-34 33H19M-21 40H18" strokeDasharray="12 2 7 9 17 4" className={opening ? 'opening-wake' : 'arc-wake'} />
+        <path d="M-65 14H62M-40 18H52M-30 23H41M-27 28H29M-34 33H19M-21 40H18" strokeDasharray="12 2 7 9 17 4" className={opening || garden ? 'opening-wake' : 'arc-wake'} />
       </g>
     </g>
   );

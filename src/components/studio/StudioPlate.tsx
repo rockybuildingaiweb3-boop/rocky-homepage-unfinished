@@ -34,7 +34,7 @@ export function StudioPlate({ project, ready = true, eager, imageRef, light, art
   const full = load && !failed && project.imageWebp ? art?.src ?? project.imageWebp : undefined;
   return (
     <>
-      {(imageRef ? ready && !decoded : art && missing) && <ProjectEngraving id={project.id} />}
+      {(imageRef ? ready && requestFull && !decoded : art && missing) && <ProjectEngraving id={project.id} />}
       <picture data-printed={decoded || undefined} data-missing={missing || undefined}
         style={proof && imageRef ? { backgroundImage: 'url(' + proof + ')' } : undefined}>
         {full && <source srcSet={full} type="image/webp" />}

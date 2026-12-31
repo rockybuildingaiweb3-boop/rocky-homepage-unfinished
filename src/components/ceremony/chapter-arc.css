@@ -196,10 +196,11 @@
 }
 @keyframes passage-depth { from { transform: translateY(-6%) scale(1.04); } to { transform: translateY(6%); } }
 @keyframes passage-cross {
-  0% { transform: translate(-92px, -6px) rotate(-6deg); }
-  43% { transform: translate(-12px, 2px) rotate(2deg); }
-  59% { transform: translate(12px, 0) rotate(-2deg); }
-  100% { transform: translate(92px, -6px) rotate(5deg); }
+  0%, 18% { transform: translate(92px, -6px) rotate(5deg); opacity: 0; }
+  39% { opacity: 1; }
+  43% { transform: translate(12px, 2px) rotate(-2deg); }
+  59% { transform: translate(-12px, 0) rotate(2deg); }
+  100% { transform: translate(-92px, -6px) rotate(-5deg); }
 }
 @keyframes wake-trace { to { stroke-dashoffset: -78; } }
 

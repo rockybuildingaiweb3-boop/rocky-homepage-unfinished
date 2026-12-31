@@ -8,6 +8,9 @@ interface CeremonyProgressProps {
   displayProgress: number;
   phase: LoaderPhase;
   zh: boolean;
+  seek: (percent: number) => void;
+  onDrag: (active: boolean) => void;
+  onPlayPause: () => void;
 }
 
 // One copperplate landscape, with a second impression reflected in the water.
@@ -30,18 +33,37 @@ const Shore = memo(function Shore() {
   );
 });
 
-export const CeremonyProgress = memo(function CeremonyProgress({ displayProgress, phase, zh, track }: CeremonyProgressProps) {
+export const CeremonyProgress = memo(function CeremonyProgress({ displayProgress, phase, zh, track, seek, onDrag, onPlayPause }: CeremonyProgressProps) {
   const chapter = phase === 'VOID' || phase === 'AWAKENING' || phase === 'EMERGENCE'
     ? 0 : phase === 'SIGNING' || phase === 'CONVERGENCE' ? 1 : 2;
   const act = (zh ? ['I · 玫瑰', 'II · 落款', 'III · 晨曦']
     : ['I · The rose', 'II · Signature', 'III · Dawn'])[chapter];
 
   return (
-    <div className="opening-progress" role="progressbar" aria-label={zh ? '开场进度' : 'Opening sequence'} aria-valuetext={act + ' · ' + displayProgress + '%'}
-      aria-valuenow={displayProgress} aria-valuemin={0} aria-valuemax={100}>
+    <div className="opening-progress">
       <span key={chapter}>{act}</span>
       <div ref={track} className="opening-track">
         <Shore />
+        <input type="range" min="0" max="100" step="1" value={displayProgress} disabled={phase === 'EXITING'}
+          aria-label={zh ? '拖动纸船调整开场进度' : 'Drag the boat to seek through the intro'}
+          aria-valuetext={act + ' · ' + displayProgress + '%'}
+          aria-description={zh ? '方向键调整进度，空格播放或暂停' : 'Arrow keys to seek, Space to play or pause'}
+          title={zh ? '拖动纸船回看' : 'Drag the boat to rewind'}
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            onDrag(true);
+          }}
+          onPointerUp={() => onDrag(false)}
+          onLostPointerCapture={() => onDrag(false)}
+          onPointerCancel={() => onDrag(false)}
+          onBlur={() => onDrag(false)}
+          onChange={event => seek(event.currentTarget.valueAsNumber)}
+          onKeyDown={event => {
+            if (event.key !== ' ') return;
+            event.preventDefault();
+            if (!event.repeat) onPlayPause();
+          }} />
         {actMarkers.map(at => (
           <i key={at} style={{ left: at + '%' }} data-lit={displayProgress >= at} />
         ))}
@@ -51,7 +73,8 @@ export const CeremonyProgress = memo(function CeremonyProgress({ displayProgress
           </svg>
         </div>
       </div>
-      <span>{displayProgress}%</span>
+      <small aria-hidden="true">{zh ? '拖动纸船回看' : 'Drag the boat'}</small>
+      <span aria-hidden="true">{displayProgress}%</span>
     </div>
   );
 });

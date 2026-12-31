@@ -6,6 +6,7 @@ import { GardenLetter } from './GardenLetter';
 import { GardenHorizon } from './GardenHorizon';
 import { GardenLightSwitch } from './GardenLightSwitch';
 import { SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
+import { PaperBoat } from '../ceremony/PaperBoat';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import { GardenArtwork, GardenPlate, TulipEngraving } from './GardenPlate';
 import {
@@ -80,7 +81,6 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
   const { hasCoarsePointer, prefersReducedMotion } = useDeviceCapabilities();
 
-  const [isTransitioningToStudio, setIsTransitioningToStudio] = useState<boolean>(false);
   const [isHeroInView, setIsHeroInView] = useState<boolean>(true);
   const [paintGarden, setPaintGarden] = useState(() =>
     typeof window === 'undefined' || !['#skills', '#contact', '#elsewhere'].includes(window.location.hash));
@@ -96,8 +96,9 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   }, [paintGarden]);
   const [ticketProof, setTicketProof] = useState<string>();
   const prepareTicket = (preview: boolean) => {
-    const proof = onPrepareStudio?.();
-    if (preview) setTicketProof(proof);
+    // Touch also fires pointerenter on the way to a vertical swipe.
+    // Only a genuine preview or a committed visit should ask for full art.
+    if (preview) setTicketProof(onPrepareStudio?.());
   };
   const [prepareMoonrise, setPrepareMoonrise] = useState(false);
   const requestMoonrise = useCallback(() => setPrepareMoonrise(true), []);
@@ -119,6 +120,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     const wash = sectionEl.querySelector<HTMLElement>('.garden-paper')!;
     const lights = sectionEl.querySelector<HTMLElement>('.garden-starlight')!;
     const inscription = sectionEl.querySelector<SVGElement>('.garden-interlude')!;
+    const ferry = sectionEl.querySelector<SVGElement>('.garden-ferry')!;
     const controls = sectionEl.querySelector<HTMLElement>('.garden-controls')!;
 
     const applyHeroParallax = (force = false) => {
@@ -139,6 +141,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       const light = 1 - m.dayToNightProgress;
       if (!hasCoarsePointer) sectionEl.style.setProperty('--edge-light', String(light));
       plate.style.opacity = wash.style.opacity = lights.style.opacity = String(light);
+      ferry.style.opacity = String(m.heroOpacity);
       inscription.style.opacity = String(m.inscriptionOpacity);
       controls.style.visibility = m.inscriptionOpacity > 0 ? 'hidden' : 'inherit';
       controls.style.opacity = String(Math.max(0, Math.min(1, (light - .62) * 10)));
@@ -185,11 +188,18 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       });
     };
 
+    // Touch has no pointer listener to detach. Pause its CSS in place
+    // instead of rendering the whole garden as the first print goes by.
+    const syncVisibility = () => {
+      const visible = isIntersecting && !document.hidden;
+      sectionEl.classList.toggle('hero-offscreen-paused', !visible);
+      if (!hasCoarsePointer) setIsHeroInView(visible);
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
         const wasIntersecting = isIntersecting;
         isIntersecting = entry.isIntersecting;
-        setIsHeroInView(isIntersecting && !document.hidden);
+        syncVisibility();
         if (isIntersecting || wasIntersecting) {
           applyHeroParallax(true);
         }
@@ -199,7 +209,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     observer.observe(sectionEl);
 
     const handleVisibilityChange = () => {
-      setIsHeroInView(isIntersecting && !document.hidden);
+      syncVisibility();
       if (document.visibilityState === 'visible' && isIntersecting) {
         applyHeroParallax(true);
       } else if (document.visibilityState === 'hidden' && rafId !== null) {
@@ -464,23 +474,26 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       }
     };
 
+    // The glint only changes paint. Keep the garden tree out of this tap.
+    const garden = sectionRef.current;
+    const clearGlint = () => { if (garden) delete garden.dataset.transitioning; };
     if (reduced) {
-      setIsTransitioningToStudio(false);
+      clearGlint();
       enter();
       return;
     }
 
-    setIsTransitioningToStudio(true);
+    if (garden) garden.dataset.transitioning = 'studio';
     stopGlint.current = untilInterrupted(() => {
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
       if (resetTransitionTimerRef.current) clearTimeout(resetTransitionTimerRef.current);
-      setIsTransitioningToStudio(false);
+      clearGlint();
     });
     // Touch already saw the ticket depress. Let the brass glint travel
     // with the scroll, which can still be interrupted by the next gesture.
     if (hasCoarsePointer && !keyboard) enter();
     else transitionTimerRef.current = setTimeout(enter, 220);
-    resetTransitionTimerRef.current = setTimeout(() => setIsTransitioningToStudio(false), 950);
+    resetTransitionTimerRef.current = setTimeout(clearGlint, 950);
   }, [hasCoarsePointer, onNavigate, prefersReducedMotion]);
 
   const handleScrollCueClick = useCallback(() => {
@@ -503,10 +516,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       data-awake={isAwake}
       data-moonlit={moonlit}
       ref={sectionRef}
-      data-transitioning={isTransitioningToStudio ? 'studio' : 'idle'}
-      className={`garden relative w-full overflow-hidden box-border select-none flex items-center justify-center motion-safe:transition-[background-color] duration-500 ${
-        !isHeroInView ? 'hero-offscreen-paused' : ''
-      }`}
+      className="garden relative w-full overflow-hidden box-border select-none flex items-center justify-center motion-safe:transition-[background-color] duration-500"
       style={{
         backgroundColor: '#ebe8e1',
         contentVisibility: paintGarden ? undefined : 'auto',
@@ -708,6 +718,9 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       </div>
 
       <div ref={bottomGradientRef} className="garden-veil" aria-hidden="true" />
+      <svg className="garden-ferry" viewBox="-68 -34 136 80" fill="none" aria-hidden="true">
+        <PaperBoat garden />
+      </svg>
       <div ref={horizonRef} className="garden-horizon" aria-hidden="true"><GardenHorizon /></div>
       <svg className="garden-interlude" viewBox="0 0 400 52" fill="none" aria-hidden="true">
         <defs><path id="garden-arc" d="M4 17 Q200 62 396 17" /></defs>

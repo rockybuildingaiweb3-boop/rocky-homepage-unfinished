@@ -81,7 +81,6 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const isDraggingRef = useRef<boolean>(false);
 
   const [nearby, setNearby] = useState(false);
-  const [isRevealed, setIsRevealed] = useState<boolean>(false);
   const { prefersReducedMotion: isReducedMotion, hasCoarsePointer } = useDeviceCapabilities();
   const [page, setPage] = useState(0);
   const pageCount = projects.length;
@@ -159,6 +158,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     state.currentPosition *= ratio;
     state.targetPosition *= ratio;
     state.initialPosition *= ratio;
+    introState.current.initialOffset *= ratio;
     if (glideRef.current) glideRef.current.from *= ratio;
     pitchRef.current = pitch;
   }, []);
@@ -220,7 +220,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     intro.hasStarted = true;
     intro.isIntroPlaying = false;
     intro.isComplete = true;
-    setIsRevealed(true);
+    if (sectionRef.current) sectionRef.current.dataset.revealed = 'true';
   }, []);
 
   const goToPage = useCallback((requested: number, mode: 'glide' | 'step' | 'settle' | 'instant' = 'glide', velocity = 0) => {
@@ -301,7 +301,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   useImperativeHandle(ref, () => ({
     prepare() {
-      setNearby(true);
+      // The ticket needs its miniature URL synchronously. Mounting the
+      // prints can yield to the first native scroll frame on a busy phone.
+      React.startTransition(() => setNearby(true));
       const featured = projects[pageRef.current];
       const art = featured && studioStories[featured.id]?.object;
       return art && studioThumbnail(art);
@@ -495,7 +497,59 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     }
   }, [goToPage, handleCloseDetails, openProject, pageCount, projects, revealItem]);
 
-  // Initialize WebGL, Intersection/Visibility Pause, ResizeObserver, and On-Demand Animation Loop
+  // A ticket can prepare the prints before the room enters the viewport.
+  // Keep the track, wheel handlers and viewport observer alive throughout.
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    if (nearby || !sectionEl) return;
+    const preloadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          preloadObserver.disconnect();
+          setNearby(true);
+        }
+      },
+      // The interlude is at least 166px tall. Let the lake load first until
+      // a scroll, explicit navigation or ticket interaction signals a visit.
+      { rootMargin: '32px 0px 145px 0px', threshold: 0 }
+    );
+    preloadObserver.observe(sectionEl);
+    return () => preloadObserver.disconnect();
+  }, [nearby]);
+
+  useEffect(() => {
+    if (!nearby || isReducedMotion) return;
+    let isCancelled = false;
+    const initEffects = async () => {
+      try {
+        const gpu = await probeGpuCapabilities();
+        if (isCancelled || !containerRef.current) return;
+
+        if (!gpu.canUseStudioWebGL) return;
+        const { StudioRenderer } = await import('./StudioRenderer');
+        if (isCancelled || !containerRef.current) return;
+        const validImages = imageRefs.current.filter(Boolean) as HTMLImageElement[];
+        if (validImages.length > 0) {
+          rendererRef.current = new StudioRenderer(containerRef.current, validImages, {
+            getTrackX: () => sliderState.current.currentPosition,
+            onNeedsRender: () => wakeLoopRef.current(),
+          });
+          wakeLoopRef.current();
+        }
+      } catch {
+        // Fallback gracefully to high-performance styled HTML/CSS image layer
+      }
+    };
+
+    void initEffects();
+    return () => {
+      isCancelled = true;
+      rendererRef.current?.dispose();
+      rendererRef.current = null;
+    };
+  }, [nearby, isReducedMotion]);
+
+  // Visibility, geometry and on-demand motion.
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl || typeof window === 'undefined') return;
@@ -615,7 +669,14 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         isInViewportRef.current = entry.isIntersecting;
         sectionEl.dataset.paused = String(!entry.isIntersecting || !isPageVisibleRef.current);
         if (entry.isIntersecting) {
-          setIsRevealed(true);
+          updateTrackBoundsCache();
+          sectionEl.dataset.revealed = 'true';
+          // Touch uses the scroll-driven approach of the frame and print.
+          // Avoid a second, sideways glide beneath the reader's finger.
+          if (!introState.current.hasStarted && hasCoarsePointer) {
+            introState.current.hasStarted = true;
+            introState.current.isComplete = true;
+          }
           if (!introState.current.hasStarted && !isReducedMotion) {
             introState.current.hasStarted = true;
             introState.current.isIntroPlaying = true;
@@ -626,8 +687,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
             sliderState.current.currentPosition = initialOffset;
             sliderState.current.targetPosition = 0;
             transitionUntilRef.current = performance.now() + introState.current.duration;
+            paint(initialOffset);
           }
-          updateTrackBoundsCache();
           wakeLoop();
         } else {
           stopLoop();
@@ -664,46 +725,6 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       wakeLoop();
     };
     window.addEventListener('resize', handleWindowResize, { passive: true });
-
-    let hasInitializedWebGL = false;
-    const initEffects = async () => {
-      if (hasInitializedWebGL) return;
-      hasInitializedWebGL = true;
-      try {
-        if (isReducedMotion) return;
-
-        const gpu = await probeGpuCapabilities();
-        if (isCancelled || !containerRef.current) return;
-
-        if (!gpu.canUseStudioWebGL) return;
-        const { StudioRenderer } = await import('./StudioRenderer');
-        if (isCancelled || !containerRef.current) return;
-        const validImages = imageRefs.current.filter(Boolean) as HTMLImageElement[];
-        if (validImages.length > 0) {
-          rendererRef.current = new StudioRenderer(containerRef.current, validImages, {
-            getTrackX: () => sliderState.current.currentPosition,
-            onNeedsRender: () => wakeLoopRef.current(),
-          });
-          wakeLoop();
-        }
-      } catch {
-        // Fallback gracefully to high-performance styled HTML/CSS image layer
-      }
-    };
-
-    const preloadObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          preloadObserver.disconnect();
-          setNearby(true);
-        }
-      },
-      // The interlude is at least 166px tall. Let the lake load first until
-      // a scroll, explicit navigation or ticket interaction signals a visit.
-      { rootMargin: '32px 0px 145px 0px', threshold: 0 }
-    );
-    if (nearby) initEffects();
-    else preloadObserver.observe(sectionEl);
 
     // Native non-passive wheel listener so Shift+Wheel & horizontal trackpad swipes
     // move Studio horizontally while calling preventDefault(), whereas normal vertical
@@ -746,19 +767,14 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       if (containerEl) {
         containerEl.removeEventListener('wheel', handleNativeWheel);
       }
-      preloadObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', handleWindowResize);
       if (listResizeObserver) {
         listResizeObserver.disconnect();
       }
-      if (rendererRef.current) {
-        rendererRef.current.dispose();
-        rendererRef.current = null;
-      }
     };
-  }, [goToPage, isReducedMotion, nearest, nearby, paint, stopMotion, updateTrackBoundsCache]);
+  }, [goToPage, hasCoarsePointer, isReducedMotion, nearest, paint, stopMotion, updateTrackBoundsCache]);
 
   const featured = projects[page];
   if (!featured) return null;
@@ -771,7 +787,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   return (
     <section id="studio" ref={sectionRef} aria-label={chinese ? '作品展厅' : 'Studio Showcase'} data-work={featured.id}
-      data-revealed={isRevealed || isReducedMotion} onKeyDown={handleKeyDown}>
+      onKeyDown={handleKeyDown}>
       <div ref={roomRef} className="gallery-room" aria-hidden="true">
         {projects.map((project, i) => <div className="gallery-light" key={project.id}
           data-work={project.id} ref={el => { lampRefs.current[i] = el; }} />)}
