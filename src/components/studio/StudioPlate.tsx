@@ -44,10 +44,18 @@ export function StudioPlate({ project, ready = true, eager, imageRef, light, art
           style={!imageRef && !decoded && proof ? { backgroundImage: 'url(' + proof + ')' } : undefined}
           fetchPriority={imageRef && eager ? 'high' : eager ? 'auto' : 'low'}
           loading={eager || imageRef ? 'eager' : 'lazy'} decoding="async" draggable={false}
-          onLoad={() => {
-            setMissing(false);
-            setDecoded(true);
-            onSettled?.(project.id);
+          onLoad={event => {
+            const image = event.currentTarget;
+            const source = image.currentSrc;
+            const reveal = () => {
+              if (!image.isConnected || image.currentSrc !== source || !image.naturalWidth) return;
+              setMissing(false);
+              setDecoded(true);
+              onSettled?.(project.id);
+            };
+            // Keep the proof under the glass until this exact print can paint.
+            if (imageRef && image.decode) void image.decode().then(reveal, reveal);
+            else reveal();
           }}
           onError={() => {
             if (!load) return;

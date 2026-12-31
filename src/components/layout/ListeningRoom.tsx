@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useMemo, useRef, useSyncExternalStore, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import { audioManager } from '../../features/audio';
@@ -43,8 +43,20 @@ function Track({ track, duration, seek }: Pick<Music, 'duration' | 'seek'> & { t
   const limit = duration || track.seconds;
   const position = Math.min(1, elapsed / limit);
   const score = useMemo(() => track.score.map((h, i) => `M${i * 4 + 2} ${17 - h / 2}v${h}`).join(''), [track]);
-  const [preview, setPreview] = useState<number>();
+  const preview = useRef<HTMLElement>(null);
   const width = useRef(0);
+  const hidePreview = () => { if (preview.current) preview.current.hidden = true; };
+  const point = (event: PointerEvent<HTMLInputElement>) => {
+    const marker = preview.current;
+    if (!marker || !event.isPrimary || (event.pointerType === 'touch' && !event.buttons)) return;
+    if (event.type !== 'pointermove') width.current = event.currentTarget.clientWidth;
+    if (!width.current) return;
+    const fraction = Math.max(0, Math.min(1, event.nativeEvent.offsetX / width.current));
+    const label = timecode(Math.round(fraction * Math.floor(limit)));
+    if (marker.textContent !== label) marker.textContent = label;
+    marker.style.setProperty('--cue', (fraction * 100).toFixed(2) + '%');
+    marker.hidden = false;
+  };
   return (
     <div className="music-track">
       <div className="music-score">
@@ -56,18 +68,21 @@ function Track({ track, duration, seek }: Pick<Music, 'duration' | 'seek'> & { t
           <path d={score} stroke="url(#music-ink)" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
         <i aria-hidden="true" style={{ left: `${position * 100}%` }} />
-        {preview !== undefined && <b aria-hidden="true" style={{ left: `clamp(22px, ${preview * 100}%, 100% - 22px)` }}>{timecode(preview * limit)}</b>}
+        <b aria-hidden="true" ref={preview} hidden />
         <input type="range" aria-label={zh ? '播放位置' : 'Track position'} aria-valuetext={timecode(elapsed) + ' / ' + timecode(limit)}
           min="0" max={Math.floor(limit)} step="1" value={Math.floor(elapsed)}
-          onPointerEnter={event => { width.current = event.currentTarget.clientWidth; }}
-          onPointerDown={event => { width.current = event.currentTarget.clientWidth; }}
-          onPointerMove={event => {
-            if (!width.current || (event.pointerType === 'touch' && !event.buttons)) return;
-            setPreview(Math.max(0, Math.min(1, event.nativeEvent.offsetX / width.current)));
+          aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
+          aria-description={zh ? '按住 Shift 配合左右方向键快退或快进十秒' : 'Shift and left or right arrow skips ten seconds'}
+          onKeyDown={event => {
+            hidePreview();
+            if (!event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            seek(event.currentTarget.valueAsNumber + (event.key === 'ArrowLeft' ? -10 : 10));
           }}
-          onPointerUp={event => { if (event.pointerType !== 'mouse') setPreview(undefined); }}
-          onPointerCancel={() => setPreview(undefined)}
-          onPointerLeave={() => setPreview(undefined)}
+          onPointerEnter={point} onPointerDown={point} onPointerMove={point}
+          onPointerUp={event => { if (event.pointerType !== 'mouse') hidePreview(); }}
+          onBlur={hidePreview} onPointerCancel={hidePreview} onPointerLeave={hidePreview}
           onChange={event => seek(event.currentTarget.valueAsNumber)} />
       </div>
       <div className="music-clock" aria-hidden="true"><span>{timecode(elapsed)}</span><span>{timecode(limit)}</span></div>

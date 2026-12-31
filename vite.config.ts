@@ -56,7 +56,7 @@ function directSkillIndex(): Plugin {
   return {
     name: 'direct-skill-index',
     apply: 'build',
-    transformIndexHtml(_, { bundle }) {
+    transformIndexHtml(html, { bundle }) {
       if (!bundle) return;
       const index = Object.values(bundle).find(chunk =>
         chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/sections/SkillCatalogue.ts'));
@@ -65,10 +65,8 @@ function directSkillIndex(): Plugin {
         const dependency = bundle[name];
         return dependency?.type === 'chunk' && !dependency.isEntry;
       })];
-      return [{
-        tag: 'script',
-        injectTo: 'head',
-        children: `if (location.hash === '#skills') {
+      // Start the index alongside the entry stylesheet, before it blocks scripts.
+      return html.replace('/* Direct skill index */', `if (location.hash === '#skills') {
           for (const path of ${JSON.stringify(sources)}) {
             const link = document.createElement('link');
             link.rel = 'modulepreload';
@@ -76,8 +74,7 @@ function directSkillIndex(): Plugin {
             link.href = '/' + path;
             document.head.append(link);
           }
-        }`,
-      }];
+        }`);
     },
   };
 }

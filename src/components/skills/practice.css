@@ -299,7 +299,7 @@
 }
 @media (max-width: 720px) {
   .atlas-index { box-shadow: none; }
-  .atlas-index[open] .atlas-page::before { inset:0 0 auto auto; height:110px; background-position:85% 54%; }
+  .atlas-index[open] .atlas-page::before { inset:0 0 auto auto; height:110px; }
   .atlas-entries section > div > button:not(.atlas-result) { padding-inline: 0; }
   .atlas-entries section > div > button:not(.atlas-result):lang(en) { font-size:14px; }
 }

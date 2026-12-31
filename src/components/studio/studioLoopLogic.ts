@@ -253,10 +253,16 @@ export function advanceStudioTrack(position: number, target: number, elapsedMs: 
   return target + (position - target) * remaining;
 }
 
-/** A timed slide for deliberate selections. Pointer input uses the free track. */
-export function galleryGlide(elapsedMs: number, duration = 760): number {
+// Pointer velocity is positive to the left, track displacement to the right.
+// A cubic Hermite segment with slopes in [0, 3] and 0 cannot overshoot.
+export function releaseSlope(travel: number, velocity: number, duration: number) {
+  if (Math.abs(travel) < 1) return 0;
+  return Math.max(0, Math.min(2.4, -velocity * duration / travel));
+}
+
+export function galleryGlide(elapsedMs: number, duration = 760, slope = 0): number {
   const t = Math.max(0, Math.min(1, elapsedMs / duration));
-  return t * t * (3 - 2 * t);
+  return t * t * (3 - 2 * t) + slope * t * (1 - t) ** 2;
 }
 
 /** A full revolution lands on the same five DOM buttons, without clones. */

@@ -17,7 +17,7 @@ type OrbitStage = typeof import('../skills/LivingOrbitStage');
 
 // Keep the section, its heading and the starfield mask mounted. The orbit's icon
 // library is large, so only request the stage as the visitor approaches it.
-function useOrbitStage(requested: boolean) {
+function useOrbitStage(requested: boolean, reading: boolean) {
   const sectionRef = useRef<HTMLElement>(null);
   const [book, setBook] = useState<Catalogue | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -30,7 +30,7 @@ function useOrbitStage(requested: boolean) {
     if (load || !sectionRef.current) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) setNearby(true);
-    }, { rootMargin: '480px 0px' });
+    }, { rootMargin: '48px 0px' });
     observer.observe(sectionRef.current);
     return () => observer.disconnect();
   }, [load]);
@@ -46,14 +46,17 @@ function useOrbitStage(requested: boolean) {
   }, [load, book, unavailable]);
 
   useEffect(() => {
-    if (!book || failed || stage) return;
+    if (!book || failed || stage || reading) return;
+    // Let an immediate index interaction claim the connection before the icon library.
     let active = true;
-    import('../skills/LivingOrbitStage').then(
-      (module) => { if (active) setStage(module); },
-      () => { if (active) setFailed(true); },
-    );
-    return () => { active = false; };
-  }, [book, failed, stage]);
+    const timer = window.setTimeout(() => {
+      import('../skills/LivingOrbitStage').then(
+        (module) => { if (active) setStage(module); },
+        () => { if (active) setFailed(true); },
+      );
+    }, window.location.hash === '#skills' ? 400 : 0);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [book, failed, stage, reading]);
 
   return { sectionRef, book, unavailable, stage, failed };
 }
@@ -66,7 +69,8 @@ interface SkillsProps {
 }
 
 export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, visit, onEndVisit, onReadWork }) => {
-  const { sectionRef, book, unavailable, stage, failed } = useOrbitStage(requested || Boolean(visit));
+  const [indexOpen, setIndexOpen] = useState(false);
+  const { sectionRef, book, unavailable, stage, failed } = useOrbitStage(requested || Boolean(visit), indexOpen);
   const { prefersReducedMotion } = useDeviceCapabilities();
   const [active, setActive] = useState(false);
   const [language, setLanguage] = useReadingLanguage();
@@ -74,8 +78,9 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   const setChinese = (enabled: boolean) => setLanguage(enabled ? 'zh-CN' : 'en');
   const [path, setPath] = useState<AtlasPath | null>(null);
   const [paused, setPaused] = useState(false);
-  const [indexOpen, setIndexOpen] = useState(false);
-  const still = paused || prefersReducedMotion || indexOpen;
+  // On cold arrivals keep the original poster while the controls are loading.
+  // A failed stage can still play the planet, independently of its logos.
+  const still = paused || prefersReducedMotion || indexOpen || (!stage && !failed);
   const indexButton = useRef<HTMLButtonElement>(null);
   const returnTarget = useRef<HTMLElement | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
@@ -381,7 +386,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
                   <span>{chinese ? '代表作品' : 'Selected work'}</span>
                   {featured.map(work => (
                     <button key={work.id} type="button" onClick={() => openWork?.(work.id)}>
-                      <img loading="lazy" width="54" height="54" alt="" src={studioThumbnail(studioStories[work.id].object)}
+                      <img loading="lazy" fetchPriority="low" width="54" height="54" alt="" src={studioThumbnail(studioStories[work.id].object)}
                         onError={event => { if (event.currentTarget.src.includes('/thumbs/')) event.currentTarget.src = studioStories[work.id].object.src; }} />
                       {work.title}
                     </button>

@@ -29,6 +29,7 @@ await checkChunk('three.module', 750_000, 195_000);
 const html = await readFile(new URL('../index.html', dir), 'utf8');
 const direct = html.match(/if \(location[.]hash === '#skills'\)\s*\{([\s\S]*?)document[.]head[.]append\(link\)/)?.[1];
 assert(direct?.includes('modulepreload'), 'Missing #skills preload');
+assert(html.indexOf(direct) < html.indexOf('/assets/index-'), 'Skill preload must precede the production stylesheet');
 for (const prefix of ['SkillCatalogue', 'PracticeSpread', 'LivingOrbitStage']) {
   const name = files.find(file => file.startsWith(prefix + '-') && file.endsWith('.js'));
   assert.equal(direct.includes('assets/' + name), prefix !== 'LivingOrbitStage', 'Unexpected #skills dependency: ' + prefix);

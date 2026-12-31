@@ -278,9 +278,6 @@ const WebGLSkillsCoordinator: React.FC<WebGLSkillsCoordinatorProps> = ({
   skillsTrackerRef,
   hostContainerRef,
 }) => {
-  const lastModeRef = useRef<ParticleRenderMode>('normal');
-  const lastActiveCountRef = useRef<number>(TOTAL_STARFIELD_COUNT);
-
   useFrame((_, delta) => {
     const tracker = skillsTrackerRef.current;
     if (tracker.prefersReducedMotion) {
@@ -301,11 +298,9 @@ const WebGLSkillsCoordinator: React.FC<WebGLSkillsCoordinatorProps> = ({
       : TOTAL_STARFIELD_COUNT;
 
     if (
-      lastModeRef.current !== nextMode ||
-      lastActiveCountRef.current !== nextActiveCount
+      tracker.mode !== nextMode ||
+      tracker.activeStars !== nextActiveCount
     ) {
-      lastModeRef.current = nextMode;
-      lastActiveCountRef.current = nextActiveCount;
       tracker.mode = nextMode;
       tracker.activeStars = nextActiveCount;
 

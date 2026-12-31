@@ -162,7 +162,10 @@ function useSkillsAtmosphereTracker(
       stateRef.current.radiusV = computed.radiusV;
       stateRef.current.targetMix = computed.targetMix;
 
-      if (stateRef.current.prefersReducedMotion) {
+      // An instant jump from Skills to the garden may put the renderer to
+      // sleep before its next frame. Commit the new mask before it rests.
+      const atTop = window.scrollY <= 0 && stateRef.current.mode === 'skills' && computed.targetMix === 0;
+      if (stateRef.current.prefersReducedMotion || atTop) {
         stateRef.current.currentMix = computed.targetMix;
         const isSkillsMode = computed.targetMix >= SKILLS_CULL_MIX_THRESHOLD;
         stateRef.current.mode = isSkillsMode ? 'skills' : 'normal';
@@ -339,8 +342,6 @@ const StarBackground2D: React.FC<StarBackgroundProps> = ({
 
     let elapsedSec = 0;
     let lastTime = performance.now();
-    let lastMode: ParticleRenderMode = 'normal';
-    let lastActiveCount = TOTAL_STARFIELD_COUNT;
 
     const drawFrame = (time: number, isStatic: boolean) => {
       const rawDelta = Math.max(0.001, (time - lastTime) / 1000);
@@ -365,9 +366,7 @@ const StarBackground2D: React.FC<StarBackgroundProps> = ({
         ? TOTAL_PERIPHERAL_STARFIELD_COUNT
         : TOTAL_STARFIELD_COUNT;
 
-      if (lastMode !== nextMode || lastActiveCount !== nextActiveCount) {
-        lastMode = nextMode;
-        lastActiveCount = nextActiveCount;
+      if (tracker.mode !== nextMode || tracker.activeStars !== nextActiveCount) {
         tracker.mode = nextMode;
         tracker.activeStars = nextActiveCount;
         if (hostContainerRef.current) {
@@ -602,8 +601,37 @@ function useGardenCover(curtain: boolean) {
   return curtain || covered;
 }
 
+function useModalCover() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let current: HTMLDialogElement | null = null;
+    const sync = () => {
+      const next = document.querySelector<HTMLDialogElement>('dialog[open]');
+      if (current === next) return;
+      current?.removeEventListener('close', sync);
+      current = next;
+      current?.addEventListener('close', sync);
+      setOpen(Boolean(next));
+    };
+    const detect = (event: Event) => {
+      if (event.target instanceof HTMLDialogElement ||
+          (!current && event.target instanceof Element && event.target.closest('dialog'))) sync();
+    };
+    sync();
+    document.addEventListener('toggle', detect, true);
+    document.addEventListener('focusin', detect, true);
+    return () => {
+      current?.removeEventListener('close', sync);
+      document.removeEventListener('toggle', detect, true);
+      document.removeEventListener('focusin', detect, true);
+    };
+  }, []);
+  return open;
+}
+
 export const ParticleBackground: React.FC<ParticleBackgroundProps> = ({ curtain = false }) => {
-  const covered = useGardenCover(curtain);
+  const modal = useModalCover();
+  const covered = useGardenCover(curtain) || modal;
   const [canUseWebGL, setCanUseWebGL] = useState<boolean>(() => isWebGLAvailable());
   const hostContainerRef = useRef<HTMLDivElement | null>(null);
   const {

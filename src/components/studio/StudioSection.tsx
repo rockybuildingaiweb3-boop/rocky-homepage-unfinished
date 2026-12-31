@@ -24,6 +24,7 @@ import {
   galleryRelease,
   galleryStep,
   galleryGlide,
+  releaseSlope,
   galleryIndex,
   nextPrint,
   galleryPose,
@@ -99,7 +100,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const transitionUntilRef = useRef<number>(0);
   const wheelTimer = useRef<number | undefined>(undefined);
   const lampRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const glideRef = useRef<{ from: number; start: number; duration: number } | null>(null);
+  const glideRef = useRef<{ from: number; start: number; duration: number; slope: number } | null>(null);
 
   // Slider motion & animation state
   const sliderState = useRef({
@@ -128,7 +129,6 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   const rendererRef = useRef<StudioRenderer | null>(null);
   const wakeLoopRef = useRef<() => void>(() => {});
-  const dragEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchGestureRef = useRef<{
     startX: number;
     startY: number;
@@ -220,7 +220,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     setIsRevealed(true);
   }, []);
 
-  const goToPage = useCallback((requested: number, mode: 'glide' | 'step' | 'settle' | 'instant' = 'glide') => {
+  const goToPage = useCallback((requested: number, mode: 'glide' | 'step' | 'settle' | 'instant' = 'glide', velocity = 0) => {
     stopMotion();
     const state = sliderState.current;
     const pitch = pitchRef.current;
@@ -233,7 +233,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     if (mode !== 'instant' && !isReducedMotion && distance > .001) {
       const duration = mode === 'settle' ? 260 + 280 * Math.min(distance, 1)
         : Math.min(1300, 760 + 175 * (distance - 1));
-      glideRef.current = { from: state.currentPosition, start: performance.now(), duration };
+      const slope = releaseSlope(state.targetPosition - state.currentPosition, velocity, duration);
+      glideRef.current = { from: state.currentPosition, start: performance.now(), duration, slope };
     } else {
       state.currentPosition = state.targetPosition;
       state.speed = 0;
@@ -246,7 +247,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const holdFrame = useCallback(() => revealItem(pageRef.current), [revealItem]);
 
   const openProject = useCallback((index: number, trigger?: HTMLButtonElement) => {
-    if (isDraggingRef.current || !projects[index]) return;
+    if (!projects[index]) return;
     setBookmark(undefined);
     if (currentActiveRef.current < 0) {
       originRef.current = index;
@@ -330,7 +331,6 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     if (currentActiveRef.current >= 0 || !listRef.current) return;
 
     stopMotion();
-    if (dragEndTimerRef.current !== null) clearTimeout(dragEndTimerRef.current);
     const state = sliderState.current;
     state.targetPosition = state.initialPosition = state.currentPosition;
     state.dragStartPage = pageRef.current;
@@ -366,26 +366,35 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const handleDragEnd = useCallback((cancelled = false) => {
     const state = sliderState.current;
     if (!state.isInteracting) return;
+    if (cancelled) isDraggingRef.current = true;
     state.isInteracting = false;
     setIsHolding(false);
     const velocity = !cancelled && performance.now() - state.sampleTime < 120 ? state.velocity : 0;
     const stop = nearest(state.targetPosition);
     if (isDraggingRef.current || state.targetPosition % pitchRef.current !== 0) {
-      goToPage(galleryRelease(state.dragStartPage, stop, state.initialMouseX - state.currentMouseX, velocity), 'settle');
+      goToPage(galleryRelease(state.dragStartPage, stop, state.initialMouseX - state.currentMouseX, velocity), 'settle', velocity);
     }
-    if (dragEndTimerRef.current !== null) {
-      clearTimeout(dragEndTimerRef.current);
-    }
-    dragEndTimerRef.current = setTimeout(() => {
-      dragEndTimerRef.current = null;
-      isDraggingRef.current = false;
-    }, 50);
   }, [goToPage, nearest]);
+
+  useEffect(() => {
+    const release = () => {
+      touchGestureRef.current.lockedAxis = 'y';
+      handleDragEnd(true);
+    };
+    const onVisibility = () => { if (document.hidden) release(); };
+    window.addEventListener('blur', release);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('blur', release);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [handleDragEnd]);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     const touch = e.touches[0];
     if (!touch || currentActiveRef.current >= 0) return;
     if (e.touches.length !== 1) {
+      isDraggingRef.current = true;
       handleDragEnd(true);
       touchGestureRef.current.lockedAxis = 'y';
       return;
@@ -534,8 +543,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         }
       } else if (glideRef.current) {
         // Buttons ease in and out. Dragging interrupts at the visible position.
-        const { from, start, duration } = glideRef.current;
-        const progress = galleryGlide(nowMs - start, duration);
+        const { from, start, duration, slope } = glideRef.current;
+        const progress = galleryGlide(nowMs - start, duration, slope);
         state.currentPosition = from + (state.targetPosition - from) * progress;
         state.speed = (from - state.targetPosition) * 4 * progress * (1 - progress);
         if (progress === 1) glideRef.current = null;
@@ -543,7 +552,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         state.currentPosition = advanceStudioTrack(
           state.currentPosition,
           state.targetPosition,
-          state.isInteracting ? frameMs * 3.5 : frameMs
+          state.isInteracting ? frameMs * 5.5 : frameMs
         );
 
         state.speed = Math.round((state.currentPosition - state.targetPosition) * 100) / 100;
@@ -726,10 +735,6 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       isCancelled = true;
       window.clearTimeout(wheelTimer.current);
       stopLoop();
-      if (dragEndTimerRef.current !== null) {
-        clearTimeout(dragEndTimerRef.current);
-        dragEndTimerRef.current = null;
-      }
       if (containerEl) {
         containerEl.removeEventListener('wheel', handleNativeWheel);
       }
@@ -800,6 +805,14 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
             aria-roledescription={chinese ? '轮播' : 'carousel'}
             aria-describedby="studio-hint"
             tabIndex={0}
+            onClickCapture={event => {
+              // A drag can emit click long after mouseup, particularly after blur.
+              // The next press clears the gesture. Keyboard/AT activation has detail 0.
+              if (isDraggingRef.current && event.detail > 0) {
+                event.preventDefault();
+                event.stopPropagation();
+              }
+            }}
             onMouseDown={(event) => { if (event.button === 0) handleDragStart(event.clientX); }}
             onMouseMove={(event) => handleDragMove(event.clientX)}
             onMouseUp={() => handleDragEnd()}

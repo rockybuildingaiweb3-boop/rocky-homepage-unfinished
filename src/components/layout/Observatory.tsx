@@ -19,7 +19,7 @@ export const Observatory = memo(function Observatory() {
         setNear(true);
         approach.disconnect();
       }
-    }, { rootMargin: '500px 0px' });
+    }, { rootMargin: '160px 0px' });
     let inView = false;
     const sync = () => setVisible(inView && !document.hidden);
     const watch = new IntersectionObserver(([entry]) => {

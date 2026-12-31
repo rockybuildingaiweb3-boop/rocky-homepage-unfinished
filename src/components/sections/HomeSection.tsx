@@ -122,7 +122,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
       const m = computeHeroParallaxMetrics(currentScroll, viewportH);
 
-      sectionEl.style.backgroundColor = m.sectionBackgroundColor;
+      sectionEl.style.backgroundColor = hasCoarsePointer && m.dayToNightProgress > .2 ? '#06040f' : m.sectionBackgroundColor;
       sectionEl.style.setProperty('--garden-light', String(1 - m.dayToNightProgress));
       sectionEl.style.setProperty('--inscription', String(m.inscriptionOpacity));
       sectionEl.style.setProperty('--control-visibility', m.inscriptionOpacity > 0 ? 'hidden' : 'inherit');
@@ -130,13 +130,21 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
       if (bgLayerRef.current) {
         bgLayerRef.current.style.transform = `translate3d(0, ${m.bgParallaxY}px, 0)`;
-        bgLayerRef.current.style.filter = `saturate(${m.bgSaturate}) brightness(${m.bgBrightness})`;
+        // Composite the wash on touch screens without re-filtering the
+        // full-resolution watercolour and every gold line during a swipe.
+        if (hasCoarsePointer) {
+          bgLayerRef.current.style.opacity = String(m.bgBrightness);
+          bgLayerRef.current.style.filter = 'none';
+        } else {
+          bgLayerRef.current.style.opacity = '1';
+          bgLayerRef.current.style.filter = `saturate(${m.bgSaturate}) brightness(${m.bgBrightness})`;
+        }
       }
 
       if (foregroundRef.current) {
         foregroundRef.current.style.transform = `translate3d(0, ${m.textParallaxY}px, 0) scale(${m.heroScale})`;
         foregroundRef.current.style.opacity = String(m.heroOpacity);
-        foregroundRef.current.style.filter = m.heroBlurPx ? `blur(${m.heroBlurPx}px)` : 'none';
+        foregroundRef.current.style.filter = !hasCoarsePointer && m.heroBlurPx ? `blur(${m.heroBlurPx}px)` : 'none';
         foregroundRef.current.style.visibility = m.heroOpacity === 0 ? 'hidden' : 'visible';
       }
 
@@ -200,7 +208,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         cancelAnimationFrame(rafId);
       }
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, hasCoarsePointer]);
 
   // Subtle multi-plane pointer parallax & magnetic CTA interaction (fine pointer desktop/laptop only)
   useEffect(() => {
@@ -483,6 +491,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       }`}
       style={{
         backgroundColor: '#ebe8e1',
+        contentVisibility: paintGarden ? undefined : 'auto',
       }}
       aria-label={zh ? 'Rocky Babcock 的花园' : 'Hero section — Rocky Babcock'}
     >
@@ -493,8 +502,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         style={{
           transform: 'translate3d(0, 0px, 0)',
           filter: 'saturate(1) brightness(1)',
-          willChange: 'transform, filter',
-          transition: 'filter 0.1s ease-out',
+          willChange: hasCoarsePointer ? 'transform, opacity' : 'transform, filter',
         }}
         aria-hidden="true"
       >

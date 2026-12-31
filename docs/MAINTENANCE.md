@@ -85,7 +85,7 @@
 
 [月亮按钮](../src/components/sections/GardenLightSwitch.tsx)切换 [HomePage](../src/pages/HomePage.tsx) 的 `moonlit` 状态。导航、花园和地平线同时换色。重播、打开信件或切换章节不重置，刷新恢复白昼。此状态与音乐和本地时间无关。[GardenPendant](../src/components/sections/GardenPendant.tsx) 用同一张月面图的两层明暗裁出新月，细轨道从背后穿过。进入夜景后换为日轮。支持 View Transitions 的浏览器从按钮中心展开[柔边圆形遮罩](../src/components/sections/garden-light.css)，滚动或调整窗口大小时提前结束。开启减少动态效果或缺少 API 时直接切换。验收时检查正反两次切换、键盘焦点和动画中断后的滚动。
 
-首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。前 27% 保持文字清晰，底部操作在 38% 时隐去，54% 时隐藏前景。56% 至 70% 让幕间题签完整显现，92% 时退场。[日落图案](../src/components/sections/GardenHorizon.tsx)在 42% 至 86% 下沉，64% 时圆心接近地平线，93% 时完全隐去。位置与透明度都由同一帧的滚动距离决定。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
+首页的花园、天空刻纹、文字有独立的视差系数，见 [visual.ts](../src/constants/visual.ts)。[滚动计算](../src/features/scroll/heroParallax.ts) 以 0.85 倍视口高度为一段。触屏通过水彩层透明度显露夜色，精细指针设备仍调整饱和度和亮度。前 27% 保持文字清晰，底部操作在 38% 时隐去，54% 时隐藏前景。56% 至 70% 让幕间题签完整显现，92% 时退场。[日落图案](../src/components/sections/GardenHorizon.tsx)在 42% 至 86% 下沉，64% 时圆心接近地平线，93% 时完全隐去。位置与透明度都由同一帧的滚动距离决定。减少动态效果时固定在起始画面。页面隐藏或首页离开可见区后暂停装饰动画。修改滚动时同步检查[导航配色与进度](../src/components/layout/navbarLogic.ts)、正文落点、[返回顶部](../src/components/layout/BackToTopButton.tsx)以及移动菜单关闭后的焦点。
 
 [三幅过场](../src/components/ceremony/ChapterArc.tsx)位于 [HomePage](../src/pages/HomePage.tsx) 相邻章节之间。纸船渡过暮色湖面，行星弧光托起月相盘，信封在云海上合拢。三景共用一幅由 AI 生成并压缩的[纵向三联画](../public/assets/imgs/passages.webp)，替换时保持每景占画高三分之一。两端题签能进入前后章节，也可复制包含当前语言的链接。
 
@@ -95,7 +95,7 @@
 
 ### 背景音乐
 
-- 点导航上的波形播放与暂停。从箭头或书页工具栏的唱片进入[听音室](../src/components/layout/ListeningRoom.tsx)。悬停、按下或键盘聚焦时仅准备面板模块。点开才加载封套，慢网按 Esc 可取消，模块随后到达也不应自行打开。加载后用独立原生对话框置于画册前，按 Esc 只关一层，归还焦点并保留段落。曲目 ID 对应同名方形 WebP 封套。moon、boat、stars 分别为月湖、玫瑰纸船、山顶天文台。封面加载前或失败时保留本曲对应的线刻与环纹。播报区在曲名动画之外，换曲不重建。检查读屏时须同时核对曲名与状态，勿把每一秒的进度播出来。背景光与唱片标签以 data-piece 为准。初访不抓取音频，选择位置只记下起点。用方向键或拖动波形跳转。进度只由打开的波形订阅。手机横屏左右分栏，设备锁定媒体音量时改用系统音量键。
+- 点导航上的波形播放与暂停。从箭头或书页工具栏的唱片进入[听音室](../src/components/layout/ListeningRoom.tsx)。悬停、按下或键盘聚焦时仅准备面板模块。点开才加载封套，慢网按 Esc 可取消，模块随后到达也不应自行打开。加载后用独立原生对话框置于画册前，按 Esc 只关一层，归还焦点并保留段落。曲目 ID 对应同名方形 WebP 封套。moon、boat、stars 分别为月湖、玫瑰纸船、山顶天文台。封面加载前或失败时保留本曲对应的线刻与环纹。播报区在曲名动画之外，换曲不重建。检查读屏时须同时核对曲名与状态，勿把每一秒的进度播出来。背景光与唱片标签以 data-piece 为准。初访不抓取音频，选择位置只记下起点。左右方向键移动一秒，Shift 加左右键移动十秒，Home 和 End 去两端。按住波形看落点，触屏取消或抬手、鼠标移出、键盘切入和失焦都要收起预览。触控滚动时不要拦截纵向手势。进度只由打开的波形订阅。手机横屏左右分栏，设备锁定媒体音量时改用系统音量键。
 - [音频管理](../src/features/audio/audioManager.ts)在同一标签页用 `rb_music_muted`、`rb_music_volume`、`rb_music_track`、`rb_music_repeat` 记住播放选择、音量、曲目标识与单曲循环。默认 35%，列表循环，单击曲名会播放或切换当前曲目的暂停状态。淡入 850 ms，暂停淡出 320 ms。若请求动画帧停滞，352 ms 的计时器也会结束淡出。帧回调和计时器先到的清理另一条路径，重新播放、切歌或立即静音也要同时取消两者。主线程被阻塞时计时器仍可能延后。切曲先同步暂停并卸下旧资源，再请求新曲。选择「播完这首停止」取消单曲循环，当前曲自然结束后暂停并归零，这个选择只用一次且刷新失效。离开页面立即暂停，回来时仅恢复先前开启的音乐。浏览器拦截续播或播放器收到原生暂停时记住静音，刷新不会主动请求。缓冲 3 秒提示可取消，连续 15 秒仍未播放则释放连接。重试时保留选点，换曲清零。回归时需同时测试加载中取消、系统暂停、正常隐藏页面与曲终的 pause → ended 顺序。
 - 新曲先处理首尾并测量响度，以现有录音的 −22.8 LUFS 为参考。试听连续跳曲和尾音。只将网页版本放入 `public/assets/audio`。在[曲目表](../src/features/audio/recordings.ts)填写稳定标识、MP3 文件名、时长、双语题名、署名或配器，并在播放器中补充对应题图和纹章。波形取自发布用的文件。将录音解码为 8 kHz 单声道，等分 68 段，计算每段的均方根振幅，用 `round(3 + 29 × RMS / 最大 RMS)` 映射高度。
 - 用空会话打开面板，预选 18 秒，确认没有 MP3 请求。点播并确认从所选位置开始。检查快速换曲、拖至结尾自动切曲、单曲循环、页面隐藏与返回、重载和语言切换。检查媒体分段请求、音频错误重试与原生音量限制。
@@ -108,10 +108,10 @@
 - 背景和 Skills 共用星空。[纸雕与刻度](../src/components/studio/StudioPlate.tsx)共用方形坐标。每件作品占一站，当前五件相隔 72°。保持刻度挂载，旋转针尖。两盏灯的亮度由各自画作的可见权重决定。反光线只在交界出现，跟随同一条 115° 遮罩。减少动态效果时关闭扫光、玻璃追光和背景视差。
 - 拖至半幅时两件纸雕的缩放为 0.93、不透明度为 0.96，中心相距画幅的 6.4%。已完全隐藏的画作跳过重复样式写入，所有坐标仍交给 WebGL。用 `.studio-track` 宽度作步长，`galleryPose` 同步 HTML 和 WebGL 的位移、缩放、透明度和斜向遮罩。`galleryExposure` 从实际位置计算当前作品、针尖角度和反光线。跨过半幅的那一帧才切换标题、缩略图、可点封面和读屏提示。切勿把已排队的终点直接写入标题。若旧封面仍持有焦点，则交给画廊。按 Tab 主动进入其他封面时保留其焦点。
 - 聚焦画廊后左右键和翻页按钮沿同方向累加，单幅 760 ms，连按跨幅最长 1300 ms。Home、End 和缩略图走最短路径。聚焦单件封面后方向键直接改选并移动焦点。Enter 打开可见作品。Shift 加滚轮或横向滚动可接管，普通纵向滚轮交给页面。
-- 慢拖松手就近停靠，最后 120 ms 内仍沿原方向甩动、末段快于 0.35 px/ms 且距离超过 48 px 时才允许短拖翻页。松手后 260–540 ms 靠稳。长按停住后轨道停止逐帧更新，下一次移动重新唤醒。启用减少动态效果时直接落位。
+- 慢拖松手就近停靠，最后 120 ms 内仍沿原方向甩动、末段快于 0.35 px/ms 且距离超过 48 px 时才允许短拖翻页。松手后 260–540 ms 靠稳。同向释放时把最近的指速换算为三次曲线的初始斜率，限制在 0–2.4。反向、停住或取消都从零速收拢。拖到一半切窗，等 250 ms 再松手，详情不能打开。紧接着点封面或聚焦画框按 Enter 都要能打开。长按停住后轨道停止逐帧更新，下一次移动重新唤醒。启用减少动态效果时直接落位。
 - [作品目录](../src/components/studio/StudioIndex.tsx)复用底栏的 224 px 纸雕，标出当前行。打开目录或复制链接先对齐当前作品。宽屏悬浮或聚焦行时左页换插画和引言，窄屏与短屏保留缩图和技术列表。按 Esc 返回按钮。选中作品后先关闭目录，再交给对应封面并打开详情。关闭详情应能直接看见这件作品。
 - 进入预取区后先传当前高清图并补齐五张 224 px 缩图。用 `nextPrint` 选一件相邻作品。主画完成或失败后才自动准备下一幅，浏览器启用 `saveData` 时跳过自动预取。横向意图超过 18 px、选择编号、按方向键或跳转时优先请求目的地。已经完成的作品保持原来的图片元素。快速改变方向时，浏览器可能保留已发出的请求。
-- 主画的同幅缩图覆盖在图片和画布上方，高清图触发 load 后用 480 ms 淡出缩图。减少动态效果时直接切换。若高清图请求失败，保留小图。全部图片失败时，主画与图录预览保留作品专属刻印，底栏和图录的缩图切成 01–05，按钮与可访问名称不变。
+- 主画的同幅缩图覆盖在图片和画布上方，主图 load 后等待同一来源的 decode，确认节点仍在、地址未变且有像素，才用 480 ms 淡出缩图。浏览器缺少解码接口或解码承诺被中断时复查已加载像素。减少动态效果时直接切换。若高清图请求失败，保留小图。全部图片失败时，主画与图录预览保留作品专属刻印，底栏和图录的缩图切成 01–05，按钮与可访问名称不变。
 - [WebGL 图版](../src/components/studio/StudioImageMesh.ts)使用现有图片创建纹理，首个实际绘制的帧后才隐藏原图。素材失败或上下文丢失时还原 HTML 图层，恢复后重绘。切勿让 224 px 回退图接管完整纹理。详情另有独立插画与 JPG 备用图。更新纸雕时须同步生成缩略图并执行 `node --import tsx scripts/studioThumbs.ts --check`。
 - [详情窗口](../src/components/studio/StudioDetails.tsx) 通过原生 `dialog.showModal()` 隔离背景交互。在同一页面按作品记住段落和段内比例。点播过音乐时工具栏显示唱片，直接暂停或继续。静音初访不显示。首次从封面进入后先聚焦关闭按钮，从技能展签返回时恢复原阅读位置与技术焦点。左右键、前后按钮和横滑切换作品，[纸质画册](../src/components/studio/folio.css) 中部可独立纵向滚动。桌面将封面画作和标题固定在左页，阅读进度显示在工具栏下。宽度不超过 860 px 或视口高度不小于宽度时改为上图下文。悬停或键盘聚焦博客的两篇选读会触发落雨或签名。减少动态效果时保留静态封面。关闭或按 Esc 回到原封面或文字入口。复测时包含 320 × 568 短屏，横滑后立即轻触，切换中英文，再滚到最底部检查外链。
 - [双语展签](../src/data/studioStories.ts) 由项目 ID 关联展厅英文引言 `introduction`、双语图注、问题、实现思路与使用体验。中文展厅使用同一篇展签的 `summary` 与 `lead`。未配置展签的项目回退到原描述。项目语言沿用来信或上一次选择，详情翻页保持语言。
@@ -143,7 +143,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 
 星球使用原有的 [WebM 动画](../public/videos/skills-bg.webm)。查看技术时，星球和关联技术一起移动到正文左侧。检查播放、暂停、离开视口和减少动态效果，确认星球仍与刻度对齐。
 
-[SkillsSection](../src/components/sections/SkillsSection.tsx) 管理分类、悬停和聚焦。[分类栏](../src/components/skills/OrbitNavigation.tsx)支持左右键、Home 和 End，切换后自动将当前分类移入可视区域。Esc 优先关闭索引，回到星图后依次关闭详情、退出分类。
+[SkillsSection](../src/components/sections/SkillsSection.tsx) 管理分类、悬停和聚焦。[分类栏](../src/components/skills/OrbitNavigation.tsx)支持左右键、Home 和 End，切换后自动将当前分类移入可视区域。在搜索框按 ↓ 可进入第一条结果。结果中用 ↑、↓ 逐项移动，Home、End 直达首末，首项按 ↑ 回输入框。Tab 仍可访问分类与阅读路线。索引页眉使用内联天文台线稿，列表在图标库未到时保留同宽序号。Esc 优先关闭索引，回到星图后依次关闭详情、退出分类。
 
 [桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
@@ -163,7 +163,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 | < 768 px | [MobileLivingOrbit](../src/components/skills/MobileLivingOrbit.tsx) 单独排列 8 个固定图标和 6 个轮换图标。默认每 4.8 秒换一组，选中分类、键盘聚焦、查看详情、暂停、离屏或减少动态效果时停止轮换 |
 | 全局背景 | [ParticleBackground](../src/components/ui/ParticleBackground.tsx) 管理 Canvas 2D、渲染器选择与页面可见性。普通模式 5,500 颗星，Skills 混合值达到 0.86 时切到外围 800 颗星。此判断独立于 Studio 的 GPU 分级 |
 
-在开发者工具中检查 `.particle-background` 的 `data-renderer`、`data-particle-mode`、`data-active-stars`、`data-motion-paused`。开场与花园完全覆盖视口时，后台 2D 保留静帧，WebGL 按需绘制。花园本身和片头的星光独立。离开页顶时恢复运动，减少动态效果或切后台时仍暂停。检查正常动效下页顶两次采样之间没有持续重画，向下滚动再把 Skills 移至视口中央，等过渡完成。导航高亮和星场切换依据不同，切换时刻可以有差异。
+在开发者工具中检查 `.particle-background` 的 `data-renderer`、`data-particle-mode`、`data-active-stars`、`data-motion-paused`。开场或花园覆盖全屏、原生对话框打开时，后台 2D 保留静帧，WebGL 按需绘制。打开画册再叠加听音室，先关听音室时星光应继续停留，最后合上画册才恢复。花园本身和片头的星光独立。离开页顶时恢复运动，减少动态效果或切后台时仍暂停。检查正常动效下页顶两次采样之间没有持续重画，向下滚动再把 Skills 移至视口中央，等过渡完成。导航高亮和星场切换依据不同，切换时刻可以有差异。
 
 [星场计算](../src/features/starfield/starfieldEngine.ts)只包含种子、分布、遮罩、覆盖率和轨迹。校验脚本和轨道测试直接导入计算模块，旧组件保留原导出。只有探测到 WebGL 的浏览器才加载[三维星场](../src/components/ui/WebGLField.tsx)及 Three.js。等待或加载失败时显示 2D 星场。展厅在接近视口、允许动效且 GPU 条件满足时再导入 [StudioRenderer](../src/components/studio/StudioRenderer.ts)。校验时禁用 WebGL，确认首页没有请求这三个分包，再恢复 WebGL 比较两种路径。
 
@@ -171,7 +171,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 
 移动菜单和[页脚邮箱](../src/components/layout/ContactAddress.tsx)共用 [`CONTACT_EMAIL`](../src/data/site/siteData.ts)。地址链接打开邮件应用，独立按钮写入剪贴板。浏览器拒绝写入或不支持时，页面选中邮箱并用 `role="status"` 提示手动复制。检查手机布局时禁用外部字体，确认 320 px 宽度仍能读完地址并点到旁边的复制按钮。
 
-[联系页](../src/components/layout/Footer.tsx)距离视口 500 px 时，[湖畔天文台](../src/components/layout/Observatory.tsx)请求 [1774 × 887 原创生成画](../public/assets/imgs/observatory.webp)。更换底图时同步调整 SVG 窗光、水面反光和星点。画面离开视口或标签页隐藏时停止循环。禁用动画时保留静态构图和[完整签名](../src/components/layout/FooterSignature.tsx)。检查返回顶部时，键盘焦点应落回 Home。滚轮、按键或触摸中断返回时不移动焦点。
+[联系页](../src/components/layout/Footer.tsx)距离视口 160 px 时，[湖畔天文台](../src/components/layout/Observatory.tsx)请求 [1774 × 887 原创生成画](../public/assets/imgs/observatory.webp)。更换底图时同步调整 SVG 窗光、水面反光和星点。画面离开视口或标签页隐藏时停止循环。禁用动画时保留静态构图和[完整签名](../src/components/layout/FooterSignature.tsx)。检查返回顶部时，键盘焦点应落回 Home。滚轮、按键或触摸中断返回时不移动焦点。
 
 [明信片](../src/components/layout/Postcard.tsx)使用原生 dialog，正文上限 180 个 UTF-16 码元。[中英文主题](../src/data/site/correspondence.ts)预先定义。打开过作品详情后，明信片会提示最近阅读的作品名。仅在访客选择回形针时才追加到邮件主题，浏览其他作品不替换已选的题名，取消后恢复原主题。题名、草稿、阅读位置均只存在当前页面的内存中。正文换行转为 CRLF，主题和正文分别编码后交给 mailto。网站不提供代发接口，也不将正文写入本地存储。关闭和切换语言均保留当前草稿，重新加载后清空。复查时粘贴中文、换行、空格、加号和 &，检查邮件链接，不必发送。没有默认邮件应用时，可分别复制正文和收件地址。拒绝剪贴板权限后，仍可手动复制选中的内容。
 
@@ -214,7 +214,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 
 [AI 知识](../src/data/aiAtlas.ts)为 11 类 × 11 项，[工程工具](../src/data/skills.ts)为 5 类 × 11 项。AI 部分收录学习笔记，项目实际使用的技术由 Studio 的项目数据决定。工程工具的中文说明写在 `insightZh`。英文正文写在 `insight`，中文名与说明写在 `note.label` 和 `note.zh`。每项设置三个不同的关联 ID，常见缩写可加入 `note.aliases`。改动名称、ID 或数量前，核对[标准名称与验证规则](../src/features/skills/validateSkills.ts)、轨道位置、移动端位置、关联 ID、两个验证脚本和[轨道测试](../src/features/skills/livingOrbitEngine.test.ts)。更新 AI 说明时同步核对两种语言。
 
-[SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 480 px 内、点击 Skills 导航或选择作品里的技术链接时动态导入 [SkillCatalogue](../src/components/sections/SkillCatalogue.ts)。它就绪后再载入 LivingOrbitStage。分类、搜索和文字说明都可在轨道失败时使用。索引失败应有刷新入口，从作品进入时还可以回到原项目。加载期间为分类栏预留桌面 58 px、手机 122 px。改行高要复测 `#contact` 是否发生跳动。
+[SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 48 px 内、点击 Skills 导航或选择作品里的技术链接时动态导入 [SkillCatalogue](../src/components/sections/SkillCatalogue.ts)。直达 `#skills` 在生产样式表之前预载索引和共享文字。文字就绪后，直达路径给访客 400 ms 打开查找，普通滚动不加等待。索引打开期间暂缓发起 LivingOrbitStage，已在下载的模块允许完成。轨道准备时先显示星球静帧，轨道就绪或加载失败后可播放原片。分类、搜索和文字说明都可在轨道失败时使用。索引失败应有刷新入口，从作品进入时还可以回到原项目。加载期间为分类栏预留桌面 58 px、手机 122 px。改行高要复测 `#contact` 是否发生跳动。
 
 [Vite 配置](../vite.config.ts)从 [skillNames](../src/features/skills/skillNames.ts) 提取项目所需的名称和 ID。编辑技能只需维护数据源。生产包根据实际文件名为 `#skills` 添加条件预载，仅包含索引和共享文字。检查自然开场、跳过、直达技能和拦截两个模块的路径。开发服务器不做这两项生产优化。
 

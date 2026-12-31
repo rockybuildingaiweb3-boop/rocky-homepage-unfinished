@@ -205,7 +205,12 @@
   pointer-events: none;
   z-index: 3;
   opacity: var(--glint,0);
-  background: linear-gradient(115deg, transparent calc(var(--seam) - 8%),
+  --crossing: calc(50% + (var(--seam) - 50%) / .682);
+  background:
+    radial-gradient(ellipse 16px 1px at var(--crossing) 50%, #fff8dfae, transparent),
+    radial-gradient(ellipse 2px 13px at var(--crossing) 50%, #fff9e0da, transparent),
+    radial-gradient(circle 24px at var(--crossing) 50%, #ffe09852, transparent),
+    linear-gradient(115deg, transparent calc(var(--seam) - 8%),
     #fff0c316 calc(var(--seam) - 1.5%), #f6dcab35 calc(var(--seam) - 1px),
     #fff3cecc var(--seam), #fff0cd25 calc(var(--seam) + 1px), transparent calc(var(--seam) + 4%));
   mask-image: radial-gradient(closest-side, black 32%, transparent 99%);

@@ -26,6 +26,7 @@ import {
   galleryRelease,
   galleryStep,
   galleryGlide,
+  releaseSlope,
   galleryIndex,
   nextPrint,
   galleryPose,
@@ -743,6 +744,26 @@ describe('Studio exhibition', () => {
     assert.equal(galleryExposure(-175, 350, 5).glow, 1);
     assert.equal(galleryExposure(-350, 350, 5).bearing, 72);
     assert.equal(galleryExposure(-1750, 350, 5).bearing, 360);
+  });
+
+  it('carries release speed into the first frame in either direction, without a turn or overshoot', () => {
+    for (const direction of [-1, 1]) {
+      const travel = direction * 220;
+      const slope = releaseSlope(travel, -direction * .75, 400);
+      assert.ok(Math.abs(galleryGlide(.01, 400, slope) * travel / .01 - direction * .75) < .001);
+      assert.equal(releaseSlope(travel, direction, 400), 0);
+      assert.equal(releaseSlope(travel, 0, 400), 0);
+      assert.equal(releaseSlope(0, direction, 400), 0);
+      for (const rate of [30, 60, 90, 120, 144]) {
+        let last = 0;
+        for (let frame = 0; frame <= rate; frame++) {
+          const next = galleryGlide(frame * 1000 / rate, 400, releaseSlope(travel, -direction * 25, 400));
+          assert.ok(next >= last && next <= 1);
+          last = next;
+        }
+        assert.equal(last, 1);
+      }
+    }
   });
 
   it('eases deliberate changes to a stop without overshooting on late frames', () => {

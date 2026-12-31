@@ -19,6 +19,24 @@ interface SkillIndexProps {
   onClose: () => void;
 }
 
+const entries = 'section > div button, .atlas-empty button';
+
+function AtlasHorizon() {
+  return (
+    <svg className="atlas-horizon" viewBox="0 0 360 108" fill="none" stroke="currentColor" strokeWidth=".8" aria-hidden="true">
+      <path d="M3 91Q65 75 105 87T190 79Q244 62 274 73T360 65M22 99Q80 79 129 92T226 83Q281 71 345 81" opacity=".44" />
+      <path d="M71 81A139 139 0 0 1 315 73M53 69A158 158 0 0 1 333 65" strokeDasharray="1 4" opacity=".65" />
+      <path d="M21 84Q162 112 302 6M82 7Q198 94 337 83" opacity=".45" />
+      <g fill="#15152c">
+        <path d="M183 83V62h57v10m-51-10a22.5 22.5 0 0 1 45 0Z" />
+        <path d="M185 66h53m-41-4a15 23 0 0 1 29 0m-18 0q0-21 4-22l4 22M212 40V26m-4 6h8m-25 39v9m9-9v6m10-6v4m10-4v3m10-3v2" />
+      </g>
+      <path d="M146 16q1 12 8 12-7 0-8 12-1-12-8-12 7 0 8-12M262 28q1 7 5 7-4 0-5 7-1-7-5-7 4 0 5-7" fill="currentColor" />
+      <circle cx="107" cy="53" r="2" /><circle cx="280" cy="21" r="3.5" />
+    </svg>
+  );
+}
+
 export function SkillIndex({ Logo, onSelect, onClose, onPractice, onFilter, onFollow, useChinese }: SkillIndexProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -52,7 +70,7 @@ export function SkillIndex({ Logo, onSelect, onClose, onPractice, onFilter, onFo
     <dialog ref={dialog} className="atlas-index" aria-labelledby="atlas-title"
       onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="atlas-page">
-        <div className="atlas-seal"><CelestialDial /></div>
+        <AtlasHorizon />
         <header>
           <h3 id="atlas-title">{chinese ? '技能索引' : <>Skill <em>index</em></>}</h3>
           <button type="button" className="orbit-round" aria-label={chinese ? '关闭技能索引' : 'Close technology index'} onClick={onClose}>
@@ -87,7 +105,7 @@ export function SkillIndex({ Logo, onSelect, onClose, onPractice, onFilter, onFo
               }
               if (event.key === 'ArrowDown') {
                 event.preventDefault();
-                list.current?.querySelector<HTMLButtonElement>('section > div button, .atlas-empty button')?.focus();
+                list.current?.querySelector<HTMLButtonElement>(entries)?.focus();
               }
             }} />
           <span role="status">{count} <span className="sr-only">{chinese ? '项结果' : 'entries'}</span></span>
@@ -100,7 +118,18 @@ export function SkillIndex({ Logo, onSelect, onClose, onPractice, onFilter, onFo
               if (list.current) list.current.scrollTop = 0;
             }}>{chinese ? ({ all:'全部', ai:'AI', engineering:'工程' } as const)[id] : label} {id !== 'all' && <small>{size}</small>}</button>)}
         </div>
-        <div ref={list} className="atlas-entries">
+        <div ref={list} className="atlas-entries" onKeyDown={event => {
+          if (event.nativeEvent.isComposing || event.altKey || event.metaKey || event.ctrlKey) return;
+          if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+          const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(entries));
+          const index = buttons.indexOf(event.target as HTMLButtonElement);
+          if (index < 0) return;
+          event.preventDefault();
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+            : index + (event.key === 'ArrowUp' ? -1 : 1);
+          if (next < 0) input.current?.focus({ preventScroll: true });
+          else buttons[next]?.focus();
+        }}>
           {collection === 'all' && !query && (
             <nav className="atlas-paths" aria-label={chinese ? '实践路线' : 'Guided paths'}>
               <span>{chinese ? '实践路线' : 'Guided paths'}</span>
@@ -147,7 +176,8 @@ export function SkillIndex({ Logo, onSelect, onClose, onPractice, onFilter, onFo
                             fetchPriority="high" decoding="async" draggable={false}
                             onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />
                         </span>
-                      ) : Logo && <Logo id={skill.id} name={skill.name} size={52} />}
+                      ) : Logo ? <Logo id={skill.id} name={skill.name} size={52} /> :
+                        <span className="atlas-initial">{skill.name.charAt(0)}</span>}
                     </i>
                   </button>
                 ) : (

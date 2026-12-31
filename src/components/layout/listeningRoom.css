@@ -207,7 +207,7 @@ html:has(.listening-room[open]) { overflow: hidden; }
 .music-list button:not([aria-current]) .music-bars { visibility:hidden; }
 .music-list button[aria-current] { color:#ffdfa8; background:linear-gradient(90deg,transparent,#eec0800d 16% 70%,transparent); }
 .music-list button:hover,.music-options button:hover,.music-next:hover,.music-prev:hover { color:white; }
-.music-track { margin:15px 0 0; }
+.music-track { margin:24px 0 0; }
 .music-options { border-top:var(--rule); margin-top:5px; color:#ecdfd5; letter-spacing:.01em; }
 .music-options button { gap:7px; }
 .music-options button[aria-pressed=true] { color:#ffe5ac; text-decoration:underline; text-underline-offset:5px; }
@@ -244,6 +244,10 @@ html:has(.listening-room[open]) { overflow: hidden; }
 .music-score b {
   position: absolute;
   top: -23px;
+  left: clamp(24px, var(--cue), 100% - 24px);
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
   padding: 3px 5px;
   transform: translateX(-50%);
   font: 11px var(--font-mono);
@@ -252,7 +256,17 @@ html:has(.listening-room[open]) { overflow: hidden; }
   color: var(--brass);
   pointer-events: none;
 }
+.music-score b::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 1px;
+  left: 50%;
+  height: 7px;
+  background: linear-gradient(var(--brass), transparent);
+}
 .music-score input {
+  touch-action: pan-y;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -320,7 +334,7 @@ html:has(.listening-room[open]) { overflow: hidden; }
   .music-list li button { min-height:44px; gap:7px; }
   .music-name { font-size:21px; }
   .music-name:lang(zh) { font-size:16px; }
-  .music-track { margin-top:8px; }
+  .music-track { margin-top:20px; }
   .music-clock { font-size:11px; }
   .music-transport { margin:-5px 0 0; }
   .music-options { margin:0; }
@@ -335,7 +349,7 @@ html:has(.listening-room[open]) { overflow: hidden; }
   .music-sheet header { padding-block:12px 9px; }
   .music-desk { margin-bottom:13px; }
   .music-program { padding-bottom:4px; }
-  .music-track { margin-top:4px; }
+  .music-track { margin-top:16px; }
   .music-list li button { min-height:44px; }
   .music-transport { margin:-6px 0 0; }
   .music-transport .music-play { width:44px; height:44px; }
