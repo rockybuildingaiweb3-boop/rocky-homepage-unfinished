@@ -46,6 +46,14 @@ function Track({ track, duration, seek }: Pick<Music, 'duration' | 'seek'> & { t
   const preview = useRef<HTMLElement>(null);
   const width = useRef(0);
   const hidePreview = () => { if (preview.current) preview.current.hidden = true; };
+  useLayoutEffect(() => {
+    window.addEventListener('blur', hidePreview);
+    window.addEventListener('resize', hidePreview);
+    return () => {
+      window.removeEventListener('blur', hidePreview);
+      window.removeEventListener('resize', hidePreview);
+    };
+  }, []);
   const point = (event: PointerEvent<HTMLInputElement>) => {
     const marker = preview.current;
     if (!marker || !event.isPrimary || (event.pointerType === 'touch' && !event.buttons)) return;
@@ -69,7 +77,9 @@ function Track({ track, duration, seek }: Pick<Music, 'duration' | 'seek'> & { t
         </svg>
         <i aria-hidden="true" style={{ left: `${position * 100}%` }} />
         <b aria-hidden="true" ref={preview} hidden />
-        <input type="range" aria-label={zh ? '播放位置' : 'Track position'} aria-valuetext={timecode(elapsed) + ' / ' + timecode(limit)}
+        <input type="range" aria-label={zh ? '播放位置' : 'Track position'} aria-valuetext={zh
+            ? `已播放 ${timecode(elapsed)}，共 ${timecode(limit)}`
+            : `${timecode(elapsed)} of ${timecode(limit)}`}
           min="0" max={Math.floor(limit)} step="1" value={Math.floor(elapsed)}
           aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
           aria-description={zh ? '按住 Shift 配合左右方向键快退或快进十秒' : 'Shift and left or right arrow skips ten seconds'}
@@ -85,7 +95,11 @@ function Track({ track, duration, seek }: Pick<Music, 'duration' | 'seek'> & { t
           onBlur={hidePreview} onPointerCancel={hidePreview} onPointerLeave={hidePreview}
           onChange={event => seek(event.currentTarget.valueAsNumber)} />
       </div>
-      <div className="music-clock" aria-hidden="true"><span>{timecode(elapsed)}</span><span>{timecode(limit)}</span></div>
+      <div className="music-clock" aria-hidden="true">
+        <span>{timecode(elapsed)}</span>
+        <span className="music-jump"><kbd>⇧</kbd> <kbd>←</kbd> <kbd>→</kbd> {zh ? '跳转 10 秒' : 'Skip 10s'}</span>
+        <span>{timecode(limit)}</span>
+      </div>
     </div>
   );
 }

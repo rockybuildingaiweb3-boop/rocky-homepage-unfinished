@@ -19,11 +19,8 @@ export const CeremonyIdentity = memo(function CeremonyIdentity({ zh }: { zh: boo
       </div>
       <p className="opening-identity">
         <span className="sr-only">{zh ? 'Rocky Babcock，创意技术与前端开发。' : 'Rocky Babcock, creative technologist and frontend developer. '}</span>
-        {zh ? (
-          <><span className="prelude-lead">万千星辰，</span><em>一朵玫瑰。</em></>
-        ) : (
-          <><span className="prelude-lead">One <i>rose</i></span>{' '}<em>among a million stars.</em></>
-        )}
+        <span className="prelude-lead">{zh ? '万千星辰，' : <>One <i>rose</i></>}</span>{' '}
+        <em>{zh ? '一朵玫瑰。' : 'among a million stars.'}</em>
       </p>
     </>
   );

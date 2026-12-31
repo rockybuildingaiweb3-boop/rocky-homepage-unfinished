@@ -172,7 +172,7 @@
   object-fit: cover;
   animation: rose-light 3.59s ease-out backwards;
 }
-.rose-bloom { filter: saturate(.79) contrast(1.13) brightness(1.19); }
+.rose-bloom { filter: saturate(.7) contrast(1.09) brightness(1.15); }
 .rose-fallback { object-fit: contain; }
 @keyframes rose-light {
   from { transform: scale(1.07); opacity: .12; }
@@ -246,6 +246,7 @@
   position: absolute;
   inset: 0;
   background:
+    radial-gradient(ellipse 33% 16% at 50% 20%, #180c1caa, transparent),
     radial-gradient(ellipse 22% 18% at 74% 25%, #1a0f1ad9, transparent),
     radial-gradient(ellipse 19% 23% at 24% 26%, #190f1adb, transparent),
     linear-gradient(165deg, #10070d 12%, transparent 38% 62%, #10070d8a 79%),
@@ -345,6 +346,13 @@
 }
 .opening-actions button { min-height: 46px; cursor: pointer; transition: color .3s; }
 .opening-actions button:hover { color: #ffd394; }
+/* The knurled crown sits outside the iris so a paused visit still has an exit. */
+.opening-pause { width: 44px; display: grid; place-items: center; color: #ffdfa3; }
+.opening-pause svg { transition: transform .36s var(--silk); }
+.opening-pause:is(:hover,:focus-visible) svg { transform: scale(1.12); }
+.opening-pause:hover circle:first-child { opacity: 1; }
+#cinematic-loader[data-paused=true] *, #cinematic-loader[data-paused=true] *::before,
+#cinematic-loader[data-paused=true] *::after { animation-play-state: paused !important; }
 .opening-edition {
   position: relative;
   min-width: 46px;
@@ -404,16 +412,22 @@
   transition: background .6s, box-shadow .6s;
 }
 .opening-track i[data-lit=true] { background: #ffebc1; box-shadow: 0 0 12px #ffb357ad; }
-.opening-track div {
-  position: relative;
-  height: 100%;
-  width: var(--crossing, 0%);
+/* Move the skiff and expose its wake without laying out the shore every frame. */
+.opening-track div, .opening-track::before {
+  position: absolute;
+  inset: 0;
+  transform: translateX(var(--crossing, 0%));
+}
+.opening-track::before {
+  content: '';
+  transform: none;
+  clip-path: inset(0 calc(100% - var(--crossing, 0%)) 0 0);
   background: linear-gradient(90deg, #ba7d4f54, #ffe4aaab 90%, #fff4cb);
 }
 .opening-boat {
   position: absolute;
   top: 0;
-  left: 100%;
+  left: 0;
   width: clamp(47px,min(5.5vw,7.5svh),80px);
   max-width: none;
   translate: -50% -59%;
@@ -506,7 +520,8 @@
   .prelude-lead i { -webkit-text-fill-color: currentColor; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .opening-track div { width: 100%; }
+  .opening-track { --crossing: 100%; }
+  .opening-pause { display: none; }
   .celestial-dial *, #cinematic-loader, #cinematic-loader *, #cinematic-loader *::before, #cinematic-loader *::after {
     animation: none !important;
     transition: none !important;
@@ -531,6 +546,10 @@
   .opening-boat { width: 39px; }
   #cinematic-loader { --water: max(3svh, 10px); }
   .opening-progress span:first-child { width: 104px; }
+}
+@media (max-width: 360px) {
+  .opening-actions { gap: 7px; }
+  .opening-pause svg { width: 29px; }
 }
 @media (max-width: 540px) and (max-height: 540px) {
   #cinematic-loader { --lift: 26px; }

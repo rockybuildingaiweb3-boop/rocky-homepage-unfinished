@@ -1,5 +1,5 @@
 import { studioStories } from '../../data/studioStories';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { StudioProject } from '../../types';
 import { ProjectTitle, StudioPlate, StudioProof } from './StudioPlate';
 
@@ -16,6 +16,25 @@ export function StudioIndex({ projects, current, ready, onOpen, onSelect, langua
   const zh = language === 'zh-CN';
   const dialog = useRef<HTMLDialogElement>(null);
   const [preview, setPreview] = useState<number>();
+  const [print, setPrint] = useState<number>();
+  // The small directory only shows the five proofs. On a wide page let
+  // the visitor move across several rows before ordering a large print.
+  useEffect(() => {
+    if (preview === undefined) return;
+    const wide = matchMedia('(width > 860px) and (height > 550px)');
+    let timer: number;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (wide.matches) timer = window.setTimeout(() => setPrint(preview), 180);
+      else setPrint(undefined);
+    };
+    schedule();
+    wide.addEventListener('change', schedule);
+    return () => {
+      window.clearTimeout(timer);
+      wide.removeEventListener('change', schedule);
+    };
+  }, [preview]);
   const index = preview ?? current;
   const featured = projects[index];
   const story = studioStories[featured.id];
@@ -28,13 +47,26 @@ export function StudioIndex({ projects, current, ready, onOpen, onSelect, langua
         </svg>
         {zh ? '作品目录' : 'Project index'}
       </button>
-      <dialog data-work={featured.id} ref={dialog} onClose={() => setPreview(undefined)} aria-labelledby="studio-directory-heading" className="studio-directory"
-        onKeyDown={event => event.stopPropagation()}
+      <dialog data-work={featured.id} ref={dialog} onClose={() => { setPreview(undefined); setPrint(undefined); }} aria-labelledby="studio-directory-heading" className="studio-directory"
+        onKeyDown={event => {
+          event.stopPropagation();
+          if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
+          const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+          if (!keys.includes(event.key)) return;
+          const rows = event.currentTarget.querySelectorAll<HTMLButtonElement>('li button');
+          const from = Array.from(rows).indexOf(event.target as HTMLButtonElement);
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1
+            : from < 0 ? current : (from + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+          event.preventDefault();
+          rows[next]?.focus();
+        }}
         onClick={event => { if (event.currentTarget === event.target) dialog.current?.close(); }}>
         <div>
           {preview !== undefined && <figure key={featured.id} aria-hidden="true" className="directory-print">
             <div className="directory-medallion">
-              <StudioPlate project={featured} art={story?.object} />
+              {print === index
+                ? <StudioPlate project={featured} art={story?.object} />
+                : <StudioProof project={featured} />}
             </div>
             <figcaption><span>{zh ? '图版' : 'Plate'} · 0{index + 1}</span>
               <p>{zh ? story?.['zh-CN'].lead : story?.introduction}</p>

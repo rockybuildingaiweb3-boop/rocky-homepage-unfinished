@@ -76,7 +76,7 @@ export function ProjectTitle({ text }: { text: string }) {
 }
 
 // Five stations on one graduated circle. Only the needle moves with the track.
-export function PlateFrame({ count }: { count: number }) {
+export function PlateFrame({ count, needle }: { count: number; needle?: Ref<SVGGElement> }) {
   return (
     <svg className="work-frame" aria-hidden="true" viewBox="0 0 1000 1000" fill="none" stroke="currentColor">
       <defs>
@@ -104,7 +104,7 @@ export function PlateFrame({ count }: { count: number }) {
       <g transform="rotate(60 500 500)">
         {Array.from({ length: count }, (_, i) =>
           <use key={i} href="#atlas-station" transform={'rotate(' + 360 * i / count + ' 500 500)'} opacity=".8" />)}
-        <g className="atlas-needle">
+        <g className="atlas-needle" ref={needle}>
           <path d="M367 2.5a515 515 0 0 1 266 0" strokeWidth="2" stroke="url(#atlas-gold)" />
           <g className="atlas-light" transform="translate(500 -15)">
             <circle r="16" opacity=".62" />

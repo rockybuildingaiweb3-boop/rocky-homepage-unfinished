@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getGPUTier } from 'detect-gpu';
+import { isWebGLAvailable } from '../utils';
 import {
   classifyViewportWidth,
   computeStudioWebGLEligibility,
@@ -110,7 +110,7 @@ let gpuProbePromise: Promise<GpuCapabilityResult> | null = null;
  * Probes GPU capabilities once per session and shares the cached result across modules.
  */
 export function probeGpuCapabilities(): Promise<GpuCapabilityResult> {
-  if (typeof window === 'undefined') {
+  if (!isWebGLAvailable()) {
     return Promise.resolve({
       tier: 0,
       fps: 0,
@@ -122,7 +122,9 @@ export function probeGpuCapabilities(): Promise<GpuCapabilityResult> {
   if (!gpuProbePromise) {
     gpuProbePromise = (async () => {
       try {
-        const prefersReducedMotion = getReducedMotionPreference();
+        // Only the gallery needs a tier. Reuse the starfield's support check
+        // before requesting the detector or its benchmark data.
+        const { getGPUTier } = await import('detect-gpu');
         const gpuTier = await getGPUTier();
         const fps = gpuTier.fps ?? 60;
         const isMobileGpu = Boolean(gpuTier.isMobile);
@@ -134,7 +136,7 @@ export function probeGpuCapabilities(): Promise<GpuCapabilityResult> {
             tier: gpuTier.tier,
             isMobile: isMobileGpu,
             fps,
-            prefersReducedMotion,
+            prefersReducedMotion: getReducedMotionPreference(),
           }),
         };
       } catch {

@@ -41,14 +41,18 @@ export const GardenLightSwitch = memo(function GardenLightSwitch({ moonlit, onTo
     const skip = () => transition.skipTransition();
     window.addEventListener('scroll', skip, { passive: true });
     window.addEventListener('resize', skip);
-    void transition.finished.finally(() => {
+    // A swipe, rotation or a second activation may skip the snapshot before
+    // ready resolves. The update callback still runs for every activation.
+    void transition.ready.catch(() => undefined);
+    const release = () => {
       window.removeEventListener('scroll', skip);
       window.removeEventListener('resize', skip);
       pending.current = null;
       delete root.dataset.gardenShift;
       root.style.removeProperty('--iris-center');
       root.style.removeProperty('--iris-radius');
-    });
+    };
+    void transition.finished.then(release, release);
   }
 
   const dial = <GardenPendant moonlit={moonlit} />;

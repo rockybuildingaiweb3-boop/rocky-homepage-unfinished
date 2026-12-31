@@ -27,6 +27,10 @@ export const Loader: React.FC<LoaderProps> = ({
   const { phase, strokeProgress, convergenceProgress, displayProgress } = frame;
   const isExiting = phase === 'EXITING';
 
+  const [paused, setPaused] = useState(false);
+  const [hidden, setHidden] = useState(document.hidden);
+  const suspended = paused || hidden;
+  const elapsed = useRef(0);
   const track = useRef<HTMLDivElement>(null);
   const dialRef = useRef<HTMLDivElement>(null);
   const signatureRef = useRef<HTMLDivElement>(null);
@@ -95,14 +99,17 @@ export const Loader: React.FC<LoaderProps> = ({
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') finish(true);
     };
+    const visibility = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', visibility);
     window.addEventListener('keydown', handleKey);
     return () => {
       document.body.style.overflow = originalOverflow;
+      document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('keydown', handleKey);
     };
   }, [finish]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.matches) {
       setFrame(getOpeningFrame(ARRIVAL_MS));
@@ -114,7 +121,11 @@ export const Loader: React.FC<LoaderProps> = ({
     };
     motion.addEventListener('change', handleMotionChange);
 
-    const start = performance.now();
+    if (suspended) return () => motion.removeEventListener('change', handleMotionChange);
+
+    // Only count time actually played. A hidden tab and an explicit pause
+    // can overlap. The deadline and the pen must resume from the same point.
+    const start = performance.now() - elapsed.current;
     let animationFrameId: number;
     const updateCeremony = (now: number) => {
       if (finishedRef.current) return;
@@ -140,20 +151,31 @@ export const Loader: React.FC<LoaderProps> = ({
     };
 
     animationFrameId = requestAnimationFrame(updateCeremony);
-    const watchdog = window.setTimeout(() => finish(), COMPLETE_MS + 1000);
+    const watchdog = window.setTimeout(() => finish(), COMPLETE_MS + 1000 - elapsed.current);
     return () => {
+      elapsed.current = performance.now() - start;
       cancelAnimationFrame(animationFrameId);
       window.clearTimeout(watchdog);
       motion.removeEventListener('change', handleMotionChange);
     };
-  }, [awaken, finish]);
+  }, [awaken, finish, suspended]);
+
+  const playLabel = paused ? (zh ? '继续开场' : 'Resume intro') : (zh ? '暂停开场' : 'Pause intro');
 
   return (
-    <div id="cinematic-loader" data-phase={phase} role="region" aria-label={zh ? '开场' : 'Opening ceremony'}
+    <div id="cinematic-loader" data-phase={phase} data-paused={suspended} role="region" aria-label={zh ? '开场' : 'Opening ceremony'}
       style={{ '--handoff': `${HANDOFF_MS}ms` } as React.CSSProperties}>
       <PreludeSky />
       <div className="opening-mark" aria-hidden="true"><span className="rb-monogram" /></div>
       <div className="opening-actions">
+        <button type="button" className="opening-pause" aria-label={playLabel} title={playLabel}
+          disabled={isExiting} onClick={() => setPaused(value => !value)}>
+          <svg width="34" height="34" viewBox="-20 -20 40 40" aria-hidden="true" fill="none" stroke="currentColor">
+            <circle r="18" strokeDasharray="1 3" opacity=".65" />
+            <circle r="14" opacity=".48" />
+            <path d={paused ? 'M-3-6L6 0L-3 6Z' : 'M-4-5H-2V5H-4ZM2-5H4V5H2Z'} fill="currentColor" />
+          </svg>
+        </button>
         <button type="button" className="opening-edition" lang={zh ? 'en' : 'zh-CN'}
           aria-label={zh ? 'Switch to English' : '切换为中文'}
           onClick={() => setLanguage(zh ? 'en' : 'zh-CN')}>

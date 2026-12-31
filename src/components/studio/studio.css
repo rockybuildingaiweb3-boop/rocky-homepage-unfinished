@@ -196,7 +196,7 @@
 .work-frame { pointer-events: none; overflow: visible; color: #e1bf86; stroke-width: 1.1; scale: .93; }
 .atlas-curve { opacity: .44; }
 .atlas-margin { stroke-dasharray: .0004 .004; stroke-width: 2; opacity: .46; }
-.atlas-needle { transform-origin: 500px 500px; transform: rotate(var(--bearing, 0deg)); }
+.atlas-needle { transform-origin: 500px 500px; }
 .atlas-light { color: #fff0cc; filter: drop-shadow(0 0 8px #ffc774); }
 .studio-window::after {
   content: '';

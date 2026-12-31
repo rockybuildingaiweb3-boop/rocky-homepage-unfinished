@@ -48,6 +48,11 @@
 .folio-nav[data-light=false]::before { background: linear-gradient(#08061894, transparent); }
 .folio-nav[data-scrolled=true]::before { backdrop-filter: blur(19px); background: #090616e3; }
 .folio-nav[data-light=true][data-scrolled=true]::before { background: #fffaefeb; }
+/* The tinted paper is already nearly opaque. Avoid sampling every passing
+   layer through a moving 19px blur on touch screens. */
+@media (pointer: coarse) {
+  .folio-nav[data-scrolled=true]::before { backdrop-filter: none; }
+}
 .folio-nav button, .folio-drawer button { cursor: pointer; }
 .folio-nav :is(button,a):focus-visible, .folio-drawer :is(button,a):focus-visible {
   outline: 1.5px solid var(--foil);

@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 首次请求 | 生产版在 head 中预载一张匹配画幅的花园底画（竖屏 AVIF，其他 WebP），让它与主样式、入口脚本同时传输。直达 #skills、#contact 或 #elsewhere 时跳过这张图的预载。开场挂载时才以高优先级请求玫瑰，异步加载 Google Fonts 和 Adobe Fonts 样式 | [index.html](../index.html)、[index.css](../src/index.css) |
 | 资源就绪 | 读取本地站点数据，并行加载花园与 RB 标志。单图等待上限 3 秒，字体等待上限 1 秒，另设 4 秒保护计时器。图片失败可继续 | [usePreloadAssets](../src/hooks/usePreloadAssets.ts)、[loadImage](../src/utils.ts) |
-| 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.15 秒显示 100%，5.35 秒唤醒首页。星盘和签名落位后解除滚动锁，全程约 6.6 秒。7.6 秒超时退出 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
+| 开场 | [时间轴](../src/features/opening/timeline.ts)在 5.15 秒显示 100%，5.35 秒唤醒首页。星盘和签名落位后解除滚动锁，全程约 6.6 秒。累计播放 7.6 秒超时退出。主动暂停或页面隐藏时停止计时，保留进度和签名笔画。恢复可见不能解除主动暂停 | [Loader](../src/components/layout/Loader.tsx)、[签名轨迹](../src/components/ceremony/signatureGeometry.ts) |
 | 首页显现 | 首页启动文字和按钮的分段入场。开场结束后才挂载自定义光标，移动端不显示光标 | [HomeSection](../src/components/sections/HomeSection.tsx)、[CursorDot](../src/features/cursor/CursorDot.tsx) |
 
 **排查开场时要分开看两套进度。** 预加载钩子返回 `progress` 和 `loadingDone`。Loader 的可见百分比由自身的 `displayProgress` 计算，当前退出逻辑不等待 `loadingDone`。上述时间从开场组件启动算起，无法代表从请求页面到访客能操作的总时长。
@@ -45,7 +45,7 @@
 
 [展览目录](../src/components/layout/Contents.tsx)从[章节表](../src/data/site/chapters.ts)读取顺序、图像与双语题签。桌面点字标旁的 Index，手机点右上角菜单。首次打开时挂载四幅图，关闭时保留画面完成淡出。目录使用原生 `dialog`，打开后锁定底页并聚焦当前章。焦点在章节链接上时，用方向键循环，Enter 打开，数字 1–4 直达。Esc 或关闭按钮将焦点交还菜单按钮。横竖屏切换期间目录保持打开。用 320 × 568、667 × 375 和 1024 × 600 检查[排版](../src/components/layout/contents.css)及底栏。确认不打开目录时，首屏不会额外请求天文台图。
 
-[阅读语言](../src/hooks/useReadingLanguage.tsx)由开场、主导航、目录、信件、音乐控制、作品、技能、联系与社交栏共用。桌面和手机都可以直接从导航切换中英文。同步检查页面标题、文档语言、辅助说明、光标提示及弹窗。姓名与项目专名保持原文。首页格言只显示访客所选的语言。片头右上角提供中文或 EN，切换时笔尖、纸船和时间轴应继续前进。
+[阅读语言](../src/hooks/useReadingLanguage.tsx)由开场、主导航、目录、信件、音乐控制、作品、技能、联系与社交栏共用。桌面和手机都可以直接从导航切换中英文。同步检查页面标题、文档语言、辅助说明、光标提示及弹窗。姓名与项目专名保持原文。首页格言只显示访客所选的语言。片头右上角提供中文或 EN，切换时笔尖、纸船和时间轴应保持原有播放或暂停状态。暂停超过 8 秒后分别测试继续、跳过、Esc 和重播。减少动态效果时无暂停按钮。
 
 [语言选择顺序](../src/data/site/reading.ts)为链接参数（`?lang=zh`、`?lang=zh-CN` 或 `?lang=en`）、`localStorage` 中的 `rb_reading_language`、同名会话偏好、英文。没有明确选择时一律以英文入场，包括简繁中文系统。打开指定语言的链接不覆盖原有偏好，主动切换才保存。存储受限时可在当前页面切换。回归时从英文偏好打开 `?lang=zh#studio`，读博客、打开技术展签、返回作品、写明信片，再切回英文，确认语言、焦点与草稿均符合预期。
 
@@ -70,6 +70,8 @@
 限速下立即跳过时，先看花园原有的花瓣线稿和底色。插画载入后线条转为浅金，正常动效下 550 ms 完成叠印，减少动态效果直接显示。分别记录跳过后入口解锁与原画解码时刻。
 
 调整分界时同步检查 [HTML 预载](../index.html)、`GardenArtwork` 的 `picture` 和 [描金样式](../src/components/sections/garden.css)。[预载钩子](../src/hooks/usePreloadAssets.ts) 等待页面中实际选中图片的解码结果。新图请求失败时回退到原来的 `home-back.jpg`，同时去掉新画的描金和湖景。换图时要依照新画稿重描 `PetalGilding` 的花脉和露珠。旋转屏幕后应只显示对应画稿的一组花脉。
+
+入场券在鼠标悬停或键盘聚焦时向展厅读取当前画幅。票根复用导览缩图，载入后才让金星退场。测试第三件作品后回到花园，检查票根是否同步更新。拦截缩图检查金星保留。触控首按仍能立即进场。滚动时只调整画层本身，触屏导航用半透明底色，避免整栏持续模糊。夜景开关连续触发或在过渡中滑动时，检查最后一次选择与页面的 `data-moonlit` 一致。
 
 [湖面](../src/components/sections/GardenLake.tsx) 在花卉画稿上叠加两幅同构图的水彩。[底画](../src/components/sections/GardenPlate.tsx)首次成功加载后才挂载湖面，避免慢网下与底画争用带宽。底画未到时仍能切换昼夜。若底画失败则沿用原始 JPG，不挂载湖面。`garden-lake-*.webp` 是晨景，`garden-moonrise-*.webp` 是夜景，均提供 1086 × 362 和 2172 × 724 两档。仅在指针进入、聚焦 Moonlight 或切换到夜间时请求夜画。两幅图都不阻塞开场。夜画加载期间或失败时先用压暗的晨景，湖景都不可用时保留底画。更换时检查帆船、圆亭、倒影与 SVG 水光是否对齐。
 
@@ -109,7 +111,7 @@
 - 拖至半幅时两件纸雕的缩放为 0.93、不透明度为 0.96，中心相距画幅的 6.4%。已完全隐藏的画作跳过重复样式写入，所有坐标仍交给 WebGL。用 `.studio-track` 宽度作步长，`galleryPose` 同步 HTML 和 WebGL 的位移、缩放、透明度和斜向遮罩。`galleryExposure` 从实际位置计算当前作品、针尖角度和反光线。跨过半幅的那一帧才切换标题、缩略图、可点封面和读屏提示。切勿把已排队的终点直接写入标题。若旧封面仍持有焦点，则交给画廊。按 Tab 主动进入其他封面时保留其焦点。
 - 聚焦画廊后左右键和翻页按钮沿同方向累加，单幅 760 ms，连按跨幅最长 1300 ms。Home、End 和缩略图走最短路径。聚焦单件封面后方向键直接改选并移动焦点。Enter 打开可见作品。Shift 加滚轮或横向滚动可接管，普通纵向滚轮交给页面。
 - 慢拖松手就近停靠，最后 120 ms 内仍沿原方向甩动、末段快于 0.35 px/ms 且距离超过 48 px 时才允许短拖翻页。松手后 260–540 ms 靠稳。同向释放时把最近的指速换算为三次曲线的初始斜率，限制在 0–2.4。反向、停住或取消都从零速收拢。拖到一半切窗，等 250 ms 再松手，详情不能打开。紧接着点封面或聚焦画框按 Enter 都要能打开。长按停住后轨道停止逐帧更新，下一次移动重新唤醒。启用减少动态效果时直接落位。
-- [作品目录](../src/components/studio/StudioIndex.tsx)复用底栏的 224 px 纸雕，标出当前行。打开目录或复制链接先对齐当前作品。宽屏悬浮或聚焦行时左页换插画和引言，窄屏与短屏保留缩图和技术列表。按 Esc 返回按钮。选中作品后先关闭目录，再交给对应封面并打开详情。关闭详情应能直接看见这件作品。
+- [作品目录](../src/components/studio/StudioIndex.tsx)复用底栏的 224 px 纸雕，标出当前行。打开目录或复制链接先对齐当前作品。上下键逐行预览，Home 和 End 直达首末，Enter 选中。宽屏悬浮或聚焦时，先换缩图和引言，停留 180 ms 后请求大图。宽度 ≤ 860 px 或高度 ≤ 550 px 时只显示缩图和技术列表，目录不为隐藏的左页发起大图请求。按 Esc 返回按钮。选中作品后先关闭目录，再交给对应封面并打开详情。关闭详情应能直接看见这件作品。
 - 进入预取区后先传当前高清图并补齐五张 224 px 缩图。用 `nextPrint` 选一件相邻作品。主画完成或失败后才自动准备下一幅，浏览器启用 `saveData` 时跳过自动预取。横向意图超过 18 px、选择编号、按方向键或跳转时优先请求目的地。已经完成的作品保持原来的图片元素。快速改变方向时，浏览器可能保留已发出的请求。
 - 主画的同幅缩图覆盖在图片和画布上方，主图 load 后等待同一来源的 decode，确认节点仍在、地址未变且有像素，才用 480 ms 淡出缩图。浏览器缺少解码接口或解码承诺被中断时复查已加载像素。减少动态效果时直接切换。若高清图请求失败，保留小图。全部图片失败时，主画与图录预览保留作品专属刻印，底栏和图录的缩图切成 01–05，按钮与可访问名称不变。
 - [WebGL 图版](../src/components/studio/StudioImageMesh.ts)使用现有图片创建纹理，首个实际绘制的帧后才隐藏原图。素材失败或上下文丢失时还原 HTML 图层，恢复后重绘。切勿让 224 px 回退图接管完整纹理。详情另有独立插画与 JPG 备用图。更新纸雕时须同步生成缩略图并执行 `node --import tsx scripts/studioThumbs.ts --check`。
@@ -153,7 +155,9 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 
 索引先于图形模块可用。生产构建把超过 32,768 字符的深色 SVG 单独输出为带内容指纹的资源。唯一结果使用构建阶段生成的 ID 到 URL 映射，高优先级请求同一原稿，无需等待动画模块。改图标后阻断 LivingOrbitStage 脚本，确认检索、唯一结果、打开说明及能力档案仍可用。再延迟放行脚本，核对中文输入焦点、查询词和选中项不丢失。
 
-[技术索引](../src/components/skills/SkillIndex.tsx)使用原生对话框，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。如果当前分类没有结果，索引会同时检查其他分类与能力档案。按 Enter 或点击提示可保留原词并显示全部匹配，无任何结果时可直接清空重试。输入法选字时保留原生按键。在 All 下检索 Codex、CC、agy 和「日语」，确认会打开对应的能力分项。切换 All、AI、Engineering 时核对技术条目 176、121、55。点击分类标题可进入该组的轨道，Overview 返回能力总览。在中英文两种界面分别输入「反向传播」并按 Enter，确认详情沿用界面语言，再沿相关条目进入 PyTorch。检索语言不改变阅读偏好。分类由条目的集合字段决定，与翻译是否存在无关。中文输入法选字时按 Esc 不应退出索引，结束输入后按 Esc 关闭并归还焦点。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
+[搜索框](../src/components/skills/SkillSearch.tsx)随页面加载。索引按钮可见且未打开其他弹窗时，按 `/` 可搜索。在输入框、可编辑区域及输入法组合期间保留原按键。先挂起 SkillCatalogue，在弹窗中输入 linux，再放行。确认文字、焦点和光标仍在原输入框，数据到齐才响应结果选择。搜索词与 All、AI 或 Engineering 的选择只在本页内存中保留。关闭再打开时选中原词，刷新后清空。阻断索引时应能刷新或退出。
+
+[索引结果](../src/components/skills/SkillIndex.tsx)在同一个原生对话框里显示，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。如果当前分类没有结果，索引会同时检查其他分类与能力档案。按 Enter 或点击提示可保留原词并显示全部匹配，无任何结果时可直接清空重试。输入法选字时保留原生按键。在 All 下检索 Codex、CC、agy 和「日语」，确认会打开对应的能力分项。切换 All、AI、Engineering 时核对技术条目 176、121、55。点击分类标题可进入该组的轨道，Overview 返回能力总览。在中英文两种界面分别输入「反向传播」并按 Enter，确认详情沿用界面语言，再沿相关条目进入 PyTorch。检索语言不改变阅读偏好。分类由条目的集合字段决定，与翻译是否存在无关。中文输入法选字时按 Esc 不应退出索引，结束输入后按 Esc 关闭并归还焦点。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
 
 [行星背景](../src/components/skills/SkillsAtmosphere.tsx)在页面隐藏、离开视口、打开索引或手动暂停时停止播放。减少动态效果或视频失败时展示 [WebP 静帧](../public/videos/skills-still.webp)，来自原片约 2.25 秒。替换视频后同步更新静帧。[样式](../src/components/skills/observatory.css)的 `--canvas-height` 同时控制加载占位、星盘和实际轨道。
 
@@ -173,7 +177,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 
 [联系页](../src/components/layout/Footer.tsx)距离视口 160 px 时，[湖畔天文台](../src/components/layout/Observatory.tsx)请求 [1774 × 887 原创生成画](../public/assets/imgs/observatory.webp)。更换底图时同步调整 SVG 窗光、水面反光和星点。画面离开视口或标签页隐藏时停止循环。禁用动画时保留静态构图和[完整签名](../src/components/layout/FooterSignature.tsx)。检查返回顶部时，键盘焦点应落回 Home。滚轮、按键或触摸中断返回时不移动焦点。
 
-[明信片](../src/components/layout/Postcard.tsx)使用原生 dialog，正文上限 180 个 UTF-16 码元。[中英文主题](../src/data/site/correspondence.ts)预先定义。打开过作品详情后，明信片会提示最近阅读的作品名。仅在访客选择回形针时才追加到邮件主题，浏览其他作品不替换已选的题名，取消后恢复原主题。题名、草稿、阅读位置均只存在当前页面的内存中。正文换行转为 CRLF，主题和正文分别编码后交给 mailto。网站不提供代发接口，也不将正文写入本地存储。关闭和切换语言均保留当前草稿，重新加载后清空。复查时粘贴中文、换行、空格、加号和 &，检查邮件链接，不必发送。没有默认邮件应用时，可分别复制正文和收件地址。拒绝剪贴板权限后，仍可手动复制选中的内容。
+[明信片](../src/components/layout/Postcard.tsx)使用原生 dialog，正文上限 180 个 UTF-16 码元。[中英文主题](../src/data/site/correspondence.ts)预先定义。主题预览和邮件链接共用 `draftSubject`，对照预览与链接中解码后的 subject。打开过作品详情后，明信片会提示最近阅读的作品名。仅在访客选择回形针时才追加到邮件主题，浏览其他作品不替换已选的题名，取消后恢复原主题。题名、草稿、阅读位置均只存在当前页面的内存中。正文换行转为 CRLF，主题和正文分别编码后交给 mailto。网站不提供代发接口，也不将正文写入本地存储。关闭和切换语言均保留当前草稿，重新加载后清空。复查时粘贴中文、换行、空格、加号和 &，检查邮件链接，不必发送。没有默认邮件应用时，可分别复制正文和收件地址。拒绝剪贴板权限后，仍可手动复制选中的内容。
 
 [草稿状态](../src/data/site/postcardDraft.ts)区分暂时合上明信片、清空和离开整页。普通关闭后继续写时要回到正文原选区。清空后可跨语言撤销一次，重新编辑、选主题、换题名或关闭会丢弃撤销副本。整页触发 `pagehide` 时同步清空表单和邮件链接。切标签页不清除。勿把正文写入页面地址、历史状态、日志或浏览器存储。回归时需检查后退缓存是否真正命中，以 `pageshow.persisted` 为准。另用拒绝存储的浏览器检查语言切换、刷新和返回。
 
@@ -214,7 +218,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 
 [AI 知识](../src/data/aiAtlas.ts)为 11 类 × 11 项，[工程工具](../src/data/skills.ts)为 5 类 × 11 项。AI 部分收录学习笔记，项目实际使用的技术由 Studio 的项目数据决定。工程工具的中文说明写在 `insightZh`。英文正文写在 `insight`，中文名与说明写在 `note.label` 和 `note.zh`。每项设置三个不同的关联 ID，常见缩写可加入 `note.aliases`。改动名称、ID 或数量前，核对[标准名称与验证规则](../src/features/skills/validateSkills.ts)、轨道位置、移动端位置、关联 ID、两个验证脚本和[轨道测试](../src/features/skills/livingOrbitEngine.test.ts)。更新 AI 说明时同步核对两种语言。
 
-[SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 48 px 内、点击 Skills 导航或选择作品里的技术链接时动态导入 [SkillCatalogue](../src/components/sections/SkillCatalogue.ts)。直达 `#skills` 在生产样式表之前预载索引和共享文字。文字就绪后，直达路径给访客 400 ms 打开查找，普通滚动不加等待。索引打开期间暂缓发起 LivingOrbitStage，已在下载的模块允许完成。轨道准备时先显示星球静帧，轨道就绪或加载失败后可播放原片。分类、搜索和文字说明都可在轨道失败时使用。索引失败应有刷新入口，从作品进入时还可以回到原项目。加载期间为分类栏预留桌面 58 px、手机 122 px。改行高要复测 `#contact` 是否发生跳动。
+[SkillsSection](../src/components/sections/SkillsSection.tsx) 常驻，保留导航与星场引用的节点。距离视口 48 px 内、点击 Skills 导航或选择作品里的技术链接时动态导入 [SkillCatalogue](../src/components/sections/SkillCatalogue.ts)。直达 `#skills` 在生产样式表之前预载索引和共享文字。搜索框可以先于文字使用。文字就绪后，直达路径留出 400 ms 再申请轨道，普通滚动不加等待。索引打开期间暂缓发起 LivingOrbitStage，已在下载的模块允许完成。轨道准备时先显示星球静帧，轨道就绪或加载失败后可播放原片。分类、搜索和文字说明都可在轨道失败时使用。索引失败应有刷新入口，从作品进入时还可以回到原项目。加载期间为分类栏预留桌面 58 px、手机 122 px。改行高要复测 `#contact` 是否发生跳动。
 
 [Vite 配置](../vite.config.ts)从 [skillNames](../src/features/skills/skillNames.ts) 提取项目所需的名称和 ID。编辑技能只需维护数据源。生产包根据实际文件名为 `#skills` 添加条件预载，仅包含索引和共享文字。检查自然开场、跳过、直达技能和拦截两个模块的路径。开发服务器不做这两项生产优化。
 

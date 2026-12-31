@@ -14,7 +14,7 @@ interface HomePageProps {
   onReplay?: () => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true, onReplay }) => {
+export const HomePage: React.FC<HomePageProps> = React.memo(({ siteData, isHeroAwake = true, onReplay }) => {
   const [moonlit, setMoonlit] = useState(false);
   const toggleMoonlight = useCallback(() => setMoonlit(previous => !previous), []);
   const studio = useRef<StudioHandle>(null);
@@ -79,6 +79,6 @@ export const HomePage: React.FC<HomePageProps> = ({ siteData, isHeroAwake = true
       <Footer lastWork={lastWork} siteData={siteData} onReplay={onReplay} />
     </main>
   );
-};
+});
 
 export default HomePage;

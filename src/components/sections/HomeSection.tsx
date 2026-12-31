@@ -24,7 +24,7 @@ interface HomeSectionProps {
   onReplay?: () => void;
   moonlit?: boolean;
   onToggleMoonlight?: () => void;
-  onPrepareStudio?: () => void;
+  onPrepareStudio?: () => string | undefined;
   onReadJournal?: (language: 'en' | 'zh-CN') => void;
 }
 
@@ -94,6 +94,11 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     observer.observe(sectionRef.current);
     return () => observer.disconnect();
   }, [paintGarden]);
+  const [ticketProof, setTicketProof] = useState<string>();
+  const prepareTicket = (preview: boolean) => {
+    const proof = onPrepareStudio?.();
+    if (preview) setTicketProof(proof);
+  };
   const [prepareMoonrise, setPrepareMoonrise] = useState(false);
   const requestMoonrise = useCallback(() => setPrepareMoonrise(true), []);
 
@@ -107,6 +112,14 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     let rafId: number | null = null;
     let lastAppliedScroll = -1;
     let lastAppliedHeight = -1;
+    // Keep scroll writes local to the layers that actually move. A variable on
+    // #home would otherwise cascade through hundreds of unrelated SVG nodes.
+    const plate = sectionEl.querySelector<HTMLElement>('.garden-plate')!;
+    const sky = plate.querySelector<HTMLElement>('.garden-sky')!;
+    const wash = sectionEl.querySelector<HTMLElement>('.garden-paper')!;
+    const lights = sectionEl.querySelector<HTMLElement>('.garden-starlight')!;
+    const inscription = sectionEl.querySelector<SVGElement>('.garden-interlude')!;
+    const controls = sectionEl.querySelector<HTMLElement>('.garden-controls')!;
 
     const applyHeroParallax = (force = false) => {
       const currentScroll = reduced
@@ -123,10 +136,13 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       const m = computeHeroParallaxMetrics(currentScroll, viewportH);
 
       sectionEl.style.backgroundColor = hasCoarsePointer && m.dayToNightProgress > .2 ? '#06040f' : m.sectionBackgroundColor;
-      sectionEl.style.setProperty('--garden-light', String(1 - m.dayToNightProgress));
-      sectionEl.style.setProperty('--inscription', String(m.inscriptionOpacity));
-      sectionEl.style.setProperty('--control-visibility', m.inscriptionOpacity > 0 ? 'hidden' : 'inherit');
-      sectionEl.style.setProperty('--sky-y', `${m.nebulaOffsetY}px`);
+      const light = 1 - m.dayToNightProgress;
+      if (!hasCoarsePointer) sectionEl.style.setProperty('--edge-light', String(light));
+      plate.style.opacity = wash.style.opacity = lights.style.opacity = String(light);
+      inscription.style.opacity = String(m.inscriptionOpacity);
+      controls.style.visibility = m.inscriptionOpacity > 0 ? 'hidden' : 'inherit';
+      controls.style.opacity = String(Math.max(0, Math.min(1, (light - .62) * 10)));
+      sky.style.setProperty('--sky-y', `${m.nebulaOffsetY}px`);
 
       if (bgLayerRef.current) {
         bgLayerRef.current.style.transform = `translate3d(0, ${m.bgParallaxY}px, 0)`;
@@ -153,7 +169,9 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         horizonRef.current.style.setProperty('--sunset', String(m.sunsetProgress));
       }
       if (bottomGradientRef.current) {
-        bottomGradientRef.current.style.opacity = String(m.bottomGradientOpacity);
+        const veil = bottomGradientRef.current.style;
+        veil.opacity = String(m.bottomGradientOpacity);
+        veil.transform = 'scaleY(' + (1 - light * 48 / 68) + ')';
       }
     };
 
@@ -636,14 +654,16 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
             <button
               ref={studioCtaRef}
               type="button"
-              onPointerEnter={onPrepareStudio}
-              onFocus={onPrepareStudio}
+              onPointerEnter={event => prepareTicket(event.pointerType !== 'touch')}
+              onFocus={event => prepareTicket(event.currentTarget.matches(':focus-visible'))}
               onClick={navigateToStudioWithCeremony}
               className="garden-enter clickable"
               aria-label={zh ? '进入展厅' : 'Enter the Studio'}
             >
               <span className="garden-inlay" aria-hidden="true" />
               <span className="ticket-mark" aria-hidden="true">
+                {ticketProof && <img key={ticketProof} src={ticketProof} alt="" width="40" height="40" draggable={false}
+                  onLoad={event => { event.currentTarget.dataset.ready = 'true'; }} />}
                 <svg width="36" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" strokeWidth=".65">
                   <circle r="16" strokeDasharray=".8 2" strokeWidth="2" />
                   <circle r="13.5" /><ellipse rx="11" ry="5" transform="rotate(-38)" />

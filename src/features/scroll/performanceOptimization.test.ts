@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { social, socialDestination, socialGroups } from '../../data/site/social';
 import { chapters, chapterFromHash } from '../../data/site/chapters';
 import { blankNote, hasDraft, postcardDraft, type WritingPlace } from '../../data/site/postcardDraft';
-import { letters, draftLink, NOTE_LIMIT } from '../../data/site/correspondence';
+import { letters, draftLink, draftSubject, NOTE_LIMIT } from '../../data/site/correspondence';
 import { CONTACT_EMAIL, GITHUB_PROFILE, SITE_REPOSITORY } from '../../data/site/siteData';
 import { reflectionAt } from '../opening/reflection';
 import { getOpeningFrame, actMarkers } from '../opening/timeline';
@@ -850,6 +850,18 @@ describe('Studio exhibition', () => {
 });
 
 describe('Contact and postcard', () => {
+  it('keeps the bilingual subject preview identical to the mail handoff, including after a topic change', () => {
+    for (const locale of ['en', 'zh-CN'] as const) {
+      for (const topic of [0, 1, 2, 50]) {
+        for (const work of [undefined, '   ', 'Rocky Blog', 'A&B\r\n第二辑']) {
+          const preview = draftSubject(locale, topic, work);
+          assert.doesNotMatch(preview, /[\r\n]/);
+          assert.equal(new URL(draftLink(locale, topic, 'My note', work)).searchParams.get('subject'), preview);
+        }
+      }
+    }
+  });
+
   it('restores the whole cleared postcard including a backward text selection', () => {
     const note = { topic: 0, reference: 'Rocky Blog', message: 'Hello + 你好' };
     const place: WritingPlace = { start: 1, end: 7, direction: 'backward', scrollTop: 26 };

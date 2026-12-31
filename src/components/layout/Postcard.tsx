@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { blankNote, hasDraft, postcardDraft, type WritingPlace } from '../../data/site/postcardDraft';
 import { CONTACT_EMAIL } from '../../data/site/siteData';
-import { draftLink, letters, NOTE_LIMIT, type LetterLocale } from '../../data/site/correspondence';
+import { draftLink, draftSubject, letters, NOTE_LIMIT, type LetterLocale } from '../../data/site/correspondence';
 import { CelestialDial } from '../ceremony/CelestialDial';
 import { ObservatoryEngraving } from './ObservatoryEngraving';
 import './postcard.css';
@@ -140,7 +140,7 @@ export function Postcard({ lastWork, language, switchLanguage }: PostcardProps) 
             </aside>
             <div className="card-body">
               <fieldset>
-                <legend>{t.subject}</legend>
+                <legend>{t.subject}<span aria-live="polite">{draftSubject(language, topic, reference)}</span></legend>
                 {t.topics.map((label, i) => (
                   <button type="button" key={i} aria-pressed={i === topic} onClick={() => dispatch({ type: 'edit', changes: { topic: i } })}>{label}</button>
                 ))}

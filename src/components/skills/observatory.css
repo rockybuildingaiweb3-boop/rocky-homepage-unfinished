@@ -723,3 +723,59 @@
 }
 .atlas-medallion .atlas-emblem { width: 52px; aspect-ratio: 1; }
 .atlas-medallion .atlas-emblem img { width: 100%; height: 100%; object-fit: contain; filter: brightness(1.2); }
+
+/* A narrow gilt rule joins the discipline and its live match count. Keep the
+   whole list in tab order. Only postpone layout of distant, unfiltered groups. */
+.atlas-entries section[data-shelf] {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 222px;
+}
+.atlas-entries section h4 small {
+  order: 1;
+  font: 11px/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #d2b995;
+  padding-right: 8px;
+}
+.atlas-entries section h4::after {
+  height: 5px;
+  background: linear-gradient(90deg,#dfc69860,#dfc69821) center / 100% 1px no-repeat,
+    radial-gradient(closest-side,#e8c391,transparent) left center / 5px 5px no-repeat;
+}
+.atlas-entries section:focus-within h4::after { background-color: transparent; filter: brightness(1.5); }
+.atlas-entries section > div > button:not(.atlas-result) {
+  position: relative;
+  border-bottom: 1px solid #c5ac8c17;
+}
+.atlas-entries section > div > button:not(.atlas-result):is(:hover,:focus-visible) {
+  background: linear-gradient(100deg,#edcd981c,transparent);
+  border-color: #e3bd8873;
+}
+.atlas-page > .orbit-arrival { grid-area: 2 / 1 / -1 / -1; margin: auto; }
+.orbit-browse kbd { display: none; }
+@media (min-width: 1040px) and (pointer: fine) {
+  .orbit-browse kbd {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 24px;
+    font: 13px var(--font-mono);
+    border: 1px solid #edcd9860;
+    border-radius: 3px;
+  }
+}
+@media (max-width: 767px) {
+  .atlas-entries section[data-shelf] { contain-intrinsic-block-size: auto 372px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-entries section > div > button:not(.atlas-result) { transition: color .18s, border-color .18s; }
+  .atlas-entries .atlas-result { animation: atlas-reveal .32s var(--ease) backwards; }
+  @keyframes atlas-reveal { from { opacity: .7; transform: translateY(5px); } }
+}
+/* Once the visitor navigates the list, use the actual row heights for focus
+   jumps. A short viewport must fit the final row as well as its focus ring. */
+#skills .atlas-entries button { scroll-margin-block: 6px; }
+.atlas-entries:focus-within section[data-shelf] { content-visibility: visible; }
+@media (min-width: 768px) and (max-width: 990px) {
+  .atlas-entries section[data-shelf] { contain-intrinsic-block-size: auto 272px; }
+}

@@ -3,7 +3,7 @@ import type { ReadingPlace } from '../../features/scroll/readingPlace';
 import { useReadingLanguage } from '../../hooks/useReadingLanguage';
 import React, { memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
-import { studioStories } from '../../data/studioStories';
+import { studioStories, studioThumbnail } from '../../data/studioStories';
 import { LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
 import {
   useDeviceCapabilities,
@@ -40,7 +40,7 @@ import type { StudioProject } from '../../types';
 import type { ProjectVisit } from '../../features/skills/projectStack';
 
 export interface StudioHandle {
-  prepare: () => void;
+  prepare: () => string | undefined;
   openJournal: (language: 'en' | 'zh-CN') => void;
   openWork: (id: string, language: 'en' | 'zh-CN') => void;
 }
@@ -59,6 +59,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   onExplore,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
+  const roomRef = useRef<HTMLDivElement>(null);
+  const needleRef = useRef<SVGGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -194,10 +196,11 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       }
       return pose;
     });
-    const room = sectionRef.current;
+    const room = roomRef.current;
     if (room) {
       const angle = -exposure.bearing * Math.PI / 180;
-      room.style.setProperty('--bearing', exposure.bearing.toFixed(2) + 'deg');
+      // Moving the needle must not invalidate the caption, index or reader.
+      if (needleRef.current) needleRef.current.style.transform = 'rotate(' + exposure.bearing.toFixed(2) + 'deg)';
       containerRef.current?.style.setProperty('--seam', (exposure.seam * 100).toFixed(2) + '%');
       containerRef.current?.style.setProperty('--glint', exposure.glow.toFixed(3));
       room.style.setProperty('--pan', Math.sin(angle).toFixed(4));
@@ -297,7 +300,12 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   }, [projects, visitProject]);
 
   useImperativeHandle(ref, () => ({
-    prepare: () => setNearby(true),
+    prepare() {
+      setNearby(true);
+      const featured = projects[pageRef.current];
+      const art = featured && studioStories[featured.id]?.object;
+      return art && studioThumbnail(art);
+    },
     openWork(id, locale) {
       const index = projects.findIndex(project => project.id === id);
       if (index < 0) return;
@@ -764,7 +772,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   return (
     <section id="studio" ref={sectionRef} aria-label={chinese ? '作品展厅' : 'Studio Showcase'} data-work={featured.id}
       data-revealed={isRevealed || isReducedMotion} onKeyDown={handleKeyDown}>
-      <div className="gallery-room" aria-hidden="true">
+      <div ref={roomRef} className="gallery-room" aria-hidden="true">
         {projects.map((project, i) => <div className="gallery-light" key={project.id}
           data-work={project.id} ref={el => { lampRefs.current[i] = el; }} />)}
       </div>
@@ -797,7 +805,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
           </button>
         </div>
         <div className="studio-mount">
-          <PlateFrame count={pageCount} />
+          <PlateFrame count={pageCount} needle={needleRef} />
           <div
             ref={containerRef}
             role="region"

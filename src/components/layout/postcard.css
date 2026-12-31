@@ -160,6 +160,18 @@ dialog.postcard {
   letter-spacing: .14em;
   text-transform: uppercase;
 }
+.card-body legend { width: 100%; overflow-wrap: anywhere; }
+.card-body legend span {
+  margin-inline-start: 12px;
+  font: italic 400 17px/1.4 var(--face);
+  text-transform: none;
+  letter-spacing: .015em;
+  color: var(--press);
+}
+.card-body legend span:lang(zh) { font: 400 14px/1.55 var(--song); }
+@media (max-width: 370px), (max-height: 520px) {
+  .card-body legend span { font-size: 15px; margin-inline-start: 7px; }
+}
 .card-body fieldset button {
   min-height: 44px;
   border-bottom: 1px solid transparent;

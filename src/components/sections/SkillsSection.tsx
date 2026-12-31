@@ -4,6 +4,7 @@ import { STUDIO_PROJECTS } from '../../data/studioProjects';
 import { studioStories, studioThumbnail } from '../../data/studioStories';
 import type { AtlasPath } from '../../features/skills/atlasPaths';
 import type { ProjectVisit } from '../../features/skills/projectStack';
+import { SkillSearch, type IndexPlace } from '../skills/SkillSearch';
 import { SkillsAtmosphere } from '../skills/SkillsAtmosphere';
 import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities';
 import '../skills/observatory.css';
@@ -69,8 +70,9 @@ interface SkillsProps {
 }
 
 export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, visit, onEndVisit, onReadWork }) => {
+  const indexPlace = useRef<IndexPlace>({ query: '', collection: 'all' });
   const [indexOpen, setIndexOpen] = useState(false);
-  const { sectionRef, book, unavailable, stage, failed } = useOrbitStage(requested || Boolean(visit), indexOpen);
+  const { sectionRef, book, unavailable, stage, failed } = useOrbitStage(requested || Boolean(visit) || indexOpen, indexOpen);
   const { prefersReducedMotion } = useDeviceCapabilities();
   const [active, setActive] = useState(false);
   const [language, setLanguage] = useReadingLanguage();
@@ -137,7 +139,20 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   useEffect(() => {
     if (!active || indexOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector(':modal')) return;
+      if (event.defaultPrevented || event.isComposing || document.querySelector(':modal')) return;
+      if (event.key === '/' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.repeat) {
+        const target = event.target;
+        if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
+        const button = indexButton.current;
+        if (!button || button.disabled) return;
+        const rect = button.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= innerHeight) return;
+        event.preventDefault();
+        button.focus({ preventScroll: true });
+        setIndexOpen(true);
+        return;
+      }
+      if (event.key !== 'Escape') return;
       if (focusedSkillId) handleClearSkillFocus();
       else if (selectedCategoryId) setSelectedCategoryId(null);
     };
@@ -233,13 +248,14 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
         <div className="orbit-actions">
           <button className="profile-locale" type="button" aria-label={chinese ? 'Read in English' : '切换为中文'}
             onClick={() => setChinese(!chinese)}>{chinese ? 'EN' : '中文'}</button>
-          <button type="button" ref={indexButton} disabled={!book} className="orbit-browse"
-            aria-haspopup="dialog" aria-label={chinese ? '搜索技能索引' : 'Search technology index'}
+          <button type="button" ref={indexButton} disabled={unavailable} className="orbit-browse"
+            aria-haspopup="dialog" aria-keyshortcuts="/" aria-label={chinese ? '搜索技能索引' : 'Search technology index'}
             onClick={() => setIndexOpen(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
             </svg>
             <span>{chinese ? '搜索技能' : 'Skill index'}</span>
+            <kbd aria-hidden="true">/</kbd>
           </button>
           {!prefersReducedMotion && (
             <button type="button" className="orbit-round" onClick={() => setPaused(prev => !prev)}
@@ -253,6 +269,41 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
         </div>
       </header>
 
+      {indexOpen && (
+        <SkillSearch place={indexPlace} source={book?.indexSource} unavailable={unavailable}
+          useChinese={chinese} Logo={stage?.TechLogo}
+          onFollow={route => {
+            setIndexOpen(false);
+            handleSelectCategory(null);
+            returnTarget.current = indexButton.current;
+            follow(route, 0);
+          }}
+          onPractice={(id, i, zh) => {
+            setIndexOpen(false);
+            handleSelectCategory(id);
+            selectEntry(i);
+            if (zh) setChinese(true);
+          }}
+          onFilter={id => {
+            setIndexOpen(false);
+            handleSelectCategory(id);
+          }}
+          onClose={() => {
+            setIndexOpen(false);
+            if (unavailable) requestAnimationFrame(() => {
+              sectionRef.current?.querySelector<HTMLButtonElement>('.orbit-arrival button')?.focus({ preventScroll: true });
+            });
+          }}
+          onSelect={(id, useChinese) => {
+            const skill = book?.SKILLS_DATA.find(s => s.id === id);
+            if (!skill) return;
+            returnTarget.current = indexButton.current;
+            if (useChinese) setChinese(true);
+            setIndexOpen(false);
+            setSelectedCategoryId(null);
+            handleSelectSkill(id);
+          }} />
+      )}
       {!book ? (
         <>
           <div className="orbit-rail orbit-reserve" aria-hidden="true" />
@@ -273,35 +324,6 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
         </>
       ) : (
         <>
-          {indexOpen && (
-            <book.SkillIndex useChinese={chinese} Logo={stage?.TechLogo}
-              onFollow={route => {
-                setIndexOpen(false);
-                handleSelectCategory(null);
-                returnTarget.current = indexButton.current;
-                follow(route, 0);
-              }}
-              onPractice={(id, i, zh) => {
-                setIndexOpen(false);
-                handleSelectCategory(id);
-                selectEntry(i);
-                if (zh) setChinese(true);
-              }}
-              onFilter={id => {
-                setIndexOpen(false);
-                handleSelectCategory(id);
-              }}
-              onClose={() => setIndexOpen(false)}
-              onSelect={(id, useChinese) => {
-                const skill = book?.SKILLS_DATA.find(s => s.id === id);
-                if (!skill) return;
-                returnTarget.current = indexButton.current;
-                if (useChinese) setChinese(true);
-                setIndexOpen(false);
-                setSelectedCategoryId(null);
-                handleSelectSkill(id);
-              }} />
-          )}
           <book.OrbitNavigation chinese={chinese} selected={selectedCategoryId} onSelect={handleSelectCategory} reduced={prefersReducedMotion} />
 
           <div className="orbit-exhibit">

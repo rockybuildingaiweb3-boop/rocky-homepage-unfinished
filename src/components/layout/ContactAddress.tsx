@@ -8,16 +8,21 @@ export function ContactAddress({ language = 'en' }: { language?: LetterLocale })
   const [feedback, setFeedback] = useState<'idle' | 'copied' | 'manual'>('idle');
   const timer = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const request = useRef(0);
+  useEffect(() => () => {
+    request.current++;
+    window.clearTimeout(timer.current);
+  }, []);
 
   async function copyAddress() {
+    const id = ++request.current;
     window.clearTimeout(timer.current);
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL);
-      if (!address.current) return;
+      if (id !== request.current || !address.current) return;
       setFeedback('copied');
     } catch {
-      if (!address.current) return;
+      if (id !== request.current || !address.current) return;
       // Keep the mail link usable even in browsers that block clipboard access.
       const range = document.createRange();
       range.selectNodeContents(address.current);
