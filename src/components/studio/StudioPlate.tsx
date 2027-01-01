@@ -19,7 +19,7 @@ interface PlateProps {
 export function StudioProof({ project, ready = true }: PlateProps) {
   const art = studioStories[project.id]?.object;
   const [missing, setMissing] = useState(false);
-  return <picture data-numbered={missing || undefined} aria-hidden="true"><img alt="" width="224" height="224" draggable={false}
+  return <picture data-numbered={missing || undefined} aria-hidden="true"><img alt="" width="224" height="224" draggable={false} fetchPriority="low"
     onError={() => { if (ready) setMissing(true); }}
     onLoad={() => setMissing(false)}
     src={ready ? (art ? studioThumbnail(art) : project.image) : undefined} /></picture>;
@@ -86,6 +86,8 @@ export function PlateFrame({ count, needle }: { count: number; needle?: Ref<SVGG
           <stop offset="1" stopColor="#b78759" />
         </linearGradient>
         <g id="atlas-station">
+          <path d="M436-20Q500-29 564-20M430-9Q500-18 570-9" strokeWidth="1.4" />
+          <path d="M489-15l11-23 11 23-11 23Z" strokeWidth="1.8" />
           <path strokeWidth="2" d="M500-44v19m0 20V8" />
           <path d="M500-25l5 10-5 10-5-10Z" fill="currentColor" />
           <path d="M484-15h-26m58 0h26M479-26l.4 9m41-9-.4 9" />
@@ -94,7 +96,9 @@ export function PlateFrame({ count, needle }: { count: number; needle?: Ref<SVGG
       </defs>
       <g stroke="url(#atlas-gold)">
         <path className="atlas-curve" d="M-180 831C-183 710 72 542 417 407C785 263 1112 222 1158 302C1207 389 950 577 557 717C195 846-172 945-180 831Z" />
-        <circle cx="500" cy="500" r="515" opacity=".48" />
+        <circle cx="500" cy="500" r="525" pathLength="100" strokeDasharray="8 12" strokeDashoffset="1.33" strokeWidth="2" opacity=".72" />
+        <circle cx="500" cy="500" r="515" opacity=".62" />
+        <circle cx="500" cy="500" r="506" pathLength="100" strokeDasharray=".05 .95" strokeWidth="9" opacity=".65" />
         <circle cx="500" cy="500" r="496" strokeDasharray="2 9" strokeWidth="1.6" opacity=".5" />
       </g>
       <path className="atlas-margin" pathLength="1"
@@ -107,7 +111,8 @@ export function PlateFrame({ count, needle }: { count: number; needle?: Ref<SVGG
         <g className="atlas-needle" ref={needle}>
           <path d="M367 2.5a515 515 0 0 1 266 0" strokeWidth="2" stroke="url(#atlas-gold)" />
           <g className="atlas-light" transform="translate(500 -15)">
-            <circle r="16" opacity=".62" />
+            <circle r="23" strokeDasharray="1.5 6.53" strokeWidth="4" opacity=".8" />
+            <circle r="16" opacity=".72" fill="#120e20" />
             <path fill="currentColor" d="M0-31Q2-2 21 0Q2 2 0 31Q-2 2-21 0Q-2-2 0-31Z" />
           </g>
         </g>

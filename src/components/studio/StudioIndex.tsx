@@ -6,13 +6,12 @@ import { ProjectTitle, StudioPlate, StudioProof } from './StudioPlate';
 interface IndexProps {
   projects: StudioProject[];
   current: number;
-  ready: boolean;
   onOpen: () => void;
   language?: 'en' | 'zh-CN';
   onSelect: (index: number) => void;
 }
 
-export function StudioIndex({ projects, current, ready, onOpen, onSelect, language }: IndexProps) {
+export function StudioIndex({ projects, current, onOpen, onSelect, language }: IndexProps) {
   const zh = language === 'zh-CN';
   const dialog = useRef<HTMLDialogElement>(null);
   const [preview, setPreview] = useState<number>();
@@ -84,7 +83,7 @@ export function StudioIndex({ projects, current, ready, onOpen, onSelect, langua
           <ol onMouseLeave={() => {
             if (!dialog.current?.querySelector('li button:focus-visible')) setPreview(current);
           }}>
-            {projects.map((project, index) => (
+            {preview !== undefined && projects.map((project, index) => (
               <li key={project.id} data-work={project.id}>
                 <button type="button" data-preview={preview === index} onMouseEnter={() => setPreview(index)} onFocus={() => setPreview(index)}
                   aria-current={current === index ? 'true' : undefined} aria-haspopup="dialog" onClick={() => {
@@ -92,7 +91,7 @@ export function StudioIndex({ projects, current, ready, onOpen, onSelect, langua
                   onSelect(index);
                 }}>
                   <span>{String(index + 1).padStart(2, '0')}</span>
-                  <StudioProof project={project} ready={ready} />
+                  <StudioProof project={project} />
                   <span className="directory-type"><span lang="en"><ProjectTitle text={project.title} /></span>
                     <small lang="en">{project.metadata?.stack}</small>
                   </span>

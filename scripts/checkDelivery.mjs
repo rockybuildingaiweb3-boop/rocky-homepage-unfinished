@@ -22,6 +22,8 @@ const entry = await checkChunk('index', 465_000, 158_000);
 const catalogue = await checkChunk('SkillCatalogue', 5_000, 2_500);
 const practice = await checkChunk('PracticeSpread', 102_000, 40_000);
 await checkChunk('ListeningRoom', 12_000, 4_500);
+await checkChunk('plateStudies', 4_000, 2_000);
+await checkChunk('StudioRenderer', 12_000, 4_000);
 const stage = await checkChunk('LivingOrbitStage', 450_000, 150_000);
 await checkChunk('three.module', 750_000, 195_000);
 

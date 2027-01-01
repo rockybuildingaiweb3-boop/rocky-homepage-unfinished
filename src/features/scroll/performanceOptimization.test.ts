@@ -11,6 +11,7 @@ import { reflectionAt } from '../opening/reflection';
 import { getOpeningFrame, actMarkers, openingTimeAt, ARRIVAL_MS } from '../opening/timeline';
 import { gardenLetter, LETTER_JOURNAL_ID } from '../../data/site/gardenLetter';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
+import { plateStudies } from '../../data/plateStudies';
 import { studioStories } from '../../data/studioStories';
 import assert from 'node:assert/strict';
 import {
@@ -811,6 +812,16 @@ describe('Studio exhibition', () => {
     }
   });
 
+  it('leaves the focal plane gently in either direction, including across the wrap', () => {
+    for (const step of [-5, 0, 5]) {
+      for (const direction of [-1, 1]) {
+        const near = galleryPose(0, step * 500 + direction * 5, 500, 5);
+        assert.ok(near.scale > .9999 && near.scale < 1);
+        assert.ok(Math.abs(near.x) < .02);
+      }
+    }
+  });
+
   it('keeps the edges of the two reveals together at every drag position', () => {
     for (let offset = 1; offset < 480; offset++) {
       const a = galleryPose(0, -offset, 480, 5);
@@ -848,6 +859,17 @@ describe('Studio exhibition', () => {
     });
     assert.equal(linkedWork(source.replace('#home', '#studio'), STUDIO_PROJECTS), -1);
     assert.equal(linkedWork('https://example.com/#studio', STUDIO_PROJECTS), -1);
+  });
+
+  it('pairs every paper object with its own bilingual note and a point inside the proof', () => {
+    assert.deepEqual(Object.keys(plateStudies).sort(), STUDIO_PROJECTS.map(p => p.id).sort());
+    for (const { id } of STUDIO_PROJECTS) {
+      const study = plateStudies[id];
+      assert.match(study.en, /[a-z]/);
+      assert.match(study['zh-CN'], /[一-龥]/);
+      assert.ok([study.x, study.y].every(v => v >= 12 && v <= 212));
+      assert.ok(study.leader.endsWith('L' + study.x + ' ' + study.y));
+    }
   });
 
   it('has bilingual captions, design decisions and outcomes for each work', () => {

@@ -316,8 +316,11 @@ export function galleryPose(index: number, position: number, pitch: number, coun
   const focus = 1 - t * t * (3 - 2 * t);
   // Keep both centres close to the moving gold line. A wider parallax
   // exposes the transparent margins precisely when the works share the light.
-  const scale = 1 - .14 * t;
-  const drift = .064 * t;
+  // Ease into the focal plane even on a direct drag. Near a whole bay,
+  // crossing the centre must not produce a sudden reversal of zoom.
+  const depth = 1 - focus;
+  const scale = 1 - .15 * depth;
+  const drift = .064 * depth;
   const x = Math.sign(offset) * drift * pitch;
   const cut = .5 + ((t - .5) * 1.26 - .682 * drift) / scale;
   return { x, focus, cut, scale, opacity: t < 1 ? .92 + .08 * focus : 0 };

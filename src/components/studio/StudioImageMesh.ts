@@ -23,7 +23,6 @@ export class StudioImageMesh {
   hasLoaded: boolean = false;
   hasFailed: boolean = false;
   isDisposed: boolean = false;
-  private startTimeMs: number;
   private onTextureReady?: () => void;
 
   shaders: {
@@ -35,7 +34,6 @@ export class StudioImageMesh {
     uTexture: { value: THREE.Texture | null };
     uMeshSize: { value: THREE.Vector2 };
     uImgSize: { value: THREE.Vector2 };
-    uTime: { value: number };
     uOffset: { value: THREE.Vector2 };
     uAlpha: { value: number };
     uReveal: { value: THREE.Vector2 };
@@ -55,7 +53,6 @@ export class StudioImageMesh {
     this.dimensionsNode = dimensionsNode;
     this.offset = new THREE.Vector2(0, 0);
     this.sizes = new THREE.Vector2(0, 0);
-    this.startTimeMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     this.onTextureReady = onTextureReady;
 
     const frags = getFragmentShaders();
@@ -71,7 +68,6 @@ export class StudioImageMesh {
       uTexture: { value: null },
       uMeshSize: { value: new THREE.Vector2(0, 0) },
       uImgSize: { value: new THREE.Vector2(0, 0) },
-      uTime: { value: 0.0 },
       uOffset: { value: new THREE.Vector2(0.0, 0.0) },
       uAlpha: { value: 1 },
       uReveal: { value: new THREE.Vector2(1, -1) },
@@ -125,8 +121,8 @@ export class StudioImageMesh {
   }
 
   createMesh(initialTrackX: number, viewportWidth: number): void {
-    // 32x32 subdivisions ensure smooth vertex deformation and wave ripple
-    this.geometry = new THREE.PlaneGeometry(1, 1, 32, 32);
+    // UV bow and foil are evaluated on the print, so two triangles suffice.
+    this.geometry = new THREE.PlaneGeometry(1, 1);
 
     this.activeFragmentShader = this.loadFragmentShader;
     this.material = new THREE.ShaderMaterial({
@@ -194,6 +190,7 @@ export class StudioImageMesh {
 
     if (pose) {
       this.mesh.visible = pose.opacity > 0;
+      if (!this.mesh.visible) return;
       this.mesh.position.set(pose.x, 0, 0);
       this.mesh.scale.set(this.cachedWidth * pose.scale, this.cachedHeight * pose.scale, 1);
       this.uniforms.uAlpha.value = pose.opacity;
@@ -209,7 +206,6 @@ export class StudioImageMesh {
     const clampedOffsetX = Math.max(-0.06, Math.min(0.06, speed * factorX));
     const clampedOffsetY = Math.max(0, Math.min(0.02, Math.abs(speed * factorY)));
     this.uniforms.uOffset.value.set(clampedOffsetX, clampedOffsetY);
-    this.uniforms.uTime.value = (performance.now() - this.startTimeMs) * 0.0008;
   }
 
   checkShader(): void {

@@ -33,7 +33,9 @@ export function useReadingPlace(
 
   function paint(place: ReadingPlace, el: HTMLElement) {
     const progress = layout.current.end ? Math.max(0, Math.min(1, el.scrollTop / layout.current.end)) : 0;
-    el.closest('dialog')?.style.setProperty('--read', String(progress));
+    // Only the toolbar's hairline needs to inherit a change on every scroll.
+    const bar = el.previousElementSibling;
+    if (bar instanceof HTMLElement) bar.style.setProperty('--read', String(progress));
     setCurrent(place.section === 'end' ? 'credits' : place.section);
   }
 

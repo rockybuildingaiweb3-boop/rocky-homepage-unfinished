@@ -316,8 +316,10 @@
 }
 .garden-label svg { color: var(--foil); transition: transform .65s var(--silk); }
 .garden-enter:is(:hover,:focus-visible,:active) .garden-inlay::after { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
   #home .garden-enter:hover:not(:focus-visible) { translate: 0 -2px; box-shadow: 0 2px 4px #2b1f2426, 0 10px 19px #3017303d; }
+}
+@media (prefers-reduced-motion: no-preference) {
   .garden-enter:is(:hover,:focus-visible) .garden-inlay::after { animation: studio-glint .95s var(--silk) both; }
   .garden-enter:is(:hover,:focus-visible) .garden-label svg { transform: translateX(5px); }
   .garden-enter:is(:hover,:focus-visible) .ticket-mark svg { transform: rotate(72deg); }
@@ -485,6 +487,13 @@
 /* Let the ticket develop in place beneath a finger, even on a slow frame. */
 @media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
   #home[data-awake=true] .garden-action { animation: seal-ink .8s .58s both; }
+  /* Touch already has a press and the departing ray. Avoid animating
+     the ticket shadow and a second sweep on a synthetic hover. */
+  .garden-enter:hover:not(:focus-visible) .garden-inlay::after { animation: none; }
+  #home[data-transitioning=studio] :is(.garden-sail,.lake-ripples path),
+  #home[data-transitioning=studio] .garden-lake::before {
+    animation-play-state: paused;
+  }
 }
 @keyframes petal-etch { from { stroke-dashoffset: 1; opacity: 0; } }
 @keyframes seal-ink { from { opacity: 0; } to { opacity: 1; } }

@@ -142,7 +142,7 @@ export const PetalGilding = memo(function PetalGilding() {
 });
 
 // Keep the original watercolour available for old browsers and failed requests.
-export const GardenArtwork = memo(function GardenArtwork({ prepareMoonrise = false }: { prepareMoonrise?: boolean }) {
+export const GardenArtwork = memo(function GardenArtwork({ prepareMoonrise = false, onLakeReady }: { prepareMoonrise?: boolean; onLakeReady?: () => void }) {
   const [failed, setFailed] = useState(false);
   const [useWebP, setUseWebP] = useState(false);
   const [printed, setPrinted] = useState(false);
@@ -167,7 +167,7 @@ export const GardenArtwork = memo(function GardenArtwork({ prepareMoonrise = fal
       {!failed && (
         <>
           {/* Let the base painting arrive before spending bandwidth on its reflection. */}
-          {printed && <GardenLake prepareMoonrise={prepareMoonrise} />}
+          {printed && <GardenLake onLakeReady={onLakeReady} prepareMoonrise={prepareMoonrise} />}
           <PetalGilding />
         </>
       )}

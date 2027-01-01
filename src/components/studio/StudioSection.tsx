@@ -40,6 +40,7 @@ import type { StudioProject } from '../../types';
 import type { ProjectVisit } from '../../features/skills/projectStack';
 
 export interface StudioHandle {
+  prime: () => void;
   prepare: () => string | undefined;
   openJournal: (language: 'en' | 'zh-CN') => void;
   openWork: (id: string, language: 'en' | 'zh-CN') => void;
@@ -59,15 +60,23 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   onExplore,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
+  const captionRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
   const needleRef = useRef<SVGGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const imageRefs = useRef<(HTMLImageElement | null)[]>([]);
+  // Stable refs let the unlit plates keep their memoized DOM when a
+  // neighbour settles. A new collection still gets a new set of slots.
+  const slots = React.useMemo(() => projects.map((_, index) => ({
+    ref: (el: HTMLLIElement | null) => { itemRefs.current[index] = el; },
+    imageRef: (el: HTMLImageElement | null) => { imageRefs.current[index] = el; },
+  })), [projects]);
 
   // Reading positions only live as long as this page. Never store browsing
   // history in storage or send it with a link.
+  const [settings, setSettings] = useState({ parallel: false, airy: false });
   const readingPositions = useRef(new Map<string, ReadingPlace>());
   const [currentActive, setCurrentActive] = useState<number>(-1);
   const [bookmark, setBookmark] = useState<{ skillId: string; scrollTop: number }>();
@@ -80,6 +89,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
   const [isHolding, setIsHolding] = useState<boolean>(false);
   const isDraggingRef = useRef<boolean>(false);
 
+  const [proofReady, primeProof] = useState(false);
   const [nearby, setNearby] = useState(false);
   const { prefersReducedMotion: isReducedMotion, hasCoarsePointer } = useDeviceCapabilities();
   const [page, setPage] = useState(0);
@@ -144,10 +154,12 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   const updatePage = useCallback((next: number) => {
     if (pageRef.current === next) return;
+    const step = galleryIndex(next - pageRef.current, pageCount);
+    if (captionRef.current) captionRef.current.dataset.turn = step > pageCount / 2 ? 'back' : 'forward';
     pageRef.current = next;
     setPage(next);
     setIntent(target => target === next ? undefined : target);
-  }, []);
+  }, [pageCount]);
 
   // The list is one bay wide. Its children are positioned about that axis.
   const updateTrackBoundsCache = useCallback(() => {
@@ -185,10 +197,13 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       // Still pass all poses to WebGL, including the two crossing the seam.
       if (!pose.opacity && item?.style.opacity === '0') return pose;
       const lamp = lampRefs.current[index];
-      if (lamp) lamp.style.opacity = String(.14 * pose.focus);
+      if (lamp) lamp.style.opacity = String(.20 * pose.focus);
       if (item) {
         item.style.transform = `translate3d(${pose.x}px,0,0) scale(${pose.scale})`;
         item.style.opacity = String(pose.opacity);
+        // At rest the mask is fully open. Release the compositing layer
+        // before a vertical scroll carries this print into view.
+        item.style.maskImage = pose.cut <= -.055 || !pose.opacity ? 'none' : '';
         item.style.setProperty('--edge', (pose.cut * 100).toFixed(2) + '%');
         item.style.setProperty('--wipe', pose.x < 0 ? '-65deg' : '115deg');
         item.style.pointerEvents = index === exposure.index ? 'auto' : 'none';
@@ -299,10 +314,16 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
     if (index >= 0) visitProject(index);
   }, [projects, visitProject]);
 
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   useImperativeHandle(ref, () => ({
+    // Mount the first 12 kB proof on the rail and under the glass after
+    // the lake arrives. Leave every full-size request to the actual visit.
+    prime() {
+      if (hasCoarsePointer && !location.hash && !saveData) React.startTransition(() => primeProof(true));
+    },
     prepare() {
-      // The ticket needs its miniature URL synchronously. Mounting the
-      // prints can yield to the first native scroll frame on a busy phone.
+      // A committed visit can start the full print before the viewport
+      // observer fires. Touching the ticket while scrolling never calls this.
       React.startTransition(() => setNearby(true));
       const featured = projects[pageRef.current];
       const art = featured && studioStories[featured.id]?.object;
@@ -319,7 +340,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       setLanguage(locale);
       visitProject(projects.findIndex(project => project.id === LETTER_JOURNAL_ID));
     },
-  }), [projects, visitProject]);
+  }), [hasCoarsePointer, projects, saveData, visitProject]);
 
   const exploreSkill = (skillId: string, scrollTop: number) => {
     if (!onExplore) return;
@@ -506,7 +527,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       ([entry]) => {
         if (entry.isIntersecting) {
           preloadObserver.disconnect();
-          setNearby(true);
+          React.startTransition(() => setNearby(true));
         }
       },
       // The interlude is at least 166px tall. Let the lake load first until
@@ -778,8 +799,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
 
   const featured = projects[page];
   if (!featured) return null;
-  const connection = (globalThis.navigator as Navigator & { connection?: { saveData?: boolean } })?.connection;
-  const ahead = nextPrint(page, pageCount, settled.has(featured.id), intent, connection?.saveData);
+  const ahead = nextPrint(page, pageCount, settled.has(featured.id), intent, saveData);
   const story = studioStories[featured.id];
   const chinese = language === 'zh-CN';
   const translation = chinese ? story?.['zh-CN'] : undefined;
@@ -795,9 +815,9 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
       <div className="studio-stage" lang={language}>
         <header className="studio-head">
           <h2 className="studio-kicker">02 <span aria-hidden="true" /> <em>{chinese ? '作品展厅' : 'Selected works'}</em></h2>
-          <StudioIndex current={page} ready={nearby} onOpen={holdFrame} language={language} projects={projects} onSelect={openProject} />
+          <StudioIndex current={page} onOpen={holdFrame} language={language} projects={projects} onSelect={openProject} />
         </header>
-        <div className="work-caption">
+        <div ref={captionRef} className="work-caption">
           <div key={featured.id} className="work-text">
             <h3 lang="en" className="work-title"><ProjectTitle text={featured.title} /></h3>
             <p className="work-label">
@@ -852,14 +872,13 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
               {projects.map((item, index) => (
                 <StudioItem
                   key={item.id}
-                  ref={(el) => { itemRefs.current[index] = el; }}
-                  imageRef={(el) => { imageRefs.current[index] = el; }}
+                  {...slots[index]}
                   chinese={chinese}
                   project={item}
                   featured={page === index}
-                  requestFull={index === page || index === ahead || settled.has(item.id)}
+                  requestFull={nearby && (index === page || index === ahead || settled.has(item.id))}
                   onSettled={markSettled}
-                  ready={nearby}
+                  ready={nearby || (proofReady && index === 0)}
                   trackLight={!isReducedMotion && !hasCoarsePointer && !isHolding && currentActive < 0}
                   index={index}
                   onFocusItem={revealItem}
@@ -886,7 +905,7 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
             {projects.map((project, index) => (
               <button key={project.id} type="button" aria-label={(chinese ? '展示 ' : 'Show ') + project.title}
                 aria-current={index === page ? 'true' : undefined} onClick={() => goToPage(index)}>
-                <StudioProof project={project} ready={nearby} />
+                <StudioProof project={project} ready={nearby || (proofReady && index === 0)} />
                 <span aria-hidden="true">{project.title}</span>
               </button>
             ))}
@@ -894,7 +913,8 @@ export const StudioSection: React.FC<StudioSectionProps> = memo(({
         </div>
       </div>
       {projects[currentActive] && (
-        <StudioDetails positions={readingPositions.current} project={projects[currentActive]} index={currentActive} count={projects.length}
+        <StudioDetails settings={settings} onSettings={setSettings}
+          positions={readingPositions.current} project={projects[currentActive]} index={currentActive} count={projects.length}
           language={language} onLanguage={setLanguage}
           onExplore={onExplore ? exploreSkill : undefined} bookmark={bookmark}
           onClose={handleCloseDetails} onSelect={openProject} />

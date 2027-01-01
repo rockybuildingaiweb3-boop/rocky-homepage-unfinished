@@ -1,7 +1,7 @@
 import type { ReadingPlace } from '../../features/scroll/readingPlace';
 import { ReadingIndex } from './ReadingIndex';
 import { useReadingPlace } from './useReadingPlace';
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { audioManager } from '../../features/audio';
 import { recordings } from '../../features/audio/recordings';
 import { SIGNATURE_STROKE_DEFS } from '../ceremony/signatureGeometry';
@@ -20,7 +20,12 @@ interface LanguageProps {
   onLanguage: (language: 'en' | 'zh-CN') => void;
 }
 
-interface StudioDetailsProps extends LanguageProps {
+interface JournalSettings {
+  settings: { parallel: boolean; airy: boolean };
+  onSettings: (settings: JournalSettings['settings']) => void;
+}
+
+interface StudioDetailsProps extends LanguageProps, JournalSettings {
   onExplore?: (skillId: string, scrollTop: number) => void;
   bookmark?: { skillId: string; scrollTop: number };
   positions: Map<string, ReadingPlace>;
@@ -51,7 +56,7 @@ function ReadingLanguage({ language, onLanguage }: LanguageProps) {
 }
 
 // The illustration responds to the essay under the pointer or keyboard.
-function JournalCover() {
+const JournalCover = memo(function JournalCover() {
   return (
     <div className="journal-weather" aria-hidden="true">
       <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" className="evening-rain" fill="none" stroke="currentColor">
@@ -69,21 +74,20 @@ function JournalCover() {
       </svg>
     </div>
   );
-}
+});
 
-function Journal({ readings, language, onTypeset }: Pick<LanguageProps, 'language'> & {
+function Journal({ readings, language, onTypeset, settings, onSettings }: Pick<LanguageProps, 'language'> & JournalSettings & {
   readings: NonNullable<StudioProject['readings']>;
   onTypeset: (update: () => void) => void;
 }) {
-  const [parallel, setParallel] = useState(false);
-  const [airy, setAiry] = useState(false);
+  const { parallel, airy } = settings;
   const zh = language === 'zh-CN';
   const facing = zh ? 'en' : 'zh-CN';
   return (
     <div className="journal-sheet" data-airy={airy} lang={language} data-passage="essays" tabIndex={-1} role="group" aria-labelledby="essay-heading">
       <div className="journal-heading">
         <h3 id="essay-heading">{zh ? '文章选读' : 'Selected reading'}</h3>
-        <button type="button" className="journal-pair" aria-pressed={parallel} onClick={() => onTypeset(() => setParallel(!parallel))}>
+        <button type="button" className="journal-pair" aria-pressed={parallel} onClick={() => onTypeset(() => onSettings({ airy, parallel: !parallel }))}>
           <svg width="20" height="18" viewBox="0 0 22 18" stroke="currentColor" strokeWidth="1" fill="none" aria-hidden="true">
             <path d="M1 2Q6 1 11 4Q16 1 21 2V15Q16 14 11 17Q6 14 1 15ZM11 4V17M3.5 6L8.5 7M3.5 9L8.5 10M13.5 7L18.5 6M13.5 10L18.5 9"/>
           </svg>
@@ -95,7 +99,7 @@ function Journal({ readings, language, onTypeset }: Pick<LanguageProps, 'languag
         <i aria-hidden="true" />
         {[false, true].map(loose => (
           <button key={String(loose)} type="button" aria-pressed={airy === loose}
-            onClick={() => { if (airy !== loose) onTypeset(() => setAiry(loose)); }}>
+            onClick={() => { if (airy !== loose) onTypeset(() => onSettings({ parallel, airy: loose })); }}>
             <svg width="19" height="18" viewBox="0 0 19 18" aria-hidden="true" stroke="currentColor">
               <path d={loose ? 'M3 2H16M3 9H16M3 16H12' : 'M1 3H18M1 7H18M1 11H18M1 15H11'} />
             </svg>
@@ -170,9 +174,21 @@ function ReadingMusic({ language }: Pick<LanguageProps, 'language'>) {
   );
 }
 
-export function StudioDetails({ project, positions, index, count, onClose, onSelect, onExplore, bookmark, language: locale, onLanguage }: StudioDetailsProps) {
+export function StudioDetails({ project, settings, onSettings, positions, index, count, onClose, onSelect, onExplore, bookmark, language: locale, onLanguage }: StudioDetailsProps) {
   const [preview, setPreview] = useState<string>();
+  const [turned, setTurned] = useState(false);
+  const [studies, setStudies] = useState<typeof import('../../data/plateStudies')['plateStudies']>();
+  const note = studies?.[project.id];
+  const art = studioStories[project.id]?.object;
   const story = studioStories[project.id]?.[locale];
+
+  function turnPlate() {
+    // Keep the print and its original caption available offline.
+    if (!turned && !studies) void import('../../data/plateStudies')
+      .then(module => setStudies(module.plateStudies)).catch(() => {});
+    setTurned(!turned);
+  }
+
   const zh = locale === 'zh-CN' ? studioStories[project.id]?.['zh-CN'] : undefined;
   const number = String(index + 1).padStart(2, '0');
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -249,6 +265,13 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
         >
           <article key={project.id} className="project-page">
             <figure className="project-plate" data-passage="cover" tabIndex={-1} aria-labelledby="project-heading">
+              {art && <button className="plate-toggle" type="button" aria-expanded={turned}
+                aria-controls="paper-study" onClick={turnPlate}>
+                <svg aria-hidden="true" width="19" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                  <path d="M2 5v13h12M5 2v13h8l5-5V2ZM13 15v-5h5M8 6h7M8 9h3" />
+                </svg>
+                {turned ? (zh ? '返回封面' : 'Cover') : (zh ? '纸雕手记' : 'Paper study')}
+              </button>}
               <div className="project-art">
                 <CoverImprint id={project.id} />
                 <StudioPlate project={project} eager light />
@@ -260,11 +283,27 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
                 <h2 id="project-heading" lang="en"><ProjectTitle text={project.title} /></h2>
                 {story && <p className="cover-caption">{story.caption}</p>}
               </figcaption>
+              {art && <div className="paper-study" id="paper-study" hidden={!turned}>
+                {turned && <>
+                  <div className="study-object">
+                    <StudioPlate project={project} art={art} eager />
+                    {note && <svg className="study-trace" viewBox="0 0 224 224" aria-hidden="true" fill="none" stroke="currentColor">
+                      <path d={note.leader} pathLength="1" />
+                      <circle cx={note.x} cy={note.y} r="8" />
+                      <circle cx={note.x} cy={note.y} r="11" strokeDasharray=".4 2.16" strokeWidth="1.6" />
+                    </svg>}
+                  </div>
+                  <div className="study-note">
+                    <span lang="en">{number} <i /> {project.title}</span>
+                    <p aria-live="polite">{note?.[locale] ?? (zh ? art.altZh : art.alt)}</p>
+                  </div>
+                </>}
+              </div>}
             </figure>
             <div className="project-copy">
               <p className="studio-kicker">{zh?.category ?? project.category}</p>
               <p className="project-description">{story?.lead ?? project.details.description}</p>
-              {project.readings && <Journal readings={project.readings} language={locale} onTypeset={holdLine} />}
+              {project.readings && <Journal readings={project.readings} language={locale} settings={settings} onSettings={onSettings} onTypeset={holdLine} />}
               {story && (
                 <div className="project-story">
                   <section tabIndex={-1} data-passage="approach" aria-labelledby="approach-heading">
@@ -314,6 +353,7 @@ export function StudioDetails({ project, positions, index, count, onClose, onSel
         </div>
         <footer className="project-footer">
           <WorkLink project={project} chinese={!!zh} />
+          <span aria-hidden="true" className="project-ordinal">{number} / {String(count).padStart(2, '0')}</span>
           <span className="project-context">
             {!preview && <span aria-hidden="true">{sections.find(([id]) => id === current)?.[1]}</span>}
             <span role="status" aria-atomic="true">{preview && (zh ? '查看技能 · ' + preview : 'Explore ' + preview)}</span>

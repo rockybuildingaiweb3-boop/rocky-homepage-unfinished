@@ -18,6 +18,7 @@ export const HomePage: React.FC<HomePageProps> = React.memo(({ siteData, isHeroA
   const [moonlit, setMoonlit] = useState(false);
   const toggleMoonlight = useCallback(() => setMoonlit(previous => !previous), []);
   const studio = useRef<StudioHandle>(null);
+  const primeStudio = useCallback(() => studio.current?.prime(), []);
   const prepareStudio = useCallback(() => studio.current?.prepare(), []);
   const readJournal = useCallback((language: 'en' | 'zh-CN') => studio.current?.openJournal(language), []);
   const readWork = useCallback((id: string, chinese: boolean) =>
@@ -70,7 +71,7 @@ export const HomePage: React.FC<HomePageProps> = React.memo(({ siteData, isHeroA
     <main className="relative z-10 w-full overflow-x-clip">
       <Navbar moonlit={moonlit} onNavigate={handleNavigate} activeSection={activeSection} visible={isHeroAwake} />
       <HomeSection moonlit={moonlit} onToggleMoonlight={toggleMoonlight}
-        onReadJournal={readJournal} onPrepareStudio={prepareStudio} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
+        onReadJournal={readJournal} onLakeReady={primeStudio} onPrepareStudio={prepareStudio} onNavigate={handleNavigate} isAwake={isHeroAwake} onReplay={onReplay} />
       <ChapterArc chapter="studio" navigate={handleNavigate} />
       <StudioSection ref={studio} onRead={setLastWork} onExplore={exploreProjectSkill} />
       <ChapterArc chapter="skills" navigate={handleNavigate} />

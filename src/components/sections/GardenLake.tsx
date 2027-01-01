@@ -1,25 +1,11 @@
 import { memo, useState } from 'react';
-import { STUDIO_PROJECTS } from '../../data/studioProjects';
-import { studioStories, studioThumbnail } from '../../data/studioStories';
 import './garden-lake.css';
-
-// Only the 12 kB first proof, once the watercolour and its reflection
-// have arrived. The gallery still owns all full-resolution requests.
-function warmFirstProof() {
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (connection?.saveData || location.hash || !matchMedia('(pointer: coarse)').matches) return;
-  const art = studioStories[STUDIO_PROJECTS[0]?.id]?.object;
-  if (!art) return;
-  const proof = new Image();
-  proof.fetchPriority = 'low';
-  proof.src = studioThumbnail(art);
-}
 
 const sizes = '(aspect-ratio < 7/10) 91vw, (aspect-ratio < 7/5) 75vw, 64vw';
 
 // The two paintings have the same horizon. An unavailable layer stays hidden
 // so the garden underneath can always carry the scene on its own.
-export const GardenLake = memo(function GardenLake({ prepareMoonrise }: { prepareMoonrise: boolean }) {
+export const GardenLake = memo(function GardenLake({ prepareMoonrise, onLakeReady }: { prepareMoonrise: boolean; onLakeReady?: () => void }) {
   const [day, setDay] = useState(false);
   const [night, setNight] = useState(false);
   return (
@@ -27,7 +13,7 @@ export const GardenLake = memo(function GardenLake({ prepareMoonrise }: { prepar
       <img alt="" className="lake-day" fetchPriority="high" width={2172} height={724} decoding="async" draggable={false}
         src="/assets/imgs/garden-lake-1086.webp" sizes={sizes}
         srcSet="/assets/imgs/garden-lake-1086.webp 1086w, /assets/imgs/garden-lake-2172.webp 2172w"
-        onLoad={() => { setDay(true); warmFirstProof(); }} onError={() => setDay(false)} />
+        onLoad={() => { setDay(true); onLakeReady?.(); }} onError={() => setDay(false)} />
       {prepareMoonrise && (
         <img alt="" className="lake-night" fetchPriority="high" width={2172} height={724} decoding="async" draggable={false}
           src="/assets/imgs/garden-moonrise-1086.webp" sizes={sizes}

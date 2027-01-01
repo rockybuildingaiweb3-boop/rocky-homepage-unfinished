@@ -60,7 +60,9 @@
 }
 .gallery-light {
   color: var(--lamp,#c9b496);
-  background: radial-gradient(ellipse 39% 70% at 73% 48%, currentColor, transparent);
+  background:
+    radial-gradient(ellipse 24% 6% at 73% 80%,currentColor,transparent 98%),
+    radial-gradient(ellipse 34% 55% at 73% 39%,currentColor,transparent);
   opacity: 0;
   transform: translateX(calc(var(--pan) * 2%)) scale(calc(1 + var(--travel) * .07));
 }
@@ -106,6 +108,26 @@
   rotate: 45deg;
 }
 .studio-head .studio-kicker { letter-spacing: .24em; }
+.studio-head::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  margin-inline: 3%;
+  background: linear-gradient(90deg,#f5ce8d70,transparent 35% 65%,#f5ce8d70);
+}
+.studio-head h2 { order: -1; }
+.studio-index-trigger { position: relative; }
+.studio-index-trigger::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 5px 33px;
+  height: 1px;
+  background: linear-gradient(90deg,var(--lamp),#fff2ca,transparent);
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale .46s var(--ease);
+}
+.studio-index-trigger:is(:focus-visible,:hover)::after { scale: 1; }
 .studio-head em {
   color: #e3deda;
   font: italic 400 clamp(21px,1.7vw,30px)/1.2 var(--display);
@@ -116,6 +138,8 @@
 .studio-index-trigger svg { color: var(--brass); }
 .studio-index-trigger:hover { color: white; }
 .work-caption { grid-area: title; container-type: inline-size; z-index: 1; }
+.work-caption[data-turn=forward] { --turn: 1; }
+.work-caption[data-turn=back] { --turn: -1; }
 .work-title {
   --title: min(30cqw,17.4svh,207px);
   display: flex;
@@ -193,6 +217,18 @@
   aspect-ratio: 1;
   position: relative;
 }
+.studio-mount::before {
+  content: '';
+  grid-area: print;
+  place-self: center;
+  width: min(var(--card),var(--aperture));
+  aspect-ratio: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 3% at 50% 94%,#02010bbb,transparent),
+    radial-gradient(ellipse 56% 52% at 50% 56%,#0a0b18 15%,#080a1775 67%,transparent),
+    radial-gradient(ellipse 26% 2% at 50% 95%,color-mix(in srgb,var(--lamp) 28%,transparent),transparent);
+}
 .work-frame { pointer-events: none; overflow: visible; color: #e1bf86; stroke-width: 1.1; scale: .93; }
 .atlas-curve { opacity: .44; }
 .atlas-margin { stroke-dasharray: .0004 .004; stroke-width: 2; opacity: .46; }
@@ -224,6 +260,11 @@
   mask-image: linear-gradient(90deg,transparent,#000 1.7% 98.3%,transparent),
     linear-gradient(transparent,#000 1.6% 98.4%,transparent);
   mask-composite: intersect;
+}
+/* The dark square margins vanish into the night under lighten. Keep the
+   diagonal mask only on crossing prints on smaller touch displays. */
+@media (pointer: coarse) and (max-width: 860px) {
+  .studio-window { mask-image: none; }
 }
 .studio-track { position: absolute; inset: 0; z-index: 2; list-style: none; }
 .work, .work-cover, .work-cover picture, .work-glass { position: absolute; inset: 0; }
@@ -352,6 +393,13 @@
   z-index: 4;
   gap: clamp(8px,1.2vw,25px);
 }
+.studio-scale::before {
+  content: '';
+  position: absolute;
+  inset: auto -4% -3px;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#eac38b50 12% 88%,transparent);
+}
 .studio-scale button {
   width: min(5.1vw,var(--strip));
   min-height: 44px;
@@ -361,8 +409,8 @@
 }
 .studio-scale button picture {
   display: block;
-  opacity: .65;
-  scale: .78;
+  opacity: .75;
+  scale: .82;
   transition: scale .55s var(--ease), opacity .55s, translate .55s var(--ease);
 }
 .studio-scale button img { width: 100%; aspect-ratio: 1; object-fit: cover; }
@@ -460,7 +508,7 @@
     background: linear-gradient(#0b0d1cce,#0d101da3 44%,#0b0e1aeb 84%,#080a16cc);
     mask-image: linear-gradient(transparent,black 4% 96%,transparent);
   }
-  .gallery-light { background: radial-gradient(ellipse 84% 44% at 50% 30%,currentColor,transparent); }
+  .gallery-light { background: radial-gradient(ellipse 77% 36% at 50% 25%,currentColor,transparent); }
   .studio-head { width: 100%; }
   .studio-head .studio-kicker { font-size: 0; gap: 0; }
   .studio-head .studio-kicker span { display: none; }
@@ -499,20 +547,35 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   #studio[data-revealed=true] :is(.studio-head,.studio-foot .studio-arrows,.studio-folio-no,.studio-scale) { animation: studio-rise .9s var(--ease) backwards; }
-  .work-text { animation: studio-set .42s var(--ease) backwards; }
+  .work-text { animation: studio-set .46s var(--ease) backwards; }
+  .work-text :is(.work-label,.studio-introduction) { animation: studio-set .52s var(--ease) backwards; }
+  .work-text .studio-introduction { animation-delay: .055s; }
   .work-title em { animation: studio-turn .53s var(--ease) backwards; }
-  #studio[data-paused=true] *, #studio:has(dialog[open]) :is(.work-frame *, .work-text, .work-title em) { animation-play-state: paused; }
+  #studio:is([data-paused=true],:has(dialog[open])) :is(.work-frame *, .work-text, .work-text *, .studio-head, .studio-foot .studio-arrows, .studio-folio-no, .studio-scale) { animation-play-state: paused; }
   @supports (animation-timeline: view()) {
     #studio { view-timeline-name: --gallery; }
     .gallery-room { animation: gallery-approach linear both; animation-timeline: --gallery; animation-range: entry 0% entry 100%; }
     .studio-window, .work-frame { animation: object-arrive linear both; animation-timeline: --gallery; animation-range: entry 0% entry 78%; }
   }
 }
-@keyframes studio-set { from { opacity: .73; translate: 0 7px; } }
+/* A finger already controls the camera. On touch, let the print, heading
+   and controls enter in one movement. Keep the text cue for later turns. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  #studio[data-revealed=true] :is(.studio-head,.studio-foot .studio-arrows,.studio-folio-no,.studio-scale),
+  .work-caption:not([data-turn]) :is(.work-text,.work-label,.studio-introduction,.work-title em) {
+    animation: none;
+  }
+  .gallery-room::before { transform: none; inset: 0; }
+  .gallery-room::after { display: none; }
+  /* Transform the glass and its dial individually. A transform on the
+     whole stage would isolate both lighten layers from the night sky. */
+  .gallery-room { animation: none; }
+}
+@keyframes studio-set { from { opacity: .62; translate: calc(13px * var(--turn,0)) 5px; } }
 @keyframes object-arrive { from { scale: .86; translate: 0 3svh; } }
 @keyframes gallery-approach { from { opacity: 0; } }
 @keyframes studio-rise { from { opacity: 0; transform: translateY(14px); } }
-@keyframes studio-turn { from { opacity: .78; translate: -3% 3%; } }
+@keyframes studio-turn { from { opacity: .78; translate: calc(3% * var(--turn,-1)) 3%; } }
 @media (prefers-reduced-motion: reduce) {
   .studio-window::after, .work-glass { display: none; }
   .gallery-room::before, .gallery-light { transform: none; }

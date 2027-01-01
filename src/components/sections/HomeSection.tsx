@@ -25,6 +25,7 @@ interface HomeSectionProps {
   onReplay?: () => void;
   moonlit?: boolean;
   onToggleMoonlight?: () => void;
+  onLakeReady?: () => void;
   onPrepareStudio?: () => string | undefined;
   onReadJournal?: (language: 'en' | 'zh-CN') => void;
 }
@@ -58,6 +59,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   isAwake = true,
   onReplay,
   onReadJournal,
+  onLakeReady,
   onPrepareStudio,
   moonlit = false,
   onToggleMoonlight,
@@ -483,7 +485,6 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
       return;
     }
 
-    if (garden) garden.dataset.transitioning = 'studio';
     stopGlint.current = untilInterrupted(() => {
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
       if (resetTransitionTimerRef.current) clearTimeout(resetTransitionTimerRef.current);
@@ -493,6 +494,8 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
     // with the scroll, which can still be interrupted by the next gesture.
     if (hasCoarsePointer && !keyboard) enter();
     else transitionTimerRef.current = setTimeout(enter, 220);
+    // On touch, measure the destination before changing the ticket styles.
+    if (garden) garden.dataset.transitioning = 'studio';
     resetTransitionTimerRef.current = setTimeout(clearGlint, 950);
   }, [hasCoarsePointer, onNavigate, prefersReducedMotion]);
 
@@ -540,7 +543,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
           style={{ transform: 'translate3d(0px, 0px, 0) scale(1.025)' }}
         >
           <div className="garden-print">
-            {paintGarden && <GardenArtwork prepareMoonrise={prepareMoonrise || moonlit} />}
+            {paintGarden && <GardenArtwork onLakeReady={onLakeReady} prepareMoonrise={prepareMoonrise || moonlit} />}
           </div>
         </div>
       </div>
