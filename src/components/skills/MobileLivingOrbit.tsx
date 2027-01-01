@@ -1,7 +1,7 @@
 import { AtlasReader } from './AtlasReader';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { SKILLS_DATA, SkillItem } from '../../data/skills';
+import { SKILLS_DATA } from '../../data/skills';
 import {
   FEATURED_ANCHOR_SPECS,
   FeaturedAnchorTier,
@@ -72,6 +72,12 @@ const MOBILE_CATEGORY_SLOTS: readonly { x: number; y: number; size: number }[] =
   { x: 82, y: 88, size: 32 },
 ];
 
+const anchors = FEATURED_ANCHOR_SPECS.map(a => SKILLS_DATA.find(s => s.id === a.id)!);
+const pool = SKILLS_DATA.filter(skill => !anchors.includes(skill));
+const step = MOBILE_ALL_SLOTS.length - anchors.length;
+const pages = Math.ceil(pool.length / step);
+const folio = (page: number) => String(page).padStart(2, '0');
+
 /**
  * MobileLivingOrbit — Dedicated Mobile Orbital Sculpture (< 768px)
  */
@@ -87,14 +93,27 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
   const [waveIndex, setWaveIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();
   const [keyboardActive, setKeyboardActive] = useState(false);
+  const start = useRef<{ id: number; x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const [manual, setManual] = useState(false);
+  const turn = (direction: number) => {
+    setManual(true);
+    setWaveIndex(i => (i + direction + pages) % pages);
+  };
 
   useEffect(() => {
-    if (selectedCategoryId || focusedSkillId || isMotionPaused || keyboardActive) return;
+    if (!manual || isMotionPaused || focusedSkillId || selectedCategoryId) return;
+    const timer = window.setTimeout(() => setManual(false), 12000);
+    return () => window.clearTimeout(timer);
+  }, [manual, isMotionPaused, focusedSkillId, selectedCategoryId, waveIndex]);
+
+  useEffect(() => {
+    if (selectedCategoryId || focusedSkillId || isMotionPaused || keyboardActive || manual) return;
     const timer = window.setInterval(() => {
-      setWaveIndex((prev) => (prev + 1) % Math.ceil((SKILLS_DATA.length - FEATURED_ANCHOR_SPECS.length) / 6));
+      if (!start.current) setWaveIndex(i => (i + 1) % pages);
     }, 4800);
     return () => window.clearInterval(timer);
-  }, [selectedCategoryId, focusedSkillId, isMotionPaused, keyboardActive]);
+  }, [selectedCategoryId, focusedSkillId, isMotionPaused, keyboardActive, manual]);
 
   const focusedSkill = useMemo(
     () => (focusedSkillId ? SKILLS_DATA.find((s) => s.id === focusedSkillId) || null : null),
@@ -122,18 +141,7 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
       });
     }
 
-    const anchorIds = new Set(FEATURED_ANCHOR_SPECS.map((a) => a.id));
-    const anchorSkills = FEATURED_ANCHOR_SPECS.map(
-      (a) => SKILLS_DATA.find((s) => s.id === a.id)!
-    );
-    const secondaryPool = SKILLS_DATA.filter((s) => !anchorIds.has(s.id));
-
-    const secondarySlice: SkillItem[] = [];
-    for (let i = 0; i < 6; i++) {
-      secondarySlice.push(secondaryPool[(waveIndex * 6 + i) % secondaryPool.length]);
-    }
-
-    const combined = [...anchorSkills, ...secondarySlice];
+    const combined = [...anchors, ...pool.slice(waveIndex * step, (waveIndex + 1) * step)];
     return combined.map((skill, idx) => {
       const slot = MOBILE_ALL_SLOTS[idx];
       return {
@@ -152,6 +160,30 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
       <div
         className="orbit-mobile-map"
         inert={Boolean(focusedSkill)}
+        data-paging={!selectedCategoryId}
+        onPointerDown={event => {
+          if (!event.isPrimary) { start.current = null; return; }
+          swiped.current = false;
+          if (selectedCategoryId || event.button !== 0) return;
+          start.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+          (event.target as Element).setPointerCapture(event.pointerId);
+        }}
+        onPointerCancel={() => { start.current = null; }}
+        onPointerUp={event => {
+          const origin = start.current;
+          if (!origin || origin.id !== event.pointerId) return;
+          start.current = null;
+          const dx = event.clientX - origin.x;
+          const dy = event.clientY - origin.y;
+          swiped.current = Math.hypot(dx, dy) > 12;
+          if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.4) turn(dx < 0 ? 1 : -1);
+        }}
+        onClickCapture={event => {
+          if (swiped.current && event.detail) {
+            event.stopPropagation();
+            event.preventDefault();
+          }
+        }}
         onFocus={e => setKeyboardActive(e.target.matches(':focus-visible'))}
         onBlur={() => setKeyboardActive(false)}
       >
@@ -169,7 +201,6 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
         )}
         {positionedMobileNodes.map(({ skill, x, y, size, showLabel, anchorTier }, idx) => {
           const isPrimary = anchorTier === 'primary';
-          const zPx = isPrimary ? 28 : showLabel ? 14 : -36;
           return (
             <button key={skill.id} type="button" aria-label={chinese ? `查看 ${skill.note?.label ?? skill.name}` : `Inspect ${skill.name}`}
               onClick={e => { e.stopPropagation(); onSelectSkill(skill.id); }}
@@ -177,7 +208,7 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
               data-bezel={Boolean(anchorTier)} data-anchor-tier={anchorTier ?? undefined}
               style={{
                 left: `${x}%`, top: `${y}%`,
-                transform: `translate3d(-50%, -50%, ${zPx}px)`,
+                transform: 'translate(-50%, -50%)',
                 zIndex: isPrimary ? 30 : showLabel ? 22 : 14,
               }}>
               <span className="orbit-floating orbit-symbol" style={{
@@ -191,6 +222,20 @@ export const MobileLivingOrbit: React.FC<MobileLivingOrbitProps> = ({
           );
         })}
       </div>
+      {!selectedCategoryId && !focusedSkill && (
+        <nav className="orbit-pages" aria-label={chinese ? '浏览环绕星体' : 'Browse orbiting skills'}
+          onKeyDown={e => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            e.preventDefault();
+            turn(e.key === 'ArrowRight' ? 1 : -1);
+          }}>
+          <button type="button" aria-label={chinese ? '上一组技能' : 'Previous group'} onClick={() => turn(-1)}>←</button>
+          <span>{chinese ? '环绕星体' : 'Orbit'}</span>
+          <i aria-hidden="true"><b style={{ transform: `scaleX(${(waveIndex + 1) / pages})` }} /></i>
+          <span aria-live={manual ? 'polite' : 'off'} aria-atomic="true">{folio(waveIndex + 1)} / {folio(pages)}</span>
+          <button type="button" aria-label={chinese ? '下一组技能' : 'Next group'} onClick={() => turn(1)}>→</button>
+        </nav>
+      )}
       <AnimatePresence>
         {focusedSkill && (
           <motion.div

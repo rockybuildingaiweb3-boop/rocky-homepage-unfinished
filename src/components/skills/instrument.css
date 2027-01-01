@@ -1,0 +1,124 @@
+/* Only the interactive stage needs the moving dial and mobile paging. */
+#skills .orbit-insight:has(.reading-title) {
+  --reflected: color-mix(in srgb, var(--brand, #9cacdf) 16%, transparent);
+  border: 1px solid transparent;
+  background:
+    radial-gradient(ellipse 64% 48% at 88% 12%,var(--reflected), transparent 90%) padding-box,
+    linear-gradient(125deg,#171c34 0%,#101328 34%,#0b0c1c 68%,#121327) padding-box,
+    linear-gradient(134deg,#fff7c8,#a78759 13%,#493544 46%,#765c47 81%,#f2d6a2) border-box;
+  box-shadow: inset 0 0 0 4px #08071a88, inset 0 0 0 5px #eadcac24, 0 24px 56px #02010c7d;
+}
+#skills .orbit-insight:has(.reading-title)::before {
+  height: min(220px, 64%);
+  background:
+    repeating-radial-gradient(circle at 82% 48%, transparent 0 18px, #ffd99c3d 18.6px, transparent 19px 37px),
+    linear-gradient(-28deg, transparent 37%, #edd1a05c 37.3%, transparent 37.55%),
+    radial-gradient(ellipse at 84% 50%, var(--reflected),transparent 41%),
+    var(--milky-way) 45% 47% / cover;
+  mask-image: radial-gradient(ellipse 59% 62% at 87% 37%, #000b, transparent);
+  opacity: .68;
+  mix-blend-mode: screen;
+}
+.reading-title {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) clamp(82px,10vw,144px);
+  align-items: center;
+  gap: 6px;
+}
+.reading-title small {
+  display: block;
+  font: 500 clamp(10px,.77vw,12px)/1.45 var(--font-mono);
+  text-transform: uppercase;
+  color: #dec598;
+  letter-spacing: .095em;
+}
+.reading-title small:lang(zh) { font: 13px/1.6 var(--song-face); }
+.reading-title #orbit-name {
+  margin: 4px 0 0;
+  font-size: clamp(38px, 4.75vw, 74px);
+  line-height: .99;
+  text-wrap: balance;
+}
+.reading-title #orbit-name[data-long=true] { font-size: clamp(29px, 3.2vw, 54px); line-height: 1.04; }
+.reading-dial {
+  display: grid;
+  position: relative;
+  place-items: center;
+  aspect-ratio: 1.2;
+  color: #ffdc9b;
+  pointer-events: none;
+  background: radial-gradient(circle,var(--reflected), transparent 68%);
+}
+.reading-dial > svg { width: 100%; height: 100%; position: absolute; }
+.reading-dial > span { max-width: 31%; max-height: 40%; }
+.orbit-insight .atlas-language i {
+  background: linear-gradient(90deg,#f7d295,#9a7c5c66 32%,#ffcb792e 88%,transparent);
+}
+#skills .orbit-insight .orbit-round { margin-right: -6px; }
+#skills .orbit-insight .orbit-return { text-wrap: balance; }
+#skills .orbit-insight .orbit-links button { min-height: 44px; }
+.orbit-insight .orbit-links h4 { display: flex; align-items: center; gap: 11px; }
+.orbit-insight .orbit-links h4::before {
+  content: '';
+  width: 6px;
+  aspect-ratio: 1;
+  border: 1px solid var(--brass);
+  rotate: 45deg;
+}
+@media (max-width: 1050px) {
+  .reading-title { grid-template-columns: minmax(0,1fr) 24%; }
+  .reading-title #orbit-name { font-size: clamp(35px,9vw,43px); }
+  .reading-title #orbit-name[data-long=true] { font-size: clamp(25px,6.6vw,32px); }
+  #skills .orbit-insight .orbit-links > div { column-gap: 13px; }
+}
+@media (max-width: 767px) {
+  #skills .orbit-mobile-sheet { padding: 12px 1.2vw; }
+  #skills .orbit-insight { padding-inline: clamp(16px,5vw,24px); }
+  #skills .orbit-insight .reading-title { grid-template-columns: minmax(0,1fr) 29%; }
+  #skills .orbit-insight .reading-title small { font-size: 10px; }
+  #skills .orbit-insight .reading-title small:lang(zh) { font-size: 12px; }
+  #skills .orbit-insight p { margin-block: 7px 14px; }
+  #skills .orbit-insight .orbit-links button { font-size: 14px; }
+  #skills .orbit-mobile-map[data-paging=true] { touch-action: pan-y pinch-zoom; }
+  #skills .orbit-mobile-map button { min-width: 44px; min-height: 44px; }
+  #skills .orbit-mobile-map button[data-featured=false] { width: 44px; }
+  #skills .orbit-mobile-map button:active .orbit-symbol { scale: .92; }
+  .orbit-pages {
+    display: flex;
+    width: min(90%,330px);
+    margin: 0 auto;
+    align-items: center;
+    gap: 13px;
+    font: 11px/1.4 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--brass);
+  }
+  .orbit-pages i { flex: 1; height: 1px; background: #ecc88747; }
+  .orbit-pages b { display: block; height: 1px; transform-origin: left; background: #f7ce91; }
+  .orbit-pages b::after {
+    content: '';
+    display: block;
+    margin-left: auto;
+    background: #ffdaa5;
+    height: 1px;
+    width: 18px;
+    box-shadow: 0 0 7px #ffd9a8;
+  }
+  .orbit-pages button { width: 44px; height: 44px; font-size: 22px; }
+  .orbit-pages button:active { color: white; }
+  #skills:has(.orbit-pages) .orbit-sky { bottom: calc(var(--gutter) + var(--caption-height) + 44px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #skills[data-paused=false] .reading-limb { animation: settle-limb 1.1s var(--ease) both; }
+  #skills[data-paused=false] .orbit-insight :is(.reading-title, #orbit-description, .atlas-works, .orbit-links) {
+    animation: orbit-read .46s var(--ease) backwards;
+  }
+  #skills[data-paused=false] .orbit-insight #orbit-description { animation-delay: .055s; }
+  #skills[data-paused=false] .orbit-insight .atlas-works { animation-delay: .09s; }
+  #skills[data-paused=false] .orbit-insight .orbit-links { animation-delay: .13s; }
+  .orbit-pages b { transition: transform .5s var(--ease); }
+  #skills[data-paused=false] .orbit-mobile-map button[data-featured=false] { animation: orbit-read .52s var(--ease) backwards; }
+  @keyframes settle-limb { from { transform: rotate(-66deg); } }
+  @keyframes orbit-read { from { opacity: 0; translate: 0 7px; } }
+}

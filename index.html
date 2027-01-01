@@ -173,6 +173,67 @@
         plate.hidden = false;
       })();
     </script>
+    <!-- Keep one native search field across the module handoff. The browser
+         owns the caret, soft keyboard and any composition already in progress. -->
+    <dialog id="atlas-sheet" class="atlas-index" aria-labelledby="atlas-title">
+      <div class="atlas-page">
+        <header>
+          <h3 id="atlas-title"><span lang="en">Skill <em>index</em></span><span lang="zh-CN">技能索引</span></h3>
+          <button type="button" class="orbit-round" aria-label="Close technology index">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M3 17 17 3" /></svg>
+          </button>
+        </header>
+        <div class="atlas-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
+          <input type="search" autofocus enterkeyhint="search" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="orbit-arrival atlas-start" role="status">
+          <span lang="en">Loading the index. You can start typing.</span>
+          <span lang="zh-CN">正在载入索引，可以先输入关键词。</span>
+        </div>
+      </div>
+    </dialog>
+    <div id="atlas-curtain" hidden>
+      <div aria-hidden="true">03</div>
+      <button type="button" aria-keyshortcuts="/" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
+        <span lang="en">Skill index</span><span lang="zh-CN">搜索技能</span>
+      </button>
+    </div>
+    <script>
+      (() => {
+        const curtain = document.getElementById('atlas-curtain');
+        if (location.hash !== '#skills') { curtain.remove(); return; }
+        const sheet = document.getElementById('atlas-sheet');
+        const trigger = curtain.querySelector('button');
+        const input = sheet.querySelector('input');
+        let saved;
+        try { saved = localStorage.getItem('rb_reading_language') } catch {}
+        if (!saved) try { saved = sessionStorage.getItem('rb_reading_language') } catch {}
+        const lang = new URLSearchParams(location.search).get('lang');
+        const zh = lang === 'zh' || lang === 'zh-CN' || (lang !== 'en' && saved === 'zh-CN');
+        curtain.lang = sheet.lang = zh ? 'zh-CN' : 'en';
+        input.placeholder = zh ? '搜索技能或方向，如「智能体」' : 'Search skills or disciplines';
+        input.setAttribute('aria-label', input.placeholder);
+        const dismiss = sheet.querySelector('button');
+        if (zh) dismiss.setAttribute('aria-label','关闭技能索引');
+        trigger.className = 'orbit-browse';
+        trigger.onclick = () => sheet.showModal();
+        sheet.onclick = e => { if (e.target === sheet || dismiss.contains(e.target)) sheet.close() };
+        const shortcut = e => {
+          if (e.key !== '/' || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || sheet.open) return;
+          e.preventDefault();
+          trigger.click();
+        };
+        window.addEventListener('keydown', shortcut);
+        curtain.addEventListener('handoff', () => {
+          window.removeEventListener('keydown', shortcut);
+          sheet.onclick = null;
+          curtain.remove();
+        }, { once:true });
+        curtain.hidden = false;
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -229,7 +229,7 @@
 #skills:not([data-focused=true]) [data-orbit-skill]:not(:hover,:focus-visible) .orbit-symbol > span {
   filter: grayscale(.5) sepia(.22) brightness(1.17) !important;
 }
-#skills .atlas-paths[hidden] { display: none; }
+#atlas-sheet .atlas-paths[hidden] { display: none; }
 #skills:not([data-focused=true]) [data-bezel=true]:not(:hover,:focus-visible) .orbit-symbol > span {
   filter: grayscale(.32) sepia(.16) brightness(1.16) !important;
 }
@@ -335,7 +335,7 @@
   gap: 20px;
 }
 .atlas-paths { gap: clamp(24px, 3.5vw, 65px); }
-#skills .atlas-paths button {
+#atlas-sheet .atlas-paths button {
   color: var(--ivory);
   font: italic 400 clamp(20px, 1.6vw, 29px)/1.1 "Garden Cormorant", var(--title-font);
   text-transform: none;
@@ -347,7 +347,7 @@
   color: var(--brass);
   font: 400 13px/1 var(--title-font);
 }
-#skills .atlas-paths button:hover { color: var(--brass); }
+#atlas-sheet .atlas-paths button:hover { color: var(--brass); }
 .atlas-language { gap: 12px; color: #cdb690; font: 12px/1.5 var(--font-mono); }
 .atlas-language span { letter-spacing: .08em; }
 .atlas-language i {
@@ -461,7 +461,7 @@
   color: #eee5f6;
   font: 16px/1.35 var(--body-font);
 }
-#skills .atlas-entries button:focus-visible { outline-offset: -2px; }
+#atlas-sheet .atlas-entries button:focus-visible { outline-offset: -2px; }
 .atlas-entries button:is(:hover,:focus-visible) { background: #edcd9815; color: #ffe4b7; }
 
 @media (max-width: 1240px) {
@@ -554,7 +554,7 @@
   .atlas-collections { gap: 14px; font-size: 14px; }
   .atlas-paths { width: 100%; gap: 3px; justify-content: space-between; }
   .atlas-paths span { display: none; }
-  #skills .atlas-paths button { flex-direction: column; gap: 5px; font-size: min(4.35vw,24px); }
+  #atlas-sheet .atlas-paths button { flex-direction: column; gap: 5px; font-size: min(4.35vw,24px); }
   .atlas-paths small { font-size: 10px; }
   .orbit-label { max-width: 26vw; overflow-wrap: anywhere; text-wrap: balance; }
   .atlas-entries button { font-size: 14px; gap: 8px; }
@@ -578,7 +578,8 @@
   #skills *, #skills *::before, #skills *::after { transition: none; animation: none; }
 }
 
-#skills:lang(zh) :is(.orbit-heading h2,.atlas-index h3,.orbit-caption,.orbit-rail button,.atlas-entries button) {
+#atlas-sheet:lang(zh) :is(h3,.atlas-entries button),
+#skills:lang(zh) :is(.orbit-heading h2,.orbit-caption,.orbit-rail button) {
   font-family: var(--song-face);
 }
 #skills:lang(zh) .orbit-heading h2 { font-size: clamp(40px,5.25vw,94px); line-height: 1.24; letter-spacing: .045em; }
@@ -774,8 +775,120 @@
 }
 /* Once the visitor navigates the list, use the actual row heights for focus
    jumps. A short viewport must fit the final row as well as its focus ring. */
-#skills .atlas-entries button { scroll-margin-block: 6px; }
+#atlas-sheet .atlas-entries button { scroll-margin-block: 6px; }
 .atlas-entries:focus-within section[data-shelf] { content-visibility: visible; }
 @media (min-width: 768px) and (max-width: 990px) {
   .atlas-entries section[data-shelf] { contain-intrinsic-block-size: auto 272px; }
+}
+
+/* The near edge of the armillary passes in front of the film. The far edge
+   falls away behind it. Both follow the existing instrument, with no JS loop. */
+.orbit-sky .orbit-film { opacity: .91; }
+.orbit-sky .orbit-instrument { color: #ffda9e; opacity: .91; }
+.orbit-instrument::before, .orbit-instrument::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.orbit-instrument::before {
+  inset: 18% 19% 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 29% 22%, #ffdfc144,transparent 41%,#09082026 77%);
+  box-shadow: inset 2px 3px 5px #fff1b38c, inset -6px -10px 21px #27144c85, -8px -10px 30px #ffe3bc2e;
+  mask-image: radial-gradient(circle, #000 60%, transparent 72%);
+}
+.orbit-instrument::after {
+  inset: 35% -28%;
+  border-radius: 50%;
+  border-bottom: 1px solid #ffe6ac;
+  border-left: 1px solid #ffddab66;
+  border-right: 1px solid #ffd6a653;
+  rotate: -19deg;
+  box-shadow: 0 4px 0 -3px #fff0ce87,0 8px 15px -9px #ffd4a898;
+  mask-image: linear-gradient(transparent 4%, #0008 33%, #000 69%);
+}
+.orbit-nebula::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background: radial-gradient(ellipse 43% 31% at 50% 48%,transparent 28%, #08092152 82%, transparent),
+    linear-gradient(163deg, transparent 34%, #a9c7ff0d, transparent 53%);
+}
+@media (max-width:767px) {
+  .orbit-instrument::after { inset-inline:-17%; }
+}
+
+/* The native index shares its controls across the initial HTML and React. */
+#atlas-sheet, #atlas-curtain {
+  --ivory: #fff9ee;
+  --brass: #edcd98;
+  --ease: cubic-bezier(.18,.76,.18,1);
+}
+#atlas-sheet button, #atlas-curtain button { cursor: pointer; }
+#atlas-sheet button:focus-visible, #atlas-curtain button:focus-visible { outline: 2px solid #ffdb9f; outline-offset: 2px; }
+:is(#atlas-sheet,#atlas-curtain):lang(en) span[lang=zh-CN],
+:is(#atlas-sheet,#atlas-curtain):lang(zh) span[lang=en] { display:none; }
+#atlas-curtain:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  color: var(--brass);
+  background: radial-gradient(ellipse at 50% 46%, #272047, transparent 61%),#070719;
+}
+#atlas-curtain::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:url('/videos/skills-still.webp') center calc(50% - 35px) / auto 480px no-repeat;
+  mask-image:radial-gradient(ellipse 340px 210px at 50% calc(50% - 35px),black,transparent);
+  opacity:.74;
+}
+#atlas-curtain > div {
+  position:relative;
+  display:grid;
+  place-items:center;
+  height: 108px;
+  width: 108px;
+  border-radius: 50%;
+  border: 1px solid #d1ad79a8;
+  outline: 1px dashed #edcd9866;
+  outline-offset: 6px;
+  background: radial-gradient(circle,#211638bc,#1917384d);
+  font: italic 36px Georgia,serif;
+}
+#atlas-curtain > div::before {
+  content:'';
+  position:absolute;
+  width:182px;
+  height:37px;
+  border:1px solid #edcd988a;
+  border-top-color:transparent;
+  border-radius:50%;
+  rotate:-18deg;
+}
+#atlas-curtain .orbit-browse svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+#atlas-curtain .orbit-browse {
+  position: relative;
+  white-space: nowrap;
+  width: max-content;
+  border:0;
+  border-radius:0;
+  font-size:14px;
+  padding: 0 16px;
+}
+#atlas-curtain .orbit-browse span { display: inline; }
+#atlas-sheet .atlas-field > svg { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  #atlas-sheet *, #atlas-sheet *::before, #atlas-sheet *::after { transition: none; animation: none; }
 }

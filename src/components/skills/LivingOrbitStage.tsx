@@ -1,3 +1,4 @@
+import './instrument.css';
 import { AtlasReader } from './AtlasReader';
 import React, { memo, useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';

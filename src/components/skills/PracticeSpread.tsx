@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useRef } from 'react';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { PRACTICE, type Practice } from '../../data/practice';
 import { SKILLS_DATA } from '../../data/skills';
 import { STUDIO_PROJECTS } from '../../data/studioProjects';
@@ -8,26 +8,35 @@ import type { TechLogo } from './TechLogo';
 import { projectStack } from '../../features/skills/projectStack';
 
 const number = (n: number) => String(n + 1).padStart(2, '0');
-const projectFor = new Map<string, string>();
+const projectFor = new Map<string, string[]>();
 for (const project of STUDIO_PROJECTS) {
   for (const { skillId } of projectStack(project.metadata?.stack ?? '')) {
-    if (skillId && !projectFor.has(skillId)) projectFor.set(skillId, project.id);
+    if (!skillId) continue;
+    const works = projectFor.get(skillId) ?? [];
+    if (!works.includes(project.id)) projectFor.set(skillId, [...works, project.id]);
   }
 }
 
 export function WorkReference({ id, skill }: { id?: string; skill?: string }) {
   const reader = useContext(AtlasReader);
-  const project = STUDIO_PROJECTS.find(p => p.id === (id || (skill && projectFor.get(skill))));
+  const [index, setIndex] = useState(0);
+  const works = id ? [id] : (skill && projectFor.get(skill)) || [];
+  const project = STUDIO_PROJECTS.find(p => p.id === works[index]);
   if (!project || !reader?.openWork) return null;
   return (
-    <button className="work-reference" type="button" onClick={() => reader.openWork?.(project.id)}>
-      <img width="68" height="68" src={studioThumbnail(studioStories[project.id].object)}
-                    onError={event => { if (event.currentTarget.src.includes('/thumbs/')) event.currentTarget.src = studioStories[project.id].object.src; }} alt="" />
-      <span><small>{reader.chinese ? '查看作品' : 'View project'}</small>{project.title}</span>
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M3 21 21 3M6 3h15v15" stroke="currentColor" />
-      </svg>
-    </button>
+    <div className="atlas-works">
+      <button className="work-reference" type="button" onClick={() => reader.openWork?.(project.id)}>
+        <img width="68" height="68" src={studioThumbnail(studioStories[project.id].object)}
+          onError={event => { if (event.currentTarget.src.includes('/thumbs/')) event.currentTarget.src = studioStories[project.id].object.src; }} alt="" />
+        <span aria-live="polite"><small>{reader.chinese ? '查看作品' : 'View project'}
+            {works.length > 1 && ` · ${index + 1}/${works.length}`}</small>{project.title}</span>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 21 21 3M6 3h15v15" stroke="currentColor" />
+        </svg>
+      </button>
+      {works.length > 1 && <button className="atlas-cycle" type="button" onClick={() => setIndex((index + 1) % works.length)}
+        aria-label={reader.chinese ? '下一件相关作品' : 'Next related project'}>→</button>}
+    </div>
   );
 }
 

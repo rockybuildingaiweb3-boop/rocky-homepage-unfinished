@@ -29,6 +29,11 @@ await checkChunk('three.module', 750_000, 195_000);
 
 // Never fetch both variants when skipping before the main bundle arrives.
 const html = await readFile(new URL('../index.html', dir), 'utf8');
+// Direct links can accept a query while the main module is still downloading.
+const sheet = html.match(/<dialog id="atlas-sheet"[\s\S]*?<\/dialog>/)?.[0];
+assert.equal(sheet?.match(/<input type="search"/g)?.length, 1, 'Missing native skill search');
+assert(sheet.includes('autofocus') && sheet.includes('enterkeyhint="search"'), 'Check keyboard handoff');
+assert(html.includes('id="atlas-curtain"') && html.includes('sheet.showModal()'), 'Missing early index trigger');
 const direct = html.match(/if \(location[.]hash === '#skills'\)\s*\{([\s\S]*?)document[.]head[.]append\(link\)/)?.[1];
 assert(direct?.includes('modulepreload'), 'Missing #skills preload');
 assert(html.indexOf(direct) < html.indexOf('/assets/index-'), 'Skill preload must precede the production stylesheet');

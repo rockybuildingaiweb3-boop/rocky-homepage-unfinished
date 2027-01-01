@@ -255,6 +255,37 @@ export function computeOrbitalDossierPlacement({
   return bestResult;
 }
 
+// The inner pointer advances through the eleven positions of a discipline.
+// Keep the mark upright while the outer engraved limb settles.
+function ReadingDial({ skill }: { skill: SkillItem }) {
+  const siblings = SKILLS_DATA.filter(s => s.categoryId === skill.categoryId);
+  const angle = 360 * siblings.indexOf(skill) / siblings.length;
+  return (
+    <span className="reading-dial" aria-hidden="true">
+      <svg viewBox="-120 -100 240 200" fill="none" stroke="currentColor" strokeWidth="1.15">
+        <g transform="rotate(-25)">
+          <ellipse rx="116" ry="31" opacity=".52" />
+          <path d="M-110-10Q-72-43 9-37T118 5" strokeDasharray="1 6" />
+          <circle cx="-102" cy="-15" r="3.8" fill="currentColor" />
+          <circle cx="107" cy="12" r="2" fill="currentColor" />
+        </g>
+        <circle r="61" fill="#090d21" stroke="#604936" />
+        <circle r="56" opacity=".54" />
+        <g className="reading-limb">
+          <circle r="68" pathLength="110" strokeWidth="6" strokeDasharray=".26 .74" />
+          <circle r="71" pathLength="11" strokeWidth="15" strokeDasharray=".045 .955" transform="rotate(-90)" />
+          <circle r="81" strokeDasharray="85 6 1 6" opacity=".54" />
+          <g transform={`rotate(${angle})`}>
+            <path d="M0-98Q1-84 10-82Q1-81 0-68Q-1-81-10-82Q-1-84 0-98Z" fill="currentColor" />
+            <path d="M-5 82L0 90L5 82L0 74Z" />
+          </g>
+        </g>
+      </svg>
+      <TechLogo id={skill.id} name={skill.name} size={42} />
+    </span>
+  );
+}
+
 /** Technology entry shared by the constellation and the phone layout. */
 export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
   ({ skill, backToProject, onSelectSkill, onClose, widthPx, anchorSide, isMobileLayout }) => {
@@ -290,7 +321,9 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
           }
         }
         const stage = panel.closest<HTMLElement>('.orbit-desktop');
-        const area = stage && stage.clientHeight <= window.innerHeight - 96 ? stage : panel;
+        // The panel recentres once its text is measured. Scroll to the stable
+        // stage on desktop so that a short landscape view keeps the close control.
+        const area = stage ?? panel;
         const bounds = area.getBoundingClientRect();
         if (bounds.top < 80 || bounds.bottom > window.innerHeight) {
           const alignTop = fromStudio || bounds.top < 80 || bounds.height > window.innerHeight - 96;
@@ -298,7 +331,7 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
         }
       });
       return () => cancelAnimationFrame(frame);
-    }, [skill.id, prefersReducedMotion, fromStudio]);
+    }, [skill.id, reader?.path, prefersReducedMotion, fromStudio]);
 
     return (
       <motion.div key={skill.id} role="dialog" aria-modal="false"
@@ -309,20 +342,21 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
         transition={{ duration: .35, ease: [0.16, 1, 0.3, 1] }}
         style={{ width: widthPx, '--brand': skill.brandColor } as React.CSSProperties}>
         <header>
-          {backToProject ?? <span>{skill.categoryNumber} &nbsp;/&nbsp; {translated ? category?.zh : category?.title}</span>}
+          {backToProject ?? reader?.back ?? <span>{skill.categoryNumber} &nbsp;/&nbsp; {translated ? category?.zh : category?.title}</span>}
           <button ref={close} type="button" className="orbit-round" onClick={onClose}
             aria-label={translated ? '关闭技能说明' : 'Close technology insight'} title={translated ? '关闭 (Esc)' : 'Close (Esc)'}>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M3 17 17 3" /></svg>
           </button>
         </header>
-        <h3>
-          {isMobileLayout && (
-            <span aria-hidden="true" className="inline-flex shrink-0">
-              <TechLogo id={skill.id} name={skill.name} size={38} />
-            </span>
-          )}
-          <span id="orbit-name" lang="en" data-long={skill.name.length > 15 || (isMobileLayout && /\S{13}/.test(skill.name))}>{skill.name}</span>
-        </h3>
+        <div className="reading-title">
+          <div>
+            {(backToProject || reader?.back) && <small>{skill.categoryNumber}  /  {translated ? category?.zh : category?.title}</small>}
+            <h3 id="orbit-name" lang="en" data-long={skill.name.length > 15 || /\S{11}/.test(skill.name) || (isMobileLayout && /\S{10}/.test(skill.name))}>
+              {skill.name}
+            </h3>
+          </div>
+          <ReadingDial skill={skill} />
+        </div>
         {reader && translation && (
           <div className="atlas-language">
             {translated && skill.note?.label && skill.note.label !== skill.name && <span>{skill.note.label}</span>}
@@ -332,7 +366,7 @@ export const SkillFocusCard: React.FC<SkillFocusCardProps> = memo(
           </div>
         )}
         <p lang={translated ? 'zh-CN' : 'en'} id="orbit-description">{translated ? translation : skill.insight}</p>
-        {!backToProject && !reader?.path && <WorkReference skill={skill.id} />}
+        {!backToProject && !reader?.path && <WorkReference key={skill.id} skill={skill.id} />}
         <PathBookmark id={skill.id} />
         {related.length > 0 && (
           <div className="orbit-links">

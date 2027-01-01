@@ -147,13 +147,15 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 
 星图同时呈现 55 项工程技术和 121 项 AI 知识。桌面有八个固定图标和 26 个移动位置。手机每轮更换六项，共 28 组。技术条目提供中英文说明和相关项。作品入口由项目元数据的技术名称匹配生成。点选能力说明或总览底部的作品时，先记录触发按钮和滚动位置，关闭后回到原处。
 
-从 Skill index 可进入[三条阅读路线](../src/features/skills/atlasPaths.ts)各有六站，依次讲解检索应用、训练模型、部署智能体。[阅读控件](../src/components/skills/AtlasReader.tsx)显示进度、前后站与中英文标题。手动选择路线外的相关词条时退出路线。校验每条路线的起点、终点、中英文切换与退出后的焦点。
+展签的星盘按该技能在同类数据中的位置定向。切换技能时只旋转刻度，图标始终正立。多件作品使用同一技术时，以项目数据的原顺序去重。用 React 检查四件作品，点右侧箭头换作品，点标题进入 Studio。保持作品名称与缩图、返回焦点一致。不要根据 Vector DB 这样的泛称补具体产品。
+
+从 Skill index 可进入[三条阅读路线](../src/features/skills/atlasPaths.ts)各有六站，依次讲解检索应用、训练模型、部署智能体。[阅读控件](../src/components/skills/AtlasReader.tsx)显示进度、前后站与中英文标题。也可以从路线上的任一词条加入该站。点关联技能暂时离开路线，左上返回键应恢复原站。退出从展签加入的路线时回到原词条。校验每条路线的起点、终点、中英文切换与退出后的焦点。
 
 星球使用原有的 [WebM 动画](../public/videos/skills-bg.webm)。查看技术时，星球和关联技术一起移动到正文左侧。检查播放、暂停、离开视口和减少动态效果，确认星球仍与刻度对齐。
 
 [SkillsSection](../src/components/sections/SkillsSection.tsx) 管理分类、悬停和聚焦。[分类栏](../src/components/skills/OrbitNavigation.tsx)支持左右键、Home 和 End，切换后自动将当前分类移入可视区域。在搜索框按 ↓ 可进入第一条结果。结果中用 ↑、↓ 逐项移动，Home、End 直达首末，首项按 ↑ 回输入框。Tab 仍可访问分类与阅读路线。索引页眉使用内联天文台线稿，列表在图标库未到时保留同宽序号。Esc 优先关闭索引，回到星图后依次关闭详情、退出分类。
 
-[桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
+[桌面刻度](../src/features/skills/orbitGraduations.ts)使用轨道引擎的弧长采样，按显示宽高换算法线方向。每条轨道的刻线合为一个 SVG 路径，尺寸改变时重算。手机使用[独立经线](../src/components/skills/MobileLivingOrbit.tsx)。横移至少 40 px 且大于纵移的 1.4 倍时翻一组。纵向滚动与双指缩放留给浏览器。手动翻页后先保留 12 秒，再恢复自动计时。暂停、减少动效与键盘阅读时可用箭头按钮翻组。[表圈和展签](../src/components/skills/observatory.css)保留标志原色，检查 320 px 宽度下的顶部焦点、最底一行关联项与页面滚动。
 
 花园底图到达后优先请求湖面。主脚本还未挂载就跳过时，解码成功后按 [GardenLake](../src/components/sections/GardenLake.tsx) 的尺寸和候选图提前请求，省流量时跳过该预载。改图需同步 HTML，竖屏网络记录只应有一张白天湖面。湖面就绪且为粗指针、无地址片段、未启用省流量时，低优先级把首件 224 px 缩图直接放进画框和底栏。确认点票、鼠标预览、键盘聚焦、主动导航或进入预取区（向下 145 px、向上 32 px）才装载高清图。点票后即使缩图已经可见也要开始高清请求，避免再等一轮视口回调。复测从票面向下滑回页顶，应无高清请求。技能页的作品入口与能力档案使用单独的 [224 px 缩略图](../public/assets/imgs/studio/thumbs)，替换纸艺图后用 `node --import tsx scripts/studioThumbs.ts` 生成，并用同一命令加 `--check` 校验。展厅与图录预览共用缩图过渡，WebGL 复用同一张高清原图。
 
@@ -162,6 +164,10 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 索引先于图形模块可用。生产构建把超过 32,768 字符的深色 SVG 单独输出为带内容指纹的资源。唯一结果使用构建阶段生成的 ID 到 URL 映射，高优先级请求同一原稿，无需等待动画模块。改图标后阻断 LivingOrbitStage 脚本，确认检索、唯一结果、打开说明及能力档案仍可用。再延迟放行脚本，核对中文输入焦点、查询词和选中项不丢失。
 
 [搜索框](../src/components/skills/SkillSearch.tsx)随页面加载。索引按钮可见且未打开其他弹窗时，按 `/` 可搜索。在输入框、可编辑区域及输入法组合期间保留原按键。先挂起 SkillCatalogue，在弹窗中输入 linux，再放行。确认文字、焦点和光标仍在原输入框，数据到齐才响应结果选择。搜索词与 All、AI 或 Engineering 的选择只在本页内存中保留。关闭再打开时选中原词，刷新后清空。阻断索引时应能刷新或退出。
+
+直达 `#skills` 时，[入口 HTML](../index.html) 先提供可操作的搜索按钮和唯一的原生对话框。按住主脚本请求，打开搜索并键入一串文字，选择其中两个字符，再放行请求。接管前后 `#atlas-sheet input` 应当是同一元素，保留焦点与选区。关闭后焦点落在正式的搜索按钮。其他入口没有提前展示的按钮。测速要检查 `.atlas-index[open] .atlas-field input:focus`，页面中存在隐藏输入框不能算作可输入。
+
+[搜索索引](../src/features/skills/skillIndex.ts)预先整理名称、ID、中文名和别名。搜索 React，应同时保留 React Three Fiber，按回车进入 React。用「前端 React」交叉查找，用「pyhton」检查单一拼写建议。按一次回车确认更正，再按一次查看词条。分类内没有结果时优先提供跨分类恢复。选中关联词条后按左上角返回，直至回到搜索结果，检查原词、集合与选中行。
 
 [索引结果](../src/components/skills/SkillIndex.tsx)在同一个原生对话框里显示，按[检索逻辑](../src/features/skills/skillIndex.ts)匹配中英文名称、英文缩写、ID 和分类。如果当前分类没有结果，索引会同时检查其他分类与能力档案。按 Enter 或点击提示可保留原词并显示全部匹配，无任何结果时可直接清空重试。输入法选字时保留原生按键。在 All 下检索 Codex、CC、agy 和「日语」，确认会打开对应的能力分项。切换 All、AI、Engineering 时核对技术条目 176、121、55。点击分类标题可进入该组的轨道，Overview 返回能力总览。在中英文两种界面分别输入「反向传播」并按 Enter，确认详情沿用界面语言，再沿相关条目进入 PyTorch。检索语言不改变阅读偏好。分类由条目的集合字段决定，与翻译是否存在无关。中文输入法选字时按 Esc 不应退出索引，结束输入后按 Esc 关闭并归还焦点。输入 `next js` 后按 Enter 进入唯一结果。输入 `React` 后可用向下键进入结果、Tab 选择条目。检查跨分类的 React → React Three Fiber、关闭后焦点和页面滚动恢复。
 
@@ -235,7 +241,7 @@ Rocky Blog 的文章题目、阅读时长及链接以 [正式博客](https://imr
 ## 资源与整段回放
 
 - [生产产物检查](../scripts/checkDelivery.mjs)在一次干净的构建后运行，同时检查 `dist` 与源码中的湖面选图参数。阈值使用十进制 kB。入口脚本限 465 / 158，SkillCatalogue 5 / 2.5，PracticeSpread 102 / 40，听音室 12 / 4.5，纸雕手记 4 / 2，StudioRenderer 12 / 4，技能舞台 450 / 150，Three 模块 750 / 195，斜线两边为原始与 gzip 体积。Linux 原图逐字节核对并检查是否被重复打包。五张作品缩略图各限 18 kB。图片更新后另跑 `node --import tsx scripts/studioThumbs.ts --check`。更换分包方式时先记录相同功能的合计体积，再调整检查。
-- 慢网对照用全新会话，390 × 844、DPR 2、150 ms、下行 187500 B/s、上行 93750 B/s。两版使用相同的 gzip 配置并记录外部字体与缓存状态。按导航起点分别计时片头可跳过、主页可操作、技能输入框挂载、唯一结果可读、标志解码。直达 `/?lang=zh#skills` 后立即点索引，输入 linux。样本少于五次列出原值。复测不要在后台重新构建同一份 dist，否则换名后的分包会引起 404。
+- 慢网对照用全新会话，390 × 844、DPR 2、150 ms、下行 187500 B/s、上行 93750 B/s。两版使用相同的 gzip 配置并记录外部字体与缓存状态。按导航起点分别计时片头可跳过、主页可操作、技能输入框可见且获得焦点、唯一结果可读、标志解码。直达 `/?lang=zh#skills` 后立即点索引，输入 linux。样本少于五次列出原值。复测不要在后台重新构建同一份 dist，否则换名后的分包会引起 404。
 - 连续回放用中文 390 × 844 和英文 1440 × 900，各在同一会话走完全程。片头自然结束 → 三幅过场依次进入各章。进入展厅后先打开手记、跳到技术栈、查看 React、返回。恢复焦点的当刻对话框和技术段落不透明度均为 1，原标签有墨线。再查 Linux，关闭索引，从联系区写含 `+ &` 的中英草稿，勾选作品，检查邮件链接编码，不发送。Esc 后检查写信按钮焦点，经过社交栏回顶。全程未选择播放时应无 MP3 请求。记录截图以外还要看连续帧，分别记录页面偏移、焦点与错误。
 - 若运行环境不允许 tsx 命令行创建管道，并明确报告 EPERM，可用 `node --import tsx scripts/validateSkills.ts` 与 `node --import tsx scripts/validateIcons.ts`，再用 `node --import tsx --test src/features/skills/livingOrbitEngine.test.ts src/features/scroll/performanceOptimization.test.ts src/features/audio/audioManager.test.ts`。通过后运行 `node node_modules/vite/bin/vite.js build`。仍需类型与产物检查。标准发布命令保持如下。
 

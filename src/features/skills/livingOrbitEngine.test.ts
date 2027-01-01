@@ -728,3 +728,46 @@ it('offers a way out of empty filters without changing what the visitor typed', 
   assert.equal(searchIndex('notinthefolio999', 'engineering').elsewhere, 0);
   assert.equal(searchIndex(' ', 'all').count, 176);
 });
+
+describe('Observatory search intent', () => {
+  it('puts the canonical entry first, without duplicate cards or losing neighbours', () => {
+    for (const skill of SKILLS_DATA) {
+      const result = searchIndex(skill.name, 'all');
+      assert.equal(result.exact?.id, skill.id, skill.name);
+      assert.equal(result.groups[0].skills[0], skill);
+      const ids = result.groups.flatMap(group => group.skills.map(item => item.id));
+      assert.equal(new Set(ids).size + result.matches.length, result.count);
+    }
+    assert.deepEqual(searchIndex('Ｒｅａｃｔ', 'engineering').groups.flatMap(g => g.skills.map(s => s.id)), ['react', 'r3f']);
+    assert.equal(searchIndex('React', 'ai').exact, undefined);
+    assert.equal(searchIndex('React', 'ai').elsewhere, 2);
+    assert.equal(searchIndex('ttft', 'ai').exact?.id, 'ttft');
+    assert.equal(searchIndex('首词元延迟', 'all').exact?.id, 'ttft');
+    assert.equal(searchIndex('data', 'all').exact, undefined);
+  });
+
+  it('combines discipline, Chinese, alias and English terms without incidental shelf matches', () => {
+    const ids = (text: string) => searchSkills(text).flatMap(g => g.skills.map(s => s.id));
+    assert.deepEqual(ids('前端 React'), ['react']);
+    assert.deepEqual(ids('three react'), ['r3f']);
+    assert.deepEqual(ids('RAG'), ['ragflow']);
+    assert.deepEqual(ids('检索 RAG'), ['ragflow']);
+    assert.deepEqual(ids('AI'), ids('人工智能'));
+    assert.equal(ids('AI').length, 121);
+    assert.ok(searchIndex('AI','all').matches.every(m => m.practice.id !== 'languages'));
+    assert.equal(searchIndex('...', 'all').count, 0);
+  });
+
+  it('offers explicit corrections within the selected collection, after filter recovery', () => {
+    for (const word of ['pyhton','pyton','pythonn','pythan']) {
+      const result = searchIndex(word, 'all');
+      assert.equal(result.suggestion?.id, 'python', word);
+      assert.equal(result.count, 0);
+    }
+    assert.equal(searchIndex('pyhton', 'engineering').suggestion, undefined);
+    assert.equal(searchIndex('python', 'engineering').elsewhere, 11);
+    assert.equal(searchIndex('python', 'engineering').suggestion, undefined);
+    assert.equal(searchIndex('xxx', 'all').suggestion, undefined);
+    assert.equal(searchIndex('unrelated text', 'all').suggestion, undefined);
+  });
+});

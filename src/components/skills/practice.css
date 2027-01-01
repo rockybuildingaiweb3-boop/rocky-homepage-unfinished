@@ -1,5 +1,5 @@
 /* The sky stays in place while the writing moves into the negative space. */
-#skills {
+#skills, #atlas-sheet {
   --folio: 'Garden Cormorant', var(--title-font);
   --hairline: 1px solid #d8bf934a;
   --copy: #ece6ef;
@@ -15,15 +15,15 @@
 #skills .orbit-rail button { font-size: clamp(12px, .92vw, 16px); min-height: 48px; letter-spacing: .11em; }
 #skills .orbit-rail { gap: 27px; }
 #skills .orbit-actions { gap: clamp(16px,2vw,36px); }
-#skills .atlas-entries .index-filter {
+#atlas-sheet .atlas-entries .index-filter {
   color: var(--brass);
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
   min-height: 36px;
 }
-#skills .index-filter span { font-size: 17px; }
-#skills .atlas-entries .index-filter:hover { color: white; background: none; }
+#atlas-sheet .index-filter span { font-size: 17px; }
+#atlas-sheet .atlas-entries .index-filter:hover { color: white; background: none; }
 #skills .orbit-mark-name { font-size: clamp(11px,.8vw,15px); }
 #skills[data-practice=true] .orbit-nebula { opacity: .58; }
 #skills[data-practice=true] .orbit-film { opacity: .61; }
@@ -183,7 +183,7 @@
   .orbit-insight .work-reference { gap: 12px; }
   .orbit-insight .work-reference img { width: 60px; }
   .orbit-insight .work-reference small { font-size: 10px; }
-  #skills .atlas-collections { gap: 11px; }
+  #atlas-sheet .atlas-collections { gap: 11px; }
   .atlas-collections small { font-size: 10px; }
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -218,9 +218,9 @@
 }
 #skills .work-trail button:hover { color: var(--brass); }
 #skills .work-trail button:hover img { transform: translateY(-4px) rotate(-4deg); }
-#skills .atlas-page .atlas-paths { gap: 3%; min-height: 62px; margin-top: 8px; border-block: var(--hairline); }
-#skills .atlas-page .atlas-paths span { font: 11px/1.4 var(--font-mono); color: var(--brass); text-transform: uppercase; letter-spacing: .08em; }
-#skills .atlas-page .atlas-paths button { font-size: clamp(16px,1.7vw,25px); }
+#atlas-sheet .atlas-page .atlas-paths { gap: 3%; min-height: 62px; margin-top: 8px; border-block: var(--hairline); }
+#atlas-sheet .atlas-page .atlas-paths span { font: 11px/1.4 var(--font-mono); color: var(--brass); text-transform: uppercase; letter-spacing: .08em; }
+#atlas-sheet .atlas-page .atlas-paths button { font-size: clamp(16px,1.7vw,25px); }
 @media(max-width:1240px) {
   #skills[data-index-filter=false] .orbit-rail { gap: 10px; }
   #skills[data-index-filter=false] .orbit-rail button { font-size: 11px; letter-spacing: .06em; }
@@ -250,8 +250,8 @@
   #skills .work-trail { justify-content: space-between; width: 100%; gap: 4px; }
   #skills .work-trail button { flex-direction: column; gap: 2px; font-size: min(4.25vw,22px); }
   .work-trail img { height: min(40px,9.8vw); }
-  #skills .atlas-page .atlas-paths button { font-size: min(4.25vw,21px); }
-  #skills .atlas-page .atlas-paths { gap: 0; }
+  #atlas-sheet .atlas-page .atlas-paths button { font-size: min(4.25vw,21px); }
+  #atlas-sheet .atlas-page .atlas-paths { gap: 0; }
 }
 @media(max-width:370px) {
   #skills .orbit-heading h2 { font-size: 8vw; }
@@ -311,4 +311,80 @@
 .orbit-rail.orbit-reserve { height: 58px; }
 @media (max-width: 767px) {
   .orbit-rail.orbit-reserve { height: 122px; }
+}
+
+/* One project stays in view at a time, including in the text-only fallback. */
+.orbit-insight .atlas-works {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 6px;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg,#edd7b30c,transparent 97%);
+  border-block: 1px solid #e5c89833;
+}
+.orbit-insight .atlas-works + .orbit-links { border: none; padding-top: 2px; }
+.orbit-insight .atlas-works .work-reference { margin: 0; min-width: 0; }
+.orbit-insight .atlas-works .work-reference small { letter-spacing: .075em; }
+.orbit-insight .atlas-works img { width: clamp(45px,5vw,64px); }
+.atlas-cycle {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: radial-gradient(circle,#eac69709 16px,#eac69775 17px,transparent 18px);
+  color: #eac697;
+  font: 20px/1 var(--body-font);
+}
+.atlas-cycle:is(:hover,:focus-visible) { color: white; background-color: #fff1; border-radius: 50%; }
+@media (max-width: 1080px) {
+  .orbit-insight .atlas-works .work-reference { gap: 10px; }
+  .orbit-insight .atlas-works .work-reference > svg { display: none; }
+  .orbit-insight .atlas-works .work-reference span { font-size: 20px; }
+}
+
+.atlas-field input::-webkit-search-cancel-button { display: none; }
+.atlas-field .atlas-clear { width:44px; height:44px; font: 24px/1 var(--folio); }
+.atlas-field .atlas-clear:hover { color:white; }
+.atlas-field:has(.atlas-clear) > span { min-width: 2.1em; text-align: end; }
+.atlas-entries .atlas-result {
+  background: radial-gradient(ellipse 47% 96% at 85% 42%, #3e476640, transparent),
+    linear-gradient(104deg, #e7cdaa0a, transparent 70%);
+}
+.atlas-entries button.atlas-result:is(:hover,:focus-visible) {
+  background: radial-gradient(ellipse 54% 95% at 85% 46%, #54547d63, transparent),
+    linear-gradient(104deg,#e7cdaa13,transparent);
+}
+.atlas-result > small kbd { margin-inline-start: 6px; font: 17px/1 var(--font-mono); }
+.atlas-result > strong { overflow-wrap:anywhere; }
+.atlas-entries .atlas-result > span:lang(en) { font-family:Georgia,serif; line-height:1.52; }
+.atlas-entries .atlas-medallion { background: radial-gradient(closest-side,#c3b5ff16,#827cbc0e 69%,transparent); }
+@media(max-width:767px) {
+  #skills .orbit-actions button { min-width:44px; height:44px; }
+  #skills .orbit-mobile-map .orbit-label { color: #fff9ed; text-shadow: 0 1px 4px black,0 0 7px #01021b; }
+}
+.atlas-join {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: start;
+  min-height: 48px;
+  width: 100%;
+  border-top: var(--hairline);
+  font: italic 400 clamp(19px,1.65vw,25px)/1.15 var(--folio);
+  color: var(--ivory);
+}
+.atlas-join small {
+  font: 11px/1.5 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--brass);
+  flex: none;
+}
+.atlas-join:lang(zh) { font: 17px/1.5 var(--song-face); }
+.atlas-join span { margin-left: auto; color: var(--brass); }
+.atlas-join:hover { color: var(--brass); }
+@media (max-width: 767px) {
+  #skills .orbit-placeholder:has(.orbit-arrival) { min-height: calc(var(--canvas-height) + 44px); }
 }

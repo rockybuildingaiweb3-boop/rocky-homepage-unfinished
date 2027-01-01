@@ -40,7 +40,7 @@ function useOrbitStage(requested: boolean, reading: boolean) {
     if (!load || book || unavailable) return;
     let active = true;
     import('./SkillCatalogue').then(
-      module => { if (active) setBook(module); },
+      module => { if (active) React.startTransition(() => setBook(module)); },
       () => { if (active) setUnavailable(true); },
     );
     return () => { active = false; };
@@ -52,7 +52,7 @@ function useOrbitStage(requested: boolean, reading: boolean) {
     let active = true;
     const timer = window.setTimeout(() => {
       import('../skills/LivingOrbitStage').then(
-        (module) => { if (active) setStage(module); },
+        (module) => { if (active) React.startTransition(() => setStage(module)); },
         () => { if (active) setFailed(true); },
       );
     }, window.location.hash === '#skills' ? 400 : 0);
@@ -79,11 +79,26 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
   const chinese = language === 'zh-CN';
   const setChinese = (enabled: boolean) => setLanguage(enabled ? 'zh-CN' : 'en');
   const [path, setPath] = useState<AtlasPath | null>(null);
+  // A null id points back to the search sheet. A related entry can also
+  // branch off a guided path, so keep the step's path alongside its id.
+  const [trail, setTrail] = useState<{ id: string | null; path: AtlasPath | null }[]>([]);
   const [paused, setPaused] = useState(false);
   // On cold arrivals keep the original poster while the controls are loading.
   // A failed stage can still play the planet, independently of its logos.
   const still = paused || prefersReducedMotion || indexOpen || (!stage && !failed);
   const indexButton = useRef<HTMLButtonElement>(null);
+  React.useLayoutEffect(() => {
+    const curtain = document.getElementById('atlas-curtain');
+    if (!curtain) return;
+    const early = document.querySelector<HTMLInputElement>('#atlas-sheet[open] input');
+    if (early) {
+      indexPlace.current.query = early.value;
+      setIndexOpen(true);
+    } else if (curtain.contains(document.activeElement)) {
+      indexButton.current?.focus({ preventScroll: true });
+    }
+    curtain.dispatchEvent(new Event('handoff'));
+  }, []);
   const returnTarget = useRef<HTMLElement | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [focusedSkillId, setFocusedSkillId] = useState<string | null>(null);
@@ -103,6 +118,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
     returnTarget.current = indexButton.current;
     setPath(null);
     setHoveredSkillId(null);
+    setTrail([]);
     setChinese(visit.language === 'zh-CN');
     setSelectedCategoryId(null);
     setFocusedSkillId(skill.id);
@@ -121,6 +137,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
 
   const handleClearSkillFocus = useCallback(() => {
     setPath(null);
+    setTrail([]);
     onEndVisit?.();
     setFocusedSkillId(null);
     setHoveredSkillId(null);
@@ -162,6 +179,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
 
   const handleSelectCategory = useCallback((categoryId: string | null) => {
     setPath(null);
+    setTrail([]);
     returnTarget.current = null;
     onEndVisit?.();
     selectEntry(0);
@@ -187,6 +205,30 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
     );
     setFocusedSkillId(skillId);
   }, [book]);
+
+  const inspect = useCallback((id: string) => {
+    if (focusedSkillId && !visit) {
+      setTrail(previous => [...previous, { id: focusedSkillId, path }]);
+    }
+    handleSelectSkill(id);
+  }, [focusedSkillId, path, visit, handleSelectSkill]);
+
+  const previous = trail.at(-1);
+  const parent = previous?.id && book?.SKILLS_DATA.find(item => item.id === previous.id);
+  const back = previous && (
+    <button type="button" className="orbit-return" onClick={() => {
+      if (previous.id) {
+        setTrail(items => items.slice(0, -1));
+        handleSelectSkill(previous.id);
+        setPath(previous.path);
+      } else {
+        indexPlace.current.resume = focusedSkillId ?? undefined;
+        setIndexOpen(true);
+      }
+    }}>← {path && !previous.path ? (chinese ? '退出路线' : 'Leave path')
+      : parent ? (chinese ? parent.note?.label ?? parent.name : parent.name)
+      : (chinese ? '返回搜索结果' : 'Back to results')}</button>
+  );
 
   function follow(route: AtlasPath, index: number) {
     const id = route.steps[index];
@@ -290,8 +332,11 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
           }}
           onClose={() => {
             setIndexOpen(false);
-            if (unavailable) requestAnimationFrame(() => {
-              sectionRef.current?.querySelector<HTMLButtonElement>('.orbit-arrival button')?.focus({ preventScroll: true });
+            requestAnimationFrame(() => {
+              const target = unavailable
+                ? sectionRef.current?.querySelector<HTMLButtonElement>('.orbit-arrival button')
+                : indexButton.current;
+              if (!document.querySelector(':modal')) target?.focus({ preventScroll: true });
             });
           }}
           onSelect={(id, useChinese) => {
@@ -301,6 +346,8 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
             if (useChinese) setChinese(true);
             setIndexOpen(false);
             setSelectedCategoryId(null);
+            setTrail([{ id: null, path: null }]);
+            onEndVisit?.();
             handleSelectSkill(id);
           }} />
       )}
@@ -327,7 +374,12 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
           <book.OrbitNavigation chinese={chinese} selected={selectedCategoryId} onSelect={handleSelectCategory} reduced={prefersReducedMotion} />
 
           <div className="orbit-exhibit">
-            <book.AtlasReader.Provider value={{ chinese, changeLanguage: setChinese, path, openWork, go: i => path && follow(path, i) }}>
+            <book.AtlasReader.Provider value={{ chinese, changeLanguage: setChinese, path, openWork, back,
+              join: visit ? undefined : route => {
+                setTrail(items => [...items, { id: focusedSkillId, path: null }]);
+                setPath(route);
+              },
+              go: i => path && follow(path, i) }}>
               {practice && showPractice ? (
                 <book.PracticeSpread key={practice.id} area={practice} entry={entry} Logo={stage?.TechLogo}
                   selectEntry={selectEntry} selectSkill={handleSelectSkill} />
@@ -338,7 +390,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
                   selectedCategoryId={category?.id ?? null}
                   focusedSkillId={focusedSkillId}
                   hoveredSkillId={hoveredSkillId}
-                  onSelectSkill={handleSelectSkill}
+                  onSelectSkill={inspect}
                   onClearSkillFocus={handleClearSkillFocus}
                   onHoverSkill={handleHoverSkill}
                   onLeaveSkill={handleLeaveSkill}
@@ -348,7 +400,7 @@ export const SkillsSection: React.FC<SkillsProps> = memo(({ requested = false, v
                   {focus ? (
                     <div key={focus.id} className="orbit-insight" role="region" aria-labelledby="orbit-name">
                       <header>
-                        {backToProject ?? <span>{chinese ? '技能索引' : 'Skill index'}</span>}
+                        {backToProject ?? back ?? <span>{chinese ? '技能索引' : 'Skill index'}</span>}
                         <button type="button" className="orbit-round" autoFocus={!indexOpen} onClick={handleClearSkillFocus}
                           aria-label={chinese ? '关闭技能说明' : 'Close technology insight'}>×</button>
                       </header>

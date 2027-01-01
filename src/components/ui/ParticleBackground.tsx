@@ -145,6 +145,7 @@ function useSkillsAtmosphereTracker(
       }
     };
 
+    let directArrival = window.location.hash === '#skills';
     const measureSkillsBounds = () => {
       measureRafId = null;
       if (!skillsEl) {
@@ -166,7 +167,8 @@ function useSkillsAtmosphereTracker(
       // An instant jump from Skills to the garden may put the renderer to
       // sleep before its next frame. Commit the new mask before it rests.
       const atTop = window.scrollY <= 0 && stateRef.current.mode === 'skills' && computed.targetMix === 0;
-      if (stateRef.current.prefersReducedMotion || atTop) {
+      if (directArrival || stateRef.current.prefersReducedMotion || atTop) {
+        directArrival = false;
         stateRef.current.currentMix = computed.targetMix;
         const isSkillsMode = computed.targetMix >= SKILLS_CULL_MIX_THRESHOLD;
         stateRef.current.mode = isSkillsMode ? 'skills' : 'normal';

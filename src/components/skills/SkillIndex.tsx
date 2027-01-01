@@ -9,6 +9,22 @@ import { SkillSearch, resultButtons, type SkillIndexProps, type IndexPlace } fro
 // Reuse the same fingerprinted file as the orbit without waiting for its JS.
 declare const __EXTERNAL_MARKS__: Record<string, string>;
 
+function AtlasHorizon() {
+  return (
+    <svg className="atlas-horizon" viewBox="0 0 360 108" fill="none" stroke="currentColor" strokeWidth=".8" aria-hidden="true">
+      <path d="M3 91Q65 75 105 87T190 79Q244 62 274 73T360 65M22 99Q80 79 129 92T226 83Q281 71 345 81" opacity=".44" />
+      <path d="M71 81A139 139 0 0 1 315 73M53 69A158 158 0 0 1 333 65" strokeDasharray="1 4" opacity=".65" />
+      <path d="M21 84Q162 112 302 6M82 7Q198 94 337 83" opacity=".45" />
+      <g fill="#15152c">
+        <path d="M183 83V62h57v10m-51-10a22.5 22.5 0 0 1 45 0Z" />
+        <path d="M185 66h53m-41-4a15 23 0 0 1 29 0m-18 0q0-21 4-22l4 22M212 40V26m-4 6h8m-25 39v9m9-9v6m10-6v4m10-4v3m10-3v2" />
+      </g>
+      <path d="M146 16q1 12 8 12-7 0-8 12-1-12-8-12 7 0 8-12M262 28q1 7 5 7-4 0-5 7-1-7-5-7 4 0 5-7" fill="currentColor" />
+      <circle cx="107" cy="53" r="2" /><circle cx="280" cy="21" r="3.5" />
+    </svg>
+  );
+}
+
 function Results({ Logo, onSelect, onPractice, onFilter, onFollow, useChinese: chinese,
   found, list, input, query, collection, setCollection, recover }: SkillIndexProps & IndexPlace & {
   found: ReturnType<typeof searchIndex>;
@@ -17,8 +33,21 @@ function Results({ Logo, onSelect, onPractice, onFilter, onFollow, useChinese: c
   setCollection: (collection: Collection) => void;
   recover: () => void;
 }) {
-  const { groups, matches, count, elsewhere } = found;
+  const { groups, matches, count, elsewhere, exact, suggestion } = found;
   const single = count === 1 && query.trim().length > 0;
+  const practice = matches.length > 0 && <section>
+    <h4>{chinese ? '能力档案' : 'In practice'}</h4>
+    <div>{matches.map(({ practice, entry, index }) => (
+      <button type="button" key={practice.id + index} onClick={() => onPractice(practice.id, index, chinese)}
+        className={single ? 'atlas-result' : undefined}>
+        {single ? <>
+          <strong>{chinese ? entry.cn : entry.title}</strong>
+          <span>{chinese ? entry.zh : entry.en}</span>
+          <small>{chinese ? practice.cn : practice.name} ↗</small>
+        </> : (chinese ? entry.cn : entry.title)}
+      </button>
+    ))}</div>
+  </section>;
   const select = (id: string) => onSelect(id, chinese);
   return (
     <>
@@ -53,19 +82,7 @@ function Results({ Logo, onSelect, onPractice, onFilter, onFollow, useChinese: c
             ))}
           </nav>
         )}
-        {matches.length > 0 && <section>
-          <h4>{chinese ? '能力档案' : 'In practice'}</h4>
-          <div>{matches.map(({ practice, entry, index }) => (
-            <button type="button" key={practice.id + index} onClick={() => onPractice(practice.id, index, chinese)}
-              className={single ? 'atlas-result' : undefined}>
-              {single ? <>
-                <strong>{chinese ? entry.cn : entry.title}</strong>
-                <span>{chinese ? entry.zh : entry.en}</span>
-                <small>{chinese ? practice.cn : practice.name} ↗</small>
-              </> : (chinese ? entry.cn : entry.title)}
-            </button>
-          ))}</div>
-        </section>}
+        {!exact && practice}
         {groups.map(({ category, skills }) => (
           <section key={category.id} data-shelf={!query.trim() || undefined} aria-label={chinese ? category.zh : category.title}>
             <h4><button className="index-filter" type="button" onClick={() => onFilter(category.id)}>
@@ -74,14 +91,14 @@ function Results({ Logo, onSelect, onPractice, onFilter, onFollow, useChinese: c
               <small aria-hidden="true">{String(skills.length).padStart(2, '0')}</small>
             </h4>
             <div>
-              {skills.map(skill => single ? (
-                <button type="button" className="atlas-result" key={skill.id} onClick={() => select(skill.id)}>
+              {skills.map(skill => (single || skill === exact) ? (
+                <button type="button" className="atlas-result" data-result={skill.id} key={skill.id} onClick={() => select(skill.id)}>
                   <strong>
                     {chinese && skill.note ? skill.note.label : skill.name}
                     {chinese && skill.note && <em lang="en">{skill.name}</em>}
                   </strong>
                   <span>{chinese ? skill.note?.zh ?? skill.insightZh ?? skill.insight : skill.insight}</span>
-                  <small>{chinese ? '查看技能' : 'Explore skill'} ↗</small>
+                  <small>{chinese ? '查看技能' : 'Explore skill'} <kbd aria-hidden="true">↵</kbd></small>
                   <i className="atlas-medallion" aria-hidden="true">
                     <CelestialDial />
                     {__EXTERNAL_MARKS__[skill.id] ? (
@@ -95,7 +112,7 @@ function Results({ Logo, onSelect, onPractice, onFilter, onFollow, useChinese: c
                   </i>
                 </button>
               ) : (
-                <button key={skill.id} type="button" aria-label={chinese && skill.note ? skill.note.label + ' · ' + skill.name : skill.name} onClick={() => select(skill.id)}>
+                <button key={skill.id} data-result={skill.id} type="button" aria-label={chinese && skill.note ? skill.note.label + ' · ' + skill.name : skill.name} onClick={() => select(skill.id)}>
                   {Logo ? <Logo id={skill.id} name={skill.name} size={20} /> : <i className="mark-space" aria-hidden="true" />}
                   {chinese && skill.note ? skill.note.label : skill.name}
                 </button>
@@ -103,6 +120,7 @@ function Results({ Logo, onSelect, onPractice, onFilter, onFollow, useChinese: c
             </div>
           </section>
         ))}
+        {exact && practice}
         {!count && (
           <div className="atlas-empty">
             <svg width="106" height="54" viewBox="0 0 106 54" fill="none" stroke="currentColor" aria-hidden="true">
@@ -114,7 +132,9 @@ function Results({ Logo, onSelect, onPractice, onFilter, onFollow, useChinese: c
               ? (chinese ? `其他分类中有 ${elsewhere} 项匹配` : `${elsewhere} ${elsewhere === 1 ? 'match' : 'matches'} in other collections`)
               : (chinese ? '没有找到匹配的条目' : 'No matching entries')}</p>
             <button type="button" onClick={recover}>
-              {elsewhere ? (chinese ? '查看全部匹配项' : 'Show all matches') : (chinese ? '清空搜索' : 'Clear search')}
+              {elsewhere ? (chinese ? '查看全部匹配项' : 'Show all matches')
+                : suggestion ? (chinese ? `你想找的是「${suggestion.name}」吗？` : `Did you mean ${suggestion.name}?`)
+                : (chinese ? '清空搜索' : 'Clear search')}
               <span aria-hidden="true">↵</span>
             </button>
           </div>
@@ -124,7 +144,7 @@ function Results({ Logo, onSelect, onPractice, onFilter, onFollow, useChinese: c
   );
 }
 
-export const indexSource = { searchIndex, Results };
+export const indexSource = { searchIndex, Results, AtlasHorizon };
 
 export function SkillIndex(props: SkillIndexProps) {
   return <SkillSearch {...props} source={indexSource} />;

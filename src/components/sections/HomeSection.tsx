@@ -108,7 +108,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
   // Independent, zero-React-render Hero scroll parallax & visibility pausing
   useEffect(() => {
     const sectionEl = sectionRef.current;
-    if (!sectionEl || typeof window === 'undefined') return;
+    if (!paintGarden || !sectionEl || typeof window === 'undefined') return;
 
     const reduced = prefersReducedMotion || getReducedMotionPreference();
     let isIntersecting = true;
@@ -238,12 +238,12 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         cancelAnimationFrame(rafId);
       }
     };
-  }, [prefersReducedMotion, hasCoarsePointer]);
+  }, [prefersReducedMotion, hasCoarsePointer, paintGarden]);
 
   // Subtle multi-plane pointer parallax & magnetic CTA interaction (fine pointer desktop/laptop only)
   useEffect(() => {
     const sectionEl = sectionRef.current;
-    if (!sectionEl || typeof window === 'undefined') return;
+    if (!paintGarden || !sectionEl || typeof window === 'undefined') return;
     if (prefersReducedMotion || hasCoarsePointer || !isHeroInView) {
       return;
     }
@@ -442,7 +442,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         cancelAnimationFrame(rafId);
       }
     };
-  }, [hasCoarsePointer, isHeroInView, prefersReducedMotion]);
+  }, [hasCoarsePointer, isHeroInView, prefersReducedMotion, paintGarden]);
 
   // Clean up transition timers on unmount
   useEffect(() => {
@@ -572,7 +572,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
 
       <div className="garden-paper" aria-hidden="true" />
       <div className="garden-nocturne" aria-hidden="true" />
-      <GardenPlate />
+      {paintGarden && <GardenPlate />}
       <div className="garden-starlight" aria-hidden="true">
         <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
           <g fill="none" stroke="currentColor" strokeWidth=".85">
@@ -596,7 +596,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
         className="absolute inset-0 pointer-events-none select-none z-[5] overflow-hidden will-change-transform"
         aria-hidden="true"
       >
-        {BOTANICAL_MOTES.map((mote) => (
+        {paintGarden && BOTANICAL_MOTES.map((mote) => (
           <i
             key={`pollen-${mote.id}`}
             className="garden-pollen botanical-mote-drift"
@@ -608,7 +608,7 @@ export const HomeSection: React.FC<HomeSectionProps> = memo(({
             }}
           />
         ))}
-        {BOTANICAL_MOTES.map((mote) => (
+        {paintGarden && BOTANICAL_MOTES.map((mote) => (
           <span
             key={mote.id}
             className="absolute rounded-full botanical-mote-drift"
